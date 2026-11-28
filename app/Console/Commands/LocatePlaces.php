@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Models\PlaceLookup;
 use App\Models\Venue;
 use App\Services\Places\Address;
-use App\Services\Places\CensusGeocoder;
+use App\Services\Places\Geocoder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Sleep;
 use Throwable;
@@ -13,8 +13,9 @@ use Throwable;
 /**
  * Gives coordinates to venues that have a street address and none, so the places of newly collected
  * events can be mapped. Runs apart from collection: a slow or unavailable geocoder never fails it.
- * Each address is asked once (place_lookups). A coordinate already on a venue, from a feed or typed
- * by a person, is never replaced.
+ * Each address is asked once (place_lookups); one that another service could not find or answer is
+ * asked again of the service now in use. A coordinate already on a venue, from a feed or typed by a
+ * person, is never replaced.
  */
 class LocatePlaces extends Command
 {
@@ -31,7 +32,7 @@ class LocatePlaces extends Command
 
     private const PAUSE_MS = 300;
 
-    public function handle(CensusGeocoder $geocoder): int
+    public function handle(Geocoder $geocoder): int
     {
         $limit = max(1, (int) $this->option('limit'));
         $asked = $located = $failuresInARow = 0;
@@ -49,7 +50,7 @@ class LocatePlaces extends Command
             $key = mb_substr(implode('|', array_map(fn ($part) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $part))), $parts)), 0, 400);
             $lookup = PlaceLookup::where('lookup_key', $key)->first();
 
-            if ($lookup === null || $this->isDue($lookup)) {
+            if ($lookup === null || $this->isDue($lookup, $geocoder->name())) {
                 if ($asked >= $limit) {
                     continue;
                 }
@@ -74,7 +75,7 @@ class LocatePlaces extends Command
 
                 $lookup = PlaceLookup::updateOrCreate(['lookup_key' => $key], [
                     'street' => $parts[0], 'city' => $parts[1], 'state' => $parts[2], 'postal_code' => $parts[3],
-                    'attempts' => ($lookup->attempts ?? 0) + 1, 'looked_up_at' => now(), ...$values,
+                    'attempts' => ($lookup->attempts ?? 0) + 1, 'looked_up_at' => now(), 'provider' => $geocoder->name(), ...$values,
                 ]);
             }
 
@@ -95,8 +96,12 @@ class LocatePlaces extends Command
         return $failuresInARow >= self::STOP_AFTER ? self::FAILURE : self::SUCCESS;
     }
 
-    private function isDue(PlaceLookup $lookup): bool
+    private function isDue(PlaceLookup $lookup, string $provider): bool
     {
+        if ($lookup->status !== 'matched' && $lookup->provider !== $provider) {
+            return true;
+        }
+
         return match ($lookup->status) {
             'matched' => false,
             'error' => $lookup->looked_up_at->lt(now()->subHours(self::RETRY_ERROR_HOURS)),

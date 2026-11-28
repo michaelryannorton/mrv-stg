@@ -194,6 +194,79 @@ class PlacesTest extends TestCase
         Http::assertNothingSent();
     }
 
+    private function useGeocodio(): void
+    {
+        config(['services.places.geocoder' => 'geocodio', 'services.geocodio.key' => 'test-key-not-real']);
+    }
+
+    private function geocodioResult(string $type = 'rooftop', float $accuracy = 1): array
+    {
+        return ['results' => [['location' => ['lat' => 34.42, 'lng' => -117.3], 'accuracy' => $accuracy, 'accuracy_type' => $type, 'formatted_address' => '100 Main St, Hesperia, CA 92345']]];
+    }
+
+    public function test_geocodio_is_asked_with_the_key_in_a_header_and_recorded_as_the_provider(): void
+    {
+        $this->useGeocodio();
+        $this->ingest($this->item());
+        Http::fake(['api.geocod.io/*' => Http::response($this->geocodioResult())]);
+
+        $this->artisan('places:locate')->expectsOutput('Venues without coordinates: 1. Addresses asked: 1. Venues located: 1.')->assertSuccessful();
+
+        Http::assertSent(fn (Request $r) => $r->hasHeader('Authorization', 'Bearer test-key-not-real')
+            && ! str_contains($r->url(), 'test-key-not-real')
+            && $r['q'] === '100 Main St, Hesperia, CA 92345');
+        $this->assertSame(['matched', 'geocodio'], [PlaceLookup::sole()->status, PlaceLookup::sole()->provider]);
+        $this->assertSame(['34.420000', '-117.300000'], [(string) Venue::sole()->latitude, (string) Venue::sole()->longitude]);
+    }
+
+    public function test_the_middle_of_a_town_and_a_low_score_are_not_a_place(): void
+    {
+        $this->useGeocodio();
+        $this->ingest($this->item(), $this->item(['venue' => 'B', 'address' => '2 B St'], id: 'b'), $this->item(['venue' => 'C', 'address' => '3 C St'], id: 'c'), $this->item(['venue' => 'D', 'address' => '4 D St'], id: 'd'), $this->item(['venue' => 'E', 'address' => '5 E St'], id: 'e'));
+        Http::fake(['api.geocod.io/*' => Http::sequence()
+            ->push($this->geocodioResult('place'))
+            ->push($this->geocodioResult('street_center'))
+            ->push($this->geocodioResult('rooftop', 0.79))
+            ->push(['results' => []])
+            ->push(['error' => 'Could not geocode address.'], 422)]);
+
+        $this->artisan('places:locate')->expectsOutput('Venues without coordinates: 5. Addresses asked: 5. Venues located: 0.')->assertSuccessful();
+
+        $this->assertSame(['not_matched'], PlaceLookup::query()->distinct()->pluck('status')->all());
+        $this->assertSame(0, Venue::whereNotNull('latitude')->count());
+    }
+
+    public function test_a_refused_or_missing_key_stops_the_run_without_showing_it(): void
+    {
+        $this->useGeocodio();
+        foreach (range(1, 5) as $n) {
+            $this->ingest($this->item(['venue' => "Place {$n}", 'address' => "{$n} Road"], id: (string) $n));
+        }
+        Http::fake(['*' => Http::response(['error' => 'Invalid API key'], 403)]);
+
+        $this->artisan('places:locate')->doesntExpectOutputToContain('test-key-not-real')->assertFailed();
+        Http::assertSentCount(3);
+
+        config(['services.geocodio.key' => null]);
+        $this->travel(7)->hours();
+        $this->artisan('places:locate')->expectsOutputToContain('The Geocodio key is not set.')->assertFailed();
+        Http::assertSentCount(3);
+    }
+
+    public function test_what_another_service_could_not_find_is_asked_again_and_what_it_found_is_not(): void
+    {
+        $this->ingest($this->item(), $this->item(['venue' => 'Annex', 'address' => '2 B St'], id: 'b'));
+        $this->geocoder([], [34.1, -117.1]);
+        $this->artisan('places:locate')->assertSuccessful();
+        $this->assertSame(['census'], PlaceLookup::query()->distinct()->pluck('provider')->all());
+
+        $this->useGeocodio();
+        Http::fake(['api.geocod.io/*' => Http::response($this->geocodioResult())]);
+        $this->artisan('places:locate')->expectsOutput('Venues without coordinates: 1. Addresses asked: 1. Venues located: 1.')->assertSuccessful();
+
+        $this->assertSame(['census', 'geocodio'], PlaceLookup::query()->orderBy('provider')->pluck('provider')->all());
+    }
+
     public function test_filling_stored_events_is_a_dry_run_until_asked(): void
     {
         $this->ingest($this->item(extra: ['cost' => 'Free', 'categories' => [['name' => 'Seniors']]]));

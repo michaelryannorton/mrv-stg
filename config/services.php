@@ -35,6 +35,16 @@ return [
         ],
     ],
 
+    // Which service gives venues their coordinates (places:locate): census or geocodio.
+    'places' => [
+        'geocoder' => env('PLACES_GEOCODER', 'census'),
+    ],
+
+    // Set per copy in that copy's .env.
+    'geocodio' => [
+        'key' => env('GEOCODIO_API_KEY'),
+    ],
+
     // The status dashboard's health endpoint (App\Http\Controllers\StatusHealthController, route /_status/health).
     // Every value is set per copy in that copy's .env. Without a token hash the endpoint cannot be used.
     'status_health' => [

@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\Places\CensusGeocoder;
+use App\Services\Places\Geocoder;
+use App\Services\Places\GeocodioGeocoder;
 use App\Support\WaitPhrase;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -15,7 +18,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(GeocodioGeocoder::class, fn () => new GeocodioGeocoder(config('services.geocodio.key')));
+
+        // Which service places:locate asks. An unknown name is a mistake in the settings, not a reason to guess.
+        $this->app->bind(Geocoder::class, fn ($app) => $app->make(match (config('services.places.geocoder')) {
+            'census' => CensusGeocoder::class,
+            'geocodio' => GeocodioGeocoder::class,
+        }));
     }
 
     /**

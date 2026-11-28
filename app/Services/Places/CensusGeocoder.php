@@ -10,16 +10,15 @@ use RuntimeException;
  * Positions are estimated along the street. Pages that show them carry the notice the Census API
  * terms ask for. Only a place's address is sent.
  */
-class CensusGeocoder
+class CensusGeocoder implements Geocoder
 {
     private const URL = 'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress';
 
-    /**
-     * @return array{latitude: float, longitude: float, matched_address: ?string}|null null when the
-     *                                                                                 address is not known to the geocoder
-     *
-     * @throws RuntimeException when the service could not be asked; the caller stops or retries later
-     */
+    public function name(): string
+    {
+        return 'census';
+    }
+
     public function locate(string $address): ?array
     {
         $response = Http::timeout(30)->get(self::URL, ['address' => $address, 'benchmark' => 'Public_AR_Current', 'format' => 'json']);
