@@ -351,6 +351,11 @@ export default function EventsIndex({ events, categories, audiences, view: sentV
                     <p className="census-notice">
                         Map points and distances: This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
                     </p>
+                    <p className="census-notice">
+                        Geocoding by <a href="https://www.geocod.io/">Geocodio</a>. Address data from public sources including the U.S. Census Bureau,
+                        state and local governments, OpenAddresses, © OpenStreetMap contributors, and GeoNames (CC BY 4.0).{' '}
+                        <a href="https://www.geocod.io/data-sources/">Source details</a>.
+                    </p>
                 </div>
             </section>
         </PublicLayout>

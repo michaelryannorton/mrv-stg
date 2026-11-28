@@ -157,6 +157,8 @@
   .event-popup p { margin: 6px 0 0; }
   .event-unplaced { margin-top: 18px; }
   .census-notice { margin: 28px 0 0; font-size: 0.75rem; color: var(--color-dusk-soft); }
+  .census-notice + .census-notice { margin-top: 6px; }
+  .census-notice a { text-decoration: underline; }
   .empty-card { text-align: center; padding: 36px 22px; }
   .empty-card p { margin: 0; }
   .notice { border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.9rem; margin: 0 0 18px; }

@@ -23,6 +23,7 @@ class PlacesTest extends TestCase
     {
         parent::setUp();
         Sleep::fake();
+        config(['services.places.geocoder' => 'census']);
 
         foreach (['Seniors', 'Families', 'Children', 'Adults', 'All Ages'] as $name) {
             Audience::firstOrCreate(['name' => $name], ['slug' => str($name)->slug()]);
@@ -192,6 +193,11 @@ class PlacesTest extends TestCase
         $this->artisan('places:locate')->assertSuccessful();
 
         Http::assertNothingSent();
+    }
+
+    public function test_geocodio_is_the_service_when_none_is_named(): void
+    {
+        $this->assertSame('geocodio', (require config_path('services.php'))['places']['geocoder']);
     }
 
     private function useGeocodio(): void

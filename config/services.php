@@ -37,7 +37,7 @@ return [
 
     // Which service gives venues their coordinates (places:locate): census or geocodio.
     'places' => [
-        'geocoder' => env('PLACES_GEOCODER', 'census'),
+        'geocoder' => env('PLACES_GEOCODER', 'geocodio'),
     ],
 
     // Set per copy in that copy's .env.
