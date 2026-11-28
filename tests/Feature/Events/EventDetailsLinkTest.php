@@ -89,9 +89,9 @@ class EventDetailsLinkTest extends TestCase
 
         $this->get(route('events.index'))->assertInertia(fn (Assert $page) => $page
             ->component('events/index')
-            ->has('events.data', 2)
-            ->where('events.data.0.link', ['url' => 'https://example.org/good', 'kind' => 'event'])
-            ->where('events.data.1.link', null));
+            ->has('events', 2)
+            ->where('events.0.link', ['url' => 'https://example.org/good', 'kind' => 'event'])
+            ->where('events.1.link', null));
     }
 
     public function test_every_calendar_view_still_renders_with_the_shared_card(): void

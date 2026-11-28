@@ -1,5 +1,5 @@
 import EventDescription from '@/components/event-description';
-import { formatEventTime, formatWhen } from '@/lib/event-formatting';
+import { formatEventTime, formatMiles, formatWhen } from '@/lib/event-formatting';
 import { type EventItem } from '@/types/event';
 import { useId, useState } from 'react';
 
@@ -7,12 +7,18 @@ interface EventCardProps {
     event: EventItem;
     /** 'list' puts the date and time under the title; 'day' leads with the time, since the date is already the page heading. */
     layout?: 'list' | 'day';
+    /** Straight-line miles from the visitor, when they have given a ZIP code or location. */
+    distance?: number | null;
+    /** Further dates of the same event, named under the first. */
+    moreDates?: EventItem[];
 }
 
 /** One event in a list, built from the public site's card (resources/css/mrv.css `.card`) with the few additions in mrv-port.css. */
-export default function EventCard({ event, layout = 'list' }: EventCardProps) {
+export default function EventCard({ event, layout = 'list', distance = null, moreDates = [] }: EventCardProps) {
     const [open, setOpen] = useState(false);
+    const [allDates, setAllDates] = useState(false);
     const descriptionId = useId();
+    const shownDates = allDates ? moreDates : moreDates.slice(0, 3);
     // "Show more" is offered only when the description holds more than the excerpt already shows.
     const hasMore = !!event.description && event.description.replace(/\s+/g, ' ') !== event.excerpt;
 
@@ -23,7 +29,23 @@ export default function EventCard({ event, layout = 'list' }: EventCardProps) {
                     {layout === 'day' && <p className="event-time">{formatEventTime(event)}</p>}
                     <h3>{event.title}</h3>
                     {layout === 'list' && <p className="card-note">{formatWhen(event)}</p>}
-                    {event.place && <p className="card-note">{event.place}</p>}
+                    {(event.place || distance !== null) && (
+                        <p className="card-note">
+                            {event.place}
+                            {distance !== null && <span className="event-distance">{formatMiles(distance)}</span>}
+                        </p>
+                    )}
+                    {moreDates.length > 0 && (
+                        <p className="card-note event-more-dates">
+                            Also: {shownDates.map((other) => formatWhen(other)).join(' · ')}
+                            {moreDates.length > shownDates.length && (
+                                <button type="button" className="event-more-inline" onClick={() => setAllDates(true)}>
+                                    +{moreDates.length - shownDates.length} more
+                                    <span className="sr-only"> dates of {event.title}</span>
+                                </button>
+                            )}
+                        </p>
+                    )}
                 </div>
                 <div className="event-badges">
                     {event.is_pick && <span className="event-badge pick">Curator's pick</span>}

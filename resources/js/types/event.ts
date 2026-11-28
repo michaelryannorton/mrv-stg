@@ -42,4 +42,8 @@ export interface EventItem {
     audiences: Taxonomy[];
     /** Set on channel pages: the channel's curator featured this event. */
     is_pick?: boolean;
+    /** Set on the events page: held online. */
+    online?: boolean;
+    /** Set on the events page: the venue's latitude and longitude, when known. */
+    point?: [number, number] | null;
 }

@@ -44,7 +44,9 @@ class EventListUpcomingTest extends TestCase
         $this->event('Still running', '2026-12-08 18:00:00', '2026-12-20 18:00:00');
         $this->event('Coming', '2026-12-18 18:00:00');
 
-        $this->assertSame(['Still running', 'Coming'], $this->titles([], 'events.data'));
+        foreach ([[], ['view' => 'table'], ['view' => 'map']] as $query) {
+            $this->assertSame(['Still running', 'Coming'], $this->titles($query, 'events'));
+        }
         $this->assertEqualsCanonicalizing(
             ['Over', 'Over with an end', 'Still running', 'Coming'],
             $this->titles(['view' => 'month', 'date' => '2026-12-15'], 'events'),

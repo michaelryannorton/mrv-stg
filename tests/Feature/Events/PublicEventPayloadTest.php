@@ -24,7 +24,7 @@ class PublicEventPayloadTest extends TestCase
 
     private const CARD_KEYS = [
         'all_day', 'audiences', 'categories', 'check_eligibility', 'description', 'end_at', 'excerpt', 'id', 'is_free', 'link',
-        'organizer', 'place', 'slug', 'start_at', 'tags', 'timezone', 'title', 'uuid', 'venue',
+        'online', 'organizer', 'place', 'point', 'slug', 'start_at', 'tags', 'timezone', 'title', 'uuid', 'venue',
     ];
 
     /** An event with every internal column filled in, so a leak shows up as a key or a value. */
@@ -71,7 +71,7 @@ class PublicEventPayloadTest extends TestCase
 
     public static function views(): array
     {
-        return ['list' => ['list'], 'day' => ['day'], 'week' => ['week'], 'month' => ['month']];
+        return ['list' => ['list'], 'table' => ['table'], 'map' => ['map'], 'day' => ['day'], 'week' => ['week'], 'month' => ['month']];
     }
 
     #[DataProvider('views')]
@@ -81,9 +81,8 @@ class PublicEventPayloadTest extends TestCase
         $captured = null;
 
         $response = $this->get(route('events.index', ['view' => $view, 'date' => now('America/Los_Angeles')->addDay()->toDateString()]));
-        $response->assertInertia(function (Assert $page) use (&$captured, $view) {
-            $props = $page->toArray()['props'];
-            $captured = $view === 'list' ? $props['events']['data'] : $props['events'];
+        $response->assertInertia(function (Assert $page) use (&$captured) {
+            $captured = $page->toArray()['props']['events'];
         });
 
         $this->assertCount(1, $captured);
@@ -106,31 +105,54 @@ class PublicEventPayloadTest extends TestCase
         $this->loadedEvent();
 
         $this->get(route('events.index'))->assertInertia(fn (Assert $page) => $page
-            ->where('events.data.0.title', 'Payload check')
-            ->where('events.data.0.excerpt', 'Short and public')
-            ->where('events.data.0.description', 'The public description')
-            ->where('events.data.0.place', 'Civic Hall, Victorville')
-            ->where('events.data.0.check_eligibility', false)
-            ->where('events.data.0.link', ['url' => 'https://example.org/payload', 'kind' => 'event'])
-            ->where('events.data.0.venue.name', 'Civic Hall')
-            ->where('events.data.0.venue.city', 'Victorville')
-            ->where('events.data.0.organizer.name', 'Town Group')
-            ->where('events.data.0.categories.0.slug', 'arts'));
+            ->where('events.0.title', 'Payload check')
+            ->where('events.0.excerpt', 'Short and public')
+            ->where('events.0.description', 'The public description')
+            ->where('events.0.place', 'Civic Hall, Victorville')
+            ->where('events.0.check_eligibility', false)
+            ->where('events.0.link', ['url' => 'https://example.org/payload', 'kind' => 'event'])
+            ->where('events.0.venue.name', 'Civic Hall')
+            ->where('events.0.venue.city', 'Victorville')
+            ->where('events.0.organizer.name', 'Town Group')
+            ->where('events.0.categories.0.slug', 'arts'));
     }
 
-    public function test_the_week_and_month_grids_are_not_sent_descriptions(): void
+    public function test_only_the_venues_map_point_is_sent_and_none_for_the_online_venue(): void
+    {
+        $event = $this->loadedEvent();
+
+        $this->get(route('events.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('events.0.point', [34.5, -117.3])
+            ->where('events.0.online', false));
+
+        $event->venue->update(['venue_type' => 'online']);
+        $this->get(route('events.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('events.0.point', null)
+            ->where('events.0.online', true));
+
+        // The event's own coordinates are never the point.
+        $event->update(['venue_id' => null]);
+        $this->get(route('events.index'))->assertInertia(fn (Assert $page) => $page->where('events.0.point', null));
+    }
+
+    public function test_every_view_has_descriptions_so_a_search_finds_the_same_events_in_each(): void
     {
         $this->loadedEvent();
         $date = now('America/Los_Angeles')->addDay()->toDateString();
 
-        foreach (['week', 'month'] as $view) {
+        foreach (['list', 'table', 'map', 'day', 'week', 'month'] as $view) {
             $this->get(route('events.index', ['view' => $view, 'date' => $date]))->assertInertia(fn (Assert $page) => $page
-                ->where('events.0.description', null)
-                ->where('events.0.excerpt', null));
+                ->where('events.0.description', 'The public description'));
         }
+    }
 
-        $this->get(route('events.index', ['view' => 'day', 'date' => $date]))->assertInertia(fn (Assert $page) => $page
-            ->where('events.0.description', 'The public description'));
+    public function test_search_and_filter_choices_do_not_narrow_what_is_sent(): void
+    {
+        $this->loadedEvent();
+
+        $this->get(route('events.index').'?q=nothing&category=none-such&city=Elsewhere&when=range&free=1')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('events', 1)->missing('filters'));
     }
 
     public function test_the_feed_location_stands_in_for_a_missing_venue_and_eligibility_is_flagged(): void
@@ -139,20 +161,9 @@ class PublicEventPayloadTest extends TestCase
         $event->update(['venue_id' => null, 'location_name_override' => 'Cafe,<br>1 Main St', 'access_scope' => 'public_with_eligibility']);
 
         $this->get(route('events.index'))->assertInertia(fn (Assert $page) => $page
-            ->where('events.data.0.place', 'Cafe, 1 Main St')
-            ->where('events.data.0.check_eligibility', true)
-            ->missing('events.data.0.access_scope'));
-    }
-
-    public function test_the_list_keeps_its_pagination_links_and_filters(): void
-    {
-        $this->loadedEvent();
-
-        $this->get(route('events.index', ['category' => 'arts']))->assertInertia(fn (Assert $page) => $page
-            ->has('events.data', 1)
-            ->has('events.links')
-            ->where('events.total', 1)
-            ->where('filters.category', 'arts'));
+            ->where('events.0.place', 'Cafe, 1 Main St')
+            ->where('events.0.check_eligibility', true)
+            ->missing('events.0.access_scope'));
     }
 
     public function test_the_query_count_does_not_grow_with_the_number_of_events(): void

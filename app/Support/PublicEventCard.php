@@ -11,15 +11,17 @@ use Illuminate\Support\Collection as BaseCollection;
  * lists events (/events, the channel pages) builds its payload here from an explicit field list, so
  * a column added to the events table later is never sent to the browser by accident. Internal and
  * moderation columns (overridden_fields, stale_fields, editorial_status, access_scope,
- * verification_status, created_by_user_id, coordinates) are deliberately absent; adding a field
- * here is a public-disclosure decision. The place text, the description (as plain text) and the
- * eligibility note were added by Michael's decision of 2026-11-27.
+ * verification_status, created_by_user_id) and the event's own coordinates and street address are
+ * not sent; adding a field here is a public-disclosure decision. The place text, the description
+ * (as plain text) and the eligibility note were added by Michael's decision of 2026-11-27. The same
+ * day Michael approved a map and distances on /events, so that page, and no other, is also given the
+ * venue's map point and whether the venue is the online one.
  */
 class PublicEventCard
 {
     /** Relations the card reads, with only the columns it needs. */
     public const RELATIONS = [
-        'venue:id,name,city',
+        'venue:id,name,city,latitude,longitude,venue_type',
         'organizer:id,name',
         'categories:id,name,slug',
         'tags:id,name,slug',
@@ -33,16 +35,16 @@ class PublicEventCard
 
     /**
      * @param  bool|null  $isPick  null leaves the key out (pages that have no notion of picks).
-     * @param  bool  $withText  false for the week and month grids, which show no descriptions.
+     * @param  bool  $withPoint  true for /events only: adds the venue's map point and the online mark.
      */
-    public static function make(Event $event, ?bool $isPick = null, bool $withText = true): array
+    public static function make(Event $event, ?bool $isPick = null, bool $withPoint = false): array
     {
         $taxonomy = fn (Collection $items) => $items
             ->map(fn ($item) => ['id' => $item->id, 'name' => $item->name, 'slug' => $item->slug])
             ->values();
 
-        $description = $withText ? PlainText::clean($event->description) : null;
-        $summary = $withText ? PlainText::clean($event->short_description) : null;
+        $description = PlainText::clean($event->description);
+        $summary = PlainText::clean($event->short_description);
 
         $card = [
             'id' => $event->id,
@@ -70,13 +72,34 @@ class PublicEventCard
             $card['is_pick'] = $isPick;
         }
 
+        if ($withPoint) {
+            $card['online'] = $event->venue?->venue_type === 'online';
+            $card['point'] = self::point($event);
+        }
+
         return $card;
     }
 
-    /** @param iterable<Event> $events */
-    public static function collection(iterable $events, bool $withText = true): BaseCollection
+    /**
+     * The cards of the events page, which has a map and distances.
+     *
+     * @param  iterable<Event>  $events
+     */
+    public static function forEventsPage(iterable $events): BaseCollection
     {
-        return collect($events)->map(fn (Event $event) => self::make($event, null, $withText))->values();
+        return collect($events)->map(fn (Event $event) => self::make($event, null, true))->values();
+    }
+
+    /** @return array{0: float, 1: float}|null the venue's latitude and longitude; none for the online venue */
+    private static function point(Event $event): ?array
+    {
+        $venue = $event->venue;
+
+        if ($venue === null || $venue->venue_type === 'online' || $venue->latitude === null || $venue->longitude === null) {
+            return null;
+        }
+
+        return [(float) $venue->latitude, (float) $venue->longitude];
     }
 
     /** The venue and its city, otherwise the feed's own location text. */

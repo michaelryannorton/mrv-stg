@@ -12,68 +12,37 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * The public events page. It sends every event a view can show; searching, filtering, sorting and
+ * distances happen in the browser (resources/js/lib/events-browse.ts), so those choices, a visitor's
+ * ZIP code and location included, are never read here. Revisit above about 3,000 events.
+ */
 class EventController extends Controller
 {
+    /** Cards (`list`), table and map show what is coming; day, week and month show their own dates. */
+    private const UPCOMING_VIEWS = ['list', 'table', 'map'];
+
     public function index(Request $request): Response
     {
-        $filters = $request->validate([
-            'view' => 'nullable|in:list,day,week,month',
+        $input = $request->validate([
+            'view' => 'nullable|in:list,table,map,day,week,month',
             'date' => 'nullable|date',
-            'when' => 'nullable|in:today,tonight,this_weekend,next_7_days',
-            'category' => 'nullable|string|exists:categories,slug',
-            'audience' => 'nullable|string|exists:audiences,slug',
-            'free' => 'nullable|boolean',
-            'city' => 'nullable|string|max:100',
         ]);
 
-        $view = $filters['view'] ?? 'list';
-
-        $query = Event::published()
-            ->with(PublicEventCard::RELATIONS)
-            ->when($filters['category'] ?? null, fn ($q, $slug) => $q->whereHas('categories', fn ($q) => $q->where('slug', $slug)))
-            ->when($filters['audience'] ?? null, fn ($q, $slug) => $q->whereHas('audiences', fn ($q) => $q->where('slug', $slug)))
-            ->when($filters['free'] ?? null, fn ($q) => $q->where('is_free', true))
-            ->when($filters['city'] ?? null, fn ($q, $city) => $q->whereHas('venue', fn ($q) => $q->where('city', $city)));
-
+        $view = $input['view'] ?? 'list';
+        $query = Event::published()->with(PublicEventCard::RELATIONS)->orderBy('start_at')->orderBy('id');
         $calendar = null;
 
-        if ($view === 'list') {
-            // The list is what is coming: events that are over stay in the day, week and month views only.
-            $events = $query
-                ->upcoming()
-                ->when($filters['when'] ?? null, function ($q, $when) {
-                    // "Today"/"tonight"/"this weekend" mean the calendar day in the region's own
-                    // timezone, not the server's. `start_at` is stored as a true UTC instant, so the
-                    // boundary must be computed in Pacific time first, then converted to UTC for the
-                    // comparison — comparing raw now() (server/UTC) against Pacific wall-clock
-                    // boundaries would be off by the UTC/Pacific offset for a large part of every day.
-                    $now = now('America/Los_Angeles');
-
-                    match ($when) {
-                        'today' => $q->whereBetween('start_at', [$now->copy()->startOfDay()->utc(), $now->copy()->endOfDay()->utc()]),
-                        'tonight' => $q->whereBetween('start_at', [$now->copy()->setTime(17, 0)->utc(), $now->copy()->endOfDay()->utc()]),
-                        'this_weekend' => $q->whereBetween('start_at', [$now->copy()->startOfWeek()->addDays(5)->utc(), $now->copy()->startOfWeek()->addDays(7)->utc()]),
-                        'next_7_days' => $q->whereBetween('start_at', [$now->utc(), $now->copy()->addDays(7)->utc()]),
-                    };
-                })
-                ->orderBy('start_at')
-                ->paginate(20)
-                ->withQueryString()
-                ->through(fn (Event $event) => PublicEventCard::make($event));
+        if (in_array($view, self::UPCOMING_VIEWS, true)) {
+            // Events that are over stay in the day, week and month views only.
+            $query->upcoming();
         } else {
-            $anchor = isset($filters['date'])
-                ? CarbonImmutable::parse($filters['date'], 'America/Los_Angeles')->startOfDay()
+            $anchor = isset($input['date'])
+                ? CarbonImmutable::parse($input['date'], 'America/Los_Angeles')->startOfDay()
                 : CarbonImmutable::now('America/Los_Angeles')->startOfDay();
 
             $range = CalendarRangeCalculator::forView($view, $anchor);
-
-            $events = $query
-                ->between($range['rangeStart'], $range['rangeEnd'])
-                ->orderBy('start_at')
-                ->get();
-
-            // The week and month grids show titles and times only, so no description is sent to them.
-            $events = PublicEventCard::collection($events, $view === 'day');
+            $query->between($range['rangeStart'], $range['rangeEnd']);
 
             $calendar = [
                 'anchorDate' => $anchor->toDateString(),
@@ -86,8 +55,7 @@ class EventController extends Controller
         }
 
         return Inertia::render('events/index', [
-            'events' => $events,
-            'filters' => $filters,
+            'events' => PublicEventCard::forEventsPage($query->get()),
             'categories' => Category::orderBy('name')->get(['id', 'name', 'slug']),
             'audiences' => Audience::orderBy('name')->get(['id', 'name', 'slug']),
             'view' => $view,
