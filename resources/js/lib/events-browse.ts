@@ -335,6 +335,26 @@ export function groupSeries(events: EventItem[]): Series[] {
     return [...groups.values()];
 }
 
+/** "3 events on 9 dates" when some repeat, else "3 events". The same words in every view. */
+export function countPhrase(events: EventItem[]): string {
+    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const listings = groupSeries(events).length;
+    return listings === events.length ? plural(listings, 'event') : `${plural(listings, 'event')} on ${plural(events.length, 'date')}`;
+}
+
+/** The Mojave River Valley and its edges, from Wrightwood to Barstow and Lucerne Valley: south, north, west, east. */
+const VALLEY = { south: 34.3, north: 34.95, west: -117.7, east: -116.85 };
+
+/**
+ * What the map opens on. Places far from the valley (Needles, Trona) would shrink it to a cluster, so the
+ * valley's places are fitted and the rest are reached by zooming out. When the visitor has chosen cities
+ * or a distance, or nothing shown is in the valley, everything shown is fitted.
+ */
+export function openingPoints(points: Point[], narrowed: boolean): Point[] {
+    const local = points.filter(([lat, lng]) => lat >= VALLEY.south && lat <= VALLEY.north && lng >= VALLEY.west && lng <= VALLEY.east);
+    return narrowed || local.length === 0 ? points : local;
+}
+
 /** For the date-ordered cards: what started before today and is still going, then the rest under each day. */
 export function byDay(series: Series[], today: string): { ongoing: Series[]; days: { day: string; series: Series[] }[] } {
     const ongoing: Series[] = [];

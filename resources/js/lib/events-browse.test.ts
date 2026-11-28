@@ -5,6 +5,7 @@ import {
     byDay,
     cityOptions,
     cityTicked,
+    countPhrase,
     dateWindow,
     eventDays,
     filterEvents,
@@ -12,6 +13,7 @@ import {
     mapPlaces,
     miles,
     NO_CHOICES,
+    openingPoints,
     parseChoices,
     parseZip,
     sortEvents,
@@ -246,5 +248,34 @@ describe('sort, grouping and the map', () => {
         expect(html).not.toContain('javascript:');
         expect(html).toContain('A &quot;B&quot; &lt;C&gt;');
         expect(html).toContain('href="https://example.test/a?b=1&amp;c=&quot;2&quot;"');
+    });
+});
+
+describe('countPhrase', () => {
+    it('counts repeats as one event on several dates', () => {
+        const a = event({ title: 'Story time' });
+        const b = event({ title: 'Story time' });
+        const c = event({ title: 'Book sale' });
+        expect(countPhrase([a, b, c])).toBe('2 events on 3 dates');
+        expect(countPhrase([a, b])).toBe('1 event on 2 dates');
+        expect(countPhrase([c])).toBe('1 event');
+        expect(countPhrase([])).toBe('0 events');
+    });
+});
+
+describe('openingPoints', () => {
+    const victorville: [number, number] = [34.52, -117.31];
+    const barstow: [number, number] = [34.9, -117.02];
+    const needles: [number, number] = [34.84, -114.62];
+    const crestline: [number, number] = [34.24, -117.28];
+
+    it('fits the valley and leaves farther places to zooming out', () => {
+        expect(openingPoints([victorville, needles, barstow, crestline], false)).toEqual([victorville, barstow]);
+    });
+
+    it('fits all that is shown after a choice of cities or distance, or with nothing in the valley', () => {
+        expect(openingPoints([victorville, needles], true)).toEqual([victorville, needles]);
+        expect(openingPoints([needles, crestline], false)).toEqual([needles, crestline]);
+        expect(openingPoints([], false)).toEqual([]);
     });
 });

@@ -65,11 +65,11 @@ export function formatWeekRangeLabel(startISO: string, endISO: string): string {
     const end = new Date(`${endISO}T00:00:00Z`);
     const sameMonth = start.getUTCMonth() === end.getUTCMonth() && start.getUTCFullYear() === end.getUTCFullYear();
 
-    const startLabel = start.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
-    const endLabel = end.toLocaleDateString(
-        undefined,
-        sameMonth ? { day: 'numeric', year: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' },
-    );
+    const startLabel = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    // Within one month the end is written by hand: asked for a day and a year without a month, browsers answer "2026 (day: 29)".
+    const endLabel = sameMonth
+        ? `${end.getUTCDate()}, ${end.getUTCFullYear()}`
+        : end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
     return `${startLabel} – ${endLabel}`;
 }

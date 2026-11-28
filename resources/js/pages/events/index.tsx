@@ -12,9 +12,9 @@ import PublicLayout from '@/layouts/public-layout';
 import { formatDayLabel, formatMonthLabel, formatWeekRangeLabel } from '@/lib/calendar';
 import {
     cityOptions,
+    countPhrase,
     dayIn,
     filterEvents,
-    groupSeries,
     isCalendarView,
     NO_CHOICES,
     parseChoices,
@@ -126,7 +126,7 @@ export default function EventsIndex({ events, categories, audiences, view: sentV
         () => sortEvents(near.events, calendarView ? 'date' : choices.sort, !calendarView && choices.descending, point),
         [near, calendarView, choices.sort, choices.descending, point],
     );
-    const listings = useMemo(() => (view === 'list' ? groupSeries(shown).length : 0), [view, shown]);
+    const countLine = useMemo(() => countPhrase(shown), [shown]);
 
     const present = (all: Taxonomy[], key: 'categories' | 'audiences', chosen: string) =>
         all.filter((item) => item.slug === chosen || events.some((event) => event[key].some((own) => own.slug === item.slug)));
@@ -139,12 +139,6 @@ export default function EventsIndex({ events, categories, audiences, view: sentV
         change({ ...NO_CHOICES, sort: choices.sort, descending: choices.descending });
         from.setRadius(null);
     };
-
-    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-    const countLine =
-        view === 'list' && listings !== shown.length
-            ? `${plural(listings, 'event')} on ${plural(shown.length, 'date')}`
-            : plural(shown.length, 'event');
 
     const select = <T extends string>(label: string, value: T, onChange: (value: T) => void, options: { value: T; label: string }[]) => (
         <label className="event-filter">
@@ -323,7 +317,9 @@ export default function EventsIndex({ events, categories, audiences, view: sentV
                         />
                     )}
 
-                    {view === 'map' && shown.length > 0 && <EventMap events={shown} origin={point} today={today} />}
+                    {view === 'map' && shown.length > 0 && (
+                        <EventMap events={shown} origin={point} today={today} narrowed={choices.cities !== null || from.radius !== null} />
+                    )}
 
                     {view === 'day' && <DayView events={shown} />}
 

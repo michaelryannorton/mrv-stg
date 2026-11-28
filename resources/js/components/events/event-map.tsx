@@ -1,6 +1,6 @@
 import EventCards, { CARD_STEP } from '@/components/events/event-cards';
 import { MarkerMapView } from '@/components/mrv/map';
-import { mapPlaces, type Point } from '@/lib/events-browse';
+import { countPhrase, groupSeries, mapPlaces, openingPoints, type Point } from '@/lib/events-browse';
 import { popupHtml } from '@/lib/events-popup';
 import { escapeHtml } from '@/lib/mrv/html';
 import { type PointMarker } from '@/lib/mrv/leaflet-map';
@@ -14,10 +14,12 @@ interface EventMapProps {
     events: EventItem[];
     origin: Point | null;
     today: string;
+    /** The visitor chose cities or a distance, so the map shows all of what matches. */
+    narrowed: boolean;
 }
 
 /** One marker per place, sized by its number of events; what cannot be mapped is counted and can be listed. */
-export default function EventMap({ events, origin, today }: EventMapProps) {
+export default function EventMap({ events, origin, today, narrowed }: EventMapProps) {
     const { places, unplaced } = useMemo(() => mapPlaces(events), [events]);
     const [listUnplaced, setListUnplaced] = useState(false);
     const [limit, setLimit] = useState(CARD_STEP);
@@ -46,22 +48,28 @@ export default function EventMap({ events, origin, today }: EventMapProps) {
         return list;
     }, [places, origin]);
 
-    const fitPoints = useMemo(() => places.map((place) => place.point), [places]);
-    const mapped = events.length - unplaced.length;
+    const fitPoints = useMemo(
+        () =>
+            openingPoints(
+                places.map((place) => place.point),
+                narrowed,
+            ),
+        [places, narrowed],
+    );
+    const mapped = useMemo(() => places.flatMap((place) => place.events), [places]);
 
     return (
         <>
             <p className="card-note">
-                {mapped} {mapped === 1 ? 'event' : 'events'} at {places.length} {places.length === 1 ? 'place' : 'places'}. Select a marker to list
-                them.
+                {countPhrase(mapped)} at {places.length} {places.length === 1 ? 'place' : 'places'}. Select a marker to list them.
             </p>
             <MarkerMapView className="events-map" markers={markers} fitPoints={fitPoints} fit={FIT} refitOnChange />
 
             {unplaced.length > 0 && (
                 <div className="event-unplaced">
                     <p className="card-note">
-                        {unplaced.length} matching {unplaced.length === 1 ? 'event is' : 'events are'} not on the map: online, or at a place with no
-                        map point.{' '}
+                        {countPhrase(unplaced)} {groupSeries(unplaced).length === 1 ? 'is' : 'are'} not on the map: online, or at a place with no map
+                        point.{' '}
                         <button
                             type="button"
                             className="event-more-inline"
