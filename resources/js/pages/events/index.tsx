@@ -26,6 +26,7 @@ import {
     type ViewKey,
     type When,
 } from '@/lib/events-browse';
+import { replaceSearch } from '@/lib/mrv/address';
 import { classes } from '@/lib/mrv/classes';
 import { type EventItem, type Taxonomy } from '@/types/event';
 import { Head, router, usePage } from '@inertiajs/react';
@@ -92,18 +93,8 @@ export default function EventsIndex({ events, categories, audiences, view: sentV
     }, [sentView]);
 
     // The address bar follows the choices, so a filtered view can be bookmarked. `url` is a dependency because a visit
-    // (calendar navigation) writes its own, shorter address. It goes through Inertia's client-side visit: with
-    // history.replaceState alone, Inertia writes its old address back the next time the page is scrolled. The call waits
-    // one tick because on the first render this runs before Inertia's router has started.
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            const next = window.location.pathname + toQuery(choices, view, calendar?.anchorDate ?? null);
-            if (next !== window.location.pathname + window.location.search) {
-                router.replace({ url: next, preserveState: true, preserveScroll: true });
-            }
-        }, 0);
-        return () => clearTimeout(timer);
-    }, [choices, view, calendar?.anchorDate, url]);
+    // (calendar navigation) writes its own, shorter address.
+    useEffect(() => replaceSearch(toQuery(choices, view, calendar?.anchorDate ?? null)), [choices, view, calendar?.anchorDate, url]);
 
     function change(patch: Partial<Choices>) {
         setChoices((current) => ({ ...current, ...patch }));

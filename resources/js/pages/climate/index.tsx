@@ -4,6 +4,7 @@ import { resolveNav } from '@/components/mrv/navigation';
 import { StatCards } from '@/components/mrv/stat-card';
 import { ToggleButtons } from '@/components/mrv/toggle-buttons';
 import PublicLayout from '@/layouts/public-layout';
+import { replaceSearch } from '@/lib/mrv/address';
 import {
     CITIES,
     climateStats,
@@ -84,7 +85,7 @@ export default function ClimateIndex({ preview = false }: { preview?: boolean })
         const c = CITIES.find((x) => x.id === id) as (typeof CITIES)[number];
         const url = new URL(window.location.href);
         url.searchParams.set('city', c.name);
-        window.history.replaceState(window.history.state, '', url);
+        replaceSearch(url.search);
         setCityId(id);
     };
 

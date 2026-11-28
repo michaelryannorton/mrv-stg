@@ -7,6 +7,7 @@ import { type DataStatus } from '@/components/mrv/site-footer';
 import { PanelContent, StatCards } from '@/components/mrv/stat-card';
 import { ToggleButtons } from '@/components/mrv/toggle-buttons';
 import PublicLayout from '@/layouts/public-layout';
+import { replaceSearch } from '@/lib/mrv/address';
 import {
     annualTrendChart,
     boundsOf,
@@ -165,11 +166,11 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [city]);
 
-    // The address follows the state (production: syncURL, history.replaceState with no entries).
+    // The address follows the state (production: syncURL, replacing the history entry, so no new entries).
     useEffect(() => {
         if (!ready || !city || !cs || !bounds) return;
         const search = buildSearch(window.location.search, city, cs, bounds);
-        window.history.replaceState(window.history.state, '', `${window.location.pathname}?${search}`);
+        return replaceSearch(search);
     }, [ready, city, cs, bounds]);
 
     // The city's full-column rows: the sun, solar, wind and snow charts.
