@@ -78,6 +78,17 @@ class PublicPageController extends Controller
         return $this->page($request, 'art/index');
     }
 
+    /** Recreation: pages written for this app, not ported. */
+    public function activities(Request $request): Response
+    {
+        return $this->page($request, 'activities/index');
+    }
+
+    public function geocaching(Request $request): Response
+    {
+        return $this->page($request, 'activities/geocaching');
+    }
+
     /**
      * `?preview=1` shows production's navigation with every page linked and no account link, so the page can be
      * compared with production's (port/phase-3/tools/compare_pages.mjs). Honoured only in the local environment.

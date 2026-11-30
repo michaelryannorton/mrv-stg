@@ -236,4 +236,100 @@
     .cal-week { grid-template-columns: 1fr; }
     .cal-cell { min-height: 4.5rem; padding: 4px; }
   }
+
+  /* ---------- Recreation: Activities and Geocaching (pages production does not have) ---------- */
+
+  a.btn-primary:hover { color: var(--color-white); }
+
+  .draft-note {
+    display: inline-block;
+    margin: 0 0 18px;
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    background: var(--color-status-mild-bg);
+    color: var(--color-status-mild-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .picture-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    padding: 16px;
+    border: 2px dashed var(--color-sand-300);
+    border-radius: var(--radius);
+    background: var(--color-sand-50);
+    color: var(--color-dusk-soft);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .picture-slot.wide { aspect-ratio: 16 / 9; }
+  .picture-slot.photo { aspect-ratio: 4 / 3; }
+  .picture-slot-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .picture-figure { margin: 0; }
+  .picture-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-sand-200);
+    border-radius: var(--radius);
+  }
+  .picture-figure figcaption { margin-top: 8px; font-size: 0.8rem; color: var(--color-dusk-soft); }
+  .picture-figure figcaption a { text-decoration: underline; text-underline-offset: 3px; }
+
+  .activity-grid { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); margin-top: 16px; }
+  .recreation-cards { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+  .activity-card { display: flex; flex-direction: column; gap: 8px; color: inherit; }
+  .activity-card h3,
+  .activity-card p { margin: 0; }
+  a.activity-card { transition: box-shadow 0.15s ease, transform 0.15s ease; }
+  a.activity-card:hover,
+  a.activity-card:focus-visible { color: inherit; box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .activity-card.soon h3,
+  .activity-card.soon p { opacity: 0.65; }
+  .activity-eyebrow {
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-terracotta-dark);
+  }
+  .activity-facts { margin: 4px 0 0; font-size: 0.85rem; }
+  .activity-facts div { display: flex; gap: 8px; }
+  .activity-facts dt { min-width: 3.5em; font-weight: 600; color: var(--color-dusk); }
+  .activity-facts dd { margin: 0; color: var(--color-dusk-soft); }
+  .activity-soon-badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: var(--color-sand-100);
+    color: var(--color-dusk-soft);
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+  .activity-table-wrap { overflow-x: auto; margin-top: 16px; }
+  .activity-row-soon td { color: var(--color-dusk-soft); }
+
+  .recreation-text > h2,
+  .recreation-text > p { max-width: 720px; }
+  .recreation-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: start; }
+  .recreation-steps { margin: 0; padding-left: 1.4em; }
+  .recreation-steps li { margin-bottom: 14px; }
+  .recreation-steps h3 { margin: 0 0 2px; font-size: 1.05rem; }
+  .recreation-steps p { margin: 0; }
+  .recreation-points { margin: 0; padding-left: 1.2em; color: var(--color-dusk-soft); }
+  .recreation-points li { margin-bottom: 10px; }
+  .recreation-points strong { color: var(--color-dusk); }
+  .recreation-back { margin: 16px 0 8px; }
+
+  @media (max-width: 760px) {
+    .recreation-split { grid-template-columns: minmax(0, 1fr); }
+  }
 }

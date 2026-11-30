@@ -15,6 +15,7 @@ describe('navigation', () => {
             .map((p) => p.id)
             .sort();
         expect(ready).toEqual([
+            'activities',
             'airquality',
             'art',
             'channels',
@@ -24,6 +25,7 @@ describe('navigation', () => {
             'earthquakes',
             'events',
             'garden',
+            'geocaching',
             'groundwater',
             'home',
             'markets',

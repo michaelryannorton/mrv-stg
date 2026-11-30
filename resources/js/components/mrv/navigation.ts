@@ -69,7 +69,15 @@ export const SITE_NAV: NavItem[] = [
             { id: 'submit', label: 'Submit an Event', ready: true, route: 'submit.create' },
         ],
     },
-    { id: 'recreation', label: 'Recreation', ready: false },
+    // Not on production's navigation, which only has the greyed heading.
+    {
+        id: 'recreation',
+        label: 'Recreation',
+        children: [
+            { id: 'geocaching', label: 'Geocaching', ready: true, route: 'activities.geocaching' },
+            { id: 'activities', label: 'All Activities', ready: true, route: 'activities.index' },
+        ],
+    },
     { id: 'data', label: 'Data Explorer', ready: true, route: 'data.index', footerOnly: true },
 ];
 

@@ -1,0 +1,144 @@
+import { DirectoryHero } from '@/components/mrv/directory-hero';
+import { resolveNav } from '@/components/mrv/navigation';
+import PictureSlot from '@/components/recreation/picture';
+import { ACTIVITIES, ACTIVITIES_PAGE, DRAFT, DRAFT_NOTE, type Activity } from '@/content/recreation';
+import PublicLayout from '@/layouts/public-layout';
+import { ACTIVITY_VIEWS, searchForView, viewFromSearch, type ActivityView } from '@/lib/activities';
+import { replaceSearch } from '@/lib/mrv/address';
+import { classes } from '@/lib/mrv/classes';
+import { Head, Link } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+
+// The regional activities, as cards or a table. The words are in content/recreation.ts.
+
+function CardBody({ activity }: { activity: Activity }) {
+    const facts = [
+        ['Cost', activity.cost],
+        ['Best', activity.season],
+        ['Where', activity.where],
+    ].filter(([, value]) => value);
+
+    return (
+        <>
+            <PictureSlot picture={activity.picture} shape="photo" />
+            <div className="activity-eyebrow">{activity.type}</div>
+            <h3>{activity.title}</h3>
+            <p>{activity.summary}</p>
+            {facts.length > 0 ? (
+                <dl className="activity-facts">
+                    {facts.map(([label, value]) => (
+                        <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
+                        </div>
+                    ))}
+                </dl>
+            ) : null}
+            {activity.route ? null : <span className="activity-soon-badge">{ACTIVITIES_PAGE.soon}</span>}
+        </>
+    );
+}
+
+function Cards() {
+    return (
+        <div className="activity-grid grid">
+            {ACTIVITIES.map((activity) =>
+                activity.route ? (
+                    <Link key={activity.id} href={route(activity.route)} className="card activity-card">
+                        <CardBody activity={activity} />
+                    </Link>
+                ) : (
+                    <div key={activity.id} className="card activity-card soon">
+                        <CardBody activity={activity} />
+                    </div>
+                ),
+            )}
+        </div>
+    );
+}
+
+function Table() {
+    return (
+        <div className="activity-table-wrap">
+            <table className="data-table">
+                <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Type</th>
+                        <th>Where</th>
+                        <th>Cost</th>
+                        <th>Best season</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {ACTIVITIES.map((activity) => (
+                        <tr key={activity.id} className={classes(!activity.route && 'activity-row-soon')}>
+                            <td>
+                                {activity.route ? (
+                                    <Link href={route(activity.route)}>{activity.title}</Link>
+                                ) : (
+                                    <>
+                                        {activity.title} <span className="activity-soon-badge">{ACTIVITIES_PAGE.soon}</span>
+                                    </>
+                                )}
+                            </td>
+                            <td>{activity.type}</td>
+                            <td>{activity.where ?? '—'}</td>
+                            <td>{activity.cost ?? '—'}</td>
+                            <td>{activity.season ?? '—'}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+export default function ActivitiesIndex() {
+    const { pages, account } = resolveNav(false);
+    const [view, setView] = useState<ActivityView>(() => viewFromSearch(typeof window === 'undefined' ? '' : window.location.search));
+
+    // The address follows the choice, so the table view can be bookmarked.
+    useEffect(() => replaceSearch(searchForView(view)), [view]);
+
+    return (
+        <PublicLayout activeId="activities" pages={pages} account={account}>
+            <Head title="Activities">
+                <meta head-key="description" name="description" content={ACTIVITIES_PAGE.description} />
+            </Head>
+
+            <DirectoryHero eyebrow={ACTIVITIES_PAGE.eyebrow} title={ACTIVITIES_PAGE.title}>
+                {ACTIVITIES_PAGE.intro}
+            </DirectoryHero>
+
+            <section className="alt">
+                <div className="mrv-container">
+                    {DRAFT ? <p className="draft-note">{DRAFT_NOTE}</p> : null}
+
+                    <div className="section-heading">
+                        <h2>{ACTIVITIES_PAGE.heading}</h2>
+                    </div>
+
+                    <div className="control-row">
+                        <span className="control-row-label">View:</span>
+                        <div className="map-controls">
+                            {ACTIVITY_VIEWS.map((option) => (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    aria-pressed={view === option.value}
+                                    className={classes('btn-toggle', view === option.value && 'active')}
+                                    onClick={() => setView(option.value)}
+                                >
+                                    {option.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {view === 'cards' ? <Cards /> : <Table />}
+                </div>
+            </section>
+        </PublicLayout>
+    );
+}

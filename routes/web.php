@@ -39,6 +39,10 @@ Route::get('garden-and-grow', [PublicPageController::class, 'garden'])->name('ga
 Route::get('climate-projections', [PublicPageController::class, 'climate'])->name('climate.index');
 Route::get('public-art', [PublicPageController::class, 'publicArt'])->name('art.index');
 
+// Recreation (not on the production weather site). Their words are in resources/js/content/recreation.ts.
+Route::get('activities', [PublicPageController::class, 'activities'])->name('activities.index');
+Route::get('activities/geocaching', [PublicPageController::class, 'geocaching'])->name('activities.geocaching');
+
 // The weather data the ported pages read (port phase 7): the legacy API's request shapes, served by this app from the weather
 // database, read only. Behind the invite-only gate like every page (on staging only a signed-in visitor gets data; public at launch).
 // No Inertia and no preload headers on data: Inertia sets `Vary: X-Inertia`, which would replace the `Vary: Accept-Encoding` the compressed answers need.

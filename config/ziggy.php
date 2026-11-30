@@ -48,6 +48,8 @@ return [
             'airquality.index',
             'garden.index',
             'climate.index',
+            'activities.index',
+            'activities.geocaching',
         ],
     ],
 ];
