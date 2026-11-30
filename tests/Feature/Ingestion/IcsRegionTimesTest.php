@@ -6,8 +6,8 @@ use App\Services\Ingestion\IcsCollector;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** An all-day item in a calendar feed is a day in the region, not UTC midnight (the evening before here). */
-class IcsAllDayTest extends TestCase
+/** A date, or a time with no time zone, in a calendar feed belongs to the region; neither is read as UTC. */
+class IcsRegionTimesTest extends TestCase
 {
     /** @return array<string, array{0: bool, 1: string, 2: ?string}> by identifier: all day, start and end in Pacific */
     private function read(string $events): array
@@ -44,6 +44,36 @@ class IcsAllDayTest extends TestCase
         // The identifiers of repeats are what they were, so stored events are matched and not doubled.
         $this->assertSame([true, '2026-12-05 00:00:00', '2026-12-05 23:59:59'], $read['weekly-20261205T000000']);
         $this->assertSame([true, '2026-12-12 00:00:00', '2026-12-12 23:59:59'], $read['weekly-20261212T000000']);
+    }
+
+    public function test_a_time_without_a_zone_is_a_time_in_the_region(): void
+    {
+        $this->travelTo('2026-11-29 20:00:00');
+
+        $read = $this->read(
+            $this->item('winter', "DTSTART:20261205T100000\r\nDTEND:20261205T113000\r\n")
+            .$this->item('summer', "DTSTART:20270405T100000\r\n")
+        );
+
+        $this->assertSame([false, '2026-12-05 10:00:00', '2026-12-05 11:30:00'], $read['winter']);
+        $this->assertSame([false, '2027-04-05 10:00:00', null], $read['summer']);
+    }
+
+    public function test_a_repeating_time_without_a_zone_keeps_its_changed_date_and_its_original_text(): void
+    {
+        $this->travelTo('2026-11-29 20:00:00');
+        Http::fake(['*' => Http::response("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n"
+            .$this->item('club', "DTSTART:20261205T100000\r\nDTEND:20261205T110000\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nEXDATE:20261219T100000\r\n")
+            .$this->item('club', "RECURRENCE-ID:20261212T100000\r\nDTSTART:20261212T140000\r\nDTEND:20261212T150000\r\n")
+            ."END:VCALENDAR\r\n")]);
+
+        $items = (new IcsCollector)->fetch('https://example.org/feed.ics');
+        $starts = array_map(fn (array $item) => $item['start_at']->copy()->setTimezone('America/Los_Angeles')->format('m-d H:i'), $items);
+
+        // The excluded date is gone and the moved one is at its new time, with the change kept beside the series.
+        $this->assertSame(['12-05 10:00', '12-12 14:00'], $starts);
+        $this->assertStringContainsString('RECURRENCE-ID:20261212T100000', $items[1]['raw']);
+        $this->assertStringNotContainsString('RECURRENCE-ID', $items[0]['raw']);
     }
 
     public function test_timed_items_are_unchanged(): void

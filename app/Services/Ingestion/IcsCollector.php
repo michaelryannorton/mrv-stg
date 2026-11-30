@@ -11,6 +11,9 @@ use Sabre\VObject\Reader;
 
 class IcsCollector
 {
+    /** The zone of a date, or of a time written without one: the calendar is a regional one. */
+    private const REGION = 'America/Los_Angeles';
+
     /**
      * Fetch and normalize every event occurrence from an ICS feed. Recurring events (RRULE) are
      * expanded into individual concrete occurrences via sabre/vobject's own expand() — per
@@ -38,9 +41,11 @@ class IcsCollector
         // expand() replaces RRULE-based events with one concrete VEVENT per occurrence in this
         // window, each carrying its own DTSTART and a RECURRENCE-ID distinguishing it from its
         // siblings — this is also safe to call on calendars with no recurring events at all.
+        // The region is given for times written without a zone; left out, they are read as UTC.
         $calendar = $calendar->expand(
-            new \DateTimeImmutable('now'),
-            new \DateTimeImmutable("+{$expandWindowDays} days"),
+            now()->toDateTimeImmutable(),
+            now()->addDays($expandWindowDays)->toDateTimeImmutable(),
+            $this->region(),
         );
 
         $occurrences = [];
@@ -74,7 +79,7 @@ class IcsCollector
             $originals[$uid] ??= ['main' => null, 'changed' => []];
 
             if (isset($vevent->{'RECURRENCE-ID'})) {
-                $originals[$uid]['changed'][$vevent->{'RECURRENCE-ID'}->getDateTime()->getTimestamp()] = $vevent->serialize();
+                $originals[$uid]['changed'][$vevent->{'RECURRENCE-ID'}->getDateTime($this->region())->getTimestamp()] = $vevent->serialize();
             } else {
                 $originals[$uid]['main'] = $vevent->serialize();
             }
@@ -87,7 +92,7 @@ class IcsCollector
     private function raw(array $originals, VEvent $occurrence): string
     {
         $original = $originals[(string) $occurrence->UID] ?? ['main' => null, 'changed' => []];
-        $at = isset($occurrence->{'RECURRENCE-ID'}) ? $occurrence->{'RECURRENCE-ID'}->getDateTime()->getTimestamp() : null;
+        $at = isset($occurrence->{'RECURRENCE-ID'}) ? $occurrence->{'RECURRENCE-ID'}->getDateTime($this->region())->getTimestamp() : null;
         $raw = ($original['main'] ?? '').($at !== null ? ($original['changed'][$at] ?? '') : '');
 
         return $raw !== '' ? $raw : $occurrence->serialize();
@@ -102,9 +107,8 @@ class IcsCollector
      */
     private function days(VEvent $vevent): array
     {
-        $region = new \DateTimeZone('America/Los_Angeles');
-        $first = $vevent->DTSTART->getDateTime($region);
-        $after = isset($vevent->DTEND) ? $vevent->DTEND->getDateTime($region) : null;
+        $first = $vevent->DTSTART->getDateTime($this->region());
+        $after = isset($vevent->DTEND) ? $vevent->DTEND->getDateTime($this->region()) : null;
 
         // No end, or an end on the first day itself, means one day.
         if ($after === null || $after <= $first) {
@@ -112,6 +116,11 @@ class IcsCollector
         }
 
         return [$first, $after->modify('-1 second')];
+    }
+
+    private function region(): \DateTimeZone
+    {
+        return new \DateTimeZone(self::REGION);
     }
 
     private function normalize(VEvent $vevent): ?array
@@ -134,14 +143,13 @@ class IcsCollector
         // (source_id, external_id) uniqueness constraint.
         $externalId = $recurrenceId ? "{$uid}-{$recurrenceId}" : $uid;
 
-        // This is a hyper-regional calendar — nobody wants times displayed in UTC, ever. A
-        // floating/unspecified-timezone time reads as UTC by PHP/sabre default, and some source
-        // feeds (Startup Mojave's included) encode their local time with a literal Z suffix
-        // instead of their real IANA zone — both cases mean "this source didn't tell us a real
-        // timezone," so both fall back to the region's own timezone for display. The stored
-        // instant (start_at) is unaffected either way; only the display timezone changes.
+        // This is a hyper-regional calendar — nobody wants times displayed in UTC, ever. expand()
+        // has turned every timed value into UTC (a time written without a zone was read as the
+        // region's first), and some source feeds (Startup Mojave's included) write UTC with a Z
+        // instead of naming their zone, so UTC falls back to the region's own timezone for display.
+        // The stored instant (start_at) is unaffected; only the display timezone changes.
         $timezoneName = $startDateTime->getTimezone()->getName();
-        $timezone = $timezoneName === 'UTC' ? 'America/Los_Angeles' : $timezoneName;
+        $timezone = $timezoneName === 'UTC' ? self::REGION : $timezoneName;
 
         return [
             'external_id' => $externalId,
