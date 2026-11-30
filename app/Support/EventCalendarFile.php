@@ -28,8 +28,8 @@ class EventCalendarFile
         self::addTimes($entry, $card);
         $entry->add('SUMMARY', PlainText::line($card['title']) ?? 'Event');
 
-        if ($card['place'] !== null) {
-            $entry->add('LOCATION', PlainText::line($card['place']));
+        if ($card['calendar_location'] !== null) {
+            $entry->add('LOCATION', PlainText::line($card['calendar_location']));
         }
 
         $url = $card['link']['url'] ?? null;

@@ -93,14 +93,38 @@ class IcsCollector
         return $raw !== '' ? $raw : $occurrence->serialize();
     }
 
+    /**
+     * An all-day event is written as dates with no time zone. They are days here in the region: read as
+     * UTC midnight they would fall on the evening before. DTEND is the day after the last one; the end is
+     * stored as the last second of the last day, like the other collectors' all-day events.
+     *
+     * @return array{0: \DateTimeImmutable, 1: \DateTimeImmutable}
+     */
+    private function days(VEvent $vevent): array
+    {
+        $region = new \DateTimeZone('America/Los_Angeles');
+        $first = $vevent->DTSTART->getDateTime($region);
+        $after = isset($vevent->DTEND) ? $vevent->DTEND->getDateTime($region) : null;
+
+        // No end, or an end on the first day itself, means one day.
+        if ($after === null || $after <= $first) {
+            $after = $first->modify('+1 day');
+        }
+
+        return [$first, $after->modify('-1 second')];
+    }
+
     private function normalize(VEvent $vevent): ?array
     {
         if (! isset($vevent->DTSTART)) {
             return null;
         }
 
-        $startDateTime = $vevent->DTSTART->getDateTime();
         $allDay = ! $vevent->DTSTART->hasTime();
+        [$startDateTime, $endDateTime] = $allDay ? $this->days($vevent) : [
+            $vevent->DTSTART->getDateTime(),
+            isset($vevent->DTEND) ? $vevent->DTEND->getDateTime() : null,
+        ];
 
         $uid = (string) $vevent->UID;
         $recurrenceId = isset($vevent->{'RECURRENCE-ID'}) ? $vevent->{'RECURRENCE-ID'}->getDateTime()->format('Ymd\THis') : null;
@@ -124,7 +148,7 @@ class IcsCollector
             'title' => isset($vevent->SUMMARY) ? (string) $vevent->SUMMARY : 'Untitled event',
             'description' => isset($vevent->DESCRIPTION) ? (string) $vevent->DESCRIPTION : null,
             'start_at' => Carbon::instance($startDateTime),
-            'end_at' => isset($vevent->DTEND) ? Carbon::instance($vevent->DTEND->getDateTime()) : null,
+            'end_at' => $endDateTime ? Carbon::instance($endDateTime) : null,
             'all_day' => $allDay,
             'location' => isset($vevent->LOCATION) ? (string) $vevent->LOCATION : null,
             'url' => isset($vevent->URL) ? (string) $vevent->URL : null,

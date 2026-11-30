@@ -202,7 +202,7 @@ class PublicChannelPageTest extends CurationTestCase
         $json = $this->page($channel)->viewData('page')['props']['events']['data'][0];
 
         $this->assertEqualsCanonicalizing(
-            ['id', 'uuid', 'title', 'slug', 'start_at', 'end_at', 'timezone', 'all_day', 'is_free', 'place', 'excerpt', 'description', 'check_eligibility', 'link', 'venue', 'organizer', 'categories', 'tags', 'audiences', 'is_pick'],
+            ['id', 'uuid', 'title', 'slug', 'start_at', 'end_at', 'timezone', 'all_day', 'is_free', 'place', 'calendar_location', 'excerpt', 'description', 'check_eligibility', 'link', 'venue', 'organizer', 'categories', 'tags', 'audiences', 'is_pick'],
             array_keys($json),
         );
         $this->assertSame(['url' => 'https://example.org/e', 'kind' => 'event'], $json['link']);

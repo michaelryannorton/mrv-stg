@@ -1,4 +1,5 @@
 import EventDescription from '@/components/event-description';
+import { googleCalendarUrl } from '@/lib/calendar-links';
 import { formatEventTime, formatMiles, formatShortDate, formatWhen } from '@/lib/event-formatting';
 import { type EventItem } from '@/types/event';
 import { useId, useState } from 'react';
@@ -81,10 +82,17 @@ export default function EventCard({ event, layout = 'list', distance = null, mor
                     </span>
                 ))}
                 <span className="event-actions">
-                    <a href={route('events.calendar', event.uuid)} className="event-details-link">
-                        {addDate ? `Add ${addDate} to calendar` : 'Add to calendar'}
-                        <span className="sr-only">: {event.title}</span>
-                    </a>
+                    <span className="event-add">
+                        <span>{addDate ? `Add ${addDate} to:` : 'Add to calendar:'}</span>
+                        <a href={googleCalendarUrl(event)} target="_blank" rel="noopener noreferrer" className="event-details-link">
+                            Google
+                            <span className="sr-only"> Calendar, {event.title} (opens another site in a new tab)</span>
+                        </a>
+                        <a href={route('events.calendar', event.uuid)} className="event-details-link">
+                            Apple / Outlook
+                            <span className="sr-only"> calendar file, {event.title}</span>
+                        </a>
+                    </span>
                     {event.link && (
                         <a href={event.link.url} target="_blank" rel="noopener noreferrer" className="event-details-link">
                             {event.link.kind === 'event' ? 'More info' : 'Source calendar'}

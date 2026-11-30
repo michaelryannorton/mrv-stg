@@ -23,7 +23,7 @@ class PublicEventPayloadTest extends TestCase
     use RefreshDatabase;
 
     private const CARD_KEYS = [
-        'all_day', 'audiences', 'categories', 'check_eligibility', 'description', 'end_at', 'excerpt', 'id', 'is_free', 'link',
+        'all_day', 'audiences', 'calendar_location', 'categories', 'check_eligibility', 'description', 'end_at', 'excerpt', 'id', 'is_free', 'link',
         'online', 'organizer', 'place', 'point', 'slug', 'start_at', 'tags', 'timezone', 'title', 'uuid', 'venue',
     ];
 
@@ -32,7 +32,7 @@ class PublicEventPayloadTest extends TestCase
     {
         $unique = Str::lower(Str::random(6));
         $venue = Venue::create([
-            'name' => 'Civic Hall', 'slug' => 'civic-hall-'.$unique, 'city' => 'Victorville', 'address_line_1' => 'LEAK-VENUE-ADDRESS',
+            'name' => 'Civic Hall', 'slug' => 'civic-hall-'.$unique, 'city' => 'Victorville', 'address_line_1' => '100 Hall Street',
             'phone' => 'LEAK-VENUE-PHONE', 'latitude' => 34.5, 'longitude' => -117.3,
         ]);
         $organizer = Organization::create([
@@ -109,6 +109,8 @@ class PublicEventPayloadTest extends TestCase
             ->where('events.0.excerpt', 'Short and public')
             ->where('events.0.description', 'The public description')
             ->where('events.0.place', 'Civic Hall, Victorville')
+            // The venue's postal address is public since 2026-11-29, for calendar entries; the event's own is not.
+            ->where('events.0.calendar_location', 'Civic Hall, 100 Hall Street, Victorville')
             ->where('events.0.check_eligibility', false)
             ->where('events.0.link', ['url' => 'https://example.org/payload', 'kind' => 'event'])
             ->where('events.0.venue.name', 'Civic Hall')

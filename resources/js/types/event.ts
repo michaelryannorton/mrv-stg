@@ -27,6 +27,8 @@ export interface EventItem {
     is_free: boolean | null;
     /** The venue and its city, otherwise the feed's own location text. */
     place: string | null;
+    /** The venue's name and postal address for a calendar entry; the same as place when there is no street address. */
+    calendar_location: string | null;
     /** The start of the description, on one line. */
     excerpt: string | null;
     /** The whole description as plain text with paragraphs; show it as text, never as HTML. Null in week and month views. */

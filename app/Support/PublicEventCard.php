@@ -15,13 +15,14 @@ use Illuminate\Support\Collection as BaseCollection;
  * not sent; adding a field here is a public-disclosure decision. The place text, the description
  * (as plain text) and the eligibility note were added by Michael's decision of 2026-11-27. The same
  * day Michael approved a map and distances on /events, so that page, and no other, is also given the
- * venue's map point and whether the venue is the online one.
+ * venue's map point and whether the venue is the online one. On 2026-11-29 Michael added the venue's street
+ * address, for the location of a calendar entry (calendar_location); the page itself does not print it.
  */
 class PublicEventCard
 {
     /** Relations the card reads, with only the columns it needs. */
     public const RELATIONS = [
-        'venue:id,name,city,latitude,longitude,venue_type',
+        'venue:id,name,city,address_line_1,address_line_2,state,postal_code,latitude,longitude,venue_type',
         'organizer:id,name',
         'categories:id,name,slug',
         'tags:id,name,slug',
@@ -57,6 +58,7 @@ class PublicEventCard
             'all_day' => $event->all_day,
             'is_free' => $event->is_free,
             'place' => self::place($event),
+            'calendar_location' => self::calendarLocation($event),
             'excerpt' => PlainText::excerpt($summary ?? $description),
             'description' => $description,
             'check_eligibility' => in_array($event->access_scope, self::ELIGIBILITY_SCOPES, true),
@@ -110,6 +112,32 @@ class PublicEventCard
         }
 
         return PlainText::line($event->location_name_override);
+    }
+
+    /**
+     * Where a calendar entry says the event is: the venue's name and postal address, so a phone can give
+     * directions. Without a street address, or online, it is the same as place().
+     */
+    public static function calendarLocation(Event $event): ?string
+    {
+        $venue = $event->venue;
+        $street = PlainText::line($venue?->address_line_1);
+
+        if ($venue === null || $venue->venue_type === 'online' || $street === null) {
+            return self::place($event);
+        }
+
+        $name = PlainText::line($venue->name);
+        // Some venues are named by their own address.
+        $bare = fn (?string $text) => rtrim(mb_strtolower((string) $text), ' .');
+
+        return implode(', ', array_filter([
+            $bare($name) === $bare($street) ? null : $name,
+            $street,
+            PlainText::line($venue->address_line_2),
+            PlainText::line($venue->city),
+            PlainText::line(trim($venue->state.' '.$venue->postal_code)),
+        ]));
     }
 
     /**

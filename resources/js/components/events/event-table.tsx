@@ -1,4 +1,5 @@
 import ShowMore from '@/components/events/show-more';
+import { googleCalendarUrl } from '@/lib/calendar-links';
 import { formatEventTime, formatMiles, formatThrough } from '@/lib/event-formatting';
 import { cityOf, distanceOf, UNKNOWN_CITY, type Point, type SortKey } from '@/lib/events-browse';
 import { type EventItem } from '@/types/event';
@@ -50,9 +51,7 @@ export default function EventTable({ events, sort, descending, origin, onSort, l
                             <th scope="col">Place</th>
                             {heading('city', 'City')}
                             {origin && heading('distance', 'Distance')}
-                            <th scope="col">
-                                <span className="sr-only">Add to calendar</span>
-                            </th>
+                            <th scope="col">Add to calendar</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -83,11 +82,19 @@ export default function EventTable({ events, sort, descending, origin, onSort, l
                                         <td className="nowrap">{distance === null ? <span className="card-note">—</span> : formatMiles(distance)}</td>
                                     )}
                                     <td className="nowrap">
-                                        <a href={route('events.calendar', event.uuid)}>
-                                            Add
+                                        <a href={googleCalendarUrl(event)} target="_blank" rel="noopener noreferrer">
+                                            Google
                                             <span className="sr-only">
                                                 {' '}
-                                                {event.title}, {date(event)}, to calendar
+                                                Calendar, {event.title}, {date(event)} (opens another site in a new tab)
+                                            </span>
+                                        </a>
+                                        <br />
+                                        <a href={route('events.calendar', event.uuid)}>
+                                            Apple / Outlook
+                                            <span className="sr-only">
+                                                {' '}
+                                                calendar file, {event.title}, {date(event)}
                                             </span>
                                         </a>
                                     </td>

@@ -30,7 +30,7 @@ class EventCalendarFileTest extends TestCase
 
     public function test_a_published_event_downloads_as_a_calendar_file(): void
     {
-        $venue = Venue::create(['name' => 'Hesperia Library', 'slug' => 'hesperia-library', 'city' => 'Hesperia', 'street_address' => '9650 Seventh Avenue']);
+        $venue = Venue::create(['name' => 'Hesperia Library', 'slug' => 'hesperia-library', 'city' => 'Hesperia', 'address_line_1' => '9650 7th Ave.', 'state' => 'CA', 'postal_code' => '92345', 'phone' => '760-555-0100']);
         $event = $this->event(['venue_id' => $venue->id, 'description' => '<p>Songs, books; and crafts.</p>', 'canonical_url' => 'https://example.org/story']);
 
         $response = $this->get(route('events.calendar', $event->uuid))->assertOk();
@@ -46,11 +46,26 @@ class EventCalendarFileTest extends TestCase
         $this->assertSame('20261205T180000Z', (string) $entry->DTSTART);
         $this->assertSame('20261205T193000Z', (string) $entry->DTEND);
         $this->assertSame('Story Time', (string) $entry->SUMMARY);
-        $this->assertSame('Hesperia Library, Hesperia', (string) $entry->LOCATION);
+        $this->assertSame('Hesperia Library, 9650 7th Ave., Hesperia, CA 92345', (string) $entry->LOCATION);
         $this->assertSame("Songs, books; and crafts.\n\nMore information: https://example.org/story", (string) $entry->DESCRIPTION);
         $this->assertSame('https://example.org/story', (string) $entry->URL);
-        // Nothing the page does not show.
-        $this->assertStringNotContainsString('Seventh Avenue', $response->getContent());
+        $this->assertStringNotContainsString('555-0100', $response->getContent());
+    }
+
+    public function test_the_location_without_a_street_address_online_and_named_by_its_address(): void
+    {
+        $location = function (array $venue): string {
+            $made = Venue::create($venue + ['slug' => 'venue-'.Str::random(6)]);
+
+            return (string) Reader::read($this->file($this->event(['venue_id' => $made->id])))->VEVENT->LOCATION;
+        };
+
+        $this->assertSame('Town Park, Hesperia', $location(['name' => 'Town Park', 'city' => 'Hesperia']));
+        $this->assertSame('Online', $location(['name' => 'Online', 'venue_type' => 'online', 'address_line_1' => '1 Server Road']));
+        $this->assertSame(
+            '17380 Darwin Ave., Hesperia, CA 92345',
+            $location(['name' => '17380 Darwin Ave', 'address_line_1' => '17380 Darwin Ave.', 'city' => 'Hesperia', 'state' => 'CA', 'postal_code' => '92345']),
+        );
     }
 
     public function test_an_all_day_event_is_written_as_dates_ending_the_day_after_the_last(): void
