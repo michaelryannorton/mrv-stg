@@ -1,5 +1,5 @@
 import EventDescription from '@/components/event-description';
-import { formatEventTime, formatMiles, formatWhen } from '@/lib/event-formatting';
+import { formatEventTime, formatMiles, formatShortDate, formatWhen } from '@/lib/event-formatting';
 import { type EventItem } from '@/types/event';
 import { useId, useState } from 'react';
 
@@ -21,6 +21,8 @@ export default function EventCard({ event, layout = 'list', distance = null, mor
     const shownDates = allDates ? moreDates : moreDates.slice(0, 3);
     // "Show more" is offered only when the description holds more than the excerpt already shows.
     const hasMore = !!event.description && event.description.replace(/\s+/g, ' ') !== event.excerpt;
+    // The file holds the one date the card leads with, so a card that stands for several says which.
+    const addDate = moreDates.length > 0 ? formatShortDate(event) : null;
 
     return (
         <article className="card event-card">
@@ -67,26 +69,30 @@ export default function EventCard({ event, layout = 'list', distance = null, mor
             )}
             {event.check_eligibility && <p className="card-note event-eligibility">Check eligibility with the organizer.</p>}
 
-            {(event.categories.length > 0 || event.tags.length > 0 || event.link) && (
-                <div className="event-meta">
-                    {event.categories.map((c) => (
-                        <span key={c.id} className="market-tag">
-                            {c.name}
-                        </span>
-                    ))}
-                    {event.tags.map((t) => (
-                        <span key={t.id} className="market-tag">
-                            {t.name}
-                        </span>
-                    ))}
+            <div className="event-meta">
+                {event.categories.map((c) => (
+                    <span key={c.id} className="market-tag">
+                        {c.name}
+                    </span>
+                ))}
+                {event.tags.map((t) => (
+                    <span key={t.id} className="market-tag">
+                        {t.name}
+                    </span>
+                ))}
+                <span className="event-actions">
+                    <a href={route('events.calendar', event.uuid)} className="event-details-link">
+                        {addDate ? `Add ${addDate} to calendar` : 'Add to calendar'}
+                        <span className="sr-only">: {event.title}</span>
+                    </a>
                     {event.link && (
                         <a href={event.link.url} target="_blank" rel="noopener noreferrer" className="event-details-link">
                             {event.link.kind === 'event' ? 'More info' : 'Source calendar'}
                             <span className="sr-only"> for {event.title} (opens another site in a new tab)</span>
                         </a>
                     )}
-                </div>
-            )}
+                </span>
+            </div>
         </article>
     );
 }

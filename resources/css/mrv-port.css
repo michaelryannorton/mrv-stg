@@ -76,7 +76,8 @@
   .event-card .event-eligibility { margin: 0 0 10px; }
   .event-card .event-card-head + .event-meta { margin-top: 12px; }
   .event-card .event-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .event-card .event-details-link { margin-left: auto; font-size: 0.85rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .event-card .event-actions { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; }
+  .event-card .event-details-link { font-size: 0.85rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .event-list { display: grid; gap: 16px; }
 
   /* ---------- Community: filters, notes, empty states ---------- */

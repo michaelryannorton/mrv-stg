@@ -14,6 +14,7 @@ use App\Http\Controllers\CurateController;
 use App\Http\Controllers\CuratorProfileController;
 use App\Http\Controllers\Data\QueryController;
 use App\Http\Controllers\Data\SummaryController;
+use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
@@ -72,6 +73,8 @@ if (app()->environment('local')) {
 }
 
 Route::get('events', [EventController::class, 'index'])->name('events.index');
+// "Add to calendar": one published event as an .ics file.
+Route::get('events/{uuid}/calendar.ics', EventCalendarController::class)->whereUuid('uuid')->name('events.calendar');
 
 // Public channel pages (Phase 2 slice 1d-ii). Only active channels are public; an administrator
 // can preview the others at the same address.

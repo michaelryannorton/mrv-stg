@@ -31,6 +31,7 @@ return [
         // Also shared when the site has public pages (the invite-only gate off).
         'public' => [
             'events.index',
+            'events.calendar',
             'channels.index',
             'channels.show',
             'submit.create',

@@ -50,6 +50,9 @@ export default function EventTable({ events, sort, descending, origin, onSort, l
                             <th scope="col">Place</th>
                             {heading('city', 'City')}
                             {origin && heading('distance', 'Distance')}
+                            <th scope="col">
+                                <span className="sr-only">Add to calendar</span>
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
@@ -79,6 +82,15 @@ export default function EventTable({ events, sort, descending, origin, onSort, l
                                     {origin && (
                                         <td className="nowrap">{distance === null ? <span className="card-note">—</span> : formatMiles(distance)}</td>
                                     )}
+                                    <td className="nowrap">
+                                        <a href={route('events.calendar', event.uuid)}>
+                                            Add
+                                            <span className="sr-only">
+                                                {' '}
+                                                {event.title}, {date(event)}, to calendar
+                                            </span>
+                                        </a>
+                                    </td>
                                 </tr>
                             );
                         })}

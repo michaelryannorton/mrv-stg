@@ -45,6 +45,12 @@ function formatStart(event: TimedEvent): string {
     });
 }
 
+/** Month and day, in the event's own timezone. */
+export function formatShortDate(event: TimedEvent): string {
+    const timeZone = event.timezone || 'America/Los_Angeles';
+    return new Date(event.start_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone });
+}
+
 /** Just the time-of-day portion, for calendar-grid rows that already show the date via their cell/column. */
 export function formatEventTime(event: TimedEvent): string {
     if (event.all_day) return 'All day';
