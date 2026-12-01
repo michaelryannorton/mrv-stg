@@ -2,86 +2,265 @@
     "Section": {
         "version": 1,
         "fields": {
-            "name": { "type": "text", "max": 80 },
-            "background": { "type": "choice", "options": ["plain", "alt", "hero"] },
-            "container": { "type": "choice", "options": ["", "recreation-text", "recreation-split"] },
-            "hidden": { "type": "choice", "options": ["no", "yes"] },
-            "content": { "type": "slot" }
+            "name": {
+                "type": "text",
+                "max": 80
+            },
+            "background": {
+                "type": "choice",
+                "options": [
+                    "plain",
+                    "alt",
+                    "hero"
+                ]
+            },
+            "container": {
+                "type": "choice",
+                "options": [
+                    "",
+                    "recreation-text",
+                    "recreation-split"
+                ]
+            },
+            "hidden": {
+                "type": "choice",
+                "options": [
+                    "no",
+                    "yes"
+                ]
+            },
+            "content": {
+                "type": "slot"
+            }
         }
     },
     "Group": {
         "version": 1,
         "fields": {
-            "style": { "type": "choice", "options": ["", "recreation-text", "recreation-split"] },
-            "content": { "type": "slot" }
+            "style": {
+                "type": "choice",
+                "options": [
+                    "",
+                    "recreation-text",
+                    "recreation-split"
+                ]
+            },
+            "content": {
+                "type": "slot"
+            }
         }
     },
     "Intro": {
         "version": 1,
         "fields": {
-            "eyebrow": { "type": "text", "max": 120 },
-            "title": { "type": "text", "max": 200 },
-            "lede": { "type": "text", "max": 1000 }
+            "eyebrow": {
+                "type": "text",
+                "max": 120
+            },
+            "title": {
+                "type": "text",
+                "max": 200
+            },
+            "lede": {
+                "type": "text",
+                "max": 1000
+            }
         }
     },
     "Button": {
         "version": 1,
-        "fields": { "label": { "type": "text", "max": 80 }, "href": { "type": "href" } }
+        "fields": {
+            "label": {
+                "type": "text",
+                "max": 80
+            },
+            "href": {
+                "type": "href"
+            }
+        }
     },
     "Picture": {
         "version": 1,
         "fields": {
-            "media": { "type": "media" },
-            "src": { "type": "href" },
-            "alt": { "type": "text", "max": 300 },
-            "credit": { "type": "text", "max": 300 },
-            "creditLabel": { "type": "text", "max": 120 },
-            "creditHref": { "type": "href" },
-            "wanted": { "type": "text", "max": 200 },
-            "shape": { "type": "choice", "options": ["wide", "photo"] },
-            "width": { "type": "number" },
-            "height": { "type": "number" }
+            "media": {
+                "type": "media"
+            },
+            "src": {
+                "type": "href"
+            },
+            "alt": {
+                "type": "text",
+                "max": 300
+            },
+            "credit": {
+                "type": "text",
+                "max": 300
+            },
+            "creditLabel": {
+                "type": "text",
+                "max": 120
+            },
+            "creditHref": {
+                "type": "href"
+            },
+            "wanted": {
+                "type": "text",
+                "max": 200
+            },
+            "shape": {
+                "type": "choice",
+                "options": [
+                    "wide",
+                    "photo"
+                ]
+            },
+            "width": {
+                "type": "number"
+            },
+            "height": {
+                "type": "number"
+            }
         }
     },
     "SectionHeading": {
         "version": 1,
-        "fields": { "title": { "type": "text", "max": 200 }, "intro": { "type": "text", "max": 1000 } }
+        "fields": {
+            "title": {
+                "type": "text",
+                "max": 200
+            },
+            "intro": {
+                "type": "text",
+                "max": 1000
+            }
+        }
     },
     "RichText": {
         "version": 1,
-        "fields": { "markdown": { "type": "markdown", "max": 50000 } }
+        "fields": {
+            "markdown": {
+                "type": "markdown",
+                "max": 50000
+            }
+        }
     },
     "Notice": {
         "version": 1,
-        "fields": { "text": { "type": "text", "max": 1000 } }
+        "fields": {
+            "text": {
+                "type": "text",
+                "max": 1000
+            }
+        }
     },
     "Steps": {
         "version": 1,
         "fields": {
-            "items": { "type": "list", "max": 30, "fields": { "title": { "type": "text", "max": 200 }, "text": { "type": "text", "max": 1000 } } }
+            "items": {
+                "type": "list",
+                "max": 30,
+                "fields": {
+                    "title": {
+                        "type": "text",
+                        "max": 200
+                    },
+                    "text": {
+                        "type": "text",
+                        "max": 1000
+                    }
+                }
+            }
         }
     },
     "Cards": {
         "version": 1,
         "fields": {
-            "items": { "type": "list", "max": 30, "fields": { "title": { "type": "text", "max": 200 }, "text": { "type": "text", "max": 1000 } } }
+            "items": {
+                "type": "list",
+                "max": 30,
+                "fields": {
+                    "title": {
+                        "type": "text",
+                        "max": 200
+                    },
+                    "text": {
+                        "type": "text",
+                        "max": 1000
+                    }
+                }
+            }
         }
     },
     "Points": {
         "version": 1,
         "fields": {
-            "items": { "type": "list", "max": 30, "fields": { "title": { "type": "text", "max": 200 }, "text": { "type": "text", "max": 1000 } } }
+            "items": {
+                "type": "list",
+                "max": 30,
+                "fields": {
+                    "title": {
+                        "type": "text",
+                        "max": 200
+                    },
+                    "text": {
+                        "type": "text",
+                        "max": 1000
+                    }
+                }
+            }
         }
     },
     "PageLinkLine": {
         "version": 1,
         "fields": {
-            "label": { "type": "text", "max": 120 },
-            "to": { "type": "choice", "options": ["activities.index", "activities.geocaching"] }
+            "label": {
+                "type": "text",
+                "max": 120
+            },
+            "to": {
+                "type": "choice",
+                "options": [
+                    "activities.index",
+                    "activities.geocaching"
+                ]
+            }
         }
     },
     "Note": {
         "version": 1,
-        "fields": { "text": { "type": "text", "max": 1000 } }
+        "fields": {
+            "text": {
+                "type": "text",
+                "max": 1000
+            }
+        }
+    },
+    "PageHero": {
+        "version": 1,
+        "fields": {
+            "eyebrow": {
+                "type": "text",
+                "max": 120
+            },
+            "title": {
+                "type": "text",
+                "max": 200
+            },
+            "intro": {
+                "type": "text",
+                "max": 1000
+            },
+            "hidden": {
+                "type": "choice",
+                "options": [
+                    "no",
+                    "yes"
+                ]
+            }
+        }
+    },
+    "ActivityList": {
+        "version": 1,
+        "fields": {}
     }
 }

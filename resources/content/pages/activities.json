@@ -1,0 +1,54 @@
+{
+    "title": "Activities",
+    "description": "Things to do outdoors around the Mojave River Valley.",
+    "data": {
+        "root": {
+            "props": {}
+        },
+        "content": [
+            {
+                "type": "PageHero",
+                "props": {
+                    "id": "PageHero-1",
+                    "eyebrow": "Recreation",
+                    "title": "Things to do out here",
+                    "intro": "Ways to get outside around Victorville, Apple Valley, Hesperia and the rest of the valley. We are starting with one and adding more as we write them up.",
+                    "hidden": "no"
+                }
+            },
+            {
+                "type": "Section",
+                "props": {
+                    "id": "Section-2",
+                    "name": "Activities",
+                    "background": "alt",
+                    "container": "",
+                    "hidden": "no",
+                    "content": [
+                        {
+                            "type": "Notice",
+                            "props": {
+                                "id": "Notice-3",
+                                "text": "Draft: the words and pictures on this page are placeholders."
+                            }
+                        },
+                        {
+                            "type": "SectionHeading",
+                            "props": {
+                                "id": "SectionHeading-4",
+                                "title": "Activities",
+                                "intro": ""
+                            }
+                        },
+                        {
+                            "type": "ActivityList",
+                            "props": {
+                                "id": "ActivityList-5"
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

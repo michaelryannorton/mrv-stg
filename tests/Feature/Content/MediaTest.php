@@ -55,7 +55,7 @@ class MediaTest extends TestCase
 
     private function upload(UploadedFile $file)
     {
-        return $this->actingAs($this->admin)->post(route('admin.media.store'), ['picture' => $file]);
+        return $this->actingAs($this->admin)->post(route('content.media.store'), ['picture' => $file]);
     }
 
     public function test_a_photo_is_turned_upright_resized_and_stripped_of_its_hidden_data(): void
@@ -107,9 +107,9 @@ class MediaTest extends TestCase
         $media = Media::sole();
         $this->assertCount(3, $media->missingDetails());
 
-        $this->put(route('admin.media.update', $media), ['license' => 'cc-by-nc', 'source_url' => 'javascript:alert(1)'])
+        $this->put(route('content.media.update', $media), ['license' => 'cc-by-nc', 'source_url' => 'javascript:alert(1)'])
             ->assertSessionHasErrors(['license', 'source_url']);
-        $this->put(route('admin.media.update', $media), ['alt' => 'A trail', 'credit' => 'Someone', 'license' => 'cc-by', 'source_url' => 'https://example.org/p'])
+        $this->put(route('content.media.update', $media), ['alt' => 'A trail', 'credit' => 'Someone', 'license' => 'cc-by', 'source_url' => 'https://example.org/p'])
             ->assertSessionHasNoErrors();
 
         $this->assertSame([], $media->refresh()->missingDetails());
@@ -165,10 +165,10 @@ class MediaTest extends TestCase
         [$used, $free] = Media::orderBy('id')->get()->all();
         $this->pageUsing(['type' => 'RichText', 'props' => ['id' => 't', 'markdown' => '![x]('.$used->url(480).')']]);
 
-        $this->delete(route('admin.media.destroy', $used))->assertSessionHasErrors('delete');
+        $this->delete(route('content.media.destroy', $used))->assertSessionHasErrors('delete');
         $this->assertNotSame([], Storage::disk('public')->allFiles("media/{$used->key}"));
 
-        $this->delete(route('admin.media.destroy', $free))->assertSessionHasNoErrors();
+        $this->delete(route('content.media.destroy', $free))->assertSessionHasNoErrors();
         $this->assertSame([], Storage::disk('public')->allFiles("media/{$free->key}"));
         $this->assertSame(1, Media::count());
     }
@@ -177,8 +177,8 @@ class MediaTest extends TestCase
     {
         $this->upload(UploadedFile::fake()->image('a.jpg', 600, 400));
 
-        $this->get(route('admin.media.index'))->assertOk()->assertInertia(fn ($page) => $page
-            ->component('admin/media/index')
+        $this->get(route('content.media.index'))->assertOk()->assertInertia(fn ($page) => $page
+            ->component('content/media/index')
             ->has('pictures', 1)
             ->where('pictures.0.name', 'a.jpg')
             ->has('licenses', 5)

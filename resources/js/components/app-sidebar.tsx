@@ -4,7 +4,23 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, CalendarCheck, CircleUser, Files, Folder, Image as ImageIcon, Inbox, Layers, LayoutGrid, Link2, MapPin, Rss, Sparkles, Users } from 'lucide-react';
+import {
+    BookOpen,
+    CalendarCheck,
+    CircleUser,
+    Files,
+    FileText,
+    Folder,
+    Image as ImageIcon,
+    Inbox,
+    Layers,
+    LayoutGrid,
+    Link2,
+    MapPin,
+    Rss,
+    Sparkles,
+    Users,
+} from 'lucide-react';
 import AppLogo from './app-logo';
 
 const dashboardNavItem: NavItem = {
@@ -27,17 +43,26 @@ const profileNavItem: NavItem = {
     icon: CircleUser,
 };
 
+// Page content: administrators and editors (every /content route needs one of those roles).
+const contentNavItems: NavItem[] = [
+    {
+        title: 'Pages',
+        url: '/content/pages',
+        icon: FileText,
+    },
+    {
+        title: 'Pictures',
+        url: '/content/media',
+        icon: ImageIcon,
+    },
+];
+
 // Shown only to administrators; the server enforces this too (every /admin route needs the role).
 const adminNavItems: NavItem[] = [
     {
         title: 'Review queue',
         url: '/admin/events',
         icon: CalendarCheck,
-    },
-    {
-        title: 'Pictures',
-        url: '/admin/media',
-        icon: ImageIcon,
     },
     {
         title: 'Places',
@@ -95,6 +120,7 @@ export function AppSidebar() {
         dashboardNavItem,
         ...(auth.permissions.includes('channels.curate') ? [curateNavItem] : []),
         ...(auth.permissions.includes('profile.edit') ? [profileNavItem] : []),
+        ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? contentNavItems : []),
         ...(auth.roles.includes('administrator') ? adminNavItems : []),
     ];
 

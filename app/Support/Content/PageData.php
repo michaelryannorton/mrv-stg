@@ -131,12 +131,12 @@ class PageData
     }
 
     /**
-     * The page as a visitor gets it: hidden sections left out, Markdown replaced by its elements, library pictures
-     * filled in. Throws when a library picture lacks the details a published picture needs.
+     * The page as a visitor gets it: hidden blocks left out, Markdown replaced by its elements, library pictures
+     * filled in. When strict (publishing), throws if a library picture lacks the details a published picture needs.
      */
-    public static function prepare(array $page): array
+    public static function prepare(array $page, bool $strict = true): array
     {
-        $walk = function (array $blocks) use (&$walk): array {
+        $walk = function (array $blocks) use (&$walk, $strict): array {
             $out = [];
             foreach ($blocks as $block) {
                 if (($block['props']['hidden'] ?? null) === 'yes') {
@@ -146,12 +146,12 @@ class PageData
                     $block['props'][$slot] = $walk($block['props'][$slot] ?? []);
                 }
                 if ($block['type'] === 'RichText') {
-                    $block['props']['tree'] = self::pictures(MarkdownTree::make((string) ($block['props']['markdown'] ?? '')));
+                    $block['props']['tree'] = self::text((string) ($block['props']['markdown'] ?? ''), $strict);
                     unset($block['props']['markdown']);
                 }
                 if ($block['type'] === 'Picture') {
                     if (($block['props']['media'] ?? null) !== null) {
-                        $block['props'] = self::libraryPicture($block['props']);
+                        $block['props'] = self::libraryPicture($block['props'], $strict);
                     }
                     unset($block['props']['media']);
                 }
@@ -165,13 +165,25 @@ class PageData
         return ['root' => ['props' => (object) []], 'content' => $walk($page['content'])];
     }
 
-    private static function libraryPicture(array $props): array
+    /** The elements one text becomes, with the details of any library picture placed in it. */
+    public static function text(string $markdown, bool $strict = false): array
+    {
+        return self::pictures(MarkdownTree::make($markdown), $strict);
+    }
+
+    private static function libraryPicture(array $props, bool $strict): array
     {
         $media = Media::find($props['media']);
         if (! $media) {
-            throw new ContentException('A picture on this page is no longer in the library.');
+            if ($strict) {
+                throw new ContentException('A picture on this page is no longer in the library.');
+            }
+
+            return $props;
         }
-        self::requireDetails($media);
+        if ($strict) {
+            self::requireDetails($media);
+        }
 
         return array_merge($props, [
             'src' => $media->url(),
@@ -185,23 +197,37 @@ class PageData
         ]);
     }
 
-    /** Pictures placed inside text: one from the library needs the same details as a picture block. */
-    private static function pictures(array $nodes): array
+    /** A library picture placed in text is published on the same terms as a picture block, with its credit. */
+    private static function pictures(array $nodes, bool $strict): array
     {
-        foreach ($nodes as $node) {
-            if ($node['t'] === 'img' && str_starts_with($node['src'], Media::URL_PREFIX)) {
-                $media = Media::findByUrl($node['src']);
-                if (! $media) {
+        return array_map(function (array $node) use ($strict) {
+            if (isset($node['children'])) {
+                $node['children'] = self::pictures($node['children'], $strict);
+            }
+            if ($node['t'] !== 'img' || ! str_starts_with($node['src'], Media::URL_PREFIX)) {
+                return $node;
+            }
+            $media = Media::findByUrl($node['src']);
+            if (! $media) {
+                if ($strict) {
                     throw new ContentException('A picture in the text is no longer in the library.');
                 }
+
+                return $node;
+            }
+            if ($strict) {
                 self::requireDetails($media);
             }
-            if (isset($node['children'])) {
-                self::pictures($node['children']);
-            }
-        }
 
-        return $nodes;
+            return array_merge($node, [
+                'alt' => $media->alt !== '' ? $media->alt : $node['alt'],
+                'srcSet' => $media->srcSet(),
+                'width' => $media->width,
+                'height' => $media->height,
+                'credit' => $media->creditLine(),
+                'creditHref' => (string) $media->source_url,
+            ]);
+        }, $nodes);
     }
 
     private static function requireDetails(Media $media): void

@@ -1,3 +1,5 @@
+import { DirectoryHero } from '@/components/mrv/directory-hero';
+import ActivityListView from '@/components/recreation/activity-list';
 import PictureSlot from '@/components/recreation/picture';
 import { classes } from '@/lib/mrv/classes';
 import { Link } from '@inertiajs/react';
@@ -165,4 +167,44 @@ export function Note({ text, puck }: Props<{ text: string }>) {
     );
 }
 
-export const BLOCKS = { Section, Group, Intro, Button, Picture, SectionHeading, RichText, Notice, Steps, Cards, Points, PageLinkLine, Note };
+export function PageHero({ eyebrow, title, intro, hidden, puck }: Props<{ eyebrow: string; title: string; intro: string; hidden: string }>) {
+    if (hidden === 'yes' && !puck.isEditing) return null;
+    const hero = (
+        <DirectoryHero eyebrow={eyebrow} title={title}>
+            {intro}
+        </DirectoryHero>
+    );
+    return puck.isEditing ? <div style={hidden === 'yes' ? { opacity: 0.35 } : undefined}>{hero}</div> : hero;
+}
+
+/** The activity entries stay in code until they become records. In the editor its links do not open. */
+export function ActivityList({ puck }: Props<unknown>) {
+    if (!puck.isEditing) return <ActivityListView />;
+    return (
+        <div
+            onClickCapture={(event) => {
+                if ((event.target as Element).closest('a')) event.preventDefault();
+            }}
+        >
+            <ActivityListView keepInAddress={false} />
+        </div>
+    );
+}
+
+export const BLOCKS = {
+    Section,
+    Group,
+    Intro,
+    Button,
+    Picture,
+    SectionHeading,
+    RichText,
+    Notice,
+    Steps,
+    Cards,
+    Points,
+    PageLinkLine,
+    Note,
+    PageHero,
+    ActivityList,
+};

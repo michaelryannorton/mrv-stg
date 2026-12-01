@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Page;
+use App\Services\Content\PageVersions;
+use App\Support\Content\EditablePages;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -79,14 +82,29 @@ class PublicPageController extends Controller
     }
 
     /** Recreation: pages written for this app, not ported. */
-    public function activities(Request $request): Response
+    public function activities(Request $request, PageVersions $versions): Response
     {
-        return $this->page($request, 'activities/index');
+        return $this->edited($request, $versions, 'activities') ?? $this->page($request, 'activities/index');
     }
 
-    public function geocaching(Request $request): Response
+    public function geocaching(Request $request, PageVersions $versions): Response
     {
-        return $this->page($request, 'activities/geocaching');
+        return $this->edited($request, $versions, 'geocaching') ?? $this->page($request, 'activities/geocaching');
+    }
+
+    /** The version published in the editor, if there is one. Until then the page built into the code is shown. */
+    private function edited(Request $request, PageVersions $versions, string $key): ?Response
+    {
+        $definition = EditablePages::find($key);
+        $page = Page::where('path', $definition['path'])->first();
+        $live = $page ? $versions->live($page) : null;
+
+        return $live ? $this->page($request, 'content/show', [
+            'page' => $live->prepared,
+            'title' => $live->title,
+            'description' => $live->description,
+            'nav' => $definition['nav'],
+        ]) : null;
     }
 
     /**

@@ -4,13 +4,14 @@ use App\Http\Controllers\Admin\ChannelController;
 use App\Http\Controllers\Admin\ClipController;
 use App\Http\Controllers\Admin\EventEditController;
 use App\Http\Controllers\Admin\EventModerationController;
-use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PlaceController;
 use App\Http\Controllers\Admin\SourceSettingsController;
 use App\Http\Controllers\Admin\SubmissionModerationController;
 use App\Http\Controllers\Admin\UserAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ChannelPageController;
+use App\Http\Controllers\Content\MediaController;
+use App\Http\Controllers\Content\PageController as ContentPageController;
 use App\Http\Controllers\CurateController;
 use App\Http\Controllers\CuratorProfileController;
 use App\Http\Controllers\Data\QueryController;
@@ -113,6 +114,25 @@ Route::middleware(['auth'])->group(function () {
         Route::put('curate/profile', [CuratorProfileController::class, 'update'])->name('curate.profile.update');
     });
 
+    // Page content: administrators and editors. Kept outside /admin, which stays administrator-only.
+    Route::prefix('content')->name('content.')->middleware('role:administrator|editor')->group(function () {
+        Route::get('pages', [ContentPageController::class, 'index'])->name('pages.index');
+        Route::get('pages/{key}/edit', [ContentPageController::class, 'edit'])->name('pages.edit');
+        Route::get('pages/{key}/preview', [ContentPageController::class, 'preview'])->name('pages.preview');
+        Route::put('pages/{key}', [ContentPageController::class, 'save'])->name('pages.save');
+        Route::post('pages/{key}/publish', [ContentPageController::class, 'publish'])->name('pages.publish');
+        Route::post('pages/{key}/cancel-schedule', [ContentPageController::class, 'cancelSchedule'])->name('pages.unschedule');
+        Route::post('pages/{key}/built-in', [ContentPageController::class, 'builtIn'])->name('pages.built-in');
+        Route::post('pages/{key}/restore', [ContentPageController::class, 'restore'])->name('pages.restore');
+        Route::post('text', [ContentPageController::class, 'text'])->name('text');
+
+        Route::get('media', [MediaController::class, 'index'])->name('media.index');
+        Route::get('media/list', [MediaController::class, 'list'])->name('media.list');
+        Route::post('media', [MediaController::class, 'store'])->name('media.store');
+        Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
+        Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+    });
+
     // Every /admin route is administrator-only. Curators and editors get their own /curate pages
     // (Phase 2 slice 1c) and never reach these; see community/Community Phase 2 Slice 1 Plan.md.
     Route::prefix('admin')->name('admin.')->middleware('role:administrator')->group(function () {
@@ -127,11 +147,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('clip', [ClipController::class, 'store'])->name('clip.store');
         Route::get('drafts', [ClipController::class, 'drafts'])->name('drafts.index');
         Route::post('drafts/{event}/publish', [ClipController::class, 'publishDraft'])->name('drafts.publish');
-
-        Route::get('media', [MediaController::class, 'index'])->name('media.index');
-        Route::post('media', [MediaController::class, 'store'])->name('media.store');
-        Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
-        Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
         Route::get('places', [PlaceController::class, 'index'])->name('places.index');
         Route::put('places/{venue}', [PlaceController::class, 'update'])->name('places.update');

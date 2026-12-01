@@ -13,14 +13,17 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Drafts, publishing and history. A page has at most one scheduled version per language, and its working draft is the
- * newest version that has no publish time. Nothing here needs a scheduled job: a scheduled version is live from the
+ * newest version with no publish time that is newer than anything published or scheduled. Nothing here needs a scheduled job: a scheduled version is live from the
  * moment its time has passed, because the live version is chosen by time when it is read.
  */
 class PageVersions
 {
     public function draft(Page $page, string $locale = 'en'): ?PageVersion
     {
-        return $this->of($page, $locale)->whereNull('publish_at')->orderByDesc('id')->first();
+        // A draft left over from before the newest publish (after a cancelled schedule) is no longer the working one.
+        $published = (int) $this->of($page, $locale)->whereNotNull('publish_at')->max('id');
+
+        return $this->of($page, $locale)->whereNull('publish_at')->where('id', '>', $published)->orderByDesc('id')->first();
     }
 
     public function scheduled(Page $page, string $locale = 'en'): ?PageVersion

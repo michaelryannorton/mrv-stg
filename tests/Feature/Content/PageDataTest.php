@@ -14,7 +14,7 @@ class PageDataTest extends TestCase
     /** The Geocaching page as it reads today, written as blocks: step 2 converts the page from this. */
     public function test_the_geocaching_page_passes_the_check_and_can_be_prepared(): void
     {
-        $page = json_decode(file_get_contents(base_path('tests/Fixtures/pages/geocaching.json')), true);
+        $page = json_decode(file_get_contents(resource_path('content/pages/geocaching.json')), true);
 
         $checked = PageData::check($page['data']);
 

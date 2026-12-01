@@ -1,0 +1,41 @@
+/* The text editor in the side panel. Tailwind's reset removes the look of headings and lists, and the panel is narrow. */
+.mrv-markdown .mdxeditor-toolbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    height: auto;
+    overflow: visible;
+}
+.mrv-markdown .mrv-markdown-text h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0.6em 0 0.4em;
+}
+.mrv-markdown .mrv-markdown-text h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0.6em 0 0.3em;
+}
+.mrv-markdown .mrv-markdown-text p {
+    margin: 0 0 0.7em;
+}
+.mrv-markdown .mrv-markdown-text ul {
+    list-style: disc;
+    padding-left: 1.3em;
+    margin: 0 0 0.7em;
+}
+.mrv-markdown .mrv-markdown-text ol {
+    list-style: decimal;
+    padding-left: 1.3em;
+    margin: 0 0 0.7em;
+}
+.mrv-markdown .mrv-markdown-text a {
+    text-decoration: underline;
+}
+.mrv-markdown .mrv-markdown-text blockquote {
+    border-left: 3px solid #bbb;
+    padding-left: 0.8em;
+}
+.mrv-markdown .mrv-markdown-text :is(th, td) {
+    border: 1px solid #ccc;
+    padding: 2px 6px;
+}

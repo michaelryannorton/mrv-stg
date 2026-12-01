@@ -282,6 +282,10 @@
   .picture-figure figcaption { margin-top: 8px; font-size: 0.8rem; color: var(--color-dusk-soft); }
   .picture-figure figcaption a { text-decoration: underline; text-underline-offset: 3px; }
 
+  /* A library picture placed inside a text, with its credit below it. */
+  .text-picture-credit { display: block; margin-top: 6px; font-size: 0.8rem; color: var(--color-dusk-soft); }
+  .text-picture-credit a { text-decoration: underline; text-underline-offset: 3px; }
+
   .activity-grid { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); margin-top: 16px; }
   .recreation-cards { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
   .activity-card { display: flex; flex-direction: column; gap: 8px; color: inherit; }
