@@ -16,6 +16,8 @@ export const DRAFT_NOTE = `Draft: the words and pictures on this page are placeh
 export interface Picture {
     /** What picture belongs here, shown in the box until there is one. */
     wanted: string;
+    /** Smaller copies of a library picture. */
+    srcSet?: string;
     src?: string;
     alt?: string;
     /** Credit line shown under the picture. */

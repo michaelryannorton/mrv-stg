@@ -14,7 +14,14 @@ export default function PictureSlot({ picture, shape = 'wide' }: { picture: Pict
 
     return (
         <figure className="picture-figure">
-            <img src={picture.src} alt={picture.alt ?? ''} width={picture.width} height={picture.height} />
+            <img
+                src={picture.src}
+                srcSet={picture.srcSet}
+                sizes={picture.srcSet ? '(min-width: 1100px) 1100px, 100vw' : undefined}
+                alt={picture.alt ?? ''}
+                width={picture.width}
+                height={picture.height}
+            />
             {picture.credit || picture.creditLink ? (
                 <figcaption>
                     {picture.credit}

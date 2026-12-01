@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ChannelController;
 use App\Http\Controllers\Admin\ClipController;
 use App\Http\Controllers\Admin\EventEditController;
 use App\Http\Controllers\Admin\EventModerationController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PlaceController;
 use App\Http\Controllers\Admin\SourceSettingsController;
 use App\Http\Controllers\Admin\SubmissionModerationController;
@@ -126,6 +127,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('clip', [ClipController::class, 'store'])->name('clip.store');
         Route::get('drafts', [ClipController::class, 'drafts'])->name('drafts.index');
         Route::post('drafts/{event}/publish', [ClipController::class, 'publishDraft'])->name('drafts.publish');
+
+        Route::get('media', [MediaController::class, 'index'])->name('media.index');
+        Route::post('media', [MediaController::class, 'store'])->name('media.store');
+        Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
+        Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
         Route::get('places', [PlaceController::class, 'index'])->name('places.index');
         Route::put('places/{venue}', [PlaceController::class, 'update'])->name('places.update');
