@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { type PageState } from '@/editor/types';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 
 type Row = PageState & { key: string; name: string; address: string };
 
@@ -33,8 +33,9 @@ export default function PagesIndex({ pages }: { pages: Row[] }) {
                             <Badge variant="outline">{page.live ? `Published ${page.live.at}` : 'Built-in page'}</Badge>
                             {page.scheduled && <Badge variant="outline">Scheduled for {page.scheduled.at}</Badge>}
                             {page.token && <Badge variant="outline">Draft saved {page.draftSavedAt}</Badge>}
+                            {/* A full page load, not an Inertia visit: the editor then warns before the Back button drops unsaved changes. */}
                             <Button size="sm" asChild className="ml-auto">
-                                <Link href={route('content.pages.edit', page.key)}>Edit</Link>
+                                <a href={route('content.pages.edit', page.key)}>Edit</a>
                             </Button>
                         </li>
                     ))}
