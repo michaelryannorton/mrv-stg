@@ -63,10 +63,10 @@ class HealthchecksTest extends TestCase
 
     public function test_flips_are_read_by_unique_key_since_a_time_and_down_times_are_found(): void
     {
-        Http::fake(['hc.test/api/v3/checks/abc123/flips/*' => Http::response([
+        Http::fake(['hc.test/api/v3/checks/abc123/flips/*' => Http::response(['flips' => [
             ['timestamp' => '2026-11-23T22:05:01+00:00', 'up' => 1],
             ['timestamp' => '2026-11-23T22:04:00+00:00', 'up' => 0],
-        ])]);
+        ]])]);
         $this->configure();
         $since = CarbonImmutable::parse('2026-11-23 00:37:00', 'UTC');
 
@@ -75,6 +75,22 @@ class HealthchecksTest extends TestCase
         $this->assertSame([['at' => '2026-11-23 22:04:00', 'up' => false], ['at' => '2026-11-23 22:05:01', 'up' => true]], $flips, 'oldest first');
         $this->assertSame(['2026-11-23 22:04:00'], Healthchecks::downTimes($flips));
         Http::assertSent(fn (Request $r) => str_contains($r->url(), 'start='.$since->getTimestamp()) && ! str_contains($r->url(), self::KEY));
+    }
+
+    public function test_a_bare_list_of_flips_and_an_empty_answer_are_both_read(): void
+    {
+        $this->configure();
+        Http::fake(['hc.test/api/v3/checks/abc123/flips/*' => Http::sequence()
+            ->push([['timestamp' => '2026-11-23T22:04:00+00:00', 'up' => 0]])
+            ->push(['flips' => []])
+            ->push(['something' => 'else'])]);
+        $hc = new Healthchecks;
+        $since = CarbonImmutable::parse('2026-11-23 00:37:00', 'UTC');
+
+        $this->assertSame([['at' => '2026-11-23 22:04:00', 'up' => false]], $hc->flips('abc123', $since));
+        $this->assertSame([], $hc->flips('abc123', $since), 'no flips is an empty list, not a failure');
+        $this->assertNull($hc->flips('abc123', $since));
+        $this->assertSame('unexpected answer', $hc->failure);
     }
 
     public function test_a_bad_id_is_refused_without_a_request(): void
@@ -110,8 +126,8 @@ class HealthchecksTest extends TestCase
     {
         Http::fake([
             'hc.test/api/v3/checks/' => Http::response($this->list()),
-            'hc.test/api/v3/checks/abc123/flips/*' => Http::response([['timestamp' => '2026-11-23T22:04:00+00:00', 'up' => 0], ['timestamp' => '2026-11-23T22:05:00+00:00', 'up' => 1]]),
-            'hc.test/api/v3/checks/def456/flips/*' => Http::response([]),
+            'hc.test/api/v3/checks/abc123/flips/*' => Http::response(['flips' => [['timestamp' => '2026-11-23T22:04:00+00:00', 'up' => 0], ['timestamp' => '2026-11-23T22:05:00+00:00', 'up' => 1]]]),
+            'hc.test/api/v3/checks/def456/flips/*' => Http::response(['flips' => []]),
         ]);
         $this->configure();
 

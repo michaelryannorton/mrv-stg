@@ -70,13 +70,15 @@ class Healthchecks
             return null;
         }
         $body = $this->get('/checks/'.$id.'/flips/', ['start' => $since->getTimestamp()]);
-        if ($body === null || ! array_is_list($body)) {
+        // The service answers {"flips": [...]} (seen on 2026-12-02); a bare list is accepted too.
+        $list = is_array($body) && array_key_exists('flips', $body) ? $body['flips'] : $body;
+        if ($list === null || ! is_array($list) || ! array_is_list($list)) {
             $this->failure ??= 'unexpected answer';
 
             return null;
         }
         $flips = [];
-        foreach ($body as $flip) {
+        foreach ($list as $flip) {
             if (is_array($flip) && isset($flip['timestamp'])) {
                 $flips[] = ['at' => $this->utc($flip['timestamp']) ?? '', 'up' => (int) ($flip['up'] ?? 0) === 1];
             }
