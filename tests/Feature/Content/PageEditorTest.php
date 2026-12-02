@@ -86,7 +86,7 @@ class PageEditorTest extends TestCase
             ->where('content.title', 'Geocaching')
             ->has('content.data.content', 7)
             ->where('state.token', null));
-        $this->get(route('content.pages.index'))->assertInertia(fn (Assert $page) => $page->has('pages', 2)->where('pages.0.live', null));
+        $this->get(route('content.pages.index'))->assertInertia(fn (Assert $page) => $page->has('pages', 3)->where('pages.0.live', null));
         $this->assertSame(0, Page::count());
     }
 
@@ -181,5 +181,20 @@ class PageEditorTest extends TestCase
         $this->call('POST', route('content.text'), [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['markdown' => "## A\n<b>x</b>"]))
             ->assertOk()
             ->assertJsonPath('tree.0.t', 'h2');
+    }
+
+    public function test_the_front_page_is_built_in_until_published_and_then_shows_the_edited_copy(): void
+    {
+        $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page->component('home'));
+        $this->get(route('content.pages.edit', 'home'))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('page.address', '/')->where('content.title', 'Mojave River Valley')->has('content.data.content', 4));
+
+        $content = EditablePages::startingContent('home');
+        $page = Page::create(['path' => '/', 'name' => 'Front page']);
+        $versions = new PageVersions;
+        $versions->publish($page, $this->editor, $versions->save($page, $content, $this->editor, null)->token());
+
+        $this->get('/')->assertOk()->assertInertia(fn (Assert $inertia) => $inertia
+            ->component('content/show')->where('nav', 'home')->where('title', 'Mojave River Valley')->has('page.content', 4));
     }
 }

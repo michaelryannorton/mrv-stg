@@ -1,4 +1,6 @@
 import { DirectoryHero } from '@/components/mrv/directory-hero';
+import { pageById, SITE_NAV } from '@/components/mrv/navigation';
+import { pageHref } from '@/components/mrv/site-header';
 import ActivityListView from '@/components/recreation/activity-list';
 import PictureSlot from '@/components/recreation/picture';
 import { classes } from '@/lib/mrv/classes';
@@ -177,6 +179,140 @@ export function PageHero({ eyebrow, title, intro, hidden, puck }: Props<{ eyebro
     return puck.isEditing ? <div style={hidden === 'yes' ? { opacity: 0.35 } : undefined}>{hero}</div> : hero;
 }
 
+/** A link to a page of the site by its id in the navigation. In the editor it does not open; a page not on the site yet shows `soon` instead. */
+function SiteLink({
+    id,
+    className,
+    editing,
+    soon,
+    children,
+}: {
+    id: string;
+    className?: string;
+    editing: boolean;
+    soon: ReactNode;
+    children: ReactNode;
+}) {
+    const page = pageById(SITE_NAV, id);
+    if (!page || !page.ready) return <>{soon}</>;
+    if (editing) return <a className={className}>{children}</a>;
+    return (
+        <Link href={pageHref(page)} className={className}>
+            {children}
+        </Link>
+    );
+}
+
+interface PictureProps {
+    src: string;
+    srcSet?: string;
+    alt: string;
+    width: number;
+    height: number;
+}
+
+/** The front page's photo beside its opening words, with its caption and credit. */
+export function HeroPhoto({ src, srcSet, alt, caption, credit, width, height, puck }: Props<PictureProps & { caption: string; credit: string }>) {
+    return (
+        <figure ref={puck.dragRef} className="topo-hero-photo">
+            {src ? (
+                <img
+                    src={src}
+                    srcSet={srcSet || undefined}
+                    sizes={srcSet ? '(min-width: 1100px) 600px, 100vw' : undefined}
+                    alt={alt}
+                    width={width || undefined}
+                    height={height || undefined}
+                />
+            ) : null}
+            <figcaption>{[caption, credit].filter(Boolean).join(' \u00b7 ')}</figcaption>
+        </figure>
+    );
+}
+
+/** One of the front page's "ways in": a heading, a sentence and links to pages of the site. */
+export function DoorwayCard({ kicker, title, text, links, puck }: Props<{ kicker: string; title: string; text: string; links: { page: string }[] }>) {
+    return (
+        <div ref={puck.dragRef} className="doorway-card">
+            <div className="doorway-kicker">{kicker}</div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <div className="doorway-links">
+                {links.map((link, i) => {
+                    const label = pageById(SITE_NAV, link.page)?.label ?? link.page;
+                    return (
+                        <SiteLink key={i} id={link.page} editing={puck.isEditing} soon={<span className="doorway-soon">{label}</span>}>
+                            {label}
+                        </SiteLink>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
+const LOOKS: Record<string, string> = {
+    photo: '',
+    art: 'spotlight-plain spotlight-art',
+    garden: 'spotlight-plain spotlight-garden',
+    quake: 'spotlight-plain spotlight-quake',
+};
+
+/** A card that links to a page of the site, with a picture or a plain tinted look. */
+export function SpotlightCard({
+    page,
+    tag,
+    title,
+    text,
+    look,
+    src,
+    srcSet,
+    alt,
+    width,
+    height,
+    puck,
+}: Props<PictureProps & { page: string; tag: string; title: string; text: string; look: string }>) {
+    const body = (
+        <>
+            {src ? (
+                <img
+                    src={src}
+                    srcSet={srcSet || undefined}
+                    sizes={srcSet ? '(min-width: 1100px) 300px, (min-width: 700px) 50vw, 100vw' : undefined}
+                    alt={alt}
+                    width={width || undefined}
+                    height={height || undefined}
+                />
+            ) : null}
+            <div className="spotlight-body">
+                <div className="spotlight-tag">{tag}</div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+            </div>
+        </>
+    );
+    const target = pageById(SITE_NAV, page);
+    if (!target || !target.ready) {
+        return (
+            <div ref={puck.dragRef} className={classes('spotlight-card', 'spotlight-soon', LOOKS[look])}>
+                {body}
+            </div>
+        );
+    }
+    if (puck.isEditing) {
+        return (
+            <a ref={puck.dragRef} className={classes('spotlight-card', LOOKS[look])}>
+                {body}
+            </a>
+        );
+    }
+    return (
+        <Link href={pageHref(target)} className={classes('spotlight-card', LOOKS[look])}>
+            {body}
+        </Link>
+    );
+}
+
 /** The activity entries stay in code until they become records. In the editor its links do not open. */
 export function ActivityList({ puck }: Props<unknown>) {
     if (!puck.isEditing) return <ActivityListView />;
@@ -207,4 +343,7 @@ export const BLOCKS = {
     Note,
     PageHero,
     ActivityList,
+    HeroPhoto,
+    DoorwayCard,
+    SpotlightCard,
 };

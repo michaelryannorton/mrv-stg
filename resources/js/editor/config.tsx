@@ -1,6 +1,8 @@
 import * as blocks from '@/blocks/blocks';
+import { pageById, SITE_NAV } from '@/components/mrv/navigation';
 import { type Config, type Fields } from '@puckeditor/core';
 import { type ReactNode } from 'react';
+import definitions from '../../content/blocks.json';
 import { useLibrary } from './library';
 import MarkdownField from './markdown-field';
 import PictureField from './picture-field';
@@ -38,23 +40,41 @@ const block = (label: string, render: unknown, fields: Record<string, unknown>, 
 });
 
 /** A library picture is drawn from the library's current details, as publishing will fill them in. */
-function PicturePreview(props: any) {
-    const { pictures } = useLibrary();
-    const picture = pictures.find((candidate) => candidate.id === props.media);
-    const filled = picture
-        ? {
-              src: picture.url,
-              srcSet: picture.srcSet,
-              width: picture.width,
-              height: picture.height,
-              alt: picture.alt,
-              credit: picture.creditLine,
-              creditLabel: picture.source_url ? 'Source' : '',
-              creditHref: picture.source_url ?? '',
-          }
-        : {};
-    return <blocks.Picture {...props} {...filled} />;
-}
+const withLibraryPicture = (Block: (props: any) => ReactNode) =>
+    function LibraryPicture(props: any) {
+        const { pictures } = useLibrary();
+        const picture = pictures.find((candidate) => candidate.id === props.media);
+        const filled = picture
+            ? {
+                  src: picture.url,
+                  srcSet: picture.srcSet,
+                  width: picture.width,
+                  height: picture.height,
+                  alt: picture.alt,
+                  credit: picture.creditLine,
+                  creditLabel: picture.source_url ? 'Source' : '',
+                  creditHref: picture.source_url ?? '',
+              }
+            : {};
+        return <Block {...props} {...filled} />;
+    };
+const PicturePreview = withLibraryPicture(blocks.Picture);
+
+/** The pages a card or link may point to, as the block definitions allow them, named as the site's menu names them. */
+const pageOptions = (definitions.DoorwayCard.fields.links.fields.page.options as string[]).map((id): [string, string] => [
+    id,
+    pageById(SITE_NAV, id)?.label ?? id,
+]);
+const pictureFields = {
+    media: {
+        type: 'custom',
+        label: 'Picture from the library',
+        render: ({ value, onChange }: any): ReactNode => <PictureField value={value} onChange={onChange} />,
+    },
+    src: text('Picture address (if not from the library)'),
+    alt: text('Description (alt text)'),
+};
+const pictureDefaults = { media: null, src: '', alt: '', width: 0, height: 0 };
 
 export const config: Config = {
     components: {
@@ -67,11 +87,14 @@ export const config: Config = {
                     ['plain', 'Plain'],
                     ['alt', 'Shaded'],
                     ['hero', 'Hero'],
+                    ['topo-hero', 'Front page hero'],
                 ]),
                 container: choice('Layout', [
                     ['', 'Full width'],
                     ['recreation-text', 'Text column'],
                     ['recreation-split', 'Two columns'],
+                    ['topo-hero-grid', 'Hero: words and photo'],
+                    ['topo-origin', 'Closing text'],
                 ]),
                 hidden: shown,
                 content: { type: 'slot' },
@@ -86,6 +109,9 @@ export const config: Config = {
                     ['', 'Plain'],
                     ['recreation-text', 'Text column'],
                     ['recreation-split', 'Two columns'],
+                    ['topo-hero-copy', 'Hero words'],
+                    ['doorway-grid', 'Cards in two columns'],
+                    ['spotlight-grid', 'Picture cards in a row'],
                 ]),
                 content: { type: 'slot' },
             },
@@ -177,6 +203,47 @@ export const config: Config = {
                 ]),
             },
             { label: 'All activities', to: 'activities.index' },
+        ),
+        HeroPhoto: block(
+            'Front page photo',
+            withLibraryPicture(blocks.HeroPhoto),
+            { ...pictureFields, caption: text('Caption'), credit: text('Credit and license (a library picture fills this in)') },
+            { ...pictureDefaults, caption: '', credit: '' },
+        ),
+        DoorwayCard: block(
+            'Card with links',
+            blocks.DoorwayCard,
+            {
+                kicker: text('Small heading'),
+                title: text('Title'),
+                text: long('Text'),
+                links: {
+                    type: 'array',
+                    label: 'Links to pages',
+                    arrayFields: { page: choice('Page', pageOptions) },
+                    defaultItemProps: { page: 'overview' },
+                    getItemSummary: (item: { page?: string }) => pageById(SITE_NAV, item.page ?? '')?.label ?? 'Link',
+                },
+            },
+            { kicker: 'Small heading', title: 'Title', text: 'Text', links: [{ page: 'overview' }] },
+        ),
+        SpotlightCard: block(
+            'Card linking to a page',
+            withLibraryPicture(blocks.SpotlightCard),
+            {
+                page: choice('Links to', pageOptions),
+                tag: text('Small heading'),
+                title: text('Title'),
+                text: long('Text'),
+                look: choice('Look', [
+                    ['photo', 'Picture'],
+                    ['art', 'Tinted: art'],
+                    ['garden', 'Tinted: garden'],
+                    ['quake', 'Tinted: earthquake'],
+                ]),
+                ...pictureFields,
+            },
+            { page: 'overview', tag: 'Small heading', title: 'Title', text: 'Text', look: 'photo', ...pictureDefaults },
         ),
         Note: block('Small print', blocks.Note, { text: long('Text') }, { text: 'Small print' }),
     },

@@ -97,4 +97,21 @@ class PageDataTest extends TestCase
         $this->assertArrayNotHasKey('media', $prepared['content'][0]['props']['content'][1]['props']);
         $this->assertStringNotContainsString('secret', json_encode($prepared));
     }
+
+    public function test_the_front_page_starting_copy_passes_the_check_and_can_be_prepared(): void
+    {
+        $page = json_decode(file_get_contents(resource_path('content/pages/home.json')), true);
+
+        $checked = PageData::check($page['data']);
+
+        $this->assertCount(4, $checked['content']);
+        $this->assertCount(4, PageData::prepare($checked)['content']);
+    }
+
+    public function test_a_card_may_only_point_to_a_page_of_the_site(): void
+    {
+        $this->assertRefused($this->page($this->block('SpotlightCard', ['page' => 'somewhere-else'])), 'not one of the choices');
+        $this->assertRefused($this->page($this->block('DoorwayCard', ['links' => [['page' => 'https://example.org']]])), 'not one of the choices');
+        $this->assertRefused($this->page($this->block('DoorwayCard', ['links' => [['address' => '/x']]])), 'unknown setting');
+    }
 }

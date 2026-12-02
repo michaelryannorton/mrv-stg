@@ -184,4 +184,25 @@ class MediaTest extends TestCase
             ->has('licenses', 5)
         );
     }
+
+    public function test_pictures_in_the_front_page_blocks_are_filled_in_and_protected_like_any_other(): void
+    {
+        $this->upload(UploadedFile::fake()->image('a.jpg', 600, 400));
+        $media = Media::sole();
+        $media->update(['alt' => 'A crater', 'credit' => 'Someone', 'license' => 'own']);
+        [$page, $versions, $draft] = $this->pageUsing(['type' => 'HeroPhoto', 'props' => ['id' => 'h', 'media' => $media->id, 'caption' => 'Amboy']]);
+        $draft = $versions->save($page, ['title' => 'X', 'data' => ['content' => [
+            ['type' => 'HeroPhoto', 'props' => ['id' => 'h', 'media' => $media->id, 'caption' => 'Amboy']],
+            ['type' => 'SpotlightCard', 'props' => ['id' => 's', 'media' => $media->id, 'page' => 'art']],
+        ]]], $this->admin, $draft->token());
+
+        $published = $versions->publish($page, $this->admin, $draft->token());
+
+        foreach ($published->prepared['content'] as $block) {
+            $this->assertSame([$media->url(), 'A crater', 600], [$block['props']['src'], $block['props']['alt'], $block['props']['width']]);
+            $this->assertArrayNotHasKey('media', $block['props']);
+        }
+        $this->delete(route('content.media.destroy', $media))->assertSessionHasErrors('delete');
+        $this->assertSame(1, Media::count());
+    }
 }

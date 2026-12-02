@@ -6,6 +6,7 @@ use App\Models\Media;
 use App\Models\PageVersion;
 use App\Models\User;
 use App\Support\Content\ContentException;
+use App\Support\Content\PageData;
 use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -83,7 +84,7 @@ class MediaStore
             if (! is_array($value)) {
                 return false;
             }
-            if (($value['type'] ?? null) === 'Picture' && ($value['props']['media'] ?? null) === $media->id) {
+            if (in_array($value['type'] ?? null, PageData::PICTURE_BLOCKS, true) && ($value['props']['media'] ?? null) === $media->id) {
                 return true;
             }
             foreach ($value as $inner) {

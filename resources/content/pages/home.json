@@ -1,0 +1,247 @@
+{
+    "title": "Mojave River Valley",
+    "description": "Weather, geography, and attractions across the Mojave River Valley — a starting point for locals to explore the place they already call home.",
+    "data": {
+        "root": {
+            "props": {}
+        },
+        "content": [
+            {
+                "type": "Section",
+                "props": {
+                    "id": "Section-4",
+                    "name": "Opening",
+                    "background": "topo-hero",
+                    "container": "topo-hero-grid",
+                    "hidden": "no",
+                    "content": [
+                        {
+                            "type": "Group",
+                            "props": {
+                                "id": "Group-2",
+                                "style": "topo-hero-copy",
+                                "content": [
+                                    {
+                                        "type": "Intro",
+                                        "props": {
+                                            "id": "Intro-1",
+                                            "eyebrow": "Mojave River Valley",
+                                            "title": "How Well Do You Really Know This Place?",
+                                            "lede": "It's easy to drive the same roads for years without noticing what's actually here — a Harvey House depot, a bottle-tree forest, a volcanic crater under a dark sky, murals a block off Main Street. This site is a starting point for looking closer at home."
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "type": "HeroPhoto",
+                            "props": {
+                                "id": "HeroPhoto-3",
+                                "src": "/route66/media/AM-004/02-amboy-crater-below-the-night-sky-52451571479.jpg",
+                                "alt": "Amboy Crater beneath a star-filled night sky",
+                                "caption": "Amboy Crater, off Route 66",
+                                "credit": "Photo: Kyle Sullivan, BLM · public domain",
+                                "media": null,
+                                "width": 0,
+                                "height": 0
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "type": "Section",
+                "props": {
+                    "id": "Section-9",
+                    "name": "Two Ways In",
+                    "background": "plain",
+                    "container": "",
+                    "hidden": "no",
+                    "content": [
+                        {
+                            "type": "SectionHeading",
+                            "props": {
+                                "id": "SectionHeading-5",
+                                "title": "Two Ways In",
+                                "intro": "Pick a starting point — it all connects back to the same valley."
+                            }
+                        },
+                        {
+                            "type": "Group",
+                            "props": {
+                                "id": "Group-8",
+                                "style": "doorway-grid",
+                                "content": [
+                                    {
+                                        "type": "DoorwayCard",
+                                        "props": {
+                                            "id": "DoorwayCard-6",
+                                            "kicker": "The physical valley",
+                                            "title": "Geography",
+                                            "text": "Ten years of daily weather by city, frost dates for your garden, air quality trends, and the fault lines running under all of it.",
+                                            "links": [
+                                                {
+                                                    "page": "overview"
+                                                },
+                                                {
+                                                    "page": "city"
+                                                },
+                                                {
+                                                    "page": "garden"
+                                                },
+                                                {
+                                                    "page": "airquality"
+                                                },
+                                                {
+                                                    "page": "earthquakes"
+                                                },
+                                                {
+                                                    "page": "groundwater"
+                                                },
+                                                {
+                                                    "page": "climate"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "type": "DoorwayCard",
+                                        "props": {
+                                            "id": "DoorwayCard-7",
+                                            "kicker": "Where to actually go",
+                                            "title": "Attractions",
+                                            "text": "Murals and sculpture worth a detour, the Route 66 corridor's centennial history, and the farmers markets worth building a Saturday around.",
+                                            "links": [
+                                                {
+                                                    "page": "art"
+                                                },
+                                                {
+                                                    "page": "route66"
+                                                },
+                                                {
+                                                    "page": "markets"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "type": "Section",
+                "props": {
+                    "id": "Section-16",
+                    "name": "A Few Places to Start",
+                    "background": "alt",
+                    "container": "",
+                    "hidden": "no",
+                    "content": [
+                        {
+                            "type": "SectionHeading",
+                            "props": {
+                                "id": "SectionHeading-10",
+                                "title": "A Few Places to Start",
+                                "intro": "Four ways into the valley, picked to surprise you."
+                            }
+                        },
+                        {
+                            "type": "Group",
+                            "props": {
+                                "id": "Group-15",
+                                "style": "spotlight-grid",
+                                "content": [
+                                    {
+                                        "type": "SpotlightCard",
+                                        "props": {
+                                            "id": "SpotlightCard-11",
+                                            "page": "route66",
+                                            "look": "photo",
+                                            "tag": "Route 66 Centennial",
+                                            "title": "Every Mile Marker Has a Story",
+                                            "text": "2026 marks 100 years of Route 66 — and the High Desert stretch is full of it, mile by mile.",
+                                            "src": "/route66/media/ND-011/01-route-66-mural-in-needles-california-lccn2013630406.jpg",
+                                            "alt": "A Route 66 mural in Needles, California",
+                                            "media": null,
+                                            "width": 0,
+                                            "height": 0
+                                        }
+                                    },
+                                    {
+                                        "type": "SpotlightCard",
+                                        "props": {
+                                            "id": "SpotlightCard-12",
+                                            "page": "art",
+                                            "look": "art",
+                                            "tag": "Public Art",
+                                            "title": "Murals You've Probably Driven Past",
+                                            "text": "A growing directory of the valley's murals, sculpture, and installations.",
+                                            "src": "",
+                                            "alt": "",
+                                            "media": null,
+                                            "width": 0,
+                                            "height": 0
+                                        }
+                                    },
+                                    {
+                                        "type": "SpotlightCard",
+                                        "props": {
+                                            "id": "SpotlightCard-13",
+                                            "page": "garden",
+                                            "look": "garden",
+                                            "tag": "Garden & Grow",
+                                            "title": "When Does Your Last Frost Actually Happen?",
+                                            "text": "Ten years of frost dates and irrigation demand, city by city.",
+                                            "src": "",
+                                            "alt": "",
+                                            "media": null,
+                                            "width": 0,
+                                            "height": 0
+                                        }
+                                    },
+                                    {
+                                        "type": "SpotlightCard",
+                                        "props": {
+                                            "id": "SpotlightCard-14",
+                                            "page": "earthquakes",
+                                            "look": "quake",
+                                            "tag": "Earthquakes",
+                                            "title": "What's Moving Under the Valley Right Now",
+                                            "text": "Recent seismic activity across the region, mapped and tracked.",
+                                            "src": "",
+                                            "alt": "",
+                                            "media": null,
+                                            "width": 0,
+                                            "height": 0
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "type": "Section",
+                "props": {
+                    "id": "Section-18",
+                    "name": "Why This Site Exists",
+                    "background": "plain",
+                    "container": "topo-origin",
+                    "hidden": "no",
+                    "content": [
+                        {
+                            "type": "RichText",
+                            "props": {
+                                "id": "RichText-17",
+                                "markdown": "## Why This Site Exists\n\nThis started as a weather project — ten years of daily records for towns across the valley. It grew from there, because the same curiosity that wants to know if frost is coming also wants to know what that depot downtown used to be, or why there's a crater fifteen miles past Amboy. One question tends to lead to the next. This site is built to make that easy."
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

@@ -9,6 +9,7 @@ namespace App\Support\Content;
 class EditablePages
 {
     private const PAGES = [
+        'home' => ['path' => '/', 'name' => 'Front page', 'route' => 'home', 'nav' => 'home'],
         'activities' => ['path' => 'activities', 'name' => 'Activities', 'route' => 'activities.index', 'nav' => 'activities'],
         'geocaching' => ['path' => 'activities/geocaching', 'name' => 'Geocaching', 'route' => 'activities.geocaching', 'nav' => 'geocaching'],
     ];

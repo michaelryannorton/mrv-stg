@@ -16,9 +16,9 @@ use Inertia\Response;
  */
 class PublicPageController extends Controller
 {
-    public function home(Request $request): Response
+    public function home(Request $request, PageVersions $versions): Response
     {
-        return $this->page($request, 'home');
+        return $this->edited($request, $versions, 'home') ?? $this->page($request, 'home');
     }
 
     public function route66Index(Request $request): Response

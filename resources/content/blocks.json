@@ -11,7 +11,8 @@
                 "options": [
                     "plain",
                     "alt",
-                    "hero"
+                    "hero",
+                    "topo-hero"
                 ]
             },
             "container": {
@@ -19,7 +20,9 @@
                 "options": [
                     "",
                     "recreation-text",
-                    "recreation-split"
+                    "recreation-split",
+                    "topo-hero-grid",
+                    "topo-origin"
                 ]
             },
             "hidden": {
@@ -42,7 +45,10 @@
                 "options": [
                     "",
                     "recreation-text",
-                    "recreation-split"
+                    "recreation-split",
+                    "topo-hero-copy",
+                    "doorway-grid",
+                    "spotlight-grid"
                 ]
             },
             "content": {
@@ -262,5 +268,139 @@
     "ActivityList": {
         "version": 1,
         "fields": {}
+    },
+    "HeroPhoto": {
+        "version": 1,
+        "fields": {
+            "media": {
+                "type": "media"
+            },
+            "src": {
+                "type": "href"
+            },
+            "alt": {
+                "type": "text",
+                "max": 300
+            },
+            "width": {
+                "type": "number"
+            },
+            "height": {
+                "type": "number"
+            },
+            "caption": {
+                "type": "text",
+                "max": 300
+            },
+            "credit": {
+                "type": "text",
+                "max": 300
+            }
+        }
+    },
+    "DoorwayCard": {
+        "version": 1,
+        "fields": {
+            "kicker": {
+                "type": "text",
+                "max": 120
+            },
+            "title": {
+                "type": "text",
+                "max": 200
+            },
+            "text": {
+                "type": "text",
+                "max": 1000
+            },
+            "links": {
+                "type": "list",
+                "max": 12,
+                "fields": {
+                    "page": {
+                        "type": "choice",
+                        "options": [
+                            "overview",
+                            "city",
+                            "garden",
+                            "airquality",
+                            "earthquakes",
+                            "groundwater",
+                            "climate",
+                            "art",
+                            "route66",
+                            "markets",
+                            "events",
+                            "submit",
+                            "geocaching",
+                            "activities",
+                            "data"
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "SpotlightCard": {
+        "version": 1,
+        "fields": {
+            "page": {
+                "type": "choice",
+                "options": [
+                    "overview",
+                    "city",
+                    "garden",
+                    "airquality",
+                    "earthquakes",
+                    "groundwater",
+                    "climate",
+                    "art",
+                    "route66",
+                    "markets",
+                    "events",
+                    "submit",
+                    "geocaching",
+                    "activities",
+                    "data"
+                ]
+            },
+            "tag": {
+                "type": "text",
+                "max": 120
+            },
+            "title": {
+                "type": "text",
+                "max": 200
+            },
+            "text": {
+                "type": "text",
+                "max": 1000
+            },
+            "look": {
+                "type": "choice",
+                "options": [
+                    "photo",
+                    "art",
+                    "garden",
+                    "quake"
+                ]
+            },
+            "media": {
+                "type": "media"
+            },
+            "src": {
+                "type": "href"
+            },
+            "alt": {
+                "type": "text",
+                "max": 300
+            },
+            "width": {
+                "type": "number"
+            },
+            "height": {
+                "type": "number"
+            }
+        }
     }
 }

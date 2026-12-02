@@ -13,6 +13,9 @@ class PageData
 
     private const MAX_BLOCKS_IN_A_LIST = 100;
 
+    /** Block types that can show a picture from the library through their `media` setting. */
+    public const PICTURE_BLOCKS = ['Picture', 'HeroPhoto', 'SpotlightCard'];
+
     /**
      * Returns the page with only declared settings, or throws saying what is wrong.
      *
@@ -149,7 +152,7 @@ class PageData
                     $block['props']['tree'] = self::text((string) ($block['props']['markdown'] ?? ''), $strict);
                     unset($block['props']['markdown']);
                 }
-                if ($block['type'] === 'Picture') {
+                if (in_array($block['type'], self::PICTURE_BLOCKS, true)) {
                     if (($block['props']['media'] ?? null) !== null) {
                         $block['props'] = self::libraryPicture($block['props'], $strict);
                     }
