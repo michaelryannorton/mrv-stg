@@ -1,4 +1,4 @@
-import { type ResolvedItem } from '@/menu/model';
+import { type ResolvedFooter, type ResolvedItem } from '@/menu/model';
 import { LucideIcon } from 'lucide-react';
 
 export interface Auth {
@@ -33,6 +33,8 @@ export interface SharedData {
     public_channels: boolean;
     /** The header menu saved in the admin, already resolved for visitors; null while the header built into the code is used. */
     site_menu: ResolvedItem[] | null;
+    /** The footer saved in the admin, already resolved for visitors; null while the footer built into the code is used. */
+    site_footer: ResolvedFooter | null;
     [key: string]: unknown;
 }
 

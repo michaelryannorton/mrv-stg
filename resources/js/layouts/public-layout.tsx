@@ -36,8 +36,8 @@ export default function PublicLayout({
     account = true,
 }: PropsWithChildren<PublicLayoutProps>) {
     // The header menu saved in the admin replaces the built-in one, except where a page passes its own navigation
-    // (the component sheet's production header). The footer keeps the built-in list until it is editable too.
-    const { site_menu: saved } = usePage<SharedData>().props;
+    // (the component sheet's production header). The footer is replaced in the same way by the one saved in the admin.
+    const { site_menu: saved, site_footer: savedFooter } = usePage<SharedData>().props;
     const headerPages = pages === SITE_NAV && saved ? menuToNav(saved) : pages;
 
     return (
@@ -45,7 +45,7 @@ export default function PublicLayout({
             <SiteHeader pages={headerPages} activeId={activeId} account={account} />
             {/* `contents`: production has no <main> box, and a sticky bar (Route 66's filter bar) must stay stuck down to the footer, which only works when its containing block is the wrapper, not <main>. */}
             <main className="contents">{children}</main>
-            <SiteFooter pages={pages} activeId={activeId} dataStatus={dataStatus} />
+            <SiteFooter pages={pages} activeId={activeId} dataStatus={dataStatus} footer={pages === SITE_NAV ? savedFooter : null} />
         </div>
     );
 }

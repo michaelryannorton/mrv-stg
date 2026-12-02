@@ -47,7 +47,8 @@ export function menuToNav(items: ResolvedItem[], base: NavItem[] = SITE_NAV): Na
         const page = pageById(base, item.page);
 
         // `footerOnly` is cleared: a page the menu names is shown in the header.
-        return page?.ready ? { ...page, id: item.id, label: item.label, footerOnly: false } : null;
+        // The id stays the page's own, the one a page passes as the current page, however the item was added to the menu.
+        return page?.ready ? { ...page, label: item.label, footerOnly: false } : null;
     };
 
     const out: NavItem[] = [];
@@ -157,4 +158,48 @@ export function describe(item: MenuItem, madeName: (id: number) => string | unde
         case 'group':
             return `Group of ${item.children.length}`;
     }
+}
+
+// ---- The footer. The same item lists as the header menu (without groups), and the words and addresses around them.
+
+export interface FooterSettings {
+    tagline: string;
+    /** One entry per network the footer has icons for; an empty address leaves the icon out. */
+    social: { name: string; url: string }[];
+    explore: { heading: string; items: LeafItem[] };
+    subscribe: { show: boolean; heading: string; text: string };
+}
+
+/** What the server gives every public page once a footer is saved: hidden links and empty icons already left out. */
+export interface ResolvedFooter {
+    tagline: string;
+    social: { name: string; url: string }[];
+    explore: { heading: string; items: ResolvedItem[] };
+    subscribe: { show: boolean; heading: string; text: string };
+}
+
+/** The words of the footer built into the code; the footer draws them until one is saved. */
+export const FOOTER_WORDS = {
+    tagline: 'Celebrating the beauty, history, and people of the Mojave High Desert region.',
+    exploreHeading: 'Explore',
+    subscribeHeading: 'Subscribe',
+    subscribeText: 'Stay in the know about local events and resources.',
+};
+
+/**
+ * The footer built into the code, as settings to edit. Its social icons have no real address yet (they link to
+ * nothing), so they start empty; a page the site does not have yet ("coming soon" in the built-in list) is left out.
+ */
+export function builtInFooter(networks: string[], nav: NavItem[] = SITE_NAV): FooterSettings {
+    return {
+        tagline: FOOTER_WORDS.tagline,
+        social: networks.map((name) => ({ name, url: '' })),
+        explore: {
+            heading: FOOTER_WORDS.exploreHeading,
+            items: flatPages(nav)
+                .filter((page) => page.ready)
+                .map((page): LeafItem => ({ id: page.id, kind: 'page', page: page.id, label: page.label, hidden: false })),
+        },
+        subscribe: { show: true, heading: FOOTER_WORDS.subscribeHeading, text: FOOTER_WORDS.subscribeText },
+    };
 }

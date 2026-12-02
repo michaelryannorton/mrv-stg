@@ -86,8 +86,12 @@ describe('what the header draws from a saved menu', () => {
             { id: 'b', kind: 'page', page: 'data', label: 'Data' },
         ]);
         expect(nav).toHaveLength(2);
-        expect(nav[0]).toMatchObject({ id: 'a', label: 'Treasure hunts', route: 'activities.geocaching', ready: true });
+        expect(nav[0]).toMatchObject({ id: 'geocaching', label: 'Treasure hunts', route: 'activities.geocaching', ready: true });
         expect(nav[1]).toMatchObject({ route: 'data.index', footerOnly: false });
+    });
+
+    it("keeps the page's own id, so the header marks the current page however the item was added", () => {
+        expect(menuToNav([{ id: 'overview-1', kind: 'page', page: 'overview', label: 'Overview' }])[0]).toMatchObject({ id: 'overview' });
     });
 
     it('draws a link by its literal address, and keeps the rule that hides Channels until one is public', () => {

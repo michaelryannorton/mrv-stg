@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\PageVersion;
 use App\Models\User;
 use App\Services\Content\PageVersions;
+use App\Services\Content\SiteFooter;
 use App\Services\Content\SiteMenu;
 use App\Services\Content\StaleDraft;
 use App\Support\Content\ContentException;
@@ -94,6 +95,7 @@ class PageController extends Controller
                 $page->update(['path' => $path]);
             });
             SiteMenu::forget();
+            SiteFooter::forget();
         }
 
         return back();
@@ -186,6 +188,7 @@ class PageController extends Controller
                 $this->nameAfterTitle($page);
                 // A made page's menu entry follows whether it is live.
                 SiteMenu::forget();
+                SiteFooter::forget();
             }
         } catch (StaleDraft $e) {
             return response()->json(['message' => $e->getMessage()], 409);

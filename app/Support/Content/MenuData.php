@@ -33,20 +33,31 @@ class MenuData
      *
      * @throws ContentException
      */
-    public static function check(mixed $menu): array
+    public static function check(mixed $menu, bool $groups = true, int $max = self::MAX_TOP): array
     {
-        $items = is_array($menu) ? ($menu['items'] ?? null) : null;
+        return ['items' => self::items(is_array($menu) ? ($menu['items'] ?? null) : null, $groups, $max)];
+    }
+
+    /**
+     * A list of items, as the header menu holds it or (with no groups) as the footer's Explore list does.
+     *
+     * @return list<array<string, mixed>>
+     *
+     * @throws ContentException
+     */
+    public static function items(mixed $items, bool $groups = true, int $max = self::MAX_TOP): array
+    {
         if (! is_array($items) || ! array_is_list($items) || $items === []) {
-            throw new ContentException('The menu has no items.');
+            throw new ContentException('The list has no items.');
         }
-        if (count($items) > self::MAX_TOP) {
-            throw new ContentException('The menu can have at most '.self::MAX_TOP.' items across the top.');
+        if (count($items) > $max) {
+            throw new ContentException("The list can have at most {$max} items.");
         }
         $ids = [];
         $madeIds = [];
         // Not an arrow function: those take $ids and $madeIds by value, and the checks need to see the earlier items.
-        $clean = array_map(function ($item) use (&$ids, &$madeIds) {
-            return self::item($item, true, $ids, $madeIds);
+        $clean = array_map(function ($item) use (&$ids, &$madeIds, $groups) {
+            return self::item($item, $groups, $ids, $madeIds);
         }, $items);
 
         $found = $madeIds === [] ? [] : Page::where('made', true)->whereIn('id', array_unique($madeIds))->pluck('id')->all();
@@ -54,13 +65,13 @@ class MenuData
             throw new ContentException('A page in the menu does not exist.');
         }
 
-        return ['items' => $clean];
+        return $clean;
     }
 
     private static function item(mixed $item, bool $top, array &$ids, array &$madeIds): array
     {
         if (! is_array($item)) {
-            throw new ContentException('A menu item is not valid.');
+            throw new ContentException('An item is not valid.');
         }
         $id = $item['id'] ?? null;
         if (! is_string($id) || ! preg_match('/^[A-Za-z0-9_-]{1,40}$/', $id) || isset($ids[$id])) {
@@ -70,7 +81,7 @@ class MenuData
 
         $label = is_string($item['label'] ?? null) ? trim($item['label']) : '';
         if ($label === '' || mb_strlen($label) > self::MAX_LABEL) {
-            throw new ContentException('Give every menu item a label of up to '.self::MAX_LABEL.' characters.');
+            throw new ContentException('Give every item a label of up to '.self::MAX_LABEL.' characters.');
         }
         $out = ['id' => $id, 'kind' => $item['kind'] ?? null, 'label' => $label, 'hidden' => ($item['hidden'] ?? false) === true];
 
@@ -93,7 +104,7 @@ class MenuData
                 break;
             case 'group':
                 if (! $top) {
-                    throw new ContentException('A group cannot be inside another group.');
+                    throw new ContentException('A group is not allowed here.');
                 }
                 $children = $item['children'] ?? [];
                 if (! is_array($children) || ! array_is_list($children) || count($children) > self::MAX_CHILDREN) {

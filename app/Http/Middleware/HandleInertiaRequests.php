@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Channel;
+use App\Services\Content\SiteFooter;
 use App\Services\Content\SiteMenu;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
@@ -56,6 +57,8 @@ class HandleInertiaRequests extends Middleware
             'public_channels' => fn () => Channel::active()->exists(),
             // The public header menu an administrator or editor saved, or null for the one built into the code.
             'site_menu' => fn () => app(SiteMenu::class)->forHeader(),
+            // The footer saved in the admin, or null for the one built into the code.
+            'site_footer' => fn () => app(SiteFooter::class)->forFooter(),
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

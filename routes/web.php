@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\SubmissionModerationController;
 use App\Http\Controllers\Admin\UserAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ChannelPageController;
+use App\Http\Controllers\Content\FooterController;
 use App\Http\Controllers\Content\MediaController;
 use App\Http\Controllers\Content\MenuController;
 use App\Http\Controllers\Content\PageController as ContentPageController;
@@ -133,6 +134,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('menu', [MenuController::class, 'edit'])->name('menu.edit');
         Route::put('menu', [MenuController::class, 'save'])->name('menu.save');
         Route::delete('menu', [MenuController::class, 'reset'])->name('menu.reset');
+
+        Route::get('footer', [FooterController::class, 'edit'])->name('footer.edit');
+        Route::put('footer', [FooterController::class, 'save'])->name('footer.save');
+        Route::delete('footer', [FooterController::class, 'reset'])->name('footer.reset');
 
         Route::get('media', [MediaController::class, 'index'])->name('media.index');
         Route::get('media/list', [MediaController::class, 'list'])->name('media.list');

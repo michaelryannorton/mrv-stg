@@ -18,6 +18,7 @@ import {
     Link2,
     ListTree,
     MapPin,
+    PanelBottom,
     Rss,
     Sparkles,
     Users,
@@ -60,6 +61,11 @@ const contentNavItems: NavItem[] = [
         title: 'Header menu',
         url: '/content/menu',
         icon: ListTree,
+    },
+    {
+        title: 'Footer',
+        url: '/content/footer',
+        icon: PanelBottom,
     },
 ];
 

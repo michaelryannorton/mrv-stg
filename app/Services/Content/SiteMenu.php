@@ -61,8 +61,12 @@ class SiteMenu
         })['menu'];
     }
 
-    /** @param list<array<string, mixed>> $items */
-    private function resolve(array $items): array
+    /**
+     * Items as saved, made ready for a visitor's page. Also used for the footer's link list.
+     *
+     * @param  list<array<string, mixed>>  $items
+     */
+    public function resolve(array $items): array
     {
         $madeIds = [];
         foreach ($items as $item) {
