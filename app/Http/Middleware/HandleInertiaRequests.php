@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Channel;
+use App\Services\Content\SiteMenu;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -53,6 +54,8 @@ class HandleInertiaRequests extends Middleware
             // Lazy: the public header shows its Channels link only once a channel is active, so
             // there is never a link to an empty list.
             'public_channels' => fn () => Channel::active()->exists(),
+            // The public header menu an administrator or editor saved, or null for the one built into the code.
+            'site_menu' => fn () => app(SiteMenu::class)->forHeader(),
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

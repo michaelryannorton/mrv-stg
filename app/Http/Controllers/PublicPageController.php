@@ -118,7 +118,7 @@ class PublicPageController extends Controller
             'page' => $live->prepared,
             'title' => $live->title,
             'description' => $live->description,
-            'nav' => null,
+            'nav' => 'page-'.$live->page_id,
         ]);
     }
 

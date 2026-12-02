@@ -10,7 +10,7 @@ function headers(): Record<string, string> {
 }
 
 /** Resolves with the response body, or throws a message the person editing can act on. */
-export async function send<T>(method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown): Promise<T> {
+export async function send<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, body?: unknown): Promise<T> {
     let response: Response;
     try {
         response = await fetch(url, { method, headers: headers(), body: body === undefined ? undefined : JSON.stringify(body) });

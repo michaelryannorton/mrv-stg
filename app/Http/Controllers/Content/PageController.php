@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\PageVersion;
 use App\Models\User;
 use App\Services\Content\PageVersions;
+use App\Services\Content\SiteMenu;
 use App\Services\Content\StaleDraft;
 use App\Support\Content\ContentException;
 use App\Support\Content\EditablePages;
@@ -92,6 +93,7 @@ class PageController extends Controller
                 $page->redirects()->create(['from_path' => $page->path]);
                 $page->update(['path' => $path]);
             });
+            SiteMenu::forget();
         }
 
         return back();
@@ -182,6 +184,8 @@ class PageController extends Controller
             $change($page);
             if ($definition['made']) {
                 $this->nameAfterTitle($page);
+                // A made page's menu entry follows whether it is live.
+                SiteMenu::forget();
             }
         } catch (StaleDraft $e) {
             return response()->json(['message' => $e->getMessage()], 409);

@@ -1,3 +1,4 @@
+import { type ResolvedItem } from '@/menu/model';
 import { LucideIcon } from 'lucide-react';
 
 export interface Auth {
@@ -30,6 +31,8 @@ export interface SharedData {
     flash: { success?: string; error?: string };
     /** True once at least one channel is active; the public header shows its Channels link only then. */
     public_channels: boolean;
+    /** The header menu saved in the admin, already resolved for visitors; null while the header built into the code is used. */
+    site_menu: ResolvedItem[] | null;
     [key: string]: unknown;
 }
 

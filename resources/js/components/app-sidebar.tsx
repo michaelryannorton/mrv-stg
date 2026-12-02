@@ -16,6 +16,7 @@ import {
     Layers,
     LayoutGrid,
     Link2,
+    ListTree,
     MapPin,
     Rss,
     Sparkles,
@@ -54,6 +55,11 @@ const contentNavItems: NavItem[] = [
         title: 'Pictures',
         url: '/content/media',
         icon: ImageIcon,
+    },
+    {
+        title: 'Header menu',
+        url: '/content/menu',
+        icon: ListTree,
     },
 ];
 

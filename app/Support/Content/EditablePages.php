@@ -80,7 +80,7 @@ class EditablePages
     private static function fromRecord(Page $page): array
     {
         return [
-            'path' => $page->path, 'name' => $page->name, 'route' => null, 'nav' => null,
+            'path' => $page->path, 'name' => $page->name, 'route' => null, 'nav' => 'page-'.$page->id,
             'made' => true, 'id' => $page->id, 'address' => '/'.$page->path,
         ];
     }

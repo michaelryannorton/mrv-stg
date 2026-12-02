@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\UserAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ChannelPageController;
 use App\Http\Controllers\Content\MediaController;
+use App\Http\Controllers\Content\MenuController;
 use App\Http\Controllers\Content\PageController as ContentPageController;
 use App\Http\Controllers\CurateController;
 use App\Http\Controllers\CuratorProfileController;
@@ -128,6 +129,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('pages/{key}/built-in', [ContentPageController::class, 'builtIn'])->name('pages.built-in');
         Route::post('pages/{key}/restore', [ContentPageController::class, 'restore'])->name('pages.restore');
         Route::post('text', [ContentPageController::class, 'text'])->name('text');
+
+        Route::get('menu', [MenuController::class, 'edit'])->name('menu.edit');
+        Route::put('menu', [MenuController::class, 'save'])->name('menu.save');
+        Route::delete('menu', [MenuController::class, 'reset'])->name('menu.reset');
 
         Route::get('media', [MediaController::class, 'index'])->name('media.index');
         Route::get('media/list', [MediaController::class, 'list'])->name('media.list');

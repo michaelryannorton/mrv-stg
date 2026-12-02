@@ -1,6 +1,9 @@
 import { SITE_NAV, type NavItem } from '@/components/mrv/navigation';
 import SiteFooter, { type DataStatus } from '@/components/mrv/site-footer';
 import SiteHeader from '@/components/mrv/site-header';
+import { menuToNav } from '@/menu/model';
+import { type SharedData } from '@/types';
+import { usePage } from '@inertiajs/react';
 import { type PropsWithChildren } from 'react';
 
 export type Season = 'winter' | 'spring' | 'summer' | 'fall';
@@ -32,9 +35,14 @@ export default function PublicLayout({
     pages = SITE_NAV,
     account = true,
 }: PropsWithChildren<PublicLayoutProps>) {
+    // The header menu saved in the admin replaces the built-in one, except where a page passes its own navigation
+    // (the component sheet's production header). The footer keeps the built-in list until it is editable too.
+    const { site_menu: saved } = usePage<SharedData>().props;
+    const headerPages = pages === SITE_NAV && saved ? menuToNav(saved) : pages;
+
     return (
         <div className={`mrv-site min-h-screen${section ? ` mrv-${section}` : ''}`} data-season={season}>
-            <SiteHeader pages={pages} activeId={activeId} account={account} />
+            <SiteHeader pages={headerPages} activeId={activeId} account={account} />
             {/* `contents`: production has no <main> box, and a sticky bar (Route 66's filter bar) must stay stuck down to the footer, which only works when its containing block is the wrapper, not <main>. */}
             <main className="contents">{children}</main>
             <SiteFooter pages={pages} activeId={activeId} dataStatus={dataStatus} />

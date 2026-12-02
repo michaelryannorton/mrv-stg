@@ -90,7 +90,7 @@ class MadePagesTest extends TestCase
         $this->publishNow($page);
 
         $this->get('/activities/hiking')->assertOk()
-            ->assertInertia(fn (Assert $p) => $p->component('content/show')->where('title', 'Hiking')->where('nav', null));
+            ->assertInertia(fn (Assert $p) => $p->component('content/show')->where('title', 'Hiking')->where('nav', 'page-'.$page->id));
 
         // A later draft is not shown until it is published.
         $versions = app(PageVersions::class);
