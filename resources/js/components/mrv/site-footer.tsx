@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { flatPages, SITE_NAV, type NavItem, type NavPage } from './navigation';
 import { pageHref } from './site-header';
 import { SOCIAL_LINKS, type SocialLink } from './social-links';
+import { useSiteName, Wordmark } from './wordmark';
 
 /** State of the small data-status indicator in the footer's bottom row (production: SiteChrome.setDataStatus). */
 export interface DataStatus {
@@ -54,6 +55,7 @@ function ExploreItem({ page, activeId }: { page: NavPage; activeId?: string }) {
  */
 export default function SiteFooter({ pages = SITE_NAV, activeId, dataStatus = null, footer = null }: SiteFooterProps) {
     const { public_channels: hasChannels } = usePage<SharedData>().props;
+    const siteName = useSiteName();
 
     // A saved footer names the icons that have an address, with that address; the built-in one has all nine, linking nowhere yet.
     const social: SocialLink[] = footer
@@ -74,9 +76,7 @@ export default function SiteFooter({ pages = SITE_NAV, activeId, dataStatus = nu
             <div className="footer-grid mrv-container">
                 <div className="footer-col footer-brand">
                     <Link href={route('home')} className="site-wordmark">
-                        <span>
-                            Mojave River <span className="wordmark-accent">Valley</span>
-                        </span>
+                        <Wordmark name={siteName} />
                     </Link>
                     {(footer ? footer.tagline : FOOTER_WORDS.tagline) !== '' && (
                         <p className="card-note" style={{ marginTop: '10px' }}>
@@ -164,7 +164,9 @@ export default function SiteFooter({ pages = SITE_NAV, activeId, dataStatus = nu
             </div>
 
             <div className="footer-bottom mrv-container">
-                <div>&copy; {new Date().getFullYear()} Mojave River Valley. Weather data sourced via Open Meteo.</div>
+                <div>
+                    &copy; {new Date().getFullYear()} {siteName}. Weather data sourced via Open Meteo.
+                </div>
                 <div id="data-status" className={dataStatus ? `data-status ${dataStatus.state}` : 'data-status hidden'}>
                     <span className="dot"></span>
                     <span>{dataStatus?.message ?? ''}</span>

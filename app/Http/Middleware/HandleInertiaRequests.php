@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Channel;
 use App\Services\Content\SiteFooter;
 use App\Services\Content\SiteMenu;
+use App\Services\Content\SiteSettings;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -59,6 +60,8 @@ class HandleInertiaRequests extends Middleware
             'site_menu' => fn () => app(SiteMenu::class)->forHeader(),
             // The footer saved in the admin, or null for the one built into the code.
             'site_footer' => fn () => app(SiteFooter::class)->forFooter(),
+            // The site's name and notice banner (Site settings), with the built-in name until one is saved.
+            'site_settings' => fn () => app(SiteSettings::class)->forPages(),
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

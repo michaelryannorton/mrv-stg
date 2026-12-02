@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Support;
+
+use App\Services\Content\SiteSettings;
+use Illuminate\Support\Str;
+
+/**
+ * The tags in a public page's <head> that search engines and link previews read. They are written by the server,
+ * because the crawlers behind a link preview do not run the page's JavaScript. Pages made in the editor carry their
+ * own title and description; every other public page is described by the site's name and default description
+ * (their own titles are set in the browser). Pages that are not public (admin, account, sign-in) get none.
+ */
+class ShareTags
+{
+    /** Components (by name) that are public pages. */
+    private const PUBLIC = [
+        'home', 'overview/', 'city/', 'garden/', 'airquality/', 'earthquakes/', 'groundwater/', 'climate/', 'art/', 'route66/',
+        'markets/', 'data/', 'events/', 'channels/', 'submit/', 'activities/', 'content/show',
+    ];
+
+    /**
+     * @param  array{component?: string, props?: array<string, mixed>}  $page
+     * @return array{title: string, description: string, url: string, site_name: string, image: ?array<string, mixed>}|null
+     */
+    public static function for(array $page, string $url): ?array
+    {
+        $component = (string) ($page['component'] ?? '');
+        if (! Str::startsWith($component, self::PUBLIC)) {
+            return null;
+        }
+        $site = app(SiteSettings::class)->resolved();
+        $props = $page['props'] ?? [];
+        $own = $component === 'content/show';
+        $title = $own && is_string($props['title'] ?? null) && $props['title'] !== '' ? $props['title'] : null;
+        $description = $own && is_string($props['description'] ?? null) && trim($props['description']) !== '' ? $props['description'] : $site['description'];
+
+        return [
+            'title' => $title === null || $title === $site['name'] ? $site['name'] : "{$title} — {$site['name']}",
+            'description' => $description,
+            'url' => $url,
+            'site_name' => $site['name'],
+            'image' => $site['image'],
+        ];
+    }
+}

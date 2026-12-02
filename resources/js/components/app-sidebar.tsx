@@ -20,6 +20,7 @@ import {
     MapPin,
     PanelBottom,
     Rss,
+    Settings,
     Sparkles,
     Users,
 } from 'lucide-react';
@@ -66,6 +67,11 @@ const contentNavItems: NavItem[] = [
         title: 'Footer',
         url: '/content/footer',
         icon: PanelBottom,
+    },
+    {
+        title: 'Site settings',
+        url: '/content/settings',
+        icon: Settings,
     },
 ];
 

@@ -24,6 +24,15 @@ export interface NavItem {
     isActive?: boolean;
 }
 
+export interface SiteNotice {
+    tone: 'info' | 'warning';
+    text: string;
+    link: { label: string; url: string } | null;
+    dismissible: boolean;
+    /** Changes with the text, so a new notice shows again to people who dismissed the old one. */
+    key: string;
+}
+
 export interface SharedData {
     name: string;
     quote: { message: string; author: string };
@@ -35,6 +44,8 @@ export interface SharedData {
     site_menu: ResolvedItem[] | null;
     /** The footer saved in the admin, already resolved for visitors; null while the footer built into the code is used. */
     site_footer: ResolvedFooter | null;
+    /** The site's name and the notice banner showing now (Site settings). */
+    site_settings: { name: string; notice: SiteNotice | null };
     [key: string]: unknown;
 }
 

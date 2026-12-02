@@ -336,4 +336,15 @@
   @media (max-width: 760px) {
     .recreation-split { grid-template-columns: minmax(0, 1fr); }
   }
+
+  /* The site notice banner (Site settings): above the header, in the palette's own colors. Not on production. */
+  .site-notice { background: var(--color-sky-dark); color: var(--color-white); font-size: 0.95rem; }
+  .site-notice-warning { background: var(--color-status-moderate-bg); color: var(--color-dusk); border-bottom: 1px solid var(--color-status-moderate-text); }
+  .site-notice-inner { display: flex; align-items: center; justify-content: center; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+  /* The design system sets paragraph and link colors, so the banner takes its own back (this file is scoped under .mrv-site by the build). */
+  .site-notice p { margin: 0; text-align: center; color: inherit; }
+  .site-notice a, .site-notice a:hover { color: inherit; text-decoration: underline; font-weight: 600; }
+  .site-notice a:hover { text-decoration-thickness: 2px; }
+  .site-notice-close { background: none; border: 0; color: inherit; font: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 4px 8px; }
+  .site-notice-close:focus-visible, .site-notice a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 }

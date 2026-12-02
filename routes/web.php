@@ -14,6 +14,7 @@ use App\Http\Controllers\Content\FooterController;
 use App\Http\Controllers\Content\MediaController;
 use App\Http\Controllers\Content\MenuController;
 use App\Http\Controllers\Content\PageController as ContentPageController;
+use App\Http\Controllers\Content\SiteSettingsController;
 use App\Http\Controllers\CurateController;
 use App\Http\Controllers\CuratorProfileController;
 use App\Http\Controllers\Data\QueryController;
@@ -138,6 +139,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('footer', [FooterController::class, 'edit'])->name('footer.edit');
         Route::put('footer', [FooterController::class, 'save'])->name('footer.save');
         Route::delete('footer', [FooterController::class, 'reset'])->name('footer.reset');
+
+        Route::get('settings', [SiteSettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [SiteSettingsController::class, 'save'])->name('settings.save');
+        Route::delete('settings', [SiteSettingsController::class, 'reset'])->name('settings.reset');
 
         Route::get('media', [MediaController::class, 'index'])->name('media.index');
         Route::get('media/list', [MediaController::class, 'list'])->name('media.list');

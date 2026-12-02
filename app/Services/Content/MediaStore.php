@@ -103,6 +103,10 @@ class MediaStore
             }
         }
 
+        if (app(SiteSettings::class)->usesPicture($media)) {
+            $pages['site-settings'] = 'Site settings (the share picture)';
+        }
+
         return array_values($pages);
     }
 

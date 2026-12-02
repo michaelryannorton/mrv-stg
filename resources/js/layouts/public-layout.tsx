@@ -1,6 +1,7 @@
 import { SITE_NAV, type NavItem } from '@/components/mrv/navigation';
 import SiteFooter, { type DataStatus } from '@/components/mrv/site-footer';
 import SiteHeader from '@/components/mrv/site-header';
+import SiteNotice from '@/components/mrv/site-notice';
 import { menuToNav } from '@/menu/model';
 import { type SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
@@ -42,6 +43,7 @@ export default function PublicLayout({
 
     return (
         <div className={`mrv-site min-h-screen${section ? ` mrv-${section}` : ''}`} data-season={season}>
+            <SiteNotice />
             <SiteHeader pages={headerPages} activeId={activeId} account={account} />
             {/* `contents`: production has no <main> box, and a sticky bar (Route 66's filter bar) must stay stuck down to the footer, which only works when its containing block is the wrapper, not <main>. */}
             <main className="contents">{children}</main>

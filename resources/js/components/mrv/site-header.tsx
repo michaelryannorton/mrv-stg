@@ -2,6 +2,7 @@ import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { isGroup, navGroupClass, SITE_NAV, type NavItem, type NavPage } from './navigation';
+import { useSiteName, Wordmark } from './wordmark';
 
 /** The address of a ready page: its Ziggy route, or a literal href (previews only). */
 export const pageHref = (page: NavPage): string => (page.route ? route(page.route) : (page.href ?? '#'));
@@ -34,6 +35,7 @@ interface SiteHeaderProps {
  */
 export default function SiteHeader({ pages = SITE_NAV, activeId, account = true }: SiteHeaderProps) {
     const { auth, public_channels: hasChannels } = usePage<SharedData>().props;
+    const siteName = useSiteName();
     const [openId, setOpenId] = useState<string | null>(null);
 
     useEffect(() => {
@@ -49,9 +51,7 @@ export default function SiteHeader({ pages = SITE_NAV, activeId, account = true 
         <header id="site-header" className="site-header">
             <div className="mrv-container">
                 <Link href={route('home')} className="site-wordmark">
-                    <span>
-                        Mojave River <span className="wordmark-accent">Valley</span>
-                    </span>
+                    <Wordmark name={siteName} />
                 </Link>
 
                 <nav className="site-nav">
