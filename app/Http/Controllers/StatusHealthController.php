@@ -1088,6 +1088,8 @@ class StatusHealthController
                     $measured('storage_logs_mb', 'Log files in storage/logs', fn () => $mrv->storageLogsMb(), 'MB'),
                     $measured('app_db_size_mb', 'Application database size', fn () => $mrv->appDbSizeMb(), 'MB'),
                     $measured('scheduler_command_failures_24h', 'Scheduled commands that failed in 24 hours', fn () => $mrv->schedulerCommandFailures24h(), 'count', 300),
+                    $measured('scheduler_command_errors_24h', 'Scheduled commands that started and exited with an error in 24 hours', fn () => $mrv->schedulerCommandErrors24h(), 'count', 300),
+                    $measured('php_resource_errors_24h', 'Memory-limit and other resource errors in 24 hours', fn () => $mrv->phpResourceErrors24h(), 'count', 300),
                 ])),
             ],
             'community' => [

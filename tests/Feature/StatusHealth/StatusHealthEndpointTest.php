@@ -256,6 +256,18 @@ class StatusHealthEndpointTest extends StatusHealthTestCase
         $this->assertSame('calls', $metrics['open_meteo_calls_today']['unit']);
     }
 
+    public function test_the_scheduler_error_metrics_are_reported_as_counts_without_thresholds(): void
+    {
+        $metrics = collect($this->report()->json('metrics'))->keyBy('key');
+
+        foreach (['scheduler_command_failures_24h', 'scheduler_command_errors_24h', 'php_resource_errors_24h'] as $key) {
+            $this->assertArrayHasKey($key, $metrics, $key);
+            $this->assertSame('count', $metrics[$key]['unit'], $key);
+            $this->assertIsInt($metrics[$key]['value'], $key);
+            $this->assertArrayNotHasKey('warning', $metrics[$key], $key);
+        }
+    }
+
     public function test_the_open_meteo_counter_metrics_reach_the_report_only_when_the_counter_exists(): void
     {
         $without = collect($this->report()->json('metrics'))->pluck('key')->all();

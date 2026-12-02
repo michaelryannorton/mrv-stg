@@ -1021,23 +1021,75 @@ final class MrvChecks
      */
     public function schedulerCommandFailures24h(): ?int
     {
+        return count(array_filter(
+            $this->errorMessagesLastDay(),
+            fn (string $message) => str_starts_with($message, 'The command '),
+        ));
+    }
+
+    /**
+     * Scheduled commands that started and then exited with an error in the last 24 hours (status dashboard, 2026-12-02): Laravel logs
+     * 'Scheduled command [...] failed with exit code [n]'. Not counted here: an entry that is a command that could not start (the
+     * metric above) or a resource error (the next one), so the three counts never add the same entry twice. Counts only.
+     */
+    public function schedulerCommandErrors24h(): ?int
+    {
+        return count(array_filter(
+            $this->errorMessagesLastDay(),
+            fn (string $message) => ! $this->couldNotStart($message) && ! $this->isResourceError($message)
+                && preg_match('/Scheduled command \[.*?\] failed with exit code/', $message) === 1,
+        ));
+    }
+
+    /**
+     * Memory-limit, execution-time and process-resource errors in the last 24 hours (status dashboard, 2026-12-02): "Allowed memory
+     * size", "Maximum execution time", "Cannot allocate memory", "Out of memory", "Resource temporarily unavailable" and a
+     * proc_open failure. An entry that is a command that could not start is counted by schedulerCommandFailures24h() only.
+     */
+    public function phpResourceErrors24h(): ?int
+    {
+        return count(array_filter(
+            $this->errorMessagesLastDay(),
+            fn (string $message) => ! $this->couldNotStart($message) && $this->isResourceError($message),
+        ));
+    }
+
+    private function couldNotStart(string $message): bool
+    {
+        return str_starts_with($message, 'The command ') || str_contains($message, 'Fork failed');
+    }
+
+    private function isResourceError(string $message): bool
+    {
+        return preg_match('/Allowed memory size|Maximum execution time|Cannot allocate memory|Out of memory|Resource temporarily unavailable|proc_open\(/', $message) === 1;
+    }
+
+    /**
+     * The text of every ERROR-or-worse entry of the newest log file's last 2 MB that is no more than 24 hours old, each from
+     * after its "channel.LEVEL: " up to the next entry (an entry can span lines). Empty when there is no log. The text is only
+     * counted by the callers and never leaves this class.
+     *
+     * @return list<string>
+     */
+    private function errorMessagesLastDay(): array
+    {
         $tail = $this->logTail();
         if ($tail === null) {
-            return 0;
+            return [];
         }
         $zone = new DateTimeZone((string) config('app.timezone', 'UTC'));
-        $count = 0;
+        $messages = [];
         foreach (preg_split('/^(?=\[\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2})/m', $tail, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $entry) {
-            if (! preg_match('/^\[(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2})[^\]]*\] \w+\.(ERROR|CRITICAL|ALERT|EMERGENCY): The command /', $entry, $m)) {
+            if (! preg_match('/^\[(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2})[^\]]*\] \w+\.(ERROR|CRITICAL|ALERT|EMERGENCY): (.*)$/s', $entry, $m)) {
                 continue;
             }
             $time = CarbonImmutable::createFromFormat('Y-m-d H:i:s', str_replace('T', ' ', $m[1]), $zone);
             if ($time !== false && $this->now->getTimestamp() - $time->getTimestamp() <= 86400) {
-                $count++;
+                $messages[] = $m[3];
             }
         }
 
-        return $count;
+        return $messages;
     }
 
     /** Every entry below a folder that is not a folder: files, links and special files. Null when the folder does not exist. */

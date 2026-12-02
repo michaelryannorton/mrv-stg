@@ -1137,4 +1137,44 @@ class MrvChecksTest extends StatusHealthTestCase
         $this->assertSame(0, $this->mrv(sys_get_temp_dir().'/no-such-log-dir')->schedulerCommandFailures24h());
         $this->assertSame(0, $this->mrv($this->logDir("[2026-10-18 19:00:00] production.INFO: fine\n"))->schedulerCommandFailures24h());
     }
+
+    private function mixedErrorLog(): string
+    {
+        return "[2026-10-18 04:00:39] production.ERROR: The command \"'artisan' ingest:ics\" failed.\n"
+            ."[2026-10-18 05:00:00] production.ERROR: proc_open(): Fork failed: Resource temporarily unavailable {\"exception\":\"x\"}\n"
+            ."[2026-10-18 06:00:00] production.ERROR: Scheduled command [places:locate] failed with exit code [1]. {\"exception\":\"[object] (RuntimeException(code: 0): Scheduled command [places:locate] failed with exit code [1].)\n[stacktrace]\n#0 {main}\n\"}\n"
+            ."[2026-10-18 06:18:00] production.ERROR: Scheduled command [places:locate] failed with exit code [1].\n"
+            ."[2026-10-18 07:00:00] production.CRITICAL: Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) {\"exception\":\"x\"}\n"
+            ."[2026-10-18 08:00:00] production.ERROR: Maximum execution time of 30 seconds exceeded\n"
+            ."[2026-10-18 09:00:00] production.ERROR: Scheduled command [ingest:feeds] failed with exit code [255]. Allowed memory size of 1 bytes exhausted\n"
+            ."[2026-10-17 19:59:59] production.ERROR: Scheduled command [old] failed with exit code [1].\n"
+            ."[2026-10-17 19:59:59] production.ERROR: Allowed memory size of 1 bytes exhausted (old)\n"
+            ."[2026-10-18 10:00:00] production.INFO: Scheduled command [x] failed with exit code [1] in an info line\n"
+            ."[2026-10-18 11:00:00] production.ERROR: Something unrelated\n";
+    }
+
+    public function test_commands_that_started_and_failed_are_counted_apart_from_those_that_could_not_start(): void
+    {
+        $mrv = $this->mrv($this->logDir($this->mixedErrorLog()));
+
+        $this->assertSame(1, $mrv->schedulerCommandFailures24h(), 'unchanged: only the entry that starts "The command"');
+        $this->assertSame(2, $mrv->schedulerCommandErrors24h(), 'the two places:locate exits; not the old one, the info line, the memory one or the fork one');
+    }
+
+    public function test_resource_errors_are_counted_once_and_not_as_could_not_start(): void
+    {
+        $mrv = $this->mrv($this->logDir($this->mixedErrorLog()));
+
+        $this->assertSame(3, $mrv->phpResourceErrors24h(), 'memory limit, execution time and the memory error inside a failed command; not the fork failure, not the old entry');
+    }
+
+    public function test_the_two_new_counts_are_zero_without_a_log_or_with_nothing_in_the_last_day(): void
+    {
+        $none = sys_get_temp_dir().'/no-such-log-dir';
+        $this->assertSame(0, $this->mrv($none)->schedulerCommandErrors24h());
+        $this->assertSame(0, $this->mrv($none)->phpResourceErrors24h());
+        $quiet = $this->mrv($this->logDir("[2026-10-18 19:00:00] production.INFO: fine\n"));
+        $this->assertSame(0, $quiet->schedulerCommandErrors24h());
+        $this->assertSame(0, $quiet->phpResourceErrors24h());
+    }
 }
