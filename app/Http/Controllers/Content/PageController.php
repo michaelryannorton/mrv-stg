@@ -10,10 +10,13 @@ use App\Services\Content\PageVersions;
 use App\Services\Content\StaleDraft;
 use App\Support\Content\ContentException;
 use App\Support\Content\EditablePages;
+use App\Support\Content\PageAddress;
 use App\Support\Content\PageData;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,13 +33,68 @@ class PageController extends Controller
 
     public function index(): Response
     {
+        $row = fn (array $page, string|int $key) => [
+            'key' => (string) $key,
+            'name' => $page['name'],
+            'address' => $page['address'],
+            'made' => $page['made'],
+        ] + $this->state($this->record($page));
+
         return Inertia::render('content/pages/index', [
-            'pages' => collect(EditablePages::all())->map(fn (array $page, string $key) => [
-                'key' => $key,
-                'name' => $page['name'],
-                'address' => route($page['route'], [], false),
-            ] + $this->state($this->record($page)))->values(),
+            'pages' => collect(EditablePages::all())->map($row)->values()
+                ->concat(collect(EditablePages::made())->map($row)->values())->values(),
+            'copyable' => collect(EditablePages::all() + EditablePages::made())->map(fn (array $page, $key) => ['key' => (string) $key, 'name' => $page['name']])->values(),
         ]);
+    }
+
+    /** A new page at an address its maker chose, empty or copied from another page. It opens in the editor as a draft. */
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'address' => ['required', 'string', 'max:200'],
+            'copy' => ['nullable', 'string', 'max:20'],
+        ]);
+        $title = trim($data['title']);
+        $path = PageAddress::normalize($data['address']);
+        if ($problem = PageAddress::problem($path)) {
+            throw ValidationException::withMessages(['address' => $problem]);
+        }
+        $start = ($data['copy'] ?? '') === ''
+            ? EditablePages::blankContent($title)
+            : $this->current($this->record(EditablePages::find($data['copy'])), $data['copy']);
+
+        $page = DB::transaction(function () use ($title, $path, $start, $request) {
+            $page = Page::create(['path' => $path, 'name' => $title, 'made' => true, 'created_by' => $request->user()->id]);
+            $this->versions->save($page, ['title' => $title, 'description' => $start['description'], 'data' => $start['data']], $request->user(), null);
+
+            return $page;
+        });
+
+        // A full page load: the editor then warns before the Back button drops unsaved changes.
+        return Inertia::location(route('content.pages.edit', $page->id));
+    }
+
+    /** A made page's new address. The old one keeps working as a permanent redirect. */
+    public function rename(Request $request, string $key)
+    {
+        $definition = EditablePages::find($key);
+        abort_unless($definition['made'], 404);
+        $page = Page::findOrFail($definition['id']);
+        $path = PageAddress::normalize((string) $request->validate(['address' => ['required', 'string', 'max:200']])['address']);
+        if ($path !== $page->path && ($problem = PageAddress::problem($path, $page))) {
+            throw ValidationException::withMessages(['address' => $problem]);
+        }
+        if ($path !== $page->path) {
+            DB::transaction(function () use ($page, $path) {
+                // Going back to an earlier address ends that address's redirect.
+                $page->redirects()->where('from_path', $path)->delete();
+                $page->redirects()->create(['from_path' => $page->path]);
+                $page->update(['path' => $path]);
+            });
+        }
+
+        return back();
     }
 
     public function edit(string $key): Response
@@ -45,7 +103,7 @@ class PageController extends Controller
         $page = $this->record($definition);
 
         return Inertia::render('content/pages/editor', [
-            'page' => ['key' => $key, 'name' => $definition['name'], 'address' => route($definition['route'], [], false)],
+            'page' => ['key' => $key, 'name' => $definition['name'], 'address' => $definition['address'], 'made' => $definition['made']],
             'content' => $this->current($page, $key),
             'state' => $this->state($page),
             'pictures' => MediaController::library(),
@@ -117,9 +175,14 @@ class PageController extends Controller
     private function answer(string $key, callable $change): JsonResponse
     {
         $definition = EditablePages::find($key);
-        $page = Page::firstOrCreate(['path' => $definition['path']], ['name' => $definition['name']]);
+        $page = $definition['made']
+            ? Page::findOrFail($definition['id'])
+            : Page::firstOrCreate(['path' => $definition['path']], ['name' => $definition['name']]);
         try {
             $change($page);
+            if ($definition['made']) {
+                $this->nameAfterTitle($page);
+            }
         } catch (StaleDraft $e) {
             return response()->json(['message' => $e->getMessage()], 409);
         } catch (ContentException $e) {
@@ -131,7 +194,18 @@ class PageController extends Controller
 
     private function record(array $definition): ?Page
     {
-        return Page::where('path', $definition['path'])->first();
+        return $definition['made']
+            ? Page::where('made', true)->find($definition['id'])
+            : Page::where('path', $definition['path'])->first();
+    }
+
+    /** A made page is listed under the title of its newest version. */
+    private function nameAfterTitle(Page $page): void
+    {
+        $title = $this->versions->draft($page)?->title ?? $this->versions->live($page)?->title;
+        if ($title !== null && $title !== $page->name) {
+            $page->update(['name' => $title]);
+        }
     }
 
     /**
@@ -147,7 +221,7 @@ class PageController extends Controller
 
         return $version
             ? ['title' => $version->title, 'description' => $version->description, 'data' => $version->data]
-            : EditablePages::startingContent($key);
+            : ($page?->made ? EditablePages::blankContent($page->name) : EditablePages::startingContent($key));
     }
 
     private function published(Page $page)

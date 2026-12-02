@@ -21,6 +21,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\ResolveMadePage;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -117,6 +118,8 @@ Route::middleware(['auth'])->group(function () {
     // Page content: administrators and editors. Kept outside /admin, which stays administrator-only.
     Route::prefix('content')->name('content.')->middleware('role:administrator|editor')->group(function () {
         Route::get('pages', [ContentPageController::class, 'index'])->name('pages.index');
+        Route::post('pages', [ContentPageController::class, 'store'])->name('pages.store');
+        Route::put('pages/{key}/address', [ContentPageController::class, 'rename'])->name('pages.address');
         Route::get('pages/{key}/edit', [ContentPageController::class, 'edit'])->name('pages.edit');
         Route::get('pages/{key}/preview', [ContentPageController::class, 'preview'])->name('pages.preview');
         Route::put('pages/{key}', [ContentPageController::class, 'save'])->name('pages.save');
@@ -179,3 +182,7 @@ Route::middleware(['auth'])->group(function () {
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
+
+// Last: answers an address no other route does. It serves a page made in the editor, or is a 404, so an unknown address
+// (and /register, which has no route) stays a 404. ResolveMadePage decides this before a session is started.
+Route::fallback([PublicPageController::class, 'made'])->middleware(ResolveMadePage::class);

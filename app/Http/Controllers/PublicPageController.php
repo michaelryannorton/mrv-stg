@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\ResolveMadePage;
 use App\Models\Page;
 use App\Services\Content\PageVersions;
 use App\Support\Content\EditablePages;
@@ -105,6 +106,20 @@ class PublicPageController extends Controller
             'description' => $live->description,
             'nav' => $definition['nav'],
         ]) : null;
+    }
+
+    /** A page made in the editor, at the address its maker chose. ResolveMadePage has found its live version. */
+    public function made(Request $request): Response
+    {
+        $live = $request->attributes->get(ResolveMadePage::ATTRIBUTE);
+        abort_unless($live, 404);
+
+        return $this->page($request, 'content/show', [
+            'page' => $live->prepared,
+            'title' => $live->title,
+            'description' => $live->description,
+            'nav' => null,
+        ]);
     }
 
     /**

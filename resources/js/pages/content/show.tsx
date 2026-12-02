@@ -16,13 +16,13 @@ export default function ContentPage({
     page: PageData;
     title: string;
     description: string;
-    nav: string;
+    nav: string | null;
     previewing?: boolean;
 }) {
     const { pages, account } = resolveNav(false);
 
     return (
-        <PublicLayout activeId={nav} pages={pages} account={account}>
+        <PublicLayout activeId={nav ?? undefined} pages={pages} account={account}>
             <Head title={title}>
                 <meta head-key="description" name="description" content={description} />
             </Head>

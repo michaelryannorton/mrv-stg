@@ -24,4 +24,6 @@ export interface EditedPage {
     key: string;
     name: string;
     address: string;
+    /** A page made in the editor: it has no built-in version to go back to, only "not found". */
+    made: boolean;
 }

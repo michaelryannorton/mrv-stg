@@ -11,7 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
  * shown). While `app.invite_only` is on, a signed-out visitor is sent to the login page for every
  * address except the ones that sign-in itself needs: login, password reset and the invitation page.
  * Every response that passes through here, including those pages and the redirect, is marked
- * noindex. (An address that matches no route is a plain 404 before any web middleware runs.) With
+ * noindex. (An address that matches no route, or no live page made in the editor, is a plain 404 before the session
+ * starts: see ResolveMadePage.) With
  * the setting off (the default, and the case locally, in tests and in any production deploy) this
  * does nothing.
  *

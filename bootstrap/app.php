@@ -3,7 +3,9 @@
 use App\Http\Controllers\StatusHealthController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InviteOnlyGate;
+use App\Http\Middleware\ResolveMadePage;
 use App\Support\CloudflareProxies;
+use App\Support\Content\PageAddress;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -11,10 +13,13 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -52,6 +57,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // unknown channel with a 404). Run it right after the session has started.
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: InviteOnlyGate::class);
 
+        // The fallback route's lookup of a made page answers an unknown address before a session is started.
+        $middleware->prependToPriorityList(before: StartSession::class, prepend: ResolveMadePage::class);
+
         // Decide authorization before route-model binding, so a user without access gets a 403 for
         // every event id and cannot tell which ids exist from 404-versus-403.
         foreach ([RoleMiddleware::class, PermissionMiddleware::class, RoleOrPermissionMiddleware::class] as $authorizer) {
@@ -59,5 +67,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // The fallback route answers GET, so Laravel would call a POST to an address with no route (such as /register)
+        // "method not allowed". Only an address some route answers keeps the 405; anything else is the 404 it was.
+        $exceptions->map(fn (MethodNotAllowedHttpException $e) => PageAddress::answeredByCode(request()->path()) ? $e : new NotFoundHttpException);
     })->create();

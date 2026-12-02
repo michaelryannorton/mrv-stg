@@ -86,7 +86,7 @@ export default function Toolbar() {
     /** A second press is needed for the actions that change what visitors see or replace the draft. */
     const confirmed = (key: string, action: () => void) => () => (confirming === key ? action() : setConfirming(key));
 
-    const published = state.live ? `Published ${state.live.at}` : 'Visitors see the built-in page';
+    const published = state.live ? `Published ${state.live.at}` : page.made ? 'Not on the site yet' : 'Visitors see the built-in page';
     const status = state.token ? `Draft saved, not published. ${published}` : published;
 
     return (
@@ -166,10 +166,21 @@ export default function Toolbar() {
                             variant="secondary"
                             disabled={busy}
                             onClick={confirmed('built-in', () =>
-                                run(async () => (await post('content.pages.built-in', {}), 'Visitors now see the built-in page.')),
+                                run(
+                                    async () => (
+                                        await post('content.pages.built-in', {}),
+                                        page.made ? 'The page is offline. Visitors get a "not found" page.' : 'Visitors now see the built-in page.'
+                                    ),
+                                ),
                             )}
                         >
-                            {confirming === 'built-in' ? 'Press again to go back' : 'Go back to the built-in page'}
+                            {confirming === 'built-in'
+                                ? page.made
+                                    ? 'Press again to take it offline'
+                                    : 'Press again to go back'
+                                : page.made
+                                  ? 'Take the page offline'
+                                  : 'Go back to the built-in page'}
                         </Button>
                     ) : null}
 
