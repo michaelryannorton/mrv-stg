@@ -526,18 +526,14 @@ class MrvChecksTest extends StatusHealthTestCase
 
     public function test_upcoming_published_events(): void
     {
-        $zero = $this->mrv()->eventsUpcomingPublished();
-        $this->assertSame('warning', $zero['status']);
-        $this->assertSame(0, $zero['value']);
+        $this->assertSame(0, $this->mrv()->upcomingPublishedCount());
 
         $this->travelTo('2026-10-18 20:00:00');
         $this->event(['editorial_status' => 'published', 'status' => 'scheduled', 'start_at' => '2026-10-25 18:00:00']);
         $this->event(['editorial_status' => 'published', 'status' => 'scheduled', 'start_at' => '2026-10-01 18:00:00']);   // past
         $this->event(['editorial_status' => 'pending_review', 'status' => 'candidate']);                                    // not published
 
-        $check = $this->mrv()->eventsUpcomingPublished();
-        $this->assertSame('healthy', $check['status']);
-        $this->assertSame(1, $check['value']);
+        $this->assertSame(1, $this->mrv()->upcomingPublishedCount());
     }
 
     public function test_moderation_and_submission_counts(): void

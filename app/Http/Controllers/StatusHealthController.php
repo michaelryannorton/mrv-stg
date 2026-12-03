@@ -1022,7 +1022,6 @@ class StatusHealthController
         // Mojave River Valley. The measuring lives in App\Support\StatusHealth\MrvChecks (testable with a fixed clock);
         // this method only arranges it into groups. A group in STATUS_HEALTH_DISABLED_GROUPS is reported inactive on that copy.
         $environment = $this->reportedEnvironment();
-        $production = $environment === 'production';
         $mrv = new \App\Support\StatusHealth\MrvChecks(\Carbon\CarbonImmutable::now('UTC'));
 
         // Checks that query the weather database are cached for 5 minutes; the dashboard treats a result as stale after 15.
@@ -1050,9 +1049,6 @@ class StatusHealthController
         };
 
         $community = ['exposure_invite_gate' => 'Invite-only gate'];
-        if ($production) {
-            $community['events_upcoming_published'] = 'Upcoming published events';
-        }
 
         return [
             'weather' => [
@@ -1139,7 +1135,6 @@ class StatusHealthController
                 'keys' => $community,
                 'checks' => fn () => array_values(array_filter([
                     $guard('exposure_invite_gate', 'Invite-only gate', fn () => $mrv->inviteGate($environment)),
-                    $production ? $guard('events_upcoming_published', 'Upcoming published events', fn () => $mrv->eventsUpcomingPublished()) : null,
                 ])),
                 'metrics' => fn () => array_values(array_filter([
                     $metric('moderation_backlog', 'Events awaiting moderation', fn () => $mrv->moderationBacklog(), 'events'),
@@ -1148,8 +1143,8 @@ class StatusHealthController
                     $metric('spam_rate_week', 'Share of last 7 days\' submissions marked spam', fn () => $mrv->spamRateWeek(), 'percent'),
                     $metric('channels_active', 'Active channels', fn () => $mrv->channelsActive(), 'count'),
                     $metric('curators_active', 'Curators with an active channel', fn () => $mrv->curatorsActive(), 'count'),
-                    // On production this is a check (above); elsewhere a count, because staging holds unpublished candidates.
-                    $production ? null : $metric('events_upcoming_published', 'Upcoming published events', fn () => $mrv->upcomingPublishedCount(), 'count'),
+                    // A count of what people have approved, so a metric on both copies (decision 0014; it was a check on production until 2026-12-02).
+                    $metric('events_upcoming_published', 'Upcoming published events', fn () => $mrv->upcomingPublishedCount(), 'count'),
                 ])),
             ],
             'mail' => [

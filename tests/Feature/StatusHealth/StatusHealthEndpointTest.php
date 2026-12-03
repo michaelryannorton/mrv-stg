@@ -169,21 +169,35 @@ class StatusHealthEndpointTest extends StatusHealthTestCase
         foreach ([...self::STANDARD_KEYS, ...self::WEATHER_KEYS, 'ingest_ics_age', 'sources_failing', 'exposure_invite_gate', 'mail_failures', 'data_compression_enabled'] as $key) {
             $this->assertContains($key, $keys);
         }
-        $this->assertNotContains('events_upcoming_published', $keys, 'On staging this is a metric, not a check.');
+        $this->assertNotContains('events_upcoming_published', $keys, 'This is a metric, not a check.');
         $this->assertNotContains('queue_failed', $keys);
         $this->assertNotContains('queue_pending', $keys);
         $this->assertSame($keys, array_values(array_unique($keys)), 'A key is reported once.');
     }
 
-    public function test_on_production_upcoming_events_is_a_check_and_the_gate_check_is_inactive(): void
+    public function test_on_production_upcoming_events_is_a_metric_and_the_gate_check_is_inactive(): void
     {
         config(['services.status_health.environment' => 'production']);
 
         $checks = $this->checks();
+        $metrics = collect($this->report()->json('metrics'))->keyBy('key');
 
-        $this->assertArrayHasKey('events_upcoming_published', $checks);
+        $this->assertArrayNotHasKey('events_upcoming_published', $checks, 'A count of published content has no status (decision 0014).');
         $this->assertSame('inactive', $checks['exposure_invite_gate']['status']);
-        $this->assertNotContains('events_upcoming_published', collect($this->report()->json('metrics'))->pluck('key')->all());
+        $this->assertArrayHasKey('events_upcoming_published', $metrics);
+        $this->assertSame('count', $metrics['events_upcoming_published']['unit']);
+        $this->assertSame('Upcoming published events', $metrics['events_upcoming_published']['label']);
+        $this->assertArrayNotHasKey('status', $metrics['events_upcoming_published']);
+    }
+
+    public function test_upcoming_events_is_the_same_metric_on_both_copies(): void
+    {
+        $staging = collect($this->report()->json('metrics'))->keyBy('key')['events_upcoming_published'];
+        config(['services.status_health.environment' => 'production']);
+        $production = collect($this->report()->json('metrics'))->keyBy('key')['events_upcoming_published'];
+
+        $this->assertSame($staging['label'], $production['label']);
+        $this->assertSame($staging['unit'], $production['unit']);
     }
 
     public function test_no_check_fails_to_run_or_goes_unreported(): void

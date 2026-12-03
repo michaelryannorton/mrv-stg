@@ -128,7 +128,6 @@ final class MrvChecks
         'weather_completeness' => ['risk', 'visible', 'Read live_update.php\'s output for the cities with no temperature or no report (MRV\'s team).'],
         'ingest_ics_age' => ['risk', 'visible', 'Check the ingest:ics run and the dispatcher on the server (Michael); calendar feeds are fetched every 30 minutes.'],
         'sources_failing' => ['risk', 'risk', 'Read the last error of each failing source in the admin and fix it or switch it off (Michael).'],
-        'events_upcoming_published' => ['risk', 'risk', 'Approve candidate events in the moderation queue (Michael or a curator).'],
         'mail_failures' => ['visible', 'visible', 'Read the Mailer exception in laravel.log; check the Postmark server and token (Michael).'],
         'data_compression_enabled' => ['risk', 'risk', 'Restore the zlib extension or the CompressesJson trait on the data endpoints (Claude; Michael for the PHP extension).'],
     ];
@@ -777,19 +776,6 @@ final class MrvChecks
     public function upcomingPublishedCount(): int
     {
         return Event::query()->published()->upcoming()->count();
-    }
-
-    public function eventsUpcomingPublished(): array
-    {
-        $base = ['key' => 'events_upcoming_published', 'label' => 'Upcoming published events'];
-        $count = $this->upcomingPublishedCount();
-
-        return $base + [
-            'status' => $count > 0 ? 'healthy' : 'warning',
-            'value' => $count,
-            'unit' => 'count',
-            'message' => $count > 0 ? null : 'No upcoming events are published',
-        ];
     }
 
     public function moderationBacklog(): int
