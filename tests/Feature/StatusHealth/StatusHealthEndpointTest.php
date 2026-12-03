@@ -427,6 +427,21 @@ class StatusHealthEndpointTest extends StatusHealthTestCase
         $this->assertSame('critical', $this->checks()['scheduler']['status']);
     }
 
+    public function test_the_scheduler_check_widens_its_limits_with_the_run_interval(): void
+    {
+        // Controller 2.1.1: warning above the larger of 300 s and 2 intervals, critical above the larger of 900 s and 3 intervals.
+        config(['services.status_health.scheduler_minutes' => 10]);
+
+        file_put_contents(StatusHealthController::schedulerMarkerPath(), (string) (time() - 600));
+        $this->assertSame('healthy', $this->checks()['scheduler']['status']);
+
+        file_put_contents(StatusHealthController::schedulerMarkerPath(), (string) (time() - 1300));
+        $this->assertSame('warning', $this->checks()['scheduler']['status']);
+
+        file_put_contents(StatusHealthController::schedulerMarkerPath(), (string) (time() - 2000));
+        $this->assertSame('critical', $this->checks()['scheduler']['status']);
+    }
+
     public function test_the_scheduler_has_the_marker_task_and_the_heartbeat_on_ingest(): void
     {
         $this->artisan('list');   // loads routes/console.php, which defines the schedule

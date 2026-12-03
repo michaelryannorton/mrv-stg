@@ -56,6 +56,7 @@ return [
         'database' => env('STATUS_HEALTH_DATABASE', true),
         'connections' => env('STATUS_HEALTH_DB_CONNECTIONS', ''),
         'scheduler' => env('STATUS_HEALTH_SCHEDULER', false),
+        'scheduler_minutes' => env('STATUS_HEALTH_SCHEDULER_MINUTES', 1),
         'queue' => env('STATUS_HEALTH_QUEUE', false),
         'disabled_groups' => env('STATUS_HEALTH_DISABLED_GROUPS', ''),
         'status_dir' => env('STATUS_HEALTH_STATUS_DIR'),

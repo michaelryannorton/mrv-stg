@@ -16,7 +16,7 @@ use Throwable;
 
 /**
  * Read-only health report for status.michael.computer. Contract: status-health/1, revision 10.
- * Version 2.1.0. No Composer dependencies. Supports Laravel 10 and later, PHP 8.1 and later.
+ * Version 2.1.1. No Composer dependencies. Supports Laravel 10 and later, PHP 8.1 and later.
  *
  * Copy to app/Http/Controllers/StatusHealthController.php. Setup steps are in README.md, which
  * accompanies this file.
@@ -230,7 +230,12 @@ class StatusHealthController
         }
         $last = (int) file_get_contents($path);
         $age = max(0, time() - $last);
-        $status = $age > 900 ? 'critical' : ($age > 300 ? 'warning' : 'healthy');
+        // STATUS_HEALTH_SCHEDULER_MINUTES: how often schedule:run runs (default 1). Warning after the
+        // larger of 5 minutes and 2 intervals; critical after the larger of 15 minutes and 3 intervals.
+        $interval = 60 * max(1, (int) config('services.status_health.scheduler_minutes', 1));
+        $warnAfter = max(300, 2 * $interval);
+        $criticalAfter = max(900, 3 * $interval);
+        $status = $age > $criticalAfter ? 'critical' : ($age > $warnAfter ? 'warning' : 'healthy');
         return [
             'status' => $status,
             'value' => $age,
@@ -397,19 +402,23 @@ class StatusHealthController
     private function checkLogErrors(): array
     {
         return $this->cached('log_errors', 300, function () {
-            $file = $this->currentLogFile();
-            if ($file === null) {
+            // The two newest log files, so that a daily channel's 24-hour count spans midnight.
+            $files = array_slice($this->logFiles(), 0, 2);
+            if ($files === []) {
                 return ['status' => 'healthy', 'value' => 0, 'unit' => 'count', 'message' => null];
             }
-            $size = (int) filesize($file);
-            $handle = fopen($file, 'rb');
-            if ($handle === false) {
-                return ['status' => 'unknown', 'message' => 'Log file cannot be read'];
+            $tail = '';
+            foreach ($files as $file) {
+                $size = (int) filesize($file);
+                $handle = fopen($file, 'rb');
+                if ($handle === false) {
+                    return ['status' => 'unknown', 'message' => 'Log file cannot be read'];
+                }
+                $read = min($size, (count($files) === 1 ? 2 : 1) * 1024 * 1024);
+                fseek($handle, $size - $read);
+                $tail .= (string) fread($handle, $read) . "\n";
+                fclose($handle);
             }
-            $read = min($size, 2 * 1024 * 1024);
-            fseek($handle, $size - $read);
-            $tail = (string) fread($handle, $read);
-            fclose($handle);
 
             $zone = new DateTimeZone((string) config('app.timezone', 'UTC'));
             $now = time();
@@ -675,8 +684,8 @@ class StatusHealthController
     private function deployInfo(): array
     {
         $none = ['commit' => null, 'deployed_at' => null, 'deployed_at_unix' => null];
-        $git = base_path('.git');
-        if (!is_dir($git) || !is_file("{$git}/HEAD")) {
+        $git = $this->gitDir();
+        if ($git === null) {
             return $none;
         }
         $head = trim((string) file_get_contents("{$git}/HEAD"));
@@ -715,6 +724,27 @@ class StatusHealthController
             'deployed_at' => $time ? gmdate('Y-m-d\TH:i:s\Z', $time) : null,
             'deployed_at_unix' => $time,
         ];
+    }
+
+    /**
+     * The git checkout's .git folder: in the Laravel folder, or in its parent or grandparent when the
+     * app is a subfolder of the checkout (for example <checkout>/portal). Stops at the first found.
+     */
+    private function gitDir(): ?string
+    {
+        $dir = base_path();
+        for ($level = 0; $level <= 2; $level++) {
+            $git = $dir . DIRECTORY_SEPARATOR . '.git';
+            if (is_dir($git) && is_file("{$git}/HEAD")) {
+                return $git;
+            }
+            $parent = dirname($dir);
+            if ($parent === $dir) {
+                break;
+            }
+            $dir = $parent;
+        }
+        return null;
     }
 
     private function installedPackages(): array
@@ -796,12 +826,22 @@ class StatusHealthController
 
     private function currentLogFile(): ?string
     {
-        $files = glob(storage_path('logs/*.log')) ?: [];
+        return $this->logFiles()[0] ?? null;
+    }
+
+    /**
+     * The application's log files, newest first: laravel*.log (the single and daily channels). Other
+     * .log files in storage/logs (for example a cron.log appended by the crontab line) are used only
+     * when there is no laravel*.log.
+     */
+    private function logFiles(): array
+    {
+        $files = glob(storage_path('logs/laravel*.log')) ?: [];
         if ($files === []) {
-            return null;
+            $files = glob(storage_path('logs/*.log')) ?: [];
         }
         usort($files, fn ($a, $b) => filemtime($b) <=> filemtime($a));
-        return $files[0];
+        return $files;
     }
 
     private function readJson(string $path): mixed
@@ -951,7 +991,8 @@ class StatusHealthController
      *
      *   'keys'    => [check key => label, ...]   every check key the group can report
      *   'checks'  => fn () => [check, ...]       each check: key, label, status, and optionally
-     *                                            observed_at, stale_after, value, unit, message
+     *                                            observed_at, stale_after, value, unit, message,
+     *                                            impact (visible, risk or monitoring) and action
      *   'metrics' => fn () => [metric, ...]      each metric: key, label, value, unit
      *
      * A group listed in STATUS_HEALTH_DISABLED_GROUPS reports each of its keys as inactive, "Disabled
@@ -969,6 +1010,8 @@ class StatusHealthController
      *               'value' => $n,
      *               'unit' => 'count',
      *               'message' => $n > 0 ? null : 'No upcoming published events',
+     *               'impact' => 'visible',
+     *               'action' => 'Publish an upcoming event (the editors).',
      *           ]],
      *           'metrics' => fn () => [],
      *       ],
