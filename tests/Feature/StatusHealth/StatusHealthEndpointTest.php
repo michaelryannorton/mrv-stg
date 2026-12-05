@@ -552,16 +552,19 @@ class StatusHealthEndpointTest extends StatusHealthTestCase
     public function test_the_throttling_counts_are_weather_metrics_with_no_thresholds(): void
     {
         $today = gmdate('Y-m-d');
-        file_put_contents("{$this->statusDir}/counter_quota_stops.json", json_encode(['date' => $today, 'count' => 2, 'updated_at' => gmdate('Y-m-d\TH:i:s\Z', time() - 600)]));
-        $this->writeJobStatus('groundwater', ['last_status' => 'failure', 'counts' => ['usgs_throttled' => ['date' => $today, 'count' => 1, 'updated_at' => static::ago(300)]]]);
+        // Each time is taken once and used for the file and the assertion: asking the clock again for the assertion fails when a second passes between the two.
+        $quotaAt = static::ago(600);
+        $usgsAt = static::ago(300);
+        file_put_contents("{$this->statusDir}/counter_quota_stops.json", json_encode(['date' => $today, 'count' => 2, 'updated_at' => $quotaAt]));
+        $this->writeJobStatus('groundwater', ['last_status' => 'failure', 'counts' => ['usgs_throttled' => ['date' => $today, 'count' => 1, 'updated_at' => $usgsAt]]]);
 
         $metrics = collect($this->report()->json('metrics'))->keyBy('key');
 
         $this->assertSame(2, $metrics['quota_stops_today']['value']);
         $this->assertSame(1, $metrics['usgs_throttled_today']['value']);
         $this->assertSame('count', $metrics['quota_stops_today']['unit']);
-        $this->assertSame(static::ago(600), $metrics['quota_stops_today']['observed_at']);
-        $this->assertSame(static::ago(300), $metrics['usgs_throttled_today']['observed_at']);
+        $this->assertSame($quotaAt, $metrics['quota_stops_today']['observed_at']);
+        $this->assertSame($usgsAt, $metrics['usgs_throttled_today']['observed_at']);
         $this->assertArrayNotHasKey('status', $metrics['quota_stops_today'], 'a metric, not a check');
         $this->assertNotContains('quota_stops_today', collect($this->report()->json('checks'))->pluck('key')->all());
     }
