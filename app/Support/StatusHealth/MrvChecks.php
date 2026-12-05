@@ -155,7 +155,11 @@ final class MrvChecks
     // ---------------------------------------------------------------------------------------------
     // Weather
 
-    /** Newest NWS observation across the cities that have a station. Stations report every 20 to 60 minutes. */
+    /**
+     * Newest NWS observation across the cities that have a station. Stations report every 20 to 60 minutes, and an observation
+     * reaches the log a median 31 minutes after the station made it (99th percentile 67, longest 86; 30 days to 2026-12-04,
+     * logs/2026 1204 2312 ...), so the limits are 1.5 hours (warning) and 2.5 hours (critical), Michael's choice of 2026-12-05.
+     */
     public function liveConditions(): array
     {
         $base = ['key' => 'weather_freshness_live_conditions', 'label' => 'Live conditions data'];
@@ -164,7 +168,7 @@ final class MrvChecks
             return $base + ['status' => 'critical', 'message' => 'No live observations are stored'];
         }
         $hours = $this->hoursSince(self::pacificToUtc((string) $newest));
-        $status = $hours > 2 ? 'critical' : ($hours > 1 ? 'warning' : 'healthy');
+        $status = $hours > 2.5 ? 'critical' : ($hours > 1.5 ? 'warning' : 'healthy');
 
         return $base + [
             'status' => $status,

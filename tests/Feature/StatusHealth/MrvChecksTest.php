@@ -79,8 +79,11 @@ class MrvChecksTest extends StatusHealthTestCase
         $this->city(1);
         $cases = [
             '2026-10-18 12:30:00' => ['healthy', 0.5],   // 19:30 UTC, 30 minutes old
-            '2026-10-18 11:50:00' => ['warning', 1.2],   // 70 minutes
-            '2026-10-18 10:50:00' => ['critical', 2.2],  // 130 minutes
+            '2026-10-18 11:50:00' => ['healthy', 1.2],   // 70 minutes (the normal delay reaches 86)
+            '2026-10-18 11:30:00' => ['healthy', 1.5],   // 90 minutes: the limit itself is healthy
+            '2026-10-18 11:25:00' => ['warning', 1.6],   // 95 minutes
+            '2026-10-18 10:30:00' => ['warning', 2.5],   // 150 minutes: the limit itself is a warning
+            '2026-10-18 10:20:00' => ['critical', 2.7],  // 160 minutes
         ];
         foreach ($cases as $observed => [$status, $hours]) {
             DB::connection('weather')->table('live_conditions_log')->delete();
