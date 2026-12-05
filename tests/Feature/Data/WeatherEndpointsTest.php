@@ -342,10 +342,11 @@ class WeatherEndpointsTest extends TestCase
 
     public function test_the_table_whitelist_is_the_legacy_one(): void
     {
-        $legacy = file_get_contents(base_path('../api/inc/tables.php'));
-        if ($legacy === false) {
+        $path = base_path('../api/inc/tables.php');
+        if (! is_file($path)) {
             $this->markTestSkipped('The legacy folder is not next to this app.');
         }
+        $legacy = file_get_contents($path);
         foreach (WeatherTables::SCHEMAS as $table => $schema) {
             $this->assertStringContainsString("'$table' => [", $legacy);
             foreach ($schema['columns'] as $column) {
