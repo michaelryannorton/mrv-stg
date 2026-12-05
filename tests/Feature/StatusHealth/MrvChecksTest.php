@@ -113,7 +113,7 @@ class MrvChecksTest extends StatusHealthTestCase
         $this->assertSame('No live observations are stored', $check['message']);
     }
 
-    public function test_a_city_that_stopped_reporting_is_counted_stale(): void
+    public function test_a_station_that_stopped_reporting_is_counted_stale(): void
     {
         $this->city(1);
         $this->city(7, 'Big Bear City');
@@ -122,16 +122,56 @@ class MrvChecksTest extends StatusHealthTestCase
 
         $check = $this->mrv()->liveCitiesStale();
 
-        $this->assertSame('critical', $check['status'], 'One of two is half of the cities.');
+        $this->assertSame('critical', $check['status'], 'One of two is half of the stations.');
         $this->assertSame(1, $check['value']);
-        $this->assertSame('1 of 2 cities have not reported in 3 hours', $check['message']);
+        $this->assertSame('1 of 2 stations have not reported in 3 hours (KL35)', $check['message']);
+        $this->assertSame('Live conditions by station', $check['label']);
 
         $this->city(8, 'Mojave');
         $this->live(8, '2026-10-18 12:00:00');
         $this->assertSame('warning', $this->mrv()->liveCitiesStale()['status'], 'One of three.');
     }
 
-    public function test_stale_cities_is_quiet_when_nothing_has_reported_for_a_week(): void
+    public function test_two_cities_that_share_a_station_count_once(): void
+    {
+        foreach ([1, 3, 7, 8] as $id) {
+            $this->city($id);
+        }
+        // Victorville (1) and Apple Valley (3) both read KAPV; only Victorville's row is old.
+        $this->live(1, '2026-10-18 12:30:00');
+        $this->live(3, '2026-10-18 07:00:00');
+        $this->live(7, '2026-10-18 12:30:00');
+        $this->live(8, '2026-10-18 12:30:00');
+        $this->assertSame('healthy', $this->mrv()->liveCitiesStale()['status'], 'KAPV has a new reading through Victorville.');
+
+        // Both old: one silent station out of three, not two silent cities out of four.
+        DB::connection('weather')->table('live_conditions_log')->where('city_id', 1)->delete();
+        $this->live(1, '2026-10-18 07:00:00');
+        $check = $this->mrv()->liveCitiesStale();
+
+        $this->assertSame('warning', $check['status']);
+        $this->assertSame(1, $check['value']);
+        $this->assertSame('1 of 3 stations have not reported in 3 hours (KAPV)', $check['message']);
+    }
+
+    public function test_the_station_list_is_the_one_live_update_polls(): void
+    {
+        $path = base_path('../api/cron/live_update.php');
+        if (! is_file($path)) {
+            $this->markTestSkipped('The legacy folder is not next to this app.');
+        }
+        $this->assertSame(1, preg_match('/const STATIONS = \[(.*?)\];/s', (string) file_get_contents($path), $block));
+        preg_match_all("/(\d+)\s*=>\s*'([A-Z0-9]+)'/", $block[1], $pairs, PREG_SET_ORDER);
+        $legacy = [];
+        foreach ($pairs as $pair) {
+            $legacy[(int) $pair[1]] = $pair[2];
+        }
+
+        $this->assertSame(11, count($legacy));
+        $this->assertEquals($legacy, MrvChecks::LIVE_STATIONS);
+    }
+
+    public function test_stale_stations_is_quiet_when_nothing_has_reported_for_a_week(): void
     {
         $this->city(1);
         $this->live(1, '2026-10-01 12:00:00');

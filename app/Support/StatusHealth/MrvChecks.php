@@ -117,7 +117,7 @@ final class MrvChecks
      */
     public const MEANING = [
         'weather_freshness_live_conditions' => ['risk', 'visible', 'Check live_update.php\'s last run and the Open-Meteo quota; Michael runs any server step.'],
-        'weather_live_cities_stale' => ['visible', 'visible', 'Check the live-conditions source for the cities named (MRV\'s team).'],
+        'weather_live_cities_stale' => ['visible', 'visible', 'Check the live-conditions source for the stations named (MRV\'s team).'],
         'weather_freshness_daily_weather' => ['risk', 'visible', 'Check daily_update.php\'s last run and quota_stops_today, then rerun it over the missing days (Michael, on the server).'],
         'weather_daily_coverage' => ['risk', 'visible', 'Rerun daily_update.php over the dates named (Michael, on the server); if gaps recur, change its city order (Claude).'],
         'weather_freshness_air_quality' => ['risk', 'visible', 'Check air_quality_update.php\'s last run and the Open-Meteo quota (Michael); the job refills recent days.'],
@@ -178,10 +178,30 @@ final class MrvChecks
         ];
     }
 
-    /** Cities that reported in the last 7 days but not in the last 3 hours (a station that went offline). */
+    /**
+     * The nearest NWS station of each city that `live_update.php` polls (city_id => station), the same list as `STATIONS` in
+     * `api/cron/live_update.php`; a test compares the two while the legacy folder is present. Victorville and Apple Valley share
+     * KAPV, Hesperia and Oak Hills share E3060, so 11 cities are 9 stations.
+     *
+     * @var array<int, string>
+     */
+    public const LIVE_STATIONS = [
+        1 => 'KAPV', 2 => 'E3060', 3 => 'KAPV', 4 => 'KVCV', 5 => 'KDAG', 6 => 'MNCC1',
+        7 => 'KL35', 8 => 'UCCC1', 9 => 'KMHV', 10 => 'BPFC1', 11 => 'E3060',
+    ];
+
+    /** Hours without a new observation after which a station counts as silent (measured 2026-12-05: logs/2026 1205 1231 Station Count For Check 2 And Silence Limits Measured.md). */
+    public const LIVE_STATION_SILENCE_HOURS = 3;
+
+    /**
+     * Stations that reported in the last 7 days but not in the last LIVE_STATION_SILENCE_HOURS hours. A station is counted once
+     * however many cities read it (a city with no entry in LIVE_STATIONS counts as a station of its own). The key keeps its
+     * first name, `weather_live_cities_stale`, so the dashboard's history stays with it. Warning when fewer than half of the
+     * stations are silent, critical at half or more.
+     */
     public function liveCitiesStale(): array
     {
-        $base = ['key' => 'weather_live_cities_stale', 'label' => 'Live conditions by city'];
+        $base = ['key' => 'weather_live_cities_stale', 'label' => 'Live conditions by station'];
         $since = $this->pacificNow()->subDays(7)->format('Y-m-d H:i:s');
         $rows = $this->weather()->table('live_conditions_log')
             ->where('observed_at', '>=', $since)
@@ -189,17 +209,25 @@ final class MrvChecks
             ->groupBy('city_id')
             ->get();
         if ($rows->isEmpty()) {
-            return $base + ['status' => 'inactive', 'message' => 'No city has reported in 7 days'];
+            return $base + ['status' => 'inactive', 'message' => 'No station has reported in 7 days'];
         }
-        $stale = $rows->filter(fn ($r) => $this->hoursSince(self::pacificToUtc((string) $r->newest)) > 3)->count();
-        $total = $rows->count();
+        $newest = [];
+        foreach ($rows as $r) {
+            $station = self::LIVE_STATIONS[$r->city_id] ?? 'city'.$r->city_id;
+            $newest[$station] = max($newest[$station] ?? '', (string) $r->newest);
+        }
+        $silent = array_keys(array_filter($newest, fn ($t) => $this->hoursSince(self::pacificToUtc($t)) > self::LIVE_STATION_SILENCE_HOURS));
+        sort($silent);
+        $stale = count($silent);
+        $total = count($newest);
         $status = $stale === 0 ? 'healthy' : ($stale * 2 >= $total ? 'critical' : 'warning');
+        $hours = self::LIVE_STATION_SILENCE_HOURS;
 
         return $base + [
             'status' => $status,
             'value' => $stale,
             'unit' => 'count',
-            'message' => $stale === 0 ? null : "{$stale} of {$total} cities have not reported in 3 hours",
+            'message' => $stale === 0 ? null : "{$stale} of {$total} stations have not reported in {$hours} hours (".implode(', ', $silent).')',
         ];
     }
 

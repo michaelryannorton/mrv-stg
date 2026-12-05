@@ -1054,7 +1054,7 @@ class StatusHealthController
             'weather' => [
                 'keys' => [
                     'weather_freshness_live_conditions' => 'Live conditions data',
-                    'weather_live_cities_stale' => 'Live conditions by city',
+                    'weather_live_cities_stale' => 'Live conditions by station',
                     'weather_freshness_daily_weather' => 'Daily weather data',
                     'weather_daily_coverage' => 'Daily weather coverage',
                     'weather_freshness_air_quality' => 'Air quality data',
@@ -1070,7 +1070,7 @@ class StatusHealthController
                 ],
                 'checks' => fn () => [
                     $weather('weather_freshness_live_conditions', 'Live conditions data', fn () => $mrv->liveConditions()),
-                    $weather('weather_live_cities_stale', 'Live conditions by city', fn () => $mrv->liveCitiesStale()),
+                    $weather('weather_live_cities_stale', 'Live conditions by station', fn () => $mrv->liveCitiesStale()),
                     $weather('weather_freshness_daily_weather', 'Daily weather data', fn () => $mrv->dailyWeather()),
                     $weather('weather_daily_coverage', 'Daily weather coverage', fn () => $mrv->dailyCoverage()),
                     $weather('weather_freshness_air_quality', 'Air quality data', fn () => $mrv->airQuality()),
