@@ -190,8 +190,8 @@ final class MrvChecks
         7 => 'KL35', 8 => 'UCCC1', 9 => 'KMHV', 10 => 'BPFC1', 11 => 'E3060',
     ];
 
-    /** Hours without a new observation after which a station counts as silent (measured 2026-12-05: logs/2026 1205 1231 Station Count For Check 2 And Silence Limits Measured.md). */
-    public const LIVE_STATION_SILENCE_HOURS = 3;
+    /** Hours without a new observation after which a station counts as silent: 12, Michael's choice of 2026-12-05 (3 hours gave 115 warning episodes in 30 days, 12 hours gives 10; measured logs/2026 1205 1231 Station Count For Check 2 And Silence Limits Measured.md). */
+    public const LIVE_STATION_SILENCE_HOURS = 12;
 
     /**
      * Stations that reported in the last 7 days but not in the last LIVE_STATION_SILENCE_HOURS hours. A station is counted once

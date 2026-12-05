@@ -118,18 +118,31 @@ class MrvChecksTest extends StatusHealthTestCase
         $this->city(1);
         $this->city(7, 'Big Bear City');
         $this->live(1, '2026-10-18 12:30:00');
-        $this->live(7, '2026-10-18 07:00:00');   // six hours ago
+        $this->live(7, '2026-10-17 23:00:00');   // fourteen hours ago
 
         $check = $this->mrv()->liveCitiesStale();
 
         $this->assertSame('critical', $check['status'], 'One of two is half of the stations.');
         $this->assertSame(1, $check['value']);
-        $this->assertSame('1 of 2 stations have not reported in 3 hours (KL35)', $check['message']);
+        $this->assertSame('1 of 2 stations have not reported in 12 hours (KL35)', $check['message']);
         $this->assertSame('Live conditions by station', $check['label']);
 
         $this->city(8, 'Mojave');
         $this->live(8, '2026-10-18 12:00:00');
         $this->assertSame('warning', $this->mrv()->liveCitiesStale()['status'], 'One of three.');
+    }
+
+    public function test_a_station_is_silent_only_after_twelve_hours(): void
+    {
+        $this->city(1);
+        $this->city(7, 'Big Bear City');
+        $this->live(7, '2026-10-18 12:30:00');
+        // The clock is 13:00 PDT. A reading at 01:00 is 12 hours old: still reporting. At 00:50 it is 12 hours 10 minutes old: silent.
+        foreach (['2026-10-18 01:00:00' => 'healthy', '2026-10-18 00:50:00' => 'critical'] as $observed => $status) {
+            DB::connection('weather')->table('live_conditions_log')->where('city_id', 1)->delete();
+            $this->live(1, $observed);
+            $this->assertSame($status, $this->mrv()->liveCitiesStale()['status'], $observed.' (one of two stations is half)');
+        }
     }
 
     public function test_two_cities_that_share_a_station_count_once(): void
@@ -139,19 +152,19 @@ class MrvChecksTest extends StatusHealthTestCase
         }
         // Victorville (1) and Apple Valley (3) both read KAPV; only Victorville's row is old.
         $this->live(1, '2026-10-18 12:30:00');
-        $this->live(3, '2026-10-18 07:00:00');
+        $this->live(3, '2026-10-17 23:00:00');
         $this->live(7, '2026-10-18 12:30:00');
         $this->live(8, '2026-10-18 12:30:00');
         $this->assertSame('healthy', $this->mrv()->liveCitiesStale()['status'], 'KAPV has a new reading through Victorville.');
 
         // Both old: one silent station out of three, not two silent cities out of four.
         DB::connection('weather')->table('live_conditions_log')->where('city_id', 1)->delete();
-        $this->live(1, '2026-10-18 07:00:00');
+        $this->live(1, '2026-10-17 23:00:00');
         $check = $this->mrv()->liveCitiesStale();
 
         $this->assertSame('warning', $check['status']);
         $this->assertSame(1, $check['value']);
-        $this->assertSame('1 of 3 stations have not reported in 3 hours (KAPV)', $check['message']);
+        $this->assertSame('1 of 3 stations have not reported in 12 hours (KAPV)', $check['message']);
     }
 
     public function test_the_station_list_is_the_one_live_update_polls(): void
