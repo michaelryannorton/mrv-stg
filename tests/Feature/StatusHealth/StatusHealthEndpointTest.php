@@ -169,21 +169,35 @@ class StatusHealthEndpointTest extends StatusHealthTestCase
         foreach ([...self::STANDARD_KEYS, ...self::WEATHER_KEYS, 'ingest_ics_age', 'sources_failing', 'exposure_invite_gate', 'mail_failures', 'data_compression_enabled'] as $key) {
             $this->assertContains($key, $keys);
         }
-        $this->assertNotContains('events_upcoming_published', $keys, 'On staging this is a metric, not a check.');
+        $this->assertNotContains('events_upcoming_published', $keys, 'This is a metric, not a check.');
         $this->assertNotContains('queue_failed', $keys);
         $this->assertNotContains('queue_pending', $keys);
         $this->assertSame($keys, array_values(array_unique($keys)), 'A key is reported once.');
     }
 
-    public function test_on_production_upcoming_events_is_a_check_and_the_gate_check_is_inactive(): void
+    public function test_on_production_upcoming_events_is_a_metric_and_the_gate_check_is_inactive(): void
     {
         config(['services.status_health.environment' => 'production']);
 
         $checks = $this->checks();
+        $metrics = collect($this->report()->json('metrics'))->keyBy('key');
 
-        $this->assertArrayHasKey('events_upcoming_published', $checks);
+        $this->assertArrayNotHasKey('events_upcoming_published', $checks, 'A count of published content has no status (decision 0014).');
         $this->assertSame('inactive', $checks['exposure_invite_gate']['status']);
-        $this->assertNotContains('events_upcoming_published', collect($this->report()->json('metrics'))->pluck('key')->all());
+        $this->assertArrayHasKey('events_upcoming_published', $metrics);
+        $this->assertSame('count', $metrics['events_upcoming_published']['unit']);
+        $this->assertSame('Upcoming published events', $metrics['events_upcoming_published']['label']);
+        $this->assertArrayNotHasKey('status', $metrics['events_upcoming_published']);
+    }
+
+    public function test_upcoming_events_is_the_same_metric_on_both_copies(): void
+    {
+        $staging = collect($this->report()->json('metrics'))->keyBy('key')['events_upcoming_published'];
+        config(['services.status_health.environment' => 'production']);
+        $production = collect($this->report()->json('metrics'))->keyBy('key')['events_upcoming_published'];
+
+        $this->assertSame($staging['label'], $production['label']);
+        $this->assertSame($staging['unit'], $production['unit']);
     }
 
     public function test_no_check_fails_to_run_or_goes_unreported(): void
@@ -254,6 +268,18 @@ class StatusHealthEndpointTest extends StatusHealthTestCase
 
         $this->assertArrayHasKey('open_meteo_calls_today', $metrics);
         $this->assertSame('calls', $metrics['open_meteo_calls_today']['unit']);
+    }
+
+    public function test_the_scheduler_error_metrics_are_reported_as_counts_without_thresholds(): void
+    {
+        $metrics = collect($this->report()->json('metrics'))->keyBy('key');
+
+        foreach (['scheduler_command_failures_24h', 'scheduler_command_errors_24h', 'php_resource_errors_24h'] as $key) {
+            $this->assertArrayHasKey($key, $metrics, $key);
+            $this->assertSame('count', $metrics[$key]['unit'], $key);
+            $this->assertIsInt($metrics[$key]['value'], $key);
+            $this->assertArrayNotHasKey('warning', $metrics[$key], $key);
+        }
     }
 
     public function test_the_open_meteo_counter_metrics_reach_the_report_only_when_the_counter_exists(): void
@@ -412,6 +438,21 @@ class StatusHealthEndpointTest extends StatusHealthTestCase
         $this->assertSame('warning', $this->checks()['scheduler']['status']);
 
         file_put_contents(StatusHealthController::schedulerMarkerPath(), (string) (time() - 1200));
+        $this->assertSame('critical', $this->checks()['scheduler']['status']);
+    }
+
+    public function test_the_scheduler_check_widens_its_limits_with_the_run_interval(): void
+    {
+        // Controller 2.1.1: warning above the larger of 300 s and 2 intervals, critical above the larger of 900 s and 3 intervals.
+        config(['services.status_health.scheduler_minutes' => 10]);
+
+        file_put_contents(StatusHealthController::schedulerMarkerPath(), (string) (time() - 600));
+        $this->assertSame('healthy', $this->checks()['scheduler']['status']);
+
+        file_put_contents(StatusHealthController::schedulerMarkerPath(), (string) (time() - 1300));
+        $this->assertSame('warning', $this->checks()['scheduler']['status']);
+
+        file_put_contents(StatusHealthController::schedulerMarkerPath(), (string) (time() - 2000));
         $this->assertSame('critical', $this->checks()['scheduler']['status']);
     }
 

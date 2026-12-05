@@ -56,12 +56,20 @@ return [
         'database' => env('STATUS_HEALTH_DATABASE', true),
         'connections' => env('STATUS_HEALTH_DB_CONNECTIONS', ''),
         'scheduler' => env('STATUS_HEALTH_SCHEDULER', false),
+        'scheduler_minutes' => env('STATUS_HEALTH_SCHEDULER_MINUTES', 1),
         'queue' => env('STATUS_HEALTH_QUEUE', false),
         'disabled_groups' => env('STATUS_HEALTH_DISABLED_GROUPS', ''),
         'status_dir' => env('STATUS_HEALTH_STATUS_DIR'),
         'heartbeats' => [
             'ingest_ics' => env('STATUS_HEALTH_HEARTBEAT_INGEST_ICS'),
         ],
+    ],
+
+    // Read-only access to this project's Healthchecks.io checks (2026-12-02). The key is a read-only API key made in
+    // Healthchecks.io; it is set only in production's .env and is never printed or logged.
+    'healthchecks' => [
+        'api_key' => env('HEALTHCHECKS_API_KEY'),
+        'base_url' => env('HEALTHCHECKS_BASE_URL', 'https://healthchecks.io/api/v3'),
     ],
 
 ];

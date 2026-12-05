@@ -85,7 +85,6 @@ describe('Air Quality & UV (air-quality.js)', () => {
             const wd = loader(opts);
             const weather = await wd.load();
             const cityNames = names(wd);
-            const cityId = (n: string) => String(wd.getCity(n)?.id);
             const requested = new URLSearchParams(search).get('city');
             let city = requested && cityNames.includes(requested) ? requested : cityNames[0];
             let rows = null as ApiRow[] | null;

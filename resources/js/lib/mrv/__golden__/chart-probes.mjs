@@ -94,7 +94,7 @@ export function probeBands(plugin, bandsSets) {
     return out;
 }
 
-const bandCases = (cb, bands) => [0, 49.4, 50.4, 100.4, 100.5, 150, 300.2, 999].map((v) => cb({ parsed: { y: v } }));
+const bandCases = (cb) => [0, 49.4, 50.4, 100.4, 100.5, 150, 300.2, 999].map((v) => cb({ parsed: { y: v } }));
 
 export function probeAirQuality(config) {
     const o = config.options;
