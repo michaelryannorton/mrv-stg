@@ -27,7 +27,8 @@ class EventIngestor
     /**
      * @param  list<array{external_id: string, title: string, description: ?string,
      *     start_at: Carbon, end_at: ?Carbon, all_day: bool, location: ?string,
-     *     url: ?string, timezone: string, raw?: string, raw_stable?: string}>  $items
+     *     url: ?string, timezone: string, raw?: string, raw_stable?: string, partial?: bool}>  $items
+     *     A partial item is one a collector could read only in part (the day, not the time or place).
      * @return array{created: int, updated: int}
      */
     public function ingest(Source $source, array $items): array
@@ -58,6 +59,16 @@ class EventIngestor
                 ->where('source_id', $source->id)
                 ->where('external_id', $item['external_id'])
                 ->first();
+
+            $partial = $item['partial'] ?? false;
+
+            // What is stored may be fuller than a partial item, or hold what a person added, so it is
+            // only marked as still listed.
+            if ($partial && $link) {
+                $link->update(['last_seen_at' => now()]);
+
+                continue;
+            }
 
             // A record is written when the item is new or has changed, not on every run (decided
             // 2026-11-25): otherwise the link keeps pointing at the record holding what the source says.
@@ -134,7 +145,8 @@ class EventIngestor
 
             // Nothing goes public until reviewed, unless this specific source has earned that
             // trust — see community/Community Events Calendar - Phase 1 Plan.md section 4.
-            $autoPublish = $source->autoPublishes();
+            // A partial item is always reviewed: someone has to supply its time and place.
+            $autoPublish = ! $partial && $source->autoPublishes();
 
             $event = Event::create([
                 'title' => $item['title'],

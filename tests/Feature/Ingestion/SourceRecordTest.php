@@ -42,6 +42,50 @@ class SourceRecordTest extends TestCase
         app(EventIngestor::class)->ingest($source, $items);
     }
 
+    private function partialItem(string $externalId = 'a'): array
+    {
+        return [...$this->item('Line dancing', $externalId), 'description' => 'From the feed', 'start_at' => now()->startOfDay()->addDay(),
+            'all_day' => true, 'raw' => '<item><title>Line dancing</title></item>', 'partial' => true];
+    }
+
+    public function test_a_partial_item_never_rewrites_a_stored_event(): void
+    {
+        $this->travelTo('2026-12-06 12:00:00');
+        $source = $this->source();
+        $full = [...$this->item(), 'start_at' => now()->addDays(3)->setTime(15, 30), 'location' => 'Conference Center', 'description' => 'The whole page'];
+        $this->ingest($source, $full);
+
+        $this->travel(6)->hours();
+        $this->ingest($source, $this->partialItem());
+
+        $event = Event::sole();
+        $this->assertSame('2026-12-09 15:30', $event->start_at->format('Y-m-d H:i'));
+        $this->assertSame('Conference Center', $event->location_name_override);
+        $this->assertSame('The whole page', $event->description);
+        $this->assertFalse((bool) $event->all_day);
+        $this->assertSame(1, SourceRecord::count());
+        $this->assertSame('2026-12-06 18:00:00', (string) EventSource::sole()->last_seen_at);
+    }
+
+    public function test_a_new_partial_item_waits_for_review_even_from_a_trusted_source_and_a_full_one_completes_it(): void
+    {
+        $source = $this->source();
+        $source->update(['trust_level' => 'auto_publish']);
+
+        $this->ingest($source, $this->partialItem());
+
+        $this->assertSame('pending_review', Event::sole()->editorial_status);
+        $this->assertTrue((bool) Event::sole()->all_day);
+
+        $this->ingest($source, [...$this->item(), 'start_at' => now()->addDays(3)->setTime(15, 30), 'location' => 'Conference Center']);
+
+        $this->assertSame(1, Event::count());
+        $this->assertSame('Conference Center', Event::sole()->location_name_override);
+        $this->assertFalse((bool) Event::sole()->all_day);
+        $this->assertSame('pending_review', Event::sole()->editorial_status);
+        $this->assertSame(2, SourceRecord::count());
+    }
+
     public function test_an_unchanged_item_writes_no_second_record_and_is_still_marked_seen(): void
     {
         $this->travelTo('2026-11-25 12:00:00');
