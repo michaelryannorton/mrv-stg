@@ -1,1 +1,0 @@
-import{S as i}from"./app-CjMQ7iFV.js";function u(t){const e=window.location.pathname,o=setTimeout(()=>{const{pathname:n,search:a,hash:c}=window.location,r=t===""||t.startsWith("?")?t:`?${t}`;n!==e||r===a||i.replace({url:e+r+c,preserveState:!0,preserveScroll:!0})},0);return()=>clearTimeout(o)}export{u as r};

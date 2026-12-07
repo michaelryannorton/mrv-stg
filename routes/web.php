@@ -158,6 +158,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('pictures', [PictureController::class, 'store'])->name('pictures.store');
         Route::put('pictures/{picture}', [PictureController::class, 'update'])->whereNumber('picture')->name('pictures.update');
         Route::delete('pictures/{picture}', [PictureController::class, 'destroy'])->whereNumber('picture')->name('pictures.destroy');
+        Route::post('pictures/{picture}/main', [PictureController::class, 'main'])->whereNumber('picture')->name('pictures.main');
 
         Route::get('changes', [ReviewController::class, 'changes'])->name('changes.index');
         Route::post('changes/{change}/approve', [ReviewController::class, 'approve'])->whereNumber('change')->name('changes.approve');

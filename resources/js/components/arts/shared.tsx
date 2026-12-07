@@ -150,7 +150,7 @@ export function Thumbnail({ url }: { url: string }) {
     return <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" className="bg-muted h-24 w-32 shrink-0 rounded-md object-cover" />;
 }
 
-function PictureItem({ picture }: { picture: PictureRow }) {
+function PictureItem({ picture, main }: { picture: PictureRow; main: boolean }) {
     const form = useForm({ credit: picture.credit, link: picture.link, license: picture.license, approved: picture.approved });
     const [confirming, setConfirming] = useState(false);
 
@@ -165,6 +165,7 @@ function PictureItem({ picture }: { picture: PictureRow }) {
             <div className="grid flex-1 gap-3">
                 <p className="text-muted-foreground text-xs break-all">{picture.uploaded ? 'Uploaded here' : picture.url}</p>
                 {picture.in_review && <Badge className="w-fit">Sent by the artist, not yet looked at</Badge>}
+                {main && <Badge className="w-fit">Main picture</Badge>}
                 <div className="grid gap-3 sm:grid-cols-3">
                     <Field
                         id={`credit-${picture.id}`}
@@ -199,6 +200,16 @@ function PictureItem({ picture }: { picture: PictureRow }) {
                     <Button type="submit" size="sm" disabled={form.processing}>
                         Save picture
                     </Button>
+                    {!main && !picture.in_review && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => router.post(route('arts.pictures.main', picture.id), {}, { preserveScroll: true })}
+                        >
+                            Use as main picture
+                        </Button>
+                    )}
                     {confirming ? (
                         <>
                             <Button
@@ -298,11 +309,14 @@ function AddPicture({ owner }: { owner: { artwork_id: number } | { artist_id: nu
 }
 
 export function Pictures({ pictures, owner }: { pictures: PictureRow[]; owner: { artwork_id: number } | { artist_id: number } }) {
+    // The pages use the first picture they are allowed to show.
+    const main = pictures.find((picture) => !picture.in_review)?.id;
+
     return (
         <section className="flex flex-col gap-3 border-t pt-6">
             <h2 className="text-lg font-semibold">Pictures</h2>
             {pictures.map((picture) => (
-                <PictureItem key={`${picture.id}-${picture.approved}-${picture.in_review}`} picture={picture} />
+                <PictureItem key={`${picture.id}-${picture.approved}-${picture.in_review}`} picture={picture} main={picture.id === main} />
             ))}
             <AddPicture owner={owner} />
         </section>

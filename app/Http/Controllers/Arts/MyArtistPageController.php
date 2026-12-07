@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Artist;
 use App\Models\ArtistChange;
 use App\Models\ArtPicture;
+use App\Services\ArtMail;
 use App\Services\ArtPictures;
 use App\Support\ArtForm;
 use Illuminate\Http\RedirectResponse;
@@ -49,7 +50,7 @@ class MyArtistPageController extends Controller
         ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, ArtMail $mail): RedirectResponse
     {
         $artist = $this->artist($request);
 
@@ -79,17 +80,22 @@ class MyArtistPageController extends Controller
         $current['bio'] = (string) $current['bio'];
         $changed = array_filter($proposed, fn (mixed $value, string $field) => $value !== $current[$field], ARRAY_FILTER_USE_BOTH);
 
+        $alreadyWaiting = $mail->waiting($artist, $request->user());
+
         // One waiting request per artist: the newest replaces the one before.
         $artist->changes()->where('status', 'pending')->delete();
         if ($changed === []) {
             return back()->with('success', 'Your page already says this. Nothing is waiting.');
         }
         $artist->changes()->create(['user_id' => $request->user()->id, 'changes' => $changed]);
+        if (! $alreadyWaiting) {
+            $mail->tellReviewers($artist, $request->user());
+        }
 
         return back()->with('success', 'Sent. Your changes will show once they are approved.');
     }
 
-    public function addPicture(Request $request, ArtPictures $pictures): RedirectResponse
+    public function addPicture(Request $request, ArtPictures $pictures, ArtMail $mail): RedirectResponse
     {
         $artist = $this->artist($request);
 
@@ -103,6 +109,8 @@ class MyArtistPageController extends Controller
         abort_if(ArtPicture::where('added_by', $request->user()->id)->where('in_review', true)->count() >= self::MAX_WAITING_PICTURES, 422,
             'You have many photos waiting already. Add more once they have been looked at.');
 
+        $alreadyWaiting = $mail->waiting($artist, $request->user());
+
         $pictures->add([
             'artwork_id' => $data['artwork_id'] ?? null,
             'artist_id' => empty($data['artwork_id']) ? $artist->id : null,
@@ -111,6 +119,9 @@ class MyArtistPageController extends Controller
             'approved' => true,
             'in_review' => true,
         ], $request->file('picture'), $request->user());
+        if (! $alreadyWaiting) {
+            $mail->tellReviewers($artist, $request->user());
+        }
 
         return back()->with('success', 'Photo sent. It will show once it is approved.');
     }

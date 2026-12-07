@@ -8,6 +8,8 @@ use App\Models\ArtPicture;
 use App\Models\Artwork;
 use App\Models\Media;
 use App\Models\User;
+use App\Notifications\ArtReviewed;
+use App\Notifications\ArtWaitingForReview;
 use App\Notifications\UserInvitation;
 use App\Support\ArtDirectory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -70,7 +72,7 @@ class ArtDashboardTest extends TestCase
     public function test_the_art_dashboard_is_for_administrators_and_editors_only(): void
     {
         $routes = $this->routesNamed('arts.');
-        $this->assertGreaterThanOrEqual(17, count($routes));
+        $this->assertGreaterThanOrEqual(18, count($routes));
 
         foreach ($routes as [$method, $path]) {
             $this->call($method, $path)->assertRedirect(route('login'));
@@ -245,6 +247,101 @@ class ArtDashboardTest extends TestCase
         $this->actingAs($stranger)->delete(route('artist-page.pictures.destroy', $picture))->assertNotFound();
         $this->actingAs($user)->delete(route('artist-page.pictures.destroy', $picture))->assertSessionHasNoErrors();
         $this->assertSame(0, ArtPicture::count());
+    }
+
+    public function test_an_editor_chooses_the_main_picture(): void
+    {
+        $this->actingAs($this->user('editor'));
+        $work = $this->work();
+        foreach (['one', 'two', 'three'] as $name) {
+            $this->post(route('arts.pictures.store'), ['artwork_id' => $work->id, 'url' => "https://example.test/{$name}.jpg", 'credit' => $name]);
+        }
+        $shown = fn () => array_column((new ArtDirectory)->artwork($work->code)['artwork']['pictures'], 'credit');
+        $this->assertSame(['one', 'two', 'three'], $shown());
+
+        $this->post(route('arts.pictures.main', ArtPicture::where('credit', 'three')->firstOrFail()))->assertSessionHasNoErrors();
+        $this->assertSame(['three', 'one', 'two'], $shown());
+    }
+
+    public function test_reviewers_get_one_email_per_waiting_batch_and_the_artist_hears_the_result(): void
+    {
+        Notification::fake();
+        $user = $this->user('artist');
+        $artist = $this->artist($user);
+        $editor = $this->user('editor');
+        $administrator = $this->user('administrator');
+        $curator = $this->user('curator');
+        $invited = $this->user('editor');
+        $invited->forceFill(['invited_at' => now()])->save();
+        $photo = fn () => ['picture' => UploadedFile::fake()->image('me.jpg', 600, 600), 'credit' => 'Me', 'mine' => true];
+
+        $this->actingAs($user);
+        $this->put(route('artist-page.update'), ['name' => $artist->name, 'bio' => 'One.']);
+        $this->put(route('artist-page.update'), ['name' => $artist->name, 'bio' => 'Two.']);
+        $this->post(route('artist-page.pictures.store'), $photo());
+        $this->post(route('artist-page.pictures.store'), $photo());
+
+        Notification::assertSentToTimes($editor, ArtWaitingForReview::class, 1);
+        Notification::assertSentToTimes($administrator, ArtWaitingForReview::class, 1);
+        Notification::assertNotSentTo([$curator, $invited, $user], ArtWaitingForReview::class);
+
+        $this->actingAs($editor);
+        $this->post(route('arts.changes.decline', ArtistChange::firstOrFail()), ['note' => 'Shorter, please.']);
+        Notification::assertSentTo($user, ArtReviewed::class, fn (ArtReviewed $mail) => $mail->result === ArtReviewed::DECLINED
+            && in_array('Note: Shorter, please.', $mail->toMail($user)->introLines, true));
+
+        [$first, $second] = ArtPicture::orderBy('id')->get()->all();
+        $this->put(route('arts.pictures.update', $first), ['credit' => 'Me', 'approved' => true]);
+        Notification::assertSentToTimes($user, ArtReviewed::class, 1);
+        $this->delete(route('arts.pictures.destroy', $second));
+        Notification::assertSentToTimes($user, ArtReviewed::class, 2);
+
+        // Saving a picture that was already looked at says nothing.
+        $this->put(route('arts.pictures.update', $first), ['credit' => 'Me too', 'approved' => true]);
+        Notification::assertSentToTimes($user, ArtReviewed::class, 2);
+
+        // With nothing left waiting, the next thing sent is announced again.
+        $this->actingAs($user)->put(route('artist-page.update'), ['name' => $artist->name, 'bio' => 'Three.']);
+        Notification::assertSentToTimes($editor, ArtWaitingForReview::class, 2);
+        $this->actingAs($editor)->post(route('arts.changes.approve', ArtistChange::where('status', 'pending')->firstOrFail()));
+        Notification::assertSentTo($user, ArtReviewed::class, fn (ArtReviewed $mail) => $mail->result === ArtReviewed::PUBLISHED);
+    }
+
+    public function test_the_emails_render_with_links_to_the_right_screens(): void
+    {
+        $user = $this->user('artist');
+
+        $this->assertSame(route('arts.changes.index'), (new ArtWaitingForReview('Ann'))->toMail($user)->actionUrl);
+        foreach ([ArtReviewed::PUBLISHED, ArtReviewed::DECLINED, ArtReviewed::PHOTOS] as $result) {
+            $mail = (new ArtReviewed($result))->toMail($user);
+            $this->assertSame(route('artist-page.edit'), $mail->actionUrl);
+            $this->assertStringContainsString('Mojave River Valley', (string) $mail->render());
+        }
+    }
+
+    public function test_research_wording_is_replaced_only_where_nobody_has_edited(): void
+    {
+        $this->artisan('art:import', ['--apply' => true])->assertSuccessful();
+        $entries = json_decode(file_get_contents(resource_path('data/public-art/wording.json')), true);
+        $notes = array_values(array_filter($entries, fn (array $e) => $e['field'] === 'access_notes' && $e['was'] !== ''));
+        [$untouched, $edited] = [$notes[0], $notes[1]];
+
+        // A fresh import is already clean; put the database in the state of one imported before the rewording.
+        foreach ($entries as $e) {
+            $model = $e['kind'] === 'artist' ? Artist::class : Artwork::class;
+            $model::where('code', $e['code'])->update([$e['field'] => $e['was']]);
+        }
+        Artwork::where('code', $edited['code'])->update(['access_notes' => 'Written by an editor.']);
+        $note = fn (string $code) => Artwork::where('code', $code)->value('access_notes');
+
+        $this->artisan('art:reword')->expectsOutputToContain('Nothing was written')->assertSuccessful();
+        $this->assertSame($untouched['was'], $note($untouched['code']));
+
+        $this->artisan('art:reword', ['--apply' => true])->expectsOutputToContain('1 edited since the import')->assertSuccessful();
+        $this->assertSame($untouched['now'], $note($untouched['code']));
+        $this->assertSame('Written by an editor.', $note($edited['code']));
+
+        $this->artisan('art:reword')->expectsOutputToContain('Would change 0 fields')->assertSuccessful();
     }
 
     public function test_an_artist_account_opens_no_other_working_screen(): void

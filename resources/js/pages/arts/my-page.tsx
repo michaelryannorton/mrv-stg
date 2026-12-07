@@ -114,7 +114,9 @@ export default function MyArtistPage({ artist, values, waiting, declined, works,
                 )
             }
         >
-            <p className="text-muted-foreground text-sm">What you send here shows on your page once someone on our side has approved it.</p>
+            <p className="text-muted-foreground text-sm">
+                What you send here shows on your page once someone on our side has approved it. We email you when we have looked.
+            </p>
             {waiting && <Badge className="w-fit">Changes waiting for approval</Badge>}
             {declined !== null && (
                 <div role="alert" className="rounded-md border border-amber-600/30 bg-amber-600/10 px-4 py-2 text-sm">
@@ -146,7 +148,7 @@ export default function MyArtistPage({ artist, values, waiting, declined, works,
                                 {picture.of} · {picture.credit}
                             </p>
                             <Badge variant={picture.in_review ? 'default' : 'secondary'}>
-                                {picture.in_review ? 'Waiting for approval' : 'Published'}
+                                {picture.in_review ? 'Waiting for approval' : picture.approved ? 'Published' : 'Not published'}
                             </Badge>
                             <Button
                                 size="sm"

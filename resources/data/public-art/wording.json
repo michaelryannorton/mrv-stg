@@ -1,0 +1,3404 @@
+[
+ {
+  "kind": "artwork",
+  "code": "VIC001",
+  "field": "access_notes",
+  "was": "Visible from the public realm; verify any property-access restrictions.",
+  "now": "Visible from public areas. Respect private property."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC002",
+  "field": "access_notes",
+  "was": "Library site; verify hours and exterior/interior placement.",
+  "now": "At the library; check opening hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC003",
+  "field": "access",
+  "was": "Event-dependent",
+  "now": "During events only"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC004",
+  "field": "access_notes",
+  "was": "Artist identifies a Victorville HOA; exact site not yet resolved.",
+  "now": "On homeowners' association property in Victorville; the exact spot is not known."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC004",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC005",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC006",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC007",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC008",
+  "field": "access_notes",
+  "was": "At municipal animal-care facility; verify mural location relative to operating hours.",
+  "now": "At the city animal-care center; access may depend on opening hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC009",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES001",
+  "field": "access_notes",
+  "was": "Public park; verify park hours.",
+  "now": "Public park; park hours apply."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES003",
+  "field": "access",
+  "was": "Public / event-dependent",
+  "now": "Public; some of it only during events"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES004",
+  "field": "access",
+  "was": "Public-facing - verify",
+  "now": "May be visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES005",
+  "field": "access",
+  "was": "Public / park admission",
+  "now": "Park admission needed"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV004",
+  "field": "dimensions",
+  "was": "12-foot wall (reported)",
+  "now": "12-foot wall"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV006",
+  "field": "access",
+  "was": "Historical / exhibition access",
+  "now": "Shown in an exhibition; no longer on view"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL002",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL003",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL004",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL005",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL006",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL007",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL008",
+  "field": "access",
+  "was": "Public-facing - verify",
+  "now": "May be visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL009",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL009",
+  "field": "description",
+  "was": "Monumental Quan Am / Avalokitesvara sculpture beside northbound US 395. Specialized Vietnamese documentation states it was carved at Ngũ Hành Sơn, Đà Nẵng, Vietnam, weighs about 80 tons, and was dedicated Nov. 25, 2007.",
+  "now": "Monumental Quan Am / Avalokitesvara sculpture beside northbound US 395. It was carved at Ngũ Hành Sơn, Đà Nẵng, Vietnam, weighs about 80 tons, and was dedicated Nov. 25, 2007."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL010",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL010",
+  "field": "materials",
+  "was": "Marble / stone; specialized site documentation describes the major outdoor statuary as marble carved in Vietnam",
+  "now": "Marble, carved in Vietnam"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL011",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL011",
+  "field": "materials",
+  "was": "Marble; outdoor version documented among large sculptures carved in Vietnam",
+  "now": "Marble, carved in Vietnam"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL012",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL012",
+  "field": "materials",
+  "was": "Marble; outdoor version documented among large sculptures carved in Vietnam",
+  "now": "Marble, carved in Vietnam"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL013",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL013",
+  "field": "materials",
+  "was": "Marble; outdoor version documented among large sculptures carved in Vietnam",
+  "now": "Marble, carved in Vietnam"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL014",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL014",
+  "field": "materials",
+  "was": "Marble; outdoor version documented among large sculptures carved in Vietnam",
+  "now": "Marble, carved in Vietnam"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL015",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL015",
+  "field": "description",
+  "was": "Pair of carved marble guardian lions at/near the monastery entrance, explicitly identified by the current official grounds inventory.",
+  "now": "Pair of carved marble guardian lions near the monastery entrance."
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO001",
+  "field": "access_notes",
+  "was": "Official 2026 visitor information says generally dawn to dusk on a semi-regular schedule; gates may close for maintenance or guest safety. Off-street parking is available; no restroom facilities are currently on site.",
+  "now": "Generally open dawn to dusk; the gates may close for maintenance or safety. Off-street parking, no restrooms."
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO001",
+  "field": "access",
+  "was": "Public / semi-regular",
+  "now": "Public, on a semi-regular schedule"
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO001",
+  "field": "dimensions",
+  "was": "Approx. two-acre environment; current Route 66 guide describes 200+ welded bottle trees",
+  "now": "Approx. two-acre environment with more than 200 bottle trees"
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO002",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO003",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR002",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR003",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR004",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR005",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR006",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR007",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR008",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR009",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR010",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR011",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR012",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR013",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR014",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR015",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR016",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR017",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR018",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR019",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR020",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR021",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR022",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR023",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR024",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR025",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR026",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR027",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR028",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR029",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR030",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR031",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR032",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR033",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR034",
+  "field": "access_notes",
+  "was": "Official City facility directory gives current park address 840 Barstow Road. DesertUSA identifies the mural on the wall of the old swim center / skate-park complex; exact painted-wall coordinate and current condition still require field verification.",
+  "now": "On the wall of the old swim center and skate park complex."
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR034",
+  "field": "description",
+  "was": "Large community public-art project described by Main Street Murals as its largest public-art project.",
+  "now": "Large community project, the biggest by Main Street Murals."
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR035",
+  "field": "description",
+  "was": "Youth/community mural at the Desert Discovery Center; distinct from the Main Street mural with a similar title.",
+  "now": "Youth and community mural at the Desert Discovery Center."
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR035",
+  "field": "access",
+  "was": "Public / facility hours",
+  "now": "Public, during opening hours"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR036",
+  "field": "access",
+  "was": "Public / facility hours",
+  "now": "Public, during opening hours"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC010",
+  "field": "access_notes",
+  "was": "Exterior mural on private business; verify current visibility/condition.",
+  "now": "Outside wall of a private business."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC010",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC011",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC012",
+  "field": "access_notes",
+  "was": "Beautify Earth geocodes the mural to this address; public-record search indicates a residential parcel, so visibility and current condition require field verification.",
+  "now": "The address appears to be a home. View only from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC012",
+  "field": "description",
+  "was": "Mural titled \"Dream Big\" by Evan Meyer at a source-geocoded Victorville address.",
+  "now": "Mural titled \"Dream Big\" by Evan Meyer."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC012",
+  "field": "access",
+  "was": "Public-facing - verify",
+  "now": "May be visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC012",
+  "field": "commissioned_by",
+  "was": "cbs (Beautify client label; identity unresolved)",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC013",
+  "field": "access_notes",
+  "was": "School campus; determine whether mural is visible from public right-of-way.",
+  "now": "On a school campus. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC013",
+  "field": "description",
+  "was": "Green Tree East mural listed in A Bayardo Art and Murals' schools/kids portfolio.",
+  "now": "School mural at Green Tree East Leadership Academy by A Bayardo Art and Murals."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC013",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC014",
+  "field": "access_notes",
+  "was": "Exterior school-campus mural; exact visibility from the public right-of-way and current condition need field verification.",
+  "now": "On a school campus. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC014",
+  "field": "description",
+  "was": "Inspirational school mural developed through a collaboration among Kiwanis Club of Victorville, Del Rey Elementary and HD Mural Project; HD Mural Project states that Sara Sandoval was hired to bring the concept to life.",
+  "now": "Inspirational school mural made with the Kiwanis Club of Victorville, Del Rey Elementary and HD Mural Project, painted by Sara Sandoval."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC014",
+  "field": "access",
+  "was": "Public-facing - verify",
+  "now": "May be visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC015",
+  "field": "description",
+  "was": "Victorville mural listed among recently completed commissioned walls on Beautify Earth.",
+  "now": "Commissioned mural in Victorville."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC015",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC016",
+  "field": "access_notes",
+  "was": "Public-facing cabinet reported on Ridgecrest Road in front of Endeavour School of Exploration. The school address is 12403 Ridgecrest Road; exact cabinet coordinate remains unverified. City engineering later reported the first citywide project complete.",
+  "now": "Utility cabinet on Ridgecrest Road in front of Endeavour School of Exploration."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC016",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV007",
+  "field": "access_notes",
+  "was": "Utility infrastructure; artwork is intended to reduce visual impact from surrounding views. Exact viewing/access point needs mapping.",
+  "now": "Painted utility structures, seen from the surrounding area."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV007",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV008",
+  "field": "access_notes",
+  "was": "Beautify Earth supplies a map point in Apple Valley 92308, but the exact street address, wall/host and viewing conditions remain unresolved.",
+  "now": "The exact wall is not known."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV008",
+  "field": "access",
+  "was": "Public-facing - verify",
+  "now": "May be visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES006",
+  "field": "access_notes",
+  "was": "Public park; sculpture is a planned district project, not yet verified as installed.",
+  "now": "Public park. The sculpture was planned and may not be installed."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV009",
+  "field": "access_notes",
+  "was": "Planned along Highway 18 as a public-art element of the commercial development; installation not yet verified.",
+  "now": "Planned along Highway 18; it may not be installed."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV009",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES007",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES007",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES008",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES008",
+  "field": "description",
+  "was": "Historical-site monument marker #2 in the Hesperia Recreation and Park District collection. Historical subject date: 1914. District file describes it as Hesperia's second-oldest building.",
+  "now": "Historical-site monument marker #2 in the Hesperia Recreation and Park District collection. Historical subject date: 1914. Described as Hesperia's second-oldest building."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES008",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES009",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES009",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES010",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES010",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES011",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES011",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES012",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES012",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES013",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES013",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES014",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES014",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES015",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES015",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES016",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES016",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES017",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES017",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES018",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES018",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES019",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES019",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES020",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES020",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES021",
+  "field": "access_notes",
+  "was": "Roadside/site marker; use district coordinates for navigation and verify safe stopping/parking conditions.",
+  "now": "Roadside marker. Make sure there is a safe place to stop and park."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES021",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV010",
+  "field": "access_notes",
+  "was": "Roadside/commercial frontage; specialty travel source describes free viewing.",
+  "now": "Free to view from the roadside."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV010",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV010",
+  "field": "materials",
+  "was": "Fiberglass (secondary-source description)",
+  "now": "Fiberglass"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV010",
+  "field": "dimensions",
+  "was": "24 ft tall in contemporaneous/local sources; Town history says 26 ft",
+  "now": "24 ft tall (some say 26 ft)"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV011",
+  "field": "access_notes",
+  "was": "Public park; Town parks information lists dawn-to-dusk access.",
+  "now": "Public park, open dawn to dusk."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV011",
+  "field": "description",
+  "was": "Monument honoring longtime Apple Valley resident Roy Rogers, erected by the Billy Holcomb Chapter of E Clampus Vitus; regional historical-society reporting places it beside the park flagpole.",
+  "now": "Monument honoring longtime Apple Valley resident Roy Rogers, erected by the Billy Holcomb Chapter of E Clampus Vitus beside the park flagpole."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC017",
+  "field": "access_notes",
+  "was": "FindMASA coordinates fall on/adjacent to the California Route 66 Museum complex. Current 2026 image shows a Route 66 shield, 'Roadside Attraction' text and vintage pickup-truck scene.",
+  "now": "At the California Route 66 Museum."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC017",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC018",
+  "field": "access_notes",
+  "was": "FindMASA coordinates fall on/adjacent to the museum complex. Image shows a 'Victorville, California' Route 66 postcard/Joshua-tree scene beside a flower-covered peace-and-love Volkswagen bus and a Chicago-to-Santa Monica route line.",
+  "now": "At the California Route 66 Museum."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC018",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC019",
+  "field": "access_notes",
+  "was": "Back-wall Route 66 badge at museum; FindMASA 2026 photo shows the surviving large shield graphic.",
+  "now": "On the back wall of the museum."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC019",
+  "field": "description",
+  "was": "Large Route 66 badge painted on the museum's back wall using the same stencil used to mark the highway. PBS SoCal reported Sharon Foster's account that an unidentified truck/road crew arrived, applied the stencil and left.",
+  "now": "Large Route 66 badge on the museum's back wall, made with the same stencil used to mark the highway. As Sharon Foster told PBS SoCal, a road crew arrived by truck, applied the stencil and left."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC019",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES022",
+  "field": "access_notes",
+  "was": "School campus; do not assume general public access. Exterior/interior placement remains to verify.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES022",
+  "field": "description",
+  "was": "School mural commissioned from Murals For Schools; principal testimonial describes it as a school-reflective mural and 'masterpiece.'",
+  "now": "School mural by Murals For Schools."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES022",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "HES022",
+  "field": "credit",
+  "was": "Murals For Schools Inc. (individual painter credit unresolved)",
+  "now": "Murals For Schools Inc."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK001",
+  "field": "access_notes",
+  "was": "School campus; exact wall and public visibility unresolved.",
+  "now": "On a school campus. It may not be visible to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK001",
+  "field": "description",
+  "was": "One of two Oak Hills High School murals attributed in a school testimonial to Murals For Schools; both were later refreshed, and a flying-bricks element was added to an existing mural.",
+  "now": "One of two Oak Hills High School murals by Murals For Schools. Both were later refreshed, and flying bricks were added to one."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK001",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK002",
+  "field": "access_notes",
+  "was": "School campus; exact wall and public visibility unresolved.",
+  "now": "On a school campus. It may not be visible to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK002",
+  "field": "description",
+  "was": "One of two Oak Hills High School murals attributed in a school testimonial to Murals For Schools; both were later refreshed, and a flying-bricks element was added to an existing mural.",
+  "now": "One of two Oak Hills High School murals by Murals For Schools. Both were later refreshed, and flying bricks were added to one."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK002",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK003",
+  "field": "access_notes",
+  "was": "School-campus mural; general public access and exact placement not established.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK003",
+  "field": "description",
+  "was": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno; official feed image label: Mural-Band.",
+  "now": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno. Known as \"Band\"."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK003",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK004",
+  "field": "access_notes",
+  "was": "School-campus mural; general public access and exact placement not established.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK004",
+  "field": "description",
+  "was": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno; official feed image label: Mural-Feminists.",
+  "now": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno. Known as \"Feminists\"."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK004",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK005",
+  "field": "access_notes",
+  "was": "School-campus mural; general public access and exact placement not established.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK005",
+  "field": "description",
+  "was": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno; official feed image label: Mural-No worries.",
+  "now": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno. Known as \"No worries\"."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK005",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK006",
+  "field": "access_notes",
+  "was": "School-campus mural; general public access and exact placement not established.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK006",
+  "field": "description",
+  "was": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno; official feed image label: Mural-Making Memories.",
+  "now": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno. Known as \"Making Memories\"."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK006",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK007",
+  "field": "access_notes",
+  "was": "School-campus mural; general public access and exact placement not established.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK007",
+  "field": "description",
+  "was": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno; official feed image label: Mural-Mental Health.",
+  "now": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno. Known as \"Mental Health\"."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK007",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK008",
+  "field": "access_notes",
+  "was": "School-campus mural; general public access and exact placement not established.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK008",
+  "field": "description",
+  "was": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno; official feed image label: Mural-GSA.",
+  "now": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno. Known as \"GSA\"."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK008",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK009",
+  "field": "access_notes",
+  "was": "School-campus mural; general public access and exact placement not established.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK009",
+  "field": "description",
+  "was": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno; official feed image label: Mural-BSU.",
+  "now": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno. Known as \"BSU\"."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK009",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK010",
+  "field": "access_notes",
+  "was": "School-campus mural; general public access and exact placement not established.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK010",
+  "field": "description",
+  "was": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno; official feed image label: Mural-Encrypted.",
+  "now": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno. Known as \"Encrypted\"."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK010",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK011",
+  "field": "access_notes",
+  "was": "School-campus mural; general public access and exact placement not established.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK011",
+  "field": "description",
+  "was": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno; official feed image label: Mural-Polynesian.",
+  "now": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno. Known as \"Polynesian\"."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK011",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK012",
+  "field": "access_notes",
+  "was": "School-campus mural; general public access and exact placement not established.",
+  "now": "On a school campus. It may not be open to the public."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK012",
+  "field": "description",
+  "was": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno; official feed image label: Mural-Bulldog Belivers.",
+  "now": "One of ten student-body-selected Oak Hills High School murals completed under Mrs. Zeno. Known as \"Bulldog Believers\"."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK012",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK013",
+  "field": "access_notes",
+  "was": "Proposed for the center of campus; completion not yet verified.",
+  "now": "Planned for the center of campus; it may not be finished."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK013",
+  "field": "access",
+  "was": "Unknown",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "APV012",
+  "field": "description",
+  "was": "Free-standing sign depicting a running/galloping buffalo erected for the Buffalo Trading Post in 1960; later became a local landmark, was transferred to private custodians in 2018, restored in 2019 according to a roadside-sign reference, and was gone from the original site by 2022.",
+  "now": "Sign showing a galloping buffalo, put up for the Buffalo Trading Post in 1960. It became a local landmark, passed to private owners in 2018, was restored in 2019 and was gone from its original site by 2022."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV012",
+  "field": "access",
+  "was": "Historical / removed",
+  "now": "No longer on view"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV013",
+  "field": "access_notes",
+  "was": "Local reporting states the rescued poles are posted outside Hitt Plumbing; verify present condition and number of poles.",
+  "now": "Said to be posted outside Hitt Plumbing."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV013",
+  "field": "description",
+  "was": "Colorful totem-pole-like roadside objects formerly displayed at the Buffalo Trading Post; rescued when the historic site artifacts were removed and reported outside Hitt Plumbing in Apple Valley.",
+  "now": "Colorful totem-pole-like roadside objects once displayed at the Buffalo Trading Post, rescued when the site was cleared and said to be outside Hitt Plumbing in Apple Valley."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV013",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV014",
+  "field": "description",
+  "was": "Public-art component planned for the new Buffalo Trading Post Plaza using the historic buffalo-sign identity. Municipal project documentation describes incorporation of the historic sign; earlier reporting describes developer interest in a replica, so the final object's relationship to the 1960 original remains unresolved.",
+  "now": "Public art planned for the new Buffalo Trading Post Plaza, drawing on the historic buffalo sign."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV014",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO004",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HEL001",
+  "field": "description",
+  "was": "Unknown-artist public-facing mural photographed and mapped by FindMASA at 24949 National Trails Highway, now the operating Red Hen Cafe on historic Route 66.",
+  "now": "Mural by an unknown artist at 24949 National Trails Highway, now the Red Hen Cafe on historic Route 66."
+ },
+ {
+  "kind": "artwork",
+  "code": "HEL001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "YER001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "YER001",
+  "field": "credit",
+  "was": "Future Now Teen Action Group participants / exact individual roster unresolved",
+  "now": "Future Now Teen Action Group participants"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES023",
+  "field": "access_notes",
+  "was": "Installed at the front entrance; district describes it as transforming the face of campus. Verify visibility without entering restricted school grounds.",
+  "now": "At the front entrance of the school. Stay off restricted school grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES023",
+  "field": "access",
+  "was": "Public-facing - verify",
+  "now": "May be visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES024",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES025",
+  "field": "access_notes",
+  "was": "City animal shelter is open to visitors during posted hours; exact mural placement inside/outside the facility remains unresolved.",
+  "now": "At the city animal shelter, open to visitors during posted hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES025",
+  "field": "access",
+  "was": "Public / facility hours",
+  "now": "Public, during opening hours"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES026",
+  "field": "access_notes",
+  "was": "City animal shelter is open to visitors during posted hours; exact mural placement inside/outside the facility remains unresolved.",
+  "now": "At the city animal shelter, open to visitors during posted hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES026",
+  "field": "access",
+  "was": "Public / facility hours",
+  "now": "Public, during opening hours"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES027",
+  "field": "description",
+  "was": "2026 successor to the long-running Plant 23 welcome mural. The completed tank carries large uppercase 'WELCOME TO THE CITY OF HESPERIA' text, the Hesperia civic emblem at left, and a waving U.S.-flag graphic at right. City records describe the project as a new exterior coating and new logo; an earlier CIP also called for replacement of the City motto.",
+  "now": "2026 successor to the long-running Plant 23 welcome mural. The tank carries 'WELCOME TO THE CITY OF HESPERIA' in large letters, the city emblem on the left and a waving U.S. flag on the right."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES027",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES028",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES029",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES031",
+  "field": "access_notes",
+  "was": "Artwork was reproduced on a service vehicle, making it publicly visible while in operation; truck/fleet disposition is now unknown.",
+  "now": "Painted on a service truck; whether the truck is still in use is not known."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES031",
+  "field": "description",
+  "was": "A copy of a Hesperia High student's first-place 2015 Advanced Disposal Art Contest artwork was reported as permanently displayed on the side of a trash truck.",
+  "now": "A Hesperia High student's first-place artwork from the 2015 Advanced Disposal Art Contest, reproduced on the side of a trash truck."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES031",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES032",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES032",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Overlapping and repeated linear faces; black linework on neutral wall.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Overlapping and repeated linear faces; black linework on neutral wall."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES032",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES033",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES033",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Abstract portrait with striped circle, eye and geometric black/gray forms.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Abstract portrait with striped circle, eye and geometric black/gray forms."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES033",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES034",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES034",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Profile of a woman whose flowing dark hair merges with blue ocean waves.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Profile of a woman whose flowing dark hair merges with blue ocean waves."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES034",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES035",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES035",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Monochrome side-profile portrait with expressive black brushwork.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Monochrome side-profile portrait with expressive black brushwork."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES035",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES036",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES036",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Central female figure with repeated side profiles and red accents beside the gym entrance.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Central female figure with repeated side profiles and red accents beside the gym entrance."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES036",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES037",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES037",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Colorful cubist/surreal cluster of fragmented faces and facial features.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Colorful cubist/surreal cluster of fragmented faces and facial features."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES037",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES038",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES038",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Three loosely drawn linear female portraits with selective color accents.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Three loosely drawn linear female portraits with selective color accents."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES038",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES039",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES039",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Central male portrait surrounded by partial linear faces and small color accents.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Central male portrait surrounded by partial linear faces and small color accents."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES039",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES040",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES040",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Abstract multicolor head/figure with geometric and organic forms.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Abstract multicolor head/figure with geometric and organic forms."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES040",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES041",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES041",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Large colorful fragmented figure composed of multiple faces and forms.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Large colorful fragmented figure composed of multiple faces and forms."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES041",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES042",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES042",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Three expressive linear faces with red, green and purple accents.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Three expressive linear faces with red, green and purple accents."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES042",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES043",
+  "field": "access_notes",
+  "was": "Exterior school-campus work; access is subject to campus rules. Some murals may be visible from common campus circulation areas rather than public right-of-way.",
+  "now": "On a school campus, where school rules apply. It may not be visible from the street."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES043",
+  "field": "description",
+  "was": "One of the 12 completed 2018 DEMA Campus Creation murals. Archival image subject: Highly finished symmetrical central figure surrounded by multiple profile faces and warm red/orange accents.",
+  "now": "One of the 12 completed 2018 DEMA Campus Creation murals. Subject: Highly finished symmetrical central figure surrounded by multiple profile faces and warm red/orange accents."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES043",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES044",
+  "field": "access_notes",
+  "was": "Source states the winning artwork would be featured on a truck; actual installation/unveiling has not yet been independently confirmed.",
+  "now": "Meant for the side of a truck; it may not have been installed."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES044",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES045",
+  "field": "access_notes",
+  "was": "School source confirms the art was revealed at the Hesperia Days Parade and displayed on an Advanced Disposal trash truck.",
+  "now": "Shown on an Advanced Disposal trash truck, first at the Hesperia Days Parade."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES045",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC023",
+  "field": "access_notes",
+  "was": "USC Annenberg photographed the mural in Victorville in November 2023; exact wall/address still needs geolocation.",
+  "now": "In Victorville; the exact wall is not known."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC023",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC023",
+  "field": "venue",
+  "was": "Exact wall unresolved",
+  "now": ""
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC024",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES046",
+  "field": "description",
+  "was": "Earlier freeway-facing Plant 23 civic mural/graphic with large blue mixed-case text reading 'Welcome to the City of Hesperia,' a Hesperia civic emblem on the left, and a waving U.S. flag graphic on the right. Independently photographed in 2010, 2014 and 2022. City project materials later described its replacement as replacement of the old mural / City logo and motto.",
+  "now": "The earlier Plant 23 mural facing the freeway: 'Welcome to the City of Hesperia' in large blue letters, the city emblem on the left and a waving U.S. flag on the right. It was replaced by the 2026 design."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES046",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK014",
+  "field": "description",
+  "was": "Official school announcement for the 2026–27 cycle invites seniors to design a custom parking space, obtain approval, purchase the assigned spot and then paint it. The program is confirmed; completed painted spaces have not yet been independently documented.",
+  "now": "Each year seniors may buy a parking space and paint their own design on it. The program is announced for 2026–27."
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK014",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "OAK014",
+  "field": "materials",
+  "was": "Paint applied to assigned paved parking spaces; exact materials/rules unresolved",
+  "now": "Paint applied to assigned paved parking spaces"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES047",
+  "field": "description",
+  "was": "An interior office mural introduced by Principal Chris Fore as highlighting the purpose of Mojave High School: graduation.",
+  "now": "Office mural about graduation, the purpose of Mojave High School."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES047",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES048",
+  "field": "description",
+  "was": "Large blue MOJAVE wordmark incorporating the school's Coyote emblem, painted directly on an exterior concrete circulation/courtyard surface and visible in current official school imagery.",
+  "now": "Large blue MOJAVE lettering with the school's Coyote emblem, painted on the concrete of an outdoor courtyard."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES048",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES049",
+  "field": "description",
+  "was": "Schoolwide underwater-world installation presented at Mesa Grande's May 13, 2026 Festival of the Arts. Official post-event documentation says every student contributed a piece and identifies whales, sea urchins, papier-mâché octopi, paper eels/fish, walls of sea creatures and giant whales under black lighting.",
+  "now": "Schoolwide underwater world shown at Mesa Grande's Festival of the Arts on May 13, 2026. Every student made a piece: whales, sea urchins, papier-mâché octopus, paper eels and fish, and walls of sea creatures under black light."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES049",
+  "field": "access",
+  "was": "Event-dependent",
+  "now": "During events only"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES050",
+  "field": "access_notes",
+  "was": "The school documents City Council approval of a mural project; exact wall and whether a physical installation was completed remain unresolved.",
+  "now": "A mural project approved by the City Council; it may not have been painted."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES050",
+  "field": "description",
+  "was": "Two Hesperia High students presented a mural project through the City's Youth in Government process; the school reports unanimous City Council approval. No source located in this pass confirms design details or completed installation.",
+  "now": "Mural project proposed by two Hesperia High students and approved by the City Council. Whether it was painted is not known."
+ },
+ {
+  "kind": "artwork",
+  "code": "HES050",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "HES050",
+  "field": "venue",
+  "was": "Hesperia High School — exact wall/site unresolved",
+  "now": "Hesperia High School"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR037",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR038",
+  "field": "description",
+  "was": "One of eight original Barstow Route 66 monuments, representing Missouri and topped by a dark-blue rear-view classic-car motif; exact model unresolved.",
+  "now": "One of eight original Barstow Route 66 monuments, representing Missouri and topped by a dark-blue rear view of a classic car."
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR038",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR039",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR040",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR041",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR042",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR043",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR044",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR045",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR045",
+  "field": "commissioned_by",
+  "was": "City of Barstow — relationship to original contract to verify",
+  "now": "City of Barstow"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR046",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR047",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR048",
+  "field": "access_notes",
+  "was": "Gateway interpretation at a restricted military installation; exact safe public stopping/viewing conditions to verify.",
+  "now": "At the gate of a restricted military base. Stop only where it is safe and allowed."
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR048",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR049",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR050",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR051",
+  "field": "access_notes",
+  "was": "Motel structure was heavily damaged by a July 2022 fire and subsequently demolished; mural is treated as lost with the building absent contrary evidence.",
+  "now": "The motel burned in July 2022 and was demolished. The mural is believed lost."
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR051",
+  "field": "access",
+  "was": "Historical / removed",
+  "now": "No longer on view"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR052",
+  "field": "description",
+  "was": "Landmark El Rancho Motel neon sign erected in 1947. The motel was demolished after a 2022 fire, but preservation reporting and the current California Route 66 Association guide identify the sign as surviving.",
+  "now": "Landmark El Rancho Motel neon sign erected in 1947. The motel was demolished after a 2022 fire; the sign survived."
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR052",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR052",
+  "field": "materials",
+  "was": "Neon / metal sign structure — detailed construction materials to verify",
+  "now": "Neon / metal sign structure"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR052",
+  "field": "hosted_by",
+  "was": "El Rancho Motel — historical property identity",
+  "now": "El Rancho Motel (former)"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR053",
+  "field": "description",
+  "was": "Substantial roadside horse-and-rider 'End of the Trail' sculpture displayed on a Route 66/Barstow-themed base. Current Route 66 association guide lists the statue at 1041 E Main.",
+  "now": "Roadside horse-and-rider 'End of the Trail' sculpture on a Route 66 and Barstow base."
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR053",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR053",
+  "field": "materials",
+  "was": "Metal/steel — visual assessment; verify",
+  "now": "Metal/steel"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR054",
+  "field": "access_notes",
+  "was": "Large exterior water-tower mural; exact address, viewing point and utility access restrictions remain to resolve.",
+  "now": "Painted on a water tower. Stay off utility property."
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR054",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR054",
+  "field": "venue",
+  "was": "City of Barstow water tower — exact facility unresolved",
+  "now": "City of Barstow water tower"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR054",
+  "field": "funded_by",
+  "was": "City of Barstow — approximately $5,000 reported from council discretionary funds",
+  "now": "City of Barstow (council discretionary funds, about $5,000)"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR055",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAR055",
+  "field": "hosted_by",
+  "was": "Revolutions Family Entertainment Center — historical host/site identity",
+  "now": "Revolutions Family Entertainment Center (former)"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV015",
+  "field": "description",
+  "was": "The Town of Apple Valley's first Veterans Monument, unveiled with Captain Joseph McConnell Jr. USAF Park. Project-manager documentation says the concept was built around two experiences shared across military service: the dog tag and the oath.",
+  "now": "The Town of Apple Valley's first Veterans Monument, unveiled with Captain Joseph McConnell Jr. USAF Park. The design is built around two things every service member shares: the dog tag and the oath."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV016",
+  "field": "description",
+  "was": "F-86 Sabre memorial display representing Capt. Joseph McConnell Jr.'s Korean War fighter 'Beauteous Butch.' Town history calls it a similar plane; current County material calls it a replica, so it is not described as McConnell's original airframe.",
+  "now": "F-86 Sabre displayed in memory of Capt. Joseph McConnell Jr.'s Korean War fighter, \"Beauteous Butch\". It is not McConnell's own aircraft."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV017",
+  "field": "description",
+  "was": "Clock tower commissioned through a Town contract with Verizon, located between the police station and Town Hall. The Town history explicitly describes the prominent Town logo as visible from Highway 18 and welcoming visitors to Apple Valley.",
+  "now": "Clock tower commissioned through a Town contract with Verizon, between the police station and Town Hall. The Town logo on it welcomes travelers on Highway 18."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV017",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV018",
+  "field": "access_notes",
+  "was": "Marker is opposite Dead Man's Point across Bear Valley Road; Dead Man's Point itself is reported to be private property. Use safe roadside access.",
+  "now": "Across Bear Valley Road from Dead Man's Point, which is said to be private property. Stop only where it is safe."
+ },
+ {
+  "kind": "artwork",
+  "code": "APV018",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "APV018",
+  "field": "materials",
+  "was": "Concrete/stone monument with metal tarantula sculptural element — exact construction to verify",
+  "now": "Concrete/stone monument with metal tarantula sculptural element"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC027",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC028",
+  "field": "access_notes",
+  "was": "Displayed just outside SCLA Administrative Offices; 2016 restoration coverage states it can be viewed by the public 24 hours a day.",
+  "now": "Outside the SCLA administrative offices; viewable 24 hours a day as of 2016."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC029",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC030",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC031",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC032",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC033",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC034",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC035",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC036",
+  "field": "description",
+  "was": "Founding/keystone bronze plaque honoring the Reverend Dr. Martin Luther King Jr.; City sources identify King as the first civil-rights leader honored when the memorial was established.",
+  "now": "The founding bronze plaque of the Civil Rights Memorial, honoring the Reverend Dr. Martin Luther King Jr., the first civil-rights leader honored there."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC039",
+  "field": "access_notes",
+  "was": "Removed from the memorial in March 2026; an empty holder was reported after removal.",
+  "now": "Removed from the memorial in March 2026."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC039",
+  "field": "access",
+  "was": "Historical / removed",
+  "now": "No longer on view"
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC041",
+  "field": "description",
+  "was": "Civil Rights Memorial plaque honoring suffrage activist Lucy Burns, identified by the City's official chronology as the 2019 winning-essay honoree.",
+  "now": "Civil Rights Memorial plaque honoring suffrage activist Lucy Burns, from the 2019 student essay contest."
+ },
+ {
+  "kind": "artwork",
+  "code": "VIC047",
+  "field": "description",
+  "was": "Civil Rights Memorial plaque planned to honor Ella Baker based on a student's winning essay. The City says Baker was honored at the memorial in January 2026, but later sources do not consistently confirm the physical plaque was installed.",
+  "now": "Civil Rights Memorial plaque planned to honor Ella Baker, from a student's winning essay. Baker was honored at the memorial in January 2026; the plaque may not be installed yet."
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO005",
+  "field": "access_notes",
+  "was": "Current San Bernardino County Museum branch-site page states Oro Grande Cemetery is visitable by appointment only; contact the museum before visiting.",
+  "now": "Visits by appointment only; contact the San Bernardino County Museum first."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL017",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL017",
+  "field": "description",
+  "was": "Large reclining Buddha / Parinirvana sculpture within the monastery's outdoor sculpture grounds; specialized documentation states the major outdoor marble statuary was carved in Vietnam.",
+  "now": "Large reclining Buddha (Parinirvana) sculpture on the monastery grounds. The large outdoor marble statues were carved in Vietnam."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL018",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL018",
+  "field": "description",
+  "was": "Outdoor sculpture-garden tableau identified in Vietnamese photographic documentation as the Shakyamuni/Siddhartha birth garden.",
+  "now": "Outdoor sculpture garden showing the birth of Siddhartha, who became the Buddha Shakyamuni."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL018",
+  "field": "materials",
+  "was": "Stone / marble; exact component material to field-verify",
+  "now": "Stone / marble"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL019",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL019",
+  "field": "description",
+  "was": "Outdoor sculpture tableau identified in Vietnamese photographic documentation as the Buddha turning the Dharma wheel / teaching garden.",
+  "now": "Outdoor sculpture garden showing the Buddha teaching, turning the Dharma wheel."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL019",
+  "field": "materials",
+  "was": "Stone / marble; exact component material to field-verify",
+  "now": "Stone / marble"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL020",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL020",
+  "field": "description",
+  "was": "Outdoor sculptural group identified as the Western Pure Land Three Saints in the monastery's photographic documentation.",
+  "now": "Outdoor sculpture group of the Three Saints of the Western Pure Land."
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL020",
+  "field": "materials",
+  "was": "Stone / marble; exact group material to field-verify",
+  "now": "Stone / marble"
+ },
+ {
+  "kind": "artwork",
+  "code": "ADL021",
+  "field": "access_notes",
+  "was": "Official monastery site lists public visiting hours 6:00 AM–5:00 PM daily; verify special-event closures before publication.",
+  "now": "Open to visitors 6 AM to 5 PM daily. Special events may close the grounds."
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO006",
+  "field": "access_notes",
+  "was": "Current San Bernardino County Museum branch-site page states Visit by Appointment Only; contact the museum to schedule access.",
+  "now": "Visits by appointment only; contact the San Bernardino County Museum first."
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO007",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO008",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "ORO009",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HEL002",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HEL003",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HEL004",
+  "field": "access_notes",
+  "was": "Marker is documented roadside at Strawberry Lane/Peach Tree Lane adjacent to the active public elementary school; do not enter school grounds without permission.",
+  "now": "Roadside marker beside an active elementary school. Do not enter school grounds without permission."
+ },
+ {
+  "kind": "artwork",
+  "code": "HEL004",
+  "field": "access",
+  "was": "Public-facing - school-site conditions",
+  "now": "On school property"
+ },
+ {
+  "kind": "artwork",
+  "code": "HEL005",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HEL006",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HOD001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "HIN001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "YER002",
+  "field": "access_notes",
+  "was": "Free to view during/around diner operating hours; verify current access.",
+  "now": "Free to view around the diner's opening hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER002",
+  "field": "dimensions",
+  "was": "Multiple large figures; King Kong reported approx. 18 ft",
+  "now": "Multiple large figures; King Kong about 18 ft"
+ },
+ {
+  "kind": "artwork",
+  "code": "YER003",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "YER004",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "YER005",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER005",
+  "field": "description",
+  "was": "Monumental paired numeral '64' sculpture. The park identifies it as a memorial associated with the June 4, 1989 Tiananmen events; corpus records that interpretation as artist/institution context.",
+  "now": "Monumental pair of numerals, '64'. The park describes it as a memorial to the June 4, 1989 events at Tiananmen."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER006",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER006",
+  "field": "materials",
+  "was": "Relief sculpture / exact substrate unresolved",
+  "now": "Relief sculpture"
+ },
+ {
+  "kind": "artwork",
+  "code": "YER007",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER007",
+  "field": "description",
+  "was": "Figurative sculpture of Oglala Lakota leader Crazy Horse; official park chronology identifies it as the first exhibition work installed in 2017.",
+  "now": "Figurative sculpture of Oglala Lakota leader Crazy Horse, the first exhibition work installed at the park, in 2017."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER008",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER009",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER009",
+  "field": "description",
+  "was": "Monumental portrait/memorial sculpture of Li Wangyang; park chronology documents a June 6, 2018 unveiling.",
+  "now": "Monumental portrait memorial of Li Wangyang, unveiled June 6, 2018."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER010",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER011",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER012",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER012",
+  "field": "description",
+  "was": "Original sculpture titled 'CCP Virus' by the park. It was completed June 4, 2021 and destroyed by fire July 23, 2021; corpus records the physical disposition without adopting claims about responsibility.",
+  "now": "Sculpture titled 'CCP Virus' by the park. It was completed June 4, 2021 and destroyed by fire July 23, 2021."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER013",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER013",
+  "field": "materials",
+  "was": "Rebar; >30,000 sections / >80,000 welds per park",
+  "now": "Rebar; >30,000 sections / >80,000 welds"
+ },
+ {
+  "kind": "artwork",
+  "code": "YER014",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER015",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER016",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER017",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER017",
+  "field": "description",
+  "was": "Relief sculpture reconstructing Nancy Pelosi's 1991 visit to Tiananmen Square; official page identifies it as an artist reconstruction.",
+  "now": "Relief sculpture in which the artist reconstructs Nancy Pelosi's 1991 visit to Tiananmen Square."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER018",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER019",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER020",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER021",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER022",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER023",
+  "field": "access_notes",
+  "was": "Free outdoor sculpture park; current visitor sources confirm active visitation. Unpaved/dirt-road conditions; verify conditions before travel.",
+  "now": "Free outdoor sculpture park. The roads are unpaved; check conditions before you go."
+ },
+ {
+  "kind": "artwork",
+  "code": "YER023",
+  "field": "description",
+  "was": "Large public-art installation created by dismantling and reconfiguring an earlier structurally compromised pavilion/Liberty Bell setting into a tilted, broken architectural composition. Political interpretation is attributed to the artist/park.",
+  "now": "Large installation made by taking apart a damaged pavilion and Liberty Bell setting and rebuilding it as a tilted, broken building. The artist and park give it a political meaning."
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG001",
+  "field": "description",
+  "was": "Substantial yellow 'Welcome to Daggett' community gateway sign mounted between masonry/concrete pillars, documented in the official CSD community gallery.",
+  "now": "Large yellow 'Welcome to Daggett' gateway sign mounted between masonry pillars."
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG001",
+  "field": "venue",
+  "was": "Daggett community gateway — exact location unresolved",
+  "now": "Daggett community gateway"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG002",
+  "field": "access",
+  "was": "Public-facing / site access varies",
+  "now": "Visible to the public; access varies"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG003",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG004",
+  "field": "access",
+  "was": "Public-facing / site access varies",
+  "now": "Visible to the public; access varies"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG005",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG006",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG007",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG008",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG009",
+  "field": "access",
+  "was": "Public-facing / site access varies",
+  "now": "Visible to the public; access varies"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG010",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG011",
+  "field": "access_notes",
+  "was": "View from public roadway; current CA Route 66 Association still lists Kelley's Sign.",
+  "now": "View from the public road."
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG011",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "DAG011",
+  "field": "address",
+  "was": "Daggett, CA — current precise intersection conflicting across sources",
+  "now": "Daggett, CA"
+ },
+ {
+  "kind": "artwork",
+  "code": "NBS001",
+  "field": "access",
+  "was": "Public-facing / café access variable",
+  "now": "Visible to the public; café access varies"
+ },
+ {
+  "kind": "artwork",
+  "code": "NBS002",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NBS003",
+  "field": "description",
+  "was": "1994 Camp Cady plaque/monument interpreting the 1860–1871 outpost; current physical/access condition is less certain due to documented flooding and remote approach.",
+  "now": "1994 plaque and monument about the Camp Cady outpost of 1860–1871. The approach is remote and has flooded."
+ },
+ {
+  "kind": "artwork",
+  "code": "NBS003",
+  "field": "access",
+  "was": "Remote / difficult; verify route and land-access conditions",
+  "now": "Remote and hard to reach; check the route and who owns the land"
+ },
+ {
+  "kind": "artwork",
+  "code": "NBS004",
+  "field": "access",
+  "was": "Public-facing roadside",
+  "now": "Visible from the roadside"
+ },
+ {
+  "kind": "artwork",
+  "code": "NBS005",
+  "field": "access",
+  "was": "Marker public-facing; reservoir itself not open to public",
+  "now": "The marker is public; the reservoir is closed"
+ },
+ {
+  "kind": "artwork",
+  "code": "NBS006",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NBS007",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NBS008",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL001",
+  "field": "access_notes",
+  "was": "Ticketed public access during Calico Ghost Town Regional Park hours; current County page lists daily 9 AM–5 PM, closed Christmas Day. Special-event conditions may vary.",
+  "now": "Admission ticket needed. Open 9 AM to 5 PM daily, closed Christmas Day; special events may change the hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL002",
+  "field": "access_notes",
+  "was": "Ticketed public access during Calico Ghost Town Regional Park hours; current County page lists daily 9 AM–5 PM, closed Christmas Day. Special-event conditions may vary.",
+  "now": "Admission ticket needed. Open 9 AM to 5 PM daily, closed Christmas Day; special events may change the hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL003",
+  "field": "access_notes",
+  "was": "Ticketed public access during Calico Ghost Town Regional Park hours; current County page lists daily 9 AM–5 PM, closed Christmas Day. Special-event conditions may vary.",
+  "now": "Admission ticket needed. Open 9 AM to 5 PM daily, closed Christmas Day; special events may change the hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL004",
+  "field": "access_notes",
+  "was": "Ticketed public access during Calico Ghost Town Regional Park hours; current County page lists daily 9 AM–5 PM, closed Christmas Day. Special-event conditions may vary.",
+  "now": "Admission ticket needed. Open 9 AM to 5 PM daily, closed Christmas Day; special events may change the hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL005",
+  "field": "access_notes",
+  "was": "Ticketed public access during Calico Ghost Town Regional Park hours; current County page lists daily 9 AM–5 PM, closed Christmas Day. Special-event conditions may vary.",
+  "now": "Admission ticket needed. Open 9 AM to 5 PM daily, closed Christmas Day; special events may change the hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL005",
+  "field": "description",
+  "was": "Blue Star memorial marker honoring U.S. armed forces, installed at Calico Ghost Town and listed in California Garden Clubs' Blue Star memorial inventory.",
+  "now": "Blue Star memorial marker honoring the U.S. armed forces, at Calico Ghost Town."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL006",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL006",
+  "field": "dimensions",
+  "was": "At least 10 ft high according to federal 1996 documentation",
+  "now": "At least 10 ft high"
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL007",
+  "field": "access_notes",
+  "was": "Ticketed public access during Calico Ghost Town Regional Park hours; current County page lists daily 9 AM–5 PM, closed Christmas Day. Special-event conditions may vary.",
+  "now": "Admission ticket needed. Open 9 AM to 5 PM daily, closed Christmas Day; special events may change the hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL007",
+  "field": "description",
+  "was": "Painted miner-and-burro figurative sculpture associated with Calico's 1950s restoration/attraction era. Specialist roadside sources attribute the Calico miner statues to Claude Bell.",
+  "now": "Painted sculpture of a miner and burro from Calico's 1950s restoration. The Calico miner statues are credited to Claude Bell."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL008",
+  "field": "access_notes",
+  "was": "Ticketed public access during Calico Ghost Town Regional Park hours; current County page lists daily 9 AM–5 PM, closed Christmas Day. Special-event conditions may vary.",
+  "now": "Admission ticket needed. Open 9 AM to 5 PM daily, closed Christmas Day; special events may change the hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL008",
+  "field": "setting",
+  "was": "Outdoor / occupiable building",
+  "now": "Outdoor"
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL009",
+  "field": "access_notes",
+  "was": "Ticketed public access during Calico Ghost Town Regional Park hours; current County page lists daily 9 AM–5 PM, closed Christmas Day. Special-event conditions may vary.",
+  "now": "Admission ticket needed. Open 9 AM to 5 PM daily, closed Christmas Day; special events may change the hours."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL009",
+  "field": "description",
+  "was": "Commemorative monument near the entrance/flagpole area honoring Walter Knott, incorporating a portrait bust/commemoration and the Calico time-capsule site; photographic documentation says the capsule is intended to be opened in 2031.",
+  "now": "Monument near the entrance flagpole honoring Walter Knott, with a portrait bust and the Calico time capsule, to be opened in 2031."
+ },
+ {
+  "kind": "artwork",
+  "code": "CAL010",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "LUD001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "LUD002",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "LUD003",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "LUD004",
+  "field": "access",
+  "was": "Remote public-facing roadside",
+  "now": "Remote roadside"
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB001",
+  "field": "hosted_by",
+  "was": "Juan Pollo Restaurants / Amboy stewardship",
+  "now": "Juan Pollo Restaurants"
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB002",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB002",
+  "field": "hosted_by",
+  "was": "Amboy / Roy's stewardship",
+  "now": "Roy's, Amboy"
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB003",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB004",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB004",
+  "field": "hosted_by",
+  "was": "Amboy / Okura family stewardship",
+  "now": "Okura family"
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB005",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB006",
+  "field": "description",
+  "was": "Route 66 Roadside Attraction marker recognizing Amboy as a historic desert travel stop; HMDB notes it is a later marker rather than one of the original Hampton Hotels markers.",
+  "now": "Route 66 Roadside Attraction marker recognizing Amboy as a historic desert travel stop. It is a later marker, not one of the original Hampton Hotels set."
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB006",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "AMB006",
+  "field": "hosted_by",
+  "was": "Amboy / Juan Pollo stewardship",
+  "now": "Juan Pollo Restaurants"
+ },
+ {
+  "kind": "artwork",
+  "code": "BAG001",
+  "field": "access",
+  "was": "Remote public-facing roadside",
+  "now": "Remote roadside"
+ },
+ {
+  "kind": "artwork",
+  "code": "CHA001",
+  "field": "access",
+  "was": "Public-facing roadside",
+  "now": "Visible from the roadside"
+ },
+ {
+  "kind": "artwork",
+  "code": "CHA002",
+  "field": "access",
+  "was": "Public-facing roadside",
+  "now": "Visible from the roadside"
+ },
+ {
+  "kind": "artwork",
+  "code": "CHA003",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "CHA004",
+  "field": "description",
+  "was": "Large stylized roadrunner mural painted on the Road Runner's Retreat restaurant structure; current California Route 66 Association inventories it separately from the neon sign.",
+  "now": "Large stylized roadrunner mural painted on the Road Runner's Retreat restaurant building."
+ },
+ {
+  "kind": "artwork",
+  "code": "CHA004",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "CHA005",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "COR001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "FEN001",
+  "field": "access",
+  "was": "Public-facing via eastbound I-40 rest-area/roadway access",
+  "now": "From the eastbound I-40 rest area"
+ },
+ {
+  "kind": "artwork",
+  "code": "GOF007",
+  "field": "access",
+  "was": "Public-facing roadside",
+  "now": "Visible from the roadside"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL001",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL002",
+  "field": "description",
+  "was": "Large museum exterior mural combining a cowboy, Route 66 shield, Santa Fe Chief/train imagery, Needles Peaks, Old Trails Arch Bridge and Spike hitchhiking to the museum; current state tourism material continues to feature it.",
+  "now": "Large mural on the museum: a cowboy, the Route 66 shield, the Santa Fe Chief, Needles Peaks, the Old Trails Arch Bridge and Spike hitchhiking to the museum."
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL002",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL003",
+  "field": "access",
+  "was": "Public / museum hours; entrance photo-op",
+  "now": "Public, during museum hours"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL003",
+  "field": "setting",
+  "was": "Indoor / entrance-display context",
+  "now": "Indoor"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL004",
+  "field": "description",
+  "was": "Dan Louden Route 66 mural documented by the Library of Congress under the title 'Route 66, Meadow Gold, the Desert's Dairy' at Deco Foodservice.",
+  "now": "Dan Louden Route 66 mural, 'Route 66, Meadow Gold, the Desert's Dairy', at Deco Foodservice."
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL004",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL005",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL006",
+  "field": "description",
+  "was": "Large bold Western/Route 66 mural at the Needles jerky shop, part of Dan Louden's early-2010s mural campaign and still actively promoted by the host as a Route 66 photo stop in 2025.",
+  "now": "Large, bold Western and Route 66 mural at the jerky shop, from Dan Louden's early-2010s Needles murals."
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL006",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL007",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL008",
+  "field": "description",
+  "was": "Large Route 66 mural at the former/original Burger Hut site, documented as a Dan Louden work during the Needles mural campaign.",
+  "now": "Large Route 66 mural at the original Burger Hut site, by Dan Louden, from the Needles mural campaign."
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL008",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL009",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL010",
+  "field": "description",
+  "was": "Dan Louden mural showing two ET-like space aliens driving a 1950s Buick down Route 66, reported at the Needles Valero station during the 2011 campaign.",
+  "now": "Dan Louden mural of two ET-like aliens driving a 1950s Buick down Route 66, painted at the Valero station during the 2011 campaign."
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL010",
+  "field": "access",
+  "was": "Public-facing / site status unresolved",
+  "now": "May be visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL010",
+  "field": "address",
+  "was": "Needles, CA — exact former Valero parcel to resolve",
+  "now": "Needles, CA"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL011",
+  "field": "description",
+  "was": "Purpose-built graffiti/expression wall added through the Duke Watkins Park improvement project. Official City reporting identifies local artist Cycle George, assisted by Zachery Longacre, creating a desert-themed mural; subsequent NUSD ASB/Interact participation added a Needles Mountains mural, confirming the wall as an intentionally evolving community-art surface.",
+  "now": "A wall for graffiti and expression, added in the Duke Watkins Park improvements. Local artist Cycle George, helped by Zachery Longacre, painted a desert mural; school students later added one of the Needles Mountains. The wall keeps changing."
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL012",
+  "field": "description",
+  "was": "Professional mural at Needles Skate Park. The City explicitly states the same professional artist who contributed to the 2024 Graffiti Art Wall also painted the skate-park mural.",
+  "now": "Mural at Needles Skate Park by the professional artist who also worked on the 2024 Graffiti Art Wall."
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL013",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL014",
+  "field": "access",
+  "was": "Institutional public access",
+  "now": "Open to visitors at the institution"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL015",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL016",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL017",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL018",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL019",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL020",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL022",
+  "field": "description",
+  "was": "Relocated 'West Needles' railroad cantilever signal, reportedly the last of its kind between Albuquerque and Los Angeles, installed as a memorial to Needles railroad workers.",
+  "now": "Relocated 'West Needles' railroad signal, said to be the last of its kind between Albuquerque and Los Angeles, installed in memory of Needles railroad workers."
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL024",
+  "field": "access",
+  "was": "Public-facing",
+  "now": "Visible to the public"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL026",
+  "field": "access",
+  "was": "Public-facing roadside",
+  "now": "Visible from the roadside"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL027",
+  "field": "access",
+  "was": "Public-facing roadside",
+  "now": "Visible from the roadside"
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL028",
+  "field": "description",
+  "was": "Historic roadside billboard on the California approach to the Colorado River/Old Trails Bridge. Surviving faces welcome/identify Route 66 travel and include a westbound 'Come Back Soon' message; earlier imagery reportedly advertised Sunfreze Ice Cream.",
+  "now": "Historic roadside billboard on the California approach to the Old Trails Bridge over the Colorado River. The surviving faces mark Route 66 and say 'Come Back Soon' to westbound travelers; it is said to have once advertised Sunfreze Ice Cream."
+ },
+ {
+  "kind": "artwork",
+  "code": "NDL028",
+  "field": "access",
+  "was": "Public-facing from permitted Route 66 viewpoint",
+  "now": "From the Route 66 viewpoint"
+ },
+ {
+  "kind": "artist",
+  "code": "ART068",
+  "field": "based_in",
+  "was": "New York / Liberty Sculpture Park project collaborator",
+  "now": "New York"
+ },
+ {
+  "kind": "artist",
+  "code": "ART069",
+  "field": "based_in",
+  "was": "Southern California / Knott's Berry Farm orbit",
+  "now": "Southern California"
+ },
+ {
+  "kind": "artist",
+  "code": "ART071",
+  "field": "based_in",
+  "was": "Needles Regional Museum commission",
+  "now": ""
+ }
+]

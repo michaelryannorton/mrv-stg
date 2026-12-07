@@ -7,6 +7,8 @@ use App\Models\Artist;
 use App\Models\ArtistChange;
 use App\Models\ArtPicture;
 use App\Models\Artwork;
+use App\Notifications\ArtReviewed;
+use App\Services\ArtMail;
 use App\Support\ArtDirectory;
 use App\Support\ArtForm;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +23,8 @@ use Inertia\Response;
  */
 class ReviewController extends Controller
 {
+    public function __construct(private ArtMail $mail) {}
+
     public function changes(): Response
     {
         return Inertia::render('arts/changes', [
@@ -47,6 +51,7 @@ class ReviewController extends Controller
             $change->artist->update(array_intersect_key($change->changes, array_flip(ArtistChange::FIELDS)));
             $this->close($change, 'approved', $request);
         });
+        $this->mail->tellArtist($change->user, $request->user(), ArtReviewed::PUBLISHED);
 
         return back()->with('success', "The changes to {$change->artist->name} are published.");
     }
@@ -55,7 +60,9 @@ class ReviewController extends Controller
     {
         abort_unless($change->status === 'pending', 404);
 
-        $this->close($change, 'declined', $request, (string) ($request->validate(['note' => 'nullable|string|max:500'])['note'] ?? ''));
+        $note = (string) ($request->validate(['note' => 'nullable|string|max:500'])['note'] ?? '');
+        $this->close($change, 'declined', $request, $note);
+        $this->mail->tellArtist($change->user, $request->user(), ArtReviewed::DECLINED, $note);
 
         return back()->with('success', 'Declined. The artist sees your note on their page.');
     }

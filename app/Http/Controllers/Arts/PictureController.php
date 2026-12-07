@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Arts;
 
 use App\Http\Controllers\Controller;
 use App\Models\ArtPicture;
+use App\Services\ArtMail;
 use App\Services\ArtPictures;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Illuminate\Http\Request;
 /** Administrators and editors (art.manage): the pictures on artwork and artist pages. */
 class PictureController extends Controller
 {
-    public function __construct(private ArtPictures $pictures) {}
+    public function __construct(private ArtPictures $pictures, private ArtMail $mail) {}
 
     /** @return array<string, mixed> a picture as the dashboard forms show it */
     public static function row(ArtPicture $picture): array
@@ -63,6 +64,8 @@ class PictureController extends Controller
             'approved' => 'required|boolean',
         ]);
 
+        $waited = $picture->in_review;
+
         $picture->update([
             'credit' => $data['credit'],
             'link' => (string) ($data['link'] ?? ''),
@@ -71,13 +74,30 @@ class PictureController extends Controller
             // Saving a picture an artist sent is looking at it.
             'in_review' => false,
         ]);
+        if ($waited) {
+            $this->mail->photoReviewed($picture->added_by, $request->user());
+        }
 
         return back()->with('success', 'Picture saved.');
     }
 
-    public function destroy(ArtPicture $picture): RedirectResponse
+    /** Moves this picture to the front: the one on cards and at the head of the page. */
+    public function main(ArtPicture $picture): RedirectResponse
     {
+        abort_if($picture->in_review, 404);
+
+        $this->pictures->makeMain($picture);
+
+        return back()->with('success', 'Main picture changed.');
+    }
+
+    public function destroy(Request $request, ArtPicture $picture): RedirectResponse
+    {
+        [$waited, $sender] = [$picture->in_review, $picture->added_by];
         $this->pictures->remove($picture);
+        if ($waited) {
+            $this->mail->photoReviewed($sender, $request->user());
+        }
 
         return back()->with('success', 'Picture removed.');
     }
