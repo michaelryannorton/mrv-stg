@@ -100,7 +100,7 @@ class PortedPagesTest extends TestCase
         $reachable = array_merge(config('ziggy.groups.sign_in'), config('ziggy.groups.public'));
         $called = [];
 
-        foreach (['home.tsx', 'route66', 'markets', 'data', 'art', 'artists', 'overview', 'earthquakes', 'groundwater', 'airquality', 'city', 'garden', 'climate'] as $entry) {
+        foreach (['home.tsx', 'route66', 'markets', 'data', 'art', 'artists', 'overview', 'earthquakes', 'groundwater', 'airquality', 'city', 'garden', 'climate', 'holiday-lights'] as $entry) {
             $path = resource_path('js/pages/'.$entry);
             $files = is_dir($path) ? glob($path.'/*.tsx') : [$path];
 
@@ -123,7 +123,7 @@ class PortedPagesTest extends TestCase
     {
         preg_match_all("/ready: true, route: '([A-Za-z0-9._-]+)'/", file_get_contents(resource_path('js/components/mrv/navigation.ts')), $m);
 
-        foreach (['home', 'route66.index', 'markets.index', 'data.index', 'art.index', 'artists.index', 'overview.index', 'earthquakes.index', 'groundwater.index', 'airquality.index', 'city.index', 'garden.index', 'climate.index'] as $expected) {
+        foreach (['home', 'route66.index', 'markets.index', 'data.index', 'art.index', 'artists.index', 'overview.index', 'earthquakes.index', 'groundwater.index', 'airquality.index', 'city.index', 'garden.index', 'climate.index', 'holiday.index'] as $expected) {
             $this->assertContains($expected, $m[1]);
         }
         foreach ($m[1] as $name) {

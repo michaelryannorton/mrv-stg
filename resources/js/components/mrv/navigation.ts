@@ -68,6 +68,7 @@ export const SITE_NAV: NavItem[] = [
         children: [
             { id: 'route66', label: 'Route 66', ready: true, route: 'route66.index' },
             { id: 'markets', label: 'Farmers Markets', ready: true, route: 'markets.index' },
+            { id: 'holiday', label: 'Holiday Lights', ready: true, route: 'holiday.index' },
         ],
     },
     // Not on production's navigation: the Community section lives here (decision to confirm with Michael).

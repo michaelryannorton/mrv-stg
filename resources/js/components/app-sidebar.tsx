@@ -9,13 +9,14 @@ import {
     Brush,
     CalendarCheck,
     CircleUser,
-    Files,
     FileText,
+    Files,
     Folder,
     Image as ImageIcon,
     Inbox,
     Layers,
     LayoutGrid,
+    Lightbulb,
     Link2,
     MapPin,
     Palette,
@@ -64,6 +65,13 @@ const artsNavItem: NavItem = {
     title: 'Art',
     url: '/manage/arts/artworks',
     icon: Palette,
+};
+
+// Holiday Lights signups: administrators and editors.
+const holidayNavItem: NavItem = {
+    title: 'Holiday Lights',
+    url: '/manage/holiday',
+    icon: Lightbulb,
 };
 
 // An artist's own page.
@@ -138,6 +146,7 @@ export function AppSidebar() {
         ...(auth.permissions.includes('profile.edit') ? [profileNavItem] : []),
         ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? contentNavItems : []),
         ...(auth.permissions.includes('art.manage') ? [artsNavItem] : []),
+        ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? [holidayNavItem] : []),
         ...(auth.roles.includes('artist') ? [artistPageNavItem] : []),
         ...(auth.roles.includes('administrator') ? adminNavItems : []),
     ];

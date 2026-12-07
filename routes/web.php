@@ -24,6 +24,8 @@ use App\Http\Controllers\Data\QueryController;
 use App\Http\Controllers\Data\SummaryController;
 use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
+use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -37,6 +39,9 @@ Route::get('/', [PublicPageController::class, 'home'])->name('home');
 Route::get('route-66', [PublicPageController::class, 'route66Index'])->name('route66.index');
 Route::get('route-66/{site}', [PublicPageController::class, 'route66Show'])->where('site', '[A-Za-z0-9._~-]{1,64}')->name('route66.show');
 Route::get('farmers-markets', [PublicPageController::class, 'markets'])->name('markets.index');
+Route::get('holiday-lights', [PublicPageController::class, 'holidayLights'])->name('holiday.index');
+Route::get('holiday-lights/add', [HolidaySignupController::class, 'create'])->name('holiday.create');
+Route::post('holiday-lights/add', [HolidaySignupController::class, 'store'])->middleware('throttle:holiday-signups')->name('holiday.store');
 Route::get('data-explorer', [PublicPageController::class, 'dataExplorer'])->name('data.index');
 Route::get('city-explorer', [PublicPageController::class, 'city'])->name('city.index');
 Route::get('overview', [PublicPageController::class, 'overview'])->name('overview.index');
@@ -140,6 +145,16 @@ Route::middleware(['auth'])->group(function () {
         Route::post('media', [MediaController::class, 'store'])->name('media.store');
         Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
         Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+    });
+
+    // Holiday Lights signups: administrators and editors. Kept outside /admin, which stays administrator-only.
+    Route::prefix('manage/holiday')->name('holiday.manage.')->middleware('role:administrator|editor')->group(function () {
+        Route::get('/', [HolidayReviewController::class, 'index'])->name('index');
+        Route::get('{submission}', [HolidayReviewController::class, 'edit'])->whereNumber('submission')->name('edit');
+        Route::put('{submission}', [HolidayReviewController::class, 'update'])->whereNumber('submission')->name('update');
+        Route::post('{submission}/publish', [HolidayReviewController::class, 'publish'])->whereNumber('submission')->name('publish');
+        Route::post('{submission}/close', [HolidayReviewController::class, 'close'])->whereNumber('submission')->name('close');
+        Route::delete('{submission}', [HolidayReviewController::class, 'destroy'])->whereNumber('submission')->name('destroy');
     });
 
     // The art section's dashboard: administrators and editors. Kept outside /admin, which stays administrator-only.

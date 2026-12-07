@@ -336,4 +336,31 @@
   @media (max-width: 760px) {
     .recreation-split { grid-template-columns: minmax(0, 1fr); }
   }
+
+  /* Holiday Lights */
+  .holiday-intro { margin-bottom: 22px; }
+  .holiday-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .holiday-buttons .btn-toggle { font-family: inherit; }
+  .holiday-grid { align-items: start; }
+  .holiday-count { margin: 26px 0 14px; font-size: 1.3rem; }
+  .holiday-card { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 90px; }
+  .holiday-card p { margin: 0; }
+  .holiday-card:target { border-color: var(--color-terracotta); box-shadow: var(--shadow-md); }
+  .holiday-when { font-weight: 600; }
+  .holiday-text { white-space: pre-line; overflow-wrap: anywhere; }
+  .holiday-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: auto !important; padding-top: 4px; }
+  .holiday-read { margin-top: 16px; }
+  .holiday-credit { grid-column: 1 / -1; }
+  .holiday-public { text-align: left; border-radius: var(--radius-sm); margin-bottom: 18px; }
+  .holiday-kinds { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+  .holiday-kinds legend { font-weight: 600; margin-bottom: 8px; }
+  .holiday-kinds label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .holiday-terms { list-style: disc; padding-left: 20px; }
+  .holiday-terms li { margin-bottom: 4px; }
+  .form-section fieldset { border: 0; padding: 0; margin: 0; }
+  .form-section legend { font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; }
+  .form-section h2 { font-size: 1.2rem; margin: 0; }
+  .holiday-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 32px; }
+  .holiday-more li { margin-bottom: 8px; }
+  .holiday-more ul { list-style: disc; padding-left: 20px; }
 }

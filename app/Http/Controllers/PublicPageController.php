@@ -6,6 +6,8 @@ use App\Models\Page;
 use App\Services\Content\PageVersions;
 use App\Support\ArtDirectory;
 use App\Support\Content\EditablePages;
+use App\Support\HolidayForm;
+use App\Support\HolidayLights;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -76,6 +78,17 @@ class PublicPageController extends Controller
     public function climate(Request $request): Response
     {
         return $this->page($request, 'climate/index');
+    }
+
+    /** The Holiday Light Tour: the organizers' map (holiday:sync) and the signups published on this site. */
+    public function holidayLights(Request $request, HolidayLights $lights): Response
+    {
+        return $this->page($request, 'holiday-lights/index', [
+            'places' => $lights->places(),
+            'fetchedAt' => $lights->snapshot()['fetchedAt'],
+            'mapUrl' => HolidayLights::mapUrl(),
+            'signupsOpen' => HolidayForm::signupsOpen(),
+        ]);
     }
 
     /** Local Arts: public art and its artists, from resources/data/public-art (ArtDirectory). */

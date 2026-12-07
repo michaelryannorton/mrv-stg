@@ -47,6 +47,13 @@ return [
 
     // The status dashboard's health endpoint (App\Http\Controllers\StatusHealthController, route /_status/health).
     // Every value is set per copy in that copy's .env. Without a token hash the endpoint cannot be used.
+    // The Holiday Light Tour (/holiday-lights): the organizers' public Google map, read by holiday:sync.
+    'holiday_lights' => [
+        'map_id' => '1271VXsOAGisPrLUck-LcrLeks4gO42g',
+        // The last day signups are taken, in Pacific time.
+        'signups_close' => '2026-12-23',
+    ],
+
     'status_health' => [
         'token_hash' => env('STATUS_HEALTH_TOKEN_HASH'),
         'token_hash_next' => env('STATUS_HEALTH_TOKEN_HASH_NEXT'),

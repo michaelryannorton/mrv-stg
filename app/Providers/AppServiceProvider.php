@@ -63,6 +63,14 @@ class AppServiceProvider extends ServiceProvider
                 ->response($tooMany("You've reached today's limit for event submissions from your connection. What you entered is still in the form. Please try again in about %s. {$notice}")),
         ]);
 
+        // The Holiday Lights signup form: its own allowance, so a family adding a display does not use up event submissions.
+        RateLimiter::for('holiday-signups', fn (Request $request) => [
+            Limit::perHour(10)->by('holiday-hour:'.$request->ip())
+                ->response($tooMany("You've reached the limit for sending this form from your connection for now. What you entered is still in the form. Please try again in about %s. {$notice}")),
+            Limit::perDay(30)->by('holiday-day:'.$request->ip())
+                ->response($tooMany("You've reached today's limit for sending this form from your connection. What you entered is still in the form. Please try again in about %s. {$notice}")),
+        ]);
+
         // Looking up a link makes the server fetch that page, which is the costly part, so it has its
         // own limit; opening the empty form is never limited.
         // The per-minute limit stops a burst; the hourly and daily ones stop a steady trickle, which is

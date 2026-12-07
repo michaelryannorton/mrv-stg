@@ -29,4 +29,10 @@ final class ScheduleMinutes
     {
         return $environment === 'production' ? '18,48 * * * *' : '23,53 * * * *';
     }
+
+    /** Reading the Holiday Light Tour map: production at :08 and :38, elsewhere :21 and :51. */
+    public static function holidayCron(string $environment): string
+    {
+        return $environment === 'production' ? '8,38 * * * *' : '21,51 * * * *';
+    }
 }

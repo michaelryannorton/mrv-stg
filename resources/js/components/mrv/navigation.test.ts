@@ -28,6 +28,7 @@ describe('navigation', () => {
             'garden',
             'geocaching',
             'groundwater',
+            'holiday',
             'home',
             'markets',
             'overview',
