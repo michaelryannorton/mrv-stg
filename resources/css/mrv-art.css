@@ -304,6 +304,19 @@
         font-weight: 700;
         font-size: 1.1rem;
     }
+    img.arts-monogram {
+        object-fit: cover;
+    }
+    .arts-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+    .arts-bio {
+        white-space: pre-line;
+        max-width: 70ch;
+    }
     .arts-monogram-large {
         width: 108px;
         height: 108px;

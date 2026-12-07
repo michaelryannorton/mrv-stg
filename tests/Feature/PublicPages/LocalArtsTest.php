@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\PublicPages;
 
+use App\Models\Artist;
+use App\Models\ArtPicture;
+use App\Models\Artwork;
 use App\Models\User;
 use App\Support\ArtDirectory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -9,12 +12,19 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * The Local Arts pages: the four addresses, the data files behind them, and the rule that a picture which is not
- * approved, or a withheld record, is sent only while the site is private.
+ * The public Local Arts pages: the import of the data files, the four addresses, and the rules about what is sent:
+ * never a hidden record or a picture waiting for review; a picture that is not approved, or a withheld record, only
+ * while the site is private.
  */
 class LocalArtsTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->artisan('art:import', ['--apply' => true])->assertOk();
+    }
 
     /** @return list<array<string, mixed>> */
     private function data(string $name): array
@@ -22,14 +32,54 @@ class LocalArtsTest extends TestCase
         return json_decode(file_get_contents(resource_path("data/public-art/{$name}.json")), true, flags: JSON_THROW_ON_ERROR);
     }
 
-    private function aWorkWithAnUnapprovedPicture(): string
+    private function aWorkWithAnUnapprovedPicture(): Artwork
     {
-        foreach ($this->data('artworks') as $artwork) {
-            if ($artwork['pictures'] !== [] && ! $artwork['pictures'][0]['approved']) {
-                return $artwork['code'];
-            }
+        return ArtPicture::where('approved', false)->whereNotNull('artwork_id')->firstOrFail()->artwork;
+    }
+
+    public function test_the_import_loads_everything_in_the_files_with_the_links_between_them(): void
+    {
+        $works = $this->data('artworks');
+        $artists = $this->data('artists');
+
+        $this->assertSame(count($works), Artwork::count());
+        $this->assertSame(count($artists), Artist::count());
+        $this->assertSame(array_sum(array_map(fn (array $w) => count($w['pictures']), $works)), ArtPicture::count());
+
+        foreach ($artists as $artist) {
+            $this->assertEqualsCanonicalizing(
+                $artist['works'],
+                Artist::where('code', $artist['code'])->firstOrFail()->artworks->pluck('code')->all(),
+                "{$artist['code']} has other works in the database than in the file.",
+            );
         }
-        $this->fail('The data has no artwork with an unapproved picture.');
+        foreach (Artwork::pluck('status')->unique() as $status) {
+            $this->assertArrayHasKey($status, Artwork::STATUSES);
+        }
+        foreach (Artwork::pluck('type')->unique() as $type) {
+            $this->assertContains($type, Artwork::TYPES);
+        }
+    }
+
+    public function test_a_second_import_adds_nothing_and_changes_nothing_already_edited(): void
+    {
+        $work = Artwork::orderBy('id')->firstOrFail();
+        $work->update(['title' => 'Edited in the dashboard']);
+        $counts = [Artwork::count(), Artist::count(), ArtPicture::count()];
+
+        $this->artisan('art:import', ['--apply' => true])->expectsOutput('Added 0 artists, 0 artworks and 0 pictures.')->assertOk();
+
+        $this->assertSame($counts, [Artwork::count(), Artist::count(), ArtPicture::count()]);
+        $this->assertSame('Edited in the dashboard', $work->fresh()->title);
+    }
+
+    public function test_the_import_writes_nothing_without_apply(): void
+    {
+        Artwork::query()->delete();
+
+        $this->artisan('art:import')->expectsOutputToContain('Nothing was written.')->assertOk();
+
+        $this->assertSame(0, Artwork::count());
     }
 
     public function test_the_four_pages_render_for_a_signed_in_user_while_the_site_is_private(): void
@@ -54,7 +104,7 @@ class LocalArtsTest extends TestCase
     {
         config(['app.invite_only' => true]);
 
-        foreach (['/public-art/'.$this->data('artworks')[0]['code'], '/local-artists', '/local-artists/'.$this->data('artists')[0]['code']] as $path) {
+        foreach (['/public-art/'.Artwork::value('code'), '/local-artists', '/local-artists/'.Artist::value('code')] as $path) {
             $this->get($path)->assertRedirect(route('login'));
         }
     }
@@ -68,26 +118,9 @@ class LocalArtsTest extends TestCase
         $this->get('/public-art/a%3Cb')->assertNotFound();
     }
 
-    public function test_every_link_between_artworks_and_artists_goes_both_ways(): void
-    {
-        $works = array_column($this->data('artworks'), null, 'code');
-        $artists = array_column($this->data('artists'), null, 'code');
-
-        foreach ($works as $code => $work) {
-            foreach ($work['artists'] as $artist) {
-                $this->assertContains($code, $artists[$artist]['works'] ?? [], "{$code} names {$artist}, who does not list it.");
-            }
-        }
-        foreach ($artists as $code => $artist) {
-            foreach ($artist['works'] as $work) {
-                $this->assertContains($code, $works[$work]['artists'] ?? [], "{$code} lists {$work}, which does not name them.");
-            }
-        }
-    }
-
     public function test_unapproved_pictures_are_sent_only_while_the_site_is_private(): void
     {
-        $code = $this->aWorkWithAnUnapprovedPicture();
+        $code = $this->aWorkWithAnUnapprovedPicture()->code;
 
         config(['app.invite_only' => true]);
         $this->assertNotSame([], (new ArtDirectory)->artwork($code)['artwork']['pictures']);
@@ -98,43 +131,51 @@ class LocalArtsTest extends TestCase
         foreach ($public->artworkCards() as $card) {
             $this->assertTrue($card['picture'] === null || $card['picture']['approved'], "{$card['code']} sends an unapproved picture.");
         }
-        foreach ($this->data('artworks') as $work) {
-            foreach ($public->artwork($work['code'])['artwork']['pictures'] as $picture) {
-                $this->assertTrue($picture['approved'], "{$work['code']} sends an unapproved picture.");
-            }
-        }
 
         $this->get('/public-art/'.$code)->assertOk()->assertInertia(fn (Assert $page) => $page->has('artwork.pictures', 0));
     }
 
-    public function test_a_withheld_record_disappears_when_the_site_is_public(): void
+    public function test_a_picture_waiting_for_review_is_never_sent(): void
     {
-        $artist = $this->data('artists')[0];
-        $withheld = ['artworks' => [$artist['works'][0]], 'artists' => [$artist['code']]];
+        $artist = Artist::orderBy('id')->firstOrFail();
+        $artist->pictures()->create(['url' => 'https://example.test/new.jpg', 'credit' => 'The artist', 'approved' => true, 'in_review' => true]);
 
-        $directory = new class($withheld) extends ArtDirectory
-        {
-            public function __construct(private array $list) {}
+        config(['app.invite_only' => true]);
+        $sent = (new ArtDirectory)->artist($artist->code)['artist'];
 
-            protected function read(string $name): array
-            {
-                return $name === 'withheld' ? $this->list : parent::read($name);
-            }
-        };
-
-        config(['app.invite_only' => false]);
-        $this->assertNull($directory->artist($artist['code']));
-        $this->assertNull($directory->artwork($artist['works'][0]));
-        $this->assertNotContains($artist['code'], array_column($directory->artistCards(), 'code'));
-        $this->assertNotContains($artist['works'][0], array_column($directory->artworkCards(), 'code'));
+        $this->assertSame([], $sent['pictures']);
+        $this->assertNull($sent['picture']);
     }
 
-    public function test_the_withheld_list_names_only_records_that_exist(): void
+    public function test_a_withheld_record_disappears_only_when_the_site_is_public(): void
     {
-        $withheld = $this->data('withheld');
+        $artist = Artist::has('artworks')->orderBy('id')->firstOrFail();
+        $work = $artist->artworks()->firstOrFail();
+        $artist->update(['is_withheld' => true]);
+        $work->update(['is_withheld' => true]);
 
-        foreach (['artworks', 'artists'] as $kind) {
-            $this->assertSame([], array_diff($withheld[$kind], array_column($this->data($kind), 'code')));
-        }
+        config(['app.invite_only' => true]);
+        $this->assertNotNull((new ArtDirectory)->artist($artist->code));
+        $this->assertNotNull((new ArtDirectory)->artwork($work->code));
+
+        config(['app.invite_only' => false]);
+        $public = new ArtDirectory;
+        $this->assertNull($public->artist($artist->code));
+        $this->assertNull($public->artwork($work->code));
+        $this->assertNotContains($artist->code, array_column($public->artistCards(), 'code'));
+        $this->assertNotContains($work->code, array_column($public->artworkCards(), 'code'));
+    }
+
+    public function test_a_hidden_record_is_gone_even_while_the_site_is_private(): void
+    {
+        $artist = Artist::has('artworks')->orderBy('id')->firstOrFail();
+        $work = $artist->artworks()->firstOrFail();
+        $work->update(['is_hidden' => true]);
+
+        config(['app.invite_only' => true]);
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/public-art/'.$work->code)->assertNotFound();
+        $this->assertNotContains($work->code, array_column((new ArtDirectory)->artist($artist->code)['works'], 'code'));
     }
 }

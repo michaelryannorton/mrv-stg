@@ -76,7 +76,7 @@ class AdminAccessTest extends TestCase
     {
         $event = $this->event();
 
-        foreach (['editor', 'curator', 'organization_manager'] as $role) {
+        foreach (['editor', 'curator', 'organization_manager', 'artist'] as $role) {
             $this->actingAs(User::factory()->create()->assignRole($role));
 
             foreach ($this->adminRoutes() as $route) {

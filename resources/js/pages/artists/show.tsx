@@ -1,14 +1,14 @@
-import { ArtCardLink, Monogram } from '@/components/mrv/art';
+import { ArtCardLink, Monogram, PermissionBadge } from '@/components/mrv/art';
 import { mapBoxStyle } from '@/components/mrv/directory-hero';
 import { MarkerMapView } from '@/components/mrv/map';
 import { resolveNav } from '@/components/mrv/navigation';
 import PublicLayout from '@/layouts/public-layout';
-import { artPins, type ArtCard, type ArtistCard } from '@/lib/mrv/art';
+import { artPins, type ArtCard, type ArtistPage } from '@/lib/mrv/art';
 import { Head, Link } from '@inertiajs/react';
 import { useMemo } from 'react';
 
 interface Props {
-    artist: ArtistCard & { website: string };
+    artist: ArtistPage;
     works: ArtCard[];
     collaborators: { code: string; name: string; shared: number }[];
     preview?: boolean;
@@ -35,7 +35,7 @@ export default function ArtistShow({ artist, works, collaborators, preview = fal
 
             <div className="mrv-container arts-detail">
                 <header className="arts-artist-title">
-                    <Monogram name={artist.name} large />
+                    <Monogram name={artist.name} picture={artist.picture} large />
                     <div>
                         <div className="arts-eyebrow">{artist.role}</div>
                         <h1>{artist.name}</h1>
@@ -46,11 +46,18 @@ export default function ArtistShow({ artist, works, collaborators, preview = fal
                             <span className="arts-chip">{artist.workCount === 1 ? '1 public work' : `${artist.workCount} public works`}</span>
                             {span ? <span className="arts-chip">{span}</span> : null}
                         </div>
-                        {artist.website ? (
-                            <p style={{ marginTop: '12px' }}>
-                                <a className="btn-toggle" href={artist.website} target="_blank" rel="noopener noreferrer">
-                                    Visit website &rarr;
-                                </a>
+                        {artist.website || artist.links.length ? (
+                            <p className="arts-links">
+                                {artist.website ? (
+                                    <a className="btn-toggle" href={artist.website} target="_blank" rel="noopener noreferrer">
+                                        Visit website &rarr;
+                                    </a>
+                                ) : null}
+                                {artist.links.map((link) => (
+                                    <a key={link.url} className="btn-toggle" href={link.url} target="_blank" rel="noopener noreferrer">
+                                        {link.label} &rarr;
+                                    </a>
+                                ))}
                             </p>
                         ) : null}
                     </div>
@@ -58,8 +65,29 @@ export default function ArtistShow({ artist, works, collaborators, preview = fal
 
                 <section className="arts-section">
                     <h2>About</h2>
-                    <p className="arts-empty">No biography yet. It will be written with the artist.</p>
+                    {artist.bio ? (
+                        <p className="arts-bio">{artist.bio}</p>
+                    ) : (
+                        <p className="arts-empty">No biography yet. It will be written with the artist.</p>
+                    )}
                 </section>
+
+                {artist.pictures.length ? (
+                    <section className="arts-section">
+                        <h2>Photos</h2>
+                        <div className="arts-gallery">
+                            {artist.pictures.map((picture) => (
+                                <figure key={picture.url}>
+                                    <div className="arts-frame">
+                                        <img src={picture.url} alt={artist.name} loading="lazy" referrerPolicy="no-referrer" />
+                                        <PermissionBadge picture={picture} />
+                                    </div>
+                                    <p className="arts-credit">Photo: {picture.credit}</p>
+                                </figure>
+                            ))}
+                        </div>
+                    </section>
+                ) : null}
 
                 <section className="arts-section">
                     <h2>Public art</h2>

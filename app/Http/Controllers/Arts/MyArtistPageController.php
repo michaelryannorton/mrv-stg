@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Http\Controllers\Arts;
+
+use App\Http\Controllers\Controller;
+use App\Models\Artist;
+use App\Models\ArtistChange;
+use App\Models\ArtPicture;
+use App\Services\ArtPictures;
+use App\Support\ArtForm;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * An artist's own page (artist-page.edit). There is no id in the address: it is always the one artist record tied to
+ * the signed-in account. Changes and photos wait for an administrator or editor before they show.
+ */
+class MyArtistPageController extends Controller
+{
+    /** A person cannot fill the review list with photos. */
+    private const MAX_WAITING_PICTURES = 20;
+
+    public function edit(Request $request): Response
+    {
+        $artist = $this->artist($request);
+        $pending = $artist->changes()->where('status', 'pending')->first();
+        $last = $artist->changes()->where('status', '!=', 'pending')->first();
+
+        // The form starts from what is waiting, so a second edit adds to it.
+        $values = array_merge($artist->only(ArtistChange::FIELDS), $pending?->changes ?? []);
+        $values['links'] = ArtForm::toText($values['links'] ?? [], 'label');
+        $values['bio'] = (string) $values['bio'];
+
+        $works = $artist->artworks()->with('pictures.media')->get();
+        $mine = ArtPicture::with(['media', 'artwork:id,title'])
+            ->where('added_by', $request->user()->id)
+            ->orderBy('id')->get();
+
+        return Inertia::render('arts/my-page', [
+            'artist' => ['code' => $artist->code, 'hidden' => $artist->is_hidden],
+            'values' => $values,
+            'waiting' => $pending !== null,
+            'declined' => $last?->status === 'declined' && $pending === null ? $last->note : null,
+            'works' => $works->map(fn ($work) => ['id' => $work->id, 'code' => $work->code, 'title' => $work->title, 'town' => $work->town]),
+            'pictures' => $mine->map(fn (ArtPicture $picture) => PictureController::row($picture) + ['of' => $picture->artwork?->title ?? 'Your profile']),
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $artist = $this->artist($request);
+
+        $data = $request->validate([
+            'name' => 'required|string|max:150',
+            'role' => 'nullable|string|max:150',
+            'based_in' => 'nullable|string|max:150',
+            'website' => 'nullable|string|max:500|url:http,https',
+            'links' => 'nullable|string|max:5000',
+            'bio' => 'nullable|string|max:5000',
+        ]);
+
+        $proposed = [
+            'name' => $data['name'],
+            'role' => (string) ($data['role'] ?? ''),
+            'based_in' => (string) ($data['based_in'] ?? ''),
+            'website' => (string) ($data['website'] ?? ''),
+            'links' => array_map(
+                fn (array $line) => ['label' => $line[0] ?: ArtForm::siteName($line[1]), 'url' => $line[1]],
+                ArtForm::linkLines($data['links'] ?? '', 'links'),
+            ),
+            'bio' => (string) ($data['bio'] ?? ''),
+        ];
+
+        $current = $artist->only(ArtistChange::FIELDS);
+        $current['links'] ??= [];
+        $current['bio'] = (string) $current['bio'];
+        $changed = array_filter($proposed, fn (mixed $value, string $field) => $value !== $current[$field], ARRAY_FILTER_USE_BOTH);
+
+        // One waiting request per artist: the newest replaces the one before.
+        $artist->changes()->where('status', 'pending')->delete();
+        if ($changed === []) {
+            return back()->with('success', 'Your page already says this. Nothing is waiting.');
+        }
+        $artist->changes()->create(['user_id' => $request->user()->id, 'changes' => $changed]);
+
+        return back()->with('success', 'Sent. Your changes will show once they are approved.');
+    }
+
+    public function addPicture(Request $request, ArtPictures $pictures): RedirectResponse
+    {
+        $artist = $this->artist($request);
+
+        $data = $request->validate([
+            'picture' => 'required|file|max:15360',
+            'artwork_id' => ['nullable', 'integer', Rule::in($artist->artworks()->pluck('artworks.id')->all())],
+            'credit' => 'required|string|max:300',
+            'mine' => 'accepted',
+        ], ['mine.accepted' => 'Confirm that you may share this photo.']);
+
+        abort_if(ArtPicture::where('added_by', $request->user()->id)->where('in_review', true)->count() >= self::MAX_WAITING_PICTURES, 422,
+            'You have many photos waiting already. Add more once they have been looked at.');
+
+        $pictures->add([
+            'artwork_id' => $data['artwork_id'] ?? null,
+            'artist_id' => empty($data['artwork_id']) ? $artist->id : null,
+            'credit' => $data['credit'],
+            'license' => 'Shared by the artist',
+            'approved' => true,
+            'in_review' => true,
+        ], $request->file('picture'), $request->user());
+
+        return back()->with('success', 'Photo sent. It will show once it is approved.');
+    }
+
+    /** An artist may take back a photo they sent themselves, waiting or shown. */
+    public function removePicture(Request $request, ArtPicture $picture, ArtPictures $pictures): RedirectResponse
+    {
+        $this->artist($request);
+        abort_unless($picture->added_by === $request->user()->id, 404);
+
+        $pictures->remove($picture);
+
+        return back()->with('success', 'Photo removed.');
+    }
+
+    private function artist(Request $request): Artist
+    {
+        return Artist::where('user_id', $request->user()->id)->firstOrFail();
+    }
+}

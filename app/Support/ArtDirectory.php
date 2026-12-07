@@ -2,13 +2,16 @@
 
 namespace App\Support;
 
+use App\Models\Artist;
+use App\Models\ArtPicture;
+use App\Models\Artwork;
+
 /**
- * The data of the Local Arts pages, from resources/data/public-art (made by the project's
- * scripts/docs/export_art_data.py from the research workbook). A first draft: these files will be
- * replaced by database tables when the dashboard editing is built.
+ * What the public Local Arts pages are sent, from the art tables. Pages never receive the models.
  *
- * Permission: a picture that is not approved, and any artwork or artist listed in withheld.json, is
- * sent to a page only while the site is private (the invite-only gate, or the local environment).
+ * Who sees what: a hidden record and a picture an artist has sent that nobody has looked at are never sent. A picture
+ * that is not approved, and a withheld record, are sent only while the site is private (the invite-only gate, or the
+ * local environment).
  */
 class ArtDirectory
 {
@@ -66,7 +69,7 @@ class ArtDirectory
             return null;
         }
 
-        $works = array_values(array_filter(array_map(fn (string $id) => $this->artworks()[$id] ?? null, $artist['works'])));
+        $works = $this->worksOf($code);
 
         $shared = [];
         foreach ($works as $work) {
@@ -79,7 +82,12 @@ class ArtDirectory
         arsort($shared);
 
         return [
-            'artist' => $this->artistCard($artist) + ['website' => $artist['website']],
+            'artist' => $this->artistCard($artist) + [
+                'website' => $artist['website'],
+                'links' => $artist['links'],
+                'bio' => $artist['bio'],
+                'pictures' => $artist['pictures'],
+            ],
             'works' => array_map($this->card(...), $works),
             'collaborators' => array_map(
                 fn (string $id) => ['code' => $id, 'name' => $this->artists()[$id]['name'], 'shared' => $shared[$id]],
@@ -88,36 +96,108 @@ class ArtDirectory
         ];
     }
 
-    /** @return array<string, array<string, mixed>> */
+    /** @return array<string, array<string, mixed>> the visible artworks by code, in the order they were added */
     private function artworks(): array
     {
-        return $this->artworks ??= array_map(
-            fn (array $artwork) => $this->isPrivate()
-                ? $artwork
-                : [...$artwork, 'pictures' => array_values(array_filter($artwork['pictures'], fn (array $picture) => $picture['approved']))],
-            $this->load('artworks'),
-        );
+        if ($this->artworks !== null) {
+            return $this->artworks;
+        }
+
+        $this->artworks = [];
+        $query = Artwork::query()
+            ->with(['artists:artists.id,code', 'pictures.media'])
+            ->where('is_hidden', false)
+            ->when(! $this->isPrivate(), fn ($q) => $q->where('is_withheld', false))
+            ->orderBy('id');
+
+        foreach ($query->get() as $work) {
+            $this->artworks[$work->code] = [
+                'code' => $work->code,
+                'title' => $work->title,
+                'type' => $work->type,
+                'subtype' => $work->subtype,
+                'town' => $work->town,
+                'venue' => $work->venue,
+                'address' => $work->address,
+                'point' => $work->latitude !== null && $work->longitude !== null ? [$work->latitude, $work->longitude] : null,
+                'precision' => $work->latitude !== null ? $work->precision : null,
+                'status' => $work->status,
+                'statusLabel' => Artwork::STATUSES[$work->status] ?? '',
+                'access' => $work->access,
+                'accessNotes' => $work->access_notes,
+                'setting' => $work->setting,
+                'year' => $work->year,
+                'materials' => $work->materials,
+                'dimensions' => $work->dimensions,
+                'description' => (string) $work->description,
+                'themes' => $work->themes ?? [],
+                'artists' => $work->artists->pluck('code')->all(),
+                'credit' => $work->credit,
+                'program' => $work->program,
+                'commissionedBy' => $work->commissioned_by,
+                'hostedBy' => $work->hosted_by,
+                'fundedBy' => $work->funded_by,
+                'route66' => $work->route66,
+                'sources' => $work->sources ?? [],
+                'pictures' => $this->shownPictures($work->pictures),
+            ];
+        }
+
+        return $this->artworks;
     }
 
     /** @return array<string, array<string, mixed>> */
     private function artists(): array
     {
-        return $this->artists ??= $this->load('artists');
+        if ($this->artists !== null) {
+            return $this->artists;
+        }
+
+        $this->artists = [];
+        $query = Artist::query()
+            ->with('pictures.media')
+            ->where('is_hidden', false)
+            ->when(! $this->isPrivate(), fn ($q) => $q->where('is_withheld', false))
+            ->orderBy('id');
+
+        foreach ($query->get() as $artist) {
+            $this->artists[$artist->code] = [
+                'code' => $artist->code,
+                'name' => $artist->name,
+                'group' => $artist->is_group,
+                'role' => $artist->role,
+                'basedIn' => $artist->based_in,
+                'memorial' => $artist->is_memorial,
+                'website' => $artist->website,
+                'links' => $artist->links ?? [],
+                'bio' => (string) $artist->bio,
+                'pictures' => $this->shownPictures($artist->pictures),
+            ];
+        }
+
+        return $this->artists;
     }
 
-    /** @return array<string, array<string, mixed>> the records by code, without withheld ones when the site is public */
-    private function load(string $name): array
+    /**
+     * @param  iterable<ArtPicture>  $pictures
+     * @return list<array<string, mixed>>
+     */
+    private function shownPictures(iterable $pictures): array
     {
-        $records = $this->read($name);
-        $withheld = $this->isPrivate() ? [] : $this->read('withheld')[$name];
+        $shown = [];
+        foreach ($pictures as $picture) {
+            if (! $picture->in_review && ($picture->approved || $this->isPrivate())) {
+                $shown[] = $picture->forPage();
+            }
+        }
 
-        return array_column(array_filter($records, fn (array $record) => ! in_array($record['code'], $withheld, true)), null, 'code');
+        return $shown;
     }
 
-    /** @return array<mixed> */
-    protected function read(string $name): array
+    /** @return list<array<string, mixed>> */
+    private function worksOf(string $artist): array
     {
-        return json_decode(file_get_contents(resource_path("data/public-art/{$name}.json")), true, flags: JSON_THROW_ON_ERROR);
+        return array_values(array_filter($this->artworks(), fn (array $work) => in_array($artist, $work['artists'], true)));
     }
 
     /**
@@ -162,13 +242,14 @@ class ArtDirectory
      */
     private function artistCard(array $artist): array
     {
-        $works = array_values(array_filter(array_map(fn (string $id) => $this->artworks()[$id] ?? null, $artist['works'])));
+        $works = $this->worksOf($artist['code']);
 
         return [
             ...array_intersect_key($artist, array_flip(['code', 'name', 'group', 'role', 'basedIn', 'memorial'])),
             'workCount' => count($works),
             'towns' => array_values(array_unique(array_column($works, 'town'))),
             'hasWebsite' => $artist['website'] !== '',
+            'picture' => $artist['pictures'][0] ?? null,
         ];
     }
 

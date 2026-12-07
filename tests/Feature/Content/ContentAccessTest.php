@@ -69,7 +69,7 @@ class ContentAccessTest extends TestCase
     {
         // The pictures routes look the record up before the role, so give them one to find.
         Media::create(['key' => 'a', 'original_name' => 'a.jpg', 'width' => 1, 'height' => 1, 'widths' => [1], 'bytes' => 1]);
-        foreach ([null, 'curator', 'organization_manager'] as $role) {
+        foreach ([null, 'curator', 'organization_manager', 'artist'] as $role) {
             $this->actingAs($this->userWith($role));
             foreach ($this->contentRoutes() as $route) {
                 $this->assertSame(403, $this->request($route)->status(), "{$route->getName()} did not refuse ".($role ?? 'a user with no role').'.');

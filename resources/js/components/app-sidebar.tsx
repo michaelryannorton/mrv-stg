@@ -6,6 +6,7 @@ import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
+    Brush,
     CalendarCheck,
     CircleUser,
     Files,
@@ -17,6 +18,7 @@ import {
     LayoutGrid,
     Link2,
     MapPin,
+    Palette,
     Rss,
     Sparkles,
     Users,
@@ -56,6 +58,20 @@ const contentNavItems: NavItem[] = [
         icon: ImageIcon,
     },
 ];
+
+// The art section: anyone with art.manage (administrators and editors).
+const artsNavItem: NavItem = {
+    title: 'Art',
+    url: '/manage/arts/artworks',
+    icon: Palette,
+};
+
+// An artist's own page.
+const artistPageNavItem: NavItem = {
+    title: 'My artist page',
+    url: '/my-artist-page',
+    icon: Brush,
+};
 
 // Shown only to administrators; the server enforces this too (every /admin route needs the role).
 const adminNavItems: NavItem[] = [
@@ -121,6 +137,8 @@ export function AppSidebar() {
         ...(auth.permissions.includes('channels.curate') ? [curateNavItem] : []),
         ...(auth.permissions.includes('profile.edit') ? [profileNavItem] : []),
         ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? contentNavItems : []),
+        ...(auth.permissions.includes('art.manage') ? [artsNavItem] : []),
+        ...(auth.roles.includes('artist') ? [artistPageNavItem] : []),
         ...(auth.roles.includes('administrator') ? adminNavItems : []),
     ];
 

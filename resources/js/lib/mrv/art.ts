@@ -86,6 +86,14 @@ export interface ArtistCard {
     workCount: number;
     towns: string[];
     hasWebsite: boolean;
+    picture: Picture | null;
+}
+
+export interface ArtistPage extends ArtistCard {
+    website: string;
+    links: { label: string; url: string }[];
+    bio: string;
+    pictures: Picture[];
 }
 
 export interface TypeMeta {

@@ -106,9 +106,15 @@ export function ArtTable({ items }: { items: Placed[] }) {
     );
 }
 
-export function Monogram({ name, large = false }: { name: string; large?: boolean }) {
-    return (
-        <span className={classes('arts-monogram', large && 'arts-monogram-large')} aria-hidden="true">
+/** The artist's portrait, or their initials. */
+export function Monogram({ name, picture = null, large = false }: { name: string; picture?: Picture | null; large?: boolean }) {
+    const [broken, setBroken] = useState(false);
+    const shape = classes('arts-monogram', large && 'arts-monogram-large');
+
+    return picture && !broken ? (
+        <img className={shape} src={picture.url} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+    ) : (
+        <span className={shape} aria-hidden="true">
             {initials(name)}
         </span>
     );
@@ -119,7 +125,7 @@ export function ArtistCardLink({ artist }: { artist: ArtistCard }) {
         <Link href={route('artists.show', artist.code)} className="arts-card arts-artist-card">
             <div className="arts-card-body">
                 <div className="arts-artist-head">
-                    <Monogram name={artist.name} />
+                    <Monogram name={artist.name} picture={artist.picture} />
                     <div>
                         <h3>{artist.name}</h3>
                         <p className="arts-by">{artist.role}</p>

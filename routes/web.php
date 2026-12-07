@@ -9,6 +9,11 @@ use App\Http\Controllers\Admin\SourceSettingsController;
 use App\Http\Controllers\Admin\SubmissionModerationController;
 use App\Http\Controllers\Admin\UserAssignmentController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Arts\ArtistController;
+use App\Http\Controllers\Arts\ArtworkController;
+use App\Http\Controllers\Arts\MyArtistPageController;
+use App\Http\Controllers\Arts\PictureController;
+use App\Http\Controllers\Arts\ReviewController;
 use App\Http\Controllers\ChannelPageController;
 use App\Http\Controllers\Content\MediaController;
 use App\Http\Controllers\Content\PageController as ContentPageController;
@@ -134,6 +139,38 @@ Route::middleware(['auth'])->group(function () {
         Route::post('media', [MediaController::class, 'store'])->name('media.store');
         Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
         Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+    });
+
+    // The art section's dashboard: administrators and editors. Kept outside /admin, which stays administrator-only.
+    Route::prefix('manage/arts')->name('arts.')->middleware('permission:art.manage')->group(function () {
+        Route::get('artworks', [ArtworkController::class, 'index'])->name('artworks.index');
+        Route::get('artworks/create', [ArtworkController::class, 'create'])->name('artworks.create');
+        Route::post('artworks', [ArtworkController::class, 'store'])->name('artworks.store');
+        Route::get('artworks/{artwork}/edit', [ArtworkController::class, 'edit'])->whereNumber('artwork')->name('artworks.edit');
+        Route::put('artworks/{artwork}', [ArtworkController::class, 'update'])->whereNumber('artwork')->name('artworks.update');
+
+        Route::get('artists', [ArtistController::class, 'index'])->name('artists.index');
+        Route::get('artists/create', [ArtistController::class, 'create'])->name('artists.create');
+        Route::post('artists', [ArtistController::class, 'store'])->name('artists.store');
+        Route::get('artists/{artist}/edit', [ArtistController::class, 'edit'])->whereNumber('artist')->name('artists.edit');
+        Route::put('artists/{artist}', [ArtistController::class, 'update'])->whereNumber('artist')->name('artists.update');
+
+        Route::post('pictures', [PictureController::class, 'store'])->name('pictures.store');
+        Route::put('pictures/{picture}', [PictureController::class, 'update'])->whereNumber('picture')->name('pictures.update');
+        Route::delete('pictures/{picture}', [PictureController::class, 'destroy'])->whereNumber('picture')->name('pictures.destroy');
+
+        Route::get('changes', [ReviewController::class, 'changes'])->name('changes.index');
+        Route::post('changes/{change}/approve', [ReviewController::class, 'approve'])->whereNumber('change')->name('changes.approve');
+        Route::post('changes/{change}/decline', [ReviewController::class, 'decline'])->whereNumber('change')->name('changes.decline');
+        Route::get('permissions', [ReviewController::class, 'permissions'])->name('permissions');
+    });
+
+    // An artist's own page. No id in the address: it is the artist record tied to the signed-in account.
+    Route::prefix('my-artist-page')->name('artist-page.')->middleware('permission:artist-page.edit')->group(function () {
+        Route::get('/', [MyArtistPageController::class, 'edit'])->name('edit');
+        Route::put('/', [MyArtistPageController::class, 'update'])->name('update');
+        Route::post('pictures', [MyArtistPageController::class, 'addPicture'])->middleware('throttle:30,60')->name('pictures.store');
+        Route::delete('pictures/{picture}', [MyArtistPageController::class, 'removePicture'])->whereNumber('picture')->name('pictures.destroy');
     });
 
     // Every /admin route is administrator-only. Curators and editors get their own /curate pages

@@ -19,10 +19,10 @@ class RolesAndPermissionsSeedTest extends TestCase
         $migration->up();
     }
 
-    public function test_the_four_roles_exist(): void
+    public function test_the_five_roles_exist(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['administrator', 'editor', 'curator', 'organization_manager'],
+            ['administrator', 'editor', 'curator', 'organization_manager', 'artist'],
             Role::pluck('name')->all()
         );
     }
@@ -37,14 +37,16 @@ class RolesAndPermissionsSeedTest extends TestCase
         );
     }
 
-    public function test_editor_and_curator_get_only_channel_and_profile_permissions(): void
+    public function test_editors_and_curators_get_only_their_permissions(): void
     {
-        foreach (['editor', 'curator'] as $role) {
-            $this->assertEqualsCanonicalizing(
-                ['channels.curate', 'profile.edit'],
-                Role::findByName($role)->permissions->pluck('name')->all()
-            );
+        foreach (['editor' => ['channels.curate', 'profile.edit', 'art.manage'], 'curator' => ['channels.curate', 'profile.edit']] as $role => $permissions) {
+            $this->assertEqualsCanonicalizing($permissions, Role::findByName($role)->permissions->pluck('name')->all());
         }
+    }
+
+    public function test_an_artist_can_only_edit_their_own_page(): void
+    {
+        $this->assertSame(['artist-page.edit'], Role::findByName('artist')->permissions->pluck('name')->all());
     }
 
     public function test_curators_and_editors_cannot_publish_or_manage(): void

@@ -2,6 +2,7 @@
 
 namespace App\Services\Content;
 
+use App\Models\ArtPicture;
 use App\Models\Media;
 use App\Models\PageVersion;
 use App\Models\User;
@@ -73,7 +74,7 @@ class MediaStore
         ]);
     }
 
-    /** @return list<string> Names of the pages that use the picture, in any version, so that history can be restored. */
+    /** @return list<string> Names of the pages that use the picture, in any version, so that history can be restored, and of the art pages. */
     public function usedBy(Media $media): array
     {
         $prefix = Media::URL_PREFIX.$media->key.'/';
@@ -103,7 +104,11 @@ class MediaStore
             }
         }
 
-        return array_values($pages);
+        $art = ArtPicture::with(['artwork', 'artist'])->where('media_id', $media->id)->get()
+            ->map(fn (ArtPicture $picture) => $picture->artwork?->title ?? $picture->artist?->name)
+            ->filter()->unique()->values()->all();
+
+        return [...array_values($pages), ...$art];
     }
 
     public function delete(Media $media): void

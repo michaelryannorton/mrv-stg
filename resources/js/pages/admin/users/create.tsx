@@ -1,3 +1,4 @@
+import { ArtistSelect } from '@/components/arts/artist-select';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +11,8 @@ import { FormEventHandler } from 'react';
 
 const ROLE_HELP: Record<string, string> = {
     curator: 'Picks events for the channels they are assigned to. Cannot approve or edit events.',
-    editor: 'Same access as a curator for now. Will also approve newsletter editions once those exist.',
+    editor: 'Curates like a curator, and edits pages and the art section, including approving what artists send.',
+    artist: 'Looks after one artist page. What they send shows only after it is approved.',
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -18,9 +20,9 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Invite user', href: '/admin/users/create' },
 ];
 
-export default function InviteUser({ roles }: { roles: string[] }) {
+export default function InviteUser({ roles, artists }: { roles: string[]; artists: { id: number; name: string }[] }) {
     const { flash } = usePage<SharedData>().props;
-    const { data, setData, post, processing, errors } = useForm({ name: '', email: '', role: 'curator' });
+    const { data, setData, post, processing, errors } = useForm({ name: '', email: '', role: 'curator', artist_id: '' });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -74,6 +76,15 @@ export default function InviteUser({ roles }: { roles: string[] }) {
                     <p className="text-muted-foreground text-xs">{ROLE_HELP[data.role]}</p>
                     <InputError message={errors.role} />
                 </div>
+
+                {data.role === 'artist' && (
+                    <ArtistSelect
+                        artists={artists}
+                        value={data.artist_id}
+                        onChange={(value) => setData('artist_id', value)}
+                        error={errors.artist_id}
+                    />
+                )}
 
                 <div className="flex gap-2">
                     <Button type="submit" disabled={processing}>
