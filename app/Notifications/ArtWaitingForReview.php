@@ -21,7 +21,7 @@ class ArtWaitingForReview extends Notification
         return (new MailMessage)
             ->subject("Waiting for review: {$this->artistName}'s artist page")
             ->greeting("Hello {$notifiable->name},")
-            ->line("{$this->artistName} has sent changes or photos for their artist page. They do not show until someone approves them.")
+            ->line("{$this->artistName} has sent something for their artist page: changes, photos or a show. They do not show until someone approves them.")
             ->action('Look at what is waiting', route('arts.changes.index'))
             ->line('You get no second email while something from this artist is still waiting.')
             ->salutation('Mojave River Valley');

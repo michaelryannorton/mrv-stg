@@ -26,6 +26,7 @@ export const selectClass = 'border-input bg-background h-9 w-full min-w-0 rounde
 const TABS = [
     ['Artworks', 'arts.artworks.index'],
     ['Artists', 'arts.artists.index'],
+    ['Shows', 'arts.shows.index'],
     ['Waiting for review', 'arts.changes.index'],
     ['Permissions', 'arts.permissions'],
 ] as const;

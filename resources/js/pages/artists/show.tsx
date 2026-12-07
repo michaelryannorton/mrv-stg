@@ -3,18 +3,50 @@ import { mapBoxStyle } from '@/components/mrv/directory-hero';
 import { MarkerMapView } from '@/components/mrv/map';
 import { resolveNav } from '@/components/mrv/navigation';
 import PublicLayout from '@/layouts/public-layout';
-import { artPins, type ArtCard, type ArtistPage } from '@/lib/mrv/art';
+import { artPins, type ArtCard, type ArtistPage, type Showing } from '@/lib/mrv/art';
 import { Head, Link } from '@inertiajs/react';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 
 interface Props {
     artist: ArtistPage;
     works: ArtCard[];
+    shows: { current: Showing[]; past: Showing[] };
     collaborators: { code: string; name: string; shared: number }[];
     preview?: boolean;
 }
 
-export default function ArtistShow({ artist, works, collaborators, preview = false }: Props) {
+function Shows({ shows }: { shows: Showing[] }) {
+    return (
+        <ul className="arts-shows">
+            {shows.map((show) => (
+                <li key={show.id}>
+                    <div className="arts-eyebrow">{[show.dates, show.coming ? 'Coming' : ''].filter(Boolean).join(' · ')}</div>
+                    <h3>{show.title}</h3>
+                    <p>{[show.venue, show.address, show.town].filter(Boolean).join(', ')}</p>
+                    {show.details ? <p>{show.details}</p> : null}
+                    {show.with.length ? (
+                        <p className="card-note">
+                            With{' '}
+                            {show.with.map((other, i) => (
+                                <Fragment key={other.code}>
+                                    {i ? ', ' : ''}
+                                    <Link href={route('artists.show', other.code)}>{other.name}</Link>
+                                </Fragment>
+                            ))}
+                        </p>
+                    ) : null}
+                    {show.url ? (
+                        <a href={show.url} target="_blank" rel="noopener noreferrer">
+                            More about this show &rarr;
+                        </a>
+                    ) : null}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+export default function ArtistShow({ artist, works, shows, collaborators, preview = false }: Props) {
     const { pages, account } = resolveNav(preview);
     const markers = useMemo(() => artPins(works, (code) => route('art.show', code)), [works]);
     const fitPoints = useMemo(() => markers.map((m) => [m.lat, m.lon] as [number, number]), [markers]);
@@ -122,7 +154,21 @@ export default function ArtistShow({ artist, works, collaborators, preview = fal
 
                 <section className="arts-section">
                     <h2>Shows and exhibitions</h2>
-                    <p className="arts-empty">Nothing listed yet. Work on view at a gallery, café or other venue will appear here.</p>
+                    {shows.current.length ? (
+                        <Shows shows={shows.current} />
+                    ) : (
+                        <p className="arts-empty">
+                            {shows.past.length
+                                ? 'Nothing on view now.'
+                                : 'Nothing listed yet. Work on view at a gallery, café or other venue will appear here.'}
+                        </p>
+                    )}
+                    {shows.past.length ? (
+                        <>
+                            <h3>Past shows</h3>
+                            <Shows shows={shows.past} />
+                        </>
+                    ) : null}
                 </section>
 
                 <section className="arts-section">

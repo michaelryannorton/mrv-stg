@@ -96,6 +96,20 @@ export interface ArtistPage extends ArtistCard {
     pictures: Picture[];
 }
 
+/** A published show on an artist's page. */
+export interface Showing {
+    id: number;
+    title: string;
+    venue: string;
+    town: string;
+    address: string;
+    dates: string;
+    details: string;
+    url: string;
+    coming: boolean;
+    with: { code: string; name: string }[];
+}
+
 export interface TypeMeta {
     label: string;
     color: string;

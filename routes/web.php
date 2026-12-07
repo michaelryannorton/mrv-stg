@@ -14,6 +14,7 @@ use App\Http\Controllers\Arts\ArtworkController;
 use App\Http\Controllers\Arts\MyArtistPageController;
 use App\Http\Controllers\Arts\PictureController;
 use App\Http\Controllers\Arts\ReviewController;
+use App\Http\Controllers\Arts\ShowController;
 use App\Http\Controllers\ChannelPageController;
 use App\Http\Controllers\Content\MediaController;
 use App\Http\Controllers\Content\PageController as ContentPageController;
@@ -160,6 +161,15 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('pictures/{picture}', [PictureController::class, 'destroy'])->whereNumber('picture')->name('pictures.destroy');
         Route::post('pictures/{picture}/main', [PictureController::class, 'main'])->whereNumber('picture')->name('pictures.main');
 
+        Route::get('shows', [ShowController::class, 'index'])->name('shows.index');
+        Route::get('shows/create', [ShowController::class, 'create'])->name('shows.create');
+        Route::post('shows', [ShowController::class, 'store'])->name('shows.store');
+        Route::get('shows/{show}/edit', [ShowController::class, 'edit'])->whereNumber('show')->name('shows.edit');
+        Route::put('shows/{show}', [ShowController::class, 'update'])->whereNumber('show')->name('shows.update');
+        Route::delete('shows/{show}', [ShowController::class, 'destroy'])->whereNumber('show')->name('shows.destroy');
+        Route::post('shows/{show}/approve', [ReviewController::class, 'approveShow'])->whereNumber('show')->name('shows.approve');
+        Route::post('shows/{show}/decline', [ReviewController::class, 'declineShow'])->whereNumber('show')->name('shows.decline');
+
         Route::get('changes', [ReviewController::class, 'changes'])->name('changes.index');
         Route::post('changes/{change}/approve', [ReviewController::class, 'approve'])->whereNumber('change')->name('changes.approve');
         Route::post('changes/{change}/decline', [ReviewController::class, 'decline'])->whereNumber('change')->name('changes.decline');
@@ -172,6 +182,9 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/', [MyArtistPageController::class, 'update'])->name('update');
         Route::post('pictures', [MyArtistPageController::class, 'addPicture'])->middleware('throttle:30,60')->name('pictures.store');
         Route::delete('pictures/{picture}', [MyArtistPageController::class, 'removePicture'])->whereNumber('picture')->name('pictures.destroy');
+        Route::post('shows', [MyArtistPageController::class, 'addShow'])->middleware('throttle:30,60')->name('shows.store');
+        Route::put('shows/{show}', [MyArtistPageController::class, 'updateShow'])->whereNumber('show')->middleware('throttle:30,60')->name('shows.update');
+        Route::delete('shows/{show}', [MyArtistPageController::class, 'removeShow'])->whereNumber('show')->name('shows.destroy');
     });
 
     // Every /admin route is administrator-only. Curators and editors get their own /curate pages

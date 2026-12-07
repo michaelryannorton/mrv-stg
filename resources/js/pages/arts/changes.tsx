@@ -57,12 +57,79 @@ function ChangeCard({ change }: { change: Change }) {
     );
 }
 
-export default function Changes({ changes, pictures }: { changes: Change[]; pictures: (PictureRow & { of: string })[] }) {
+interface WaitingShow {
+    id: number;
+    title: string;
+    artists: string;
+    by: string | null;
+    new: boolean;
+    fields: { label: string; before: string; after: string }[];
+}
+
+function ShowCard({ show }: { show: WaitingShow }) {
+    const [note, setNote] = useState('');
+
+    return (
+        <div className="flex flex-col gap-3 rounded-md border p-3">
+            <p className="text-sm">
+                <Link href={route('arts.shows.edit', show.id)} className="font-medium underline">
+                    {show.title}
+                </Link>{' '}
+                <span className="text-muted-foreground">
+                    {show.new ? 'new show' : 'change to a show'} · {show.artists} · sent by {show.by ?? 'a removed account'}
+                </span>
+            </p>
+            <dl className="grid gap-3 text-sm">
+                {show.fields.map((field) => (
+                    <div key={field.label}>
+                        <dt className="font-medium">{field.label}</dt>
+                        {!show.new && <dd className="text-muted-foreground whitespace-pre-line line-through">{field.before || '(empty)'}</dd>}
+                        <dd className="break-words whitespace-pre-line">{field.after || '(empty)'}</dd>
+                    </div>
+                ))}
+            </dl>
+            <div className="flex flex-wrap items-center gap-2">
+                <Button size="sm" onClick={() => router.post(route('arts.shows.approve', show.id), {}, { preserveScroll: true })}>
+                    Approve and publish
+                </Button>
+                <Input
+                    aria-label="Note to the artist about this show"
+                    placeholder="Why not (the artist sees this)"
+                    className="max-w-xs"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                />
+                <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => router.post(route('arts.shows.decline', show.id), { note }, { preserveScroll: true })}
+                >
+                    Decline
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+export default function Changes({
+    changes,
+    pictures,
+    shows,
+}: {
+    changes: Change[];
+    pictures: (PictureRow & { of: string })[];
+    shows: WaitingShow[];
+}) {
     return (
         <ArtsPage title="Waiting for review" crumbs={[{ title: 'Waiting for review', href: '/manage/arts/changes' }]}>
-            {changes.length === 0 && pictures.length === 0 && <p className="text-muted-foreground text-sm">Nothing is waiting.</p>}
+            {changes.length === 0 && pictures.length === 0 && shows.length === 0 && (
+                <p className="text-muted-foreground text-sm">Nothing is waiting.</p>
+            )}
             {changes.map((change) => (
                 <ChangeCard key={change.id} change={change} />
+            ))}
+            {shows.map((show) => (
+                <ShowCard key={show.id} show={show} />
             ))}
             {pictures.map((picture) => (
                 <div key={picture.id} className="flex flex-col gap-3 rounded-md border p-3 sm:flex-row">

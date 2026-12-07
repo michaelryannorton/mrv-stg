@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Artist;
 use App\Models\ArtPicture;
+use App\Models\ArtShow;
 use App\Models\User;
 use App\Notifications\ArtReviewed;
 use App\Notifications\ArtWaitingForReview;
@@ -17,7 +18,9 @@ class ArtMail
     /** Whether something from this artist is already waiting; ask before saving the new thing. */
     public function waiting(Artist $artist, User $sender): bool
     {
-        return $artist->changes()->where('status', 'pending')->exists() || $this->photosWaiting($sender->id);
+        return $artist->changes()->where('status', 'pending')->exists()
+            || $this->photosWaiting($sender->id)
+            || ArtShow::awaiting()->where('sent_by', $sender->id)->exists();
     }
 
     /** Administrators and editors who have set a password, other than the sender. */
@@ -28,10 +31,10 @@ class ArtMail
             ->each(fn (User $user) => rescue(fn () => $user->notify(new ArtWaitingForReview($artist->name))));
     }
 
-    public function tellArtist(?User $artist, User $reviewer, string $result, string $note = ''): void
+    public function tellArtist(?User $artist, User $reviewer, string $result, string $note = '', string $show = ''): void
     {
         if ($artist && ! $artist->is($reviewer)) {
-            rescue(fn () => $artist->notify(new ArtReviewed($result, $note)));
+            rescue(fn () => $artist->notify(new ArtReviewed($result, $note, $show)));
         }
     }
 

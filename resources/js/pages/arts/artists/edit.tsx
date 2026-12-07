@@ -33,9 +33,10 @@ const BLANK: Values = {
 interface Props {
     artist: (Values & { id: number; code: string; account: string | null; works: { id: number; title: string; town: string }[] }) | null;
     pictures: PictureRow[];
+    shows: { id: number; title: string; venue: string; dates: string }[];
 }
 
-export default function EditArtist({ artist, pictures }: Props) {
+export default function EditArtist({ artist, pictures, shows }: Props) {
     const { data, setData, post, put, processing, errors } = useForm<Values>(
         artist ? (Object.fromEntries(Object.keys(BLANK).map((key) => [key, artist[key as keyof Values]])) as Values) : BLANK,
     );
@@ -109,6 +110,25 @@ export default function EditArtist({ artist, pictures }: Props) {
                             </li>
                         ))}
                     </ul>
+                </section>
+            )}
+
+            {artist && (
+                <section className="flex flex-col items-start gap-2 border-t pt-6">
+                    <h2 className="text-lg font-semibold">Shows</h2>
+                    <ul className="text-sm">
+                        {shows.map((show) => (
+                            <li key={show.id}>
+                                <Link href={route('arts.shows.edit', show.id)} className="underline-offset-2 hover:underline">
+                                    {show.title}
+                                </Link>{' '}
+                                <span className="text-muted-foreground">· {[show.venue, show.dates].filter(Boolean).join(' · ')}</span>
+                            </li>
+                        ))}
+                    </ul>
+                    <Button size="sm" variant="outline" asChild>
+                        <Link href={route('arts.shows.create', { artist: artist.id })}>Add a show</Link>
+                    </Button>
                 </section>
             )}
 

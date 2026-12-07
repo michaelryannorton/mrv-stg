@@ -4,14 +4,16 @@ namespace App\Support;
 
 use App\Models\Artist;
 use App\Models\ArtPicture;
+use App\Models\ArtShow;
 use App\Models\Artwork;
+use Illuminate\Support\Carbon;
 
 /**
  * What the public Local Arts pages are sent, from the art tables. Pages never receive the models.
  *
  * Who sees what: a hidden record and a picture an artist has sent that nobody has looked at are never sent. A picture
  * that is not approved, and a withheld record, are sent only while the site is private (the invite-only gate, or the
- * local environment).
+ * local environment). A show is sent only once published, and never an artist's change that is still waiting.
  */
 class ArtDirectory
 {
@@ -89,10 +91,46 @@ class ArtDirectory
                 'pictures' => $artist['pictures'],
             ],
             'works' => array_map($this->card(...), $works),
+            'shows' => $this->showsOf($code),
             'collaborators' => array_map(
                 fn (string $id) => ['code' => $id, 'name' => $this->artists()[$id]['name'], 'shared' => $shared[$id]],
                 array_keys($shared),
             ),
+        ];
+    }
+
+    /**
+     * An artist's published shows: those on now or coming (soonest first) and those that have ended (latest first).
+     *
+     * @return array{current: list<array<string, mixed>>, past: list<array<string, mixed>>}
+     */
+    private function showsOf(string $artist): array
+    {
+        $today = Carbon::now('America/Los_Angeles')->toDateString();
+
+        $shows = ArtShow::query()
+            ->where('status', ArtShow::PUBLISHED)
+            ->whereHas('artists', fn ($q) => $q->where('code', $artist))
+            ->with('artists:artists.id,code,name')
+            ->get();
+        [$past, $current] = $shows->partition(fn (ArtShow $show) => $show->ends_on !== null && $show->ends_on < $today);
+
+        $send = fn (ArtShow $show) => [
+            'id' => $show->id,
+            'title' => $show->title,
+            'venue' => $show->venue,
+            'town' => $show->town,
+            'address' => $show->address,
+            'dates' => $show->dates(),
+            'details' => $show->details,
+            'url' => $show->url,
+            'coming' => $show->starts_on !== null && $show->starts_on > $today,
+            'with' => $this->names(array_values(array_diff($show->artists->pluck('code')->all(), [$artist]))),
+        ];
+
+        return [
+            'current' => $current->sortBy([['starts_on', 'asc'], ['id', 'asc']])->map($send)->values()->all(),
+            'past' => $past->sortBy([['ends_on', 'desc'], ['id', 'desc']])->map($send)->values()->all(),
         ];
     }
 

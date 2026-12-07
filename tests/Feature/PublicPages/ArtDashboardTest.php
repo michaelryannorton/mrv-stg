@@ -5,6 +5,7 @@ namespace Tests\Feature\PublicPages;
 use App\Models\Artist;
 use App\Models\ArtistChange;
 use App\Models\ArtPicture;
+use App\Models\ArtShow;
 use App\Models\Artwork;
 use App\Models\Media;
 use App\Models\User;
@@ -15,6 +16,7 @@ use App\Support\ArtDirectory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route as LaravelRoute;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -72,7 +74,7 @@ class ArtDashboardTest extends TestCase
     public function test_the_art_dashboard_is_for_administrators_and_editors_only(): void
     {
         $routes = $this->routesNamed('arts.');
-        $this->assertGreaterThanOrEqual(18, count($routes));
+        $this->assertGreaterThanOrEqual(26, count($routes));
 
         foreach ($routes as [$method, $path]) {
             $this->call($method, $path)->assertRedirect(route('login'));
@@ -85,7 +87,7 @@ class ArtDashboardTest extends TestCase
         }
         foreach (['administrator', 'editor'] as $role) {
             $this->actingAs($this->user($role));
-            foreach (['arts.artworks.index', 'arts.artworks.create', 'arts.artists.index', 'arts.artists.create', 'arts.changes.index', 'arts.permissions'] as $name) {
+            foreach (['arts.artworks.index', 'arts.artworks.create', 'arts.artists.index', 'arts.artists.create', 'arts.shows.index', 'arts.shows.create', 'arts.changes.index', 'arts.permissions'] as $name) {
                 $this->get(route($name))->assertOk();
             }
         }
@@ -342,6 +344,117 @@ class ArtDashboardTest extends TestCase
         $this->assertSame('Written by an editor.', $note($edited['code']));
 
         $this->artisan('art:reword')->expectsOutputToContain('Would change 0 fields')->assertSuccessful();
+    }
+
+    public function test_an_editor_adds_shows_and_the_artist_page_sorts_them_by_the_pacific_date(): void
+    {
+        $this->travelTo(Carbon::parse('2027-03-10 06:00', 'UTC')); // March 9 in the valley
+        $this->actingAs($this->user('editor'));
+        $ann = $this->artist();
+        $ben = $this->artist();
+        $add = fn (array $show) => $this->post(route('arts.shows.store'), $show + ['venue' => 'A café', 'artist_ids' => [$ann->id]])->assertSessionHasNoErrors();
+
+        $add(['title' => 'Over', 'starts_on' => '2027-01-01', 'ends_on' => '2027-03-08']);
+        $add(['title' => 'Last day', 'starts_on' => '2027-02-01', 'ends_on' => '2027-03-09']);
+        $add(['title' => 'Coming', 'starts_on' => '2027-04-01', 'artist_ids' => [$ann->id, $ben->id]]);
+        $add(['title' => 'Open ended']);
+
+        $shows = (new ArtDirectory)->artist($ann->code)['shows'];
+        $this->assertSame(['Open ended', 'Last day', 'Coming'], array_column($shows['current'], 'title'));
+        $this->assertSame([false, false, true], array_column($shows['current'], 'coming'));
+        $this->assertSame(['Over'], array_column($shows['past'], 'title'));
+        $this->assertSame('January 1, 2027 to March 8, 2027', $shows['past'][0]['dates']);
+        $this->assertSame($ben->name, $shows['current'][2]['with'][0]['name']);
+        $this->assertSame(['Coming'], array_column((new ArtDirectory)->artist($ben->code)['shows']['current'], 'title'));
+        $this->get('/local-artists/'.$ann->code)->assertInertia(fn (Assert $page) => $page->has('shows.current', 3)->has('shows.past', 1));
+
+        $show = ArtShow::where('title', 'Over')->firstOrFail();
+        $this->get(route('arts.shows.edit', $show))->assertOk();
+        $this->get(route('arts.shows.create', ['artist' => $ann->id]))->assertInertia(fn (Assert $page) => $page->where('artistIds', [$ann->id]));
+        $this->delete(route('arts.shows.destroy', $show))->assertRedirect(route('arts.shows.index'));
+        $this->assertSame([], (new ArtDirectory)->artist($ann->code)['shows']['past']);
+    }
+
+    public function test_a_show_needs_an_artist_sensible_dates_and_a_web_address(): void
+    {
+        $this->actingAs($this->user('editor'));
+
+        $this->post(route('arts.shows.store'), ['title' => 'A', 'venue' => 'B', 'artist_ids' => []])->assertSessionHasErrors('artist_ids');
+        $this->post(route('arts.shows.store'), ['title' => 'A', 'venue' => 'B', 'artist_ids' => [$this->artist()->id], 'starts_on' => '2027-05-02', 'ends_on' => '2027-05-01', 'url' => 'javascript:alert(1)'])
+            ->assertSessionHasErrors(['ends_on', 'url']);
+        // An end date alone is fine.
+        $this->post(route('arts.shows.store'), ['title' => 'A', 'venue' => 'B', 'artist_ids' => [$this->artist()->id], 'ends_on' => '2027-05-01'])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_an_artists_show_and_later_changes_wait_for_approval(): void
+    {
+        Notification::fake();
+        $user = $this->user('artist');
+        $artist = $this->artist($user);
+        $editor = $this->user('editor');
+        $public = fn () => array_column((new ArtDirectory)->artist($artist->code)['shows']['current'], 'title');
+        $values = ['title' => 'Desert light', 'venue' => 'A gallery', 'town' => 'Hesperia'];
+
+        $this->actingAs($user)->post(route('artist-page.shows.store'), $values)->assertSessionHasNoErrors();
+        $show = ArtShow::firstOrFail();
+        $this->assertSame(ArtShow::WAITING, $show->status);
+        $this->assertSame([], $public());
+        Notification::assertSentToTimes($editor, ArtWaitingForReview::class, 1);
+        $this->post(route('arts.shows.approve', $show))->assertForbidden();
+
+        $this->actingAs($editor);
+        $this->get(route('arts.changes.index'))->assertInertia(fn (Assert $page) => $page->has('shows', 1)->where('shows.0.new', true));
+        $this->post(route('arts.shows.decline', $show), ['note' => 'Which days?']);
+        $this->assertSame(ArtShow::DECLINED, $show->fresh()->status);
+        $this->assertSame([], $public());
+        Notification::assertSentTo($user, ArtReviewed::class, fn (ArtReviewed $mail) => $mail->result === ArtReviewed::SHOW_DECLINED && $mail->note === 'Which days?');
+        $this->actingAs($user)->get(route('artist-page.edit'))->assertInertia(fn (Assert $page) => $page->where('shows.0.note', 'Which days?'));
+
+        // Corrected and sent again, then approved.
+        $this->put(route('artist-page.shows.update', $show), $values + ['starts_on' => '2027-05-01'])->assertSessionHasNoErrors();
+        $this->assertSame(ArtShow::WAITING, $show->fresh()->status);
+        $this->actingAs($editor)->post(route('arts.shows.approve', $show))->assertSessionHasNoErrors();
+        $this->assertSame(['Desert light'], $public());
+        $this->post(route('arts.shows.approve', $show))->assertNotFound();
+
+        // A change to a published show leaves it up as it was until approved.
+        $this->actingAs($user)->put(route('artist-page.shows.update', $show), ['title' => 'Desert night'] + $values + ['starts_on' => '2027-05-01']);
+        $this->assertSame(['title' => 'Desert night'], $show->fresh()->proposed);
+        $this->assertSame(['Desert light'], $public());
+        $this->actingAs($editor);
+        $this->get(route('arts.changes.index'))->assertInertia(
+            fn (Assert $page) => $page->where('shows.0.new', false)->where('shows.0.fields.0.before', 'Desert light')->where('shows.0.fields.0.after', 'Desert night'),
+        );
+        $this->post(route('arts.shows.approve', $show))->assertSessionHasNoErrors();
+        $this->assertSame(['Desert night'], $public());
+
+        // A declined change leaves the published show alone.
+        $this->actingAs($user)->put(route('artist-page.shows.update', $show), ['title' => 'No'] + $values);
+        $this->actingAs($editor)->post(route('arts.shows.decline', $show));
+        $this->assertSame(['Desert night'], $public());
+
+        $this->actingAs($user)->delete(route('artist-page.shows.destroy', $show))->assertSessionHasNoErrors();
+        $this->assertSame(0, ArtShow::count());
+    }
+
+    public function test_an_artist_cannot_change_a_show_that_is_not_theirs_alone(): void
+    {
+        $user = $this->user('artist');
+        $artist = $this->artist($user);
+        $other = $this->artist();
+        $shared = ArtShow::create(['title' => 'Both', 'venue' => 'V']);
+        $shared->artists()->attach([$artist->id, $other->id]);
+        $theirs = ArtShow::create(['title' => 'Theirs', 'venue' => 'V']);
+        $theirs->artists()->attach($other);
+
+        $this->actingAs($user);
+        foreach ([$shared, $theirs] as $show) {
+            $this->put(route('artist-page.shows.update', $show), ['title' => 'Mine', 'venue' => 'V'])->assertNotFound();
+            $this->delete(route('artist-page.shows.destroy', $show))->assertNotFound();
+        }
+        $this->assertSame(['Both', 'Theirs'], ArtShow::orderBy('id')->pluck('title')->all());
+        $this->get(route('artist-page.edit'))->assertInertia(fn (Assert $page) => $page->has('shows', 1)->where('shows.0.shared', true));
     }
 
     public function test_an_artist_account_opens_no_other_working_screen(): void

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 /** The text boxes of the art forms: links and sources are written one to a line, as "Words | address". */
@@ -37,6 +38,35 @@ class ArtForm
     public static function toText(?array $rows, string $words): string
     {
         return implode("\n", array_map(fn (array $row) => trim($row[$words].' | '.$row['url'], ' |'), $rows ?? []));
+    }
+
+    /**
+     * The form for a show, the same for an editor and an artist.
+     *
+     * @return array<string, string|null> the columns of ArtShow::FIELDS
+     */
+    public static function show(Request $request): array
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:200',
+            'venue' => 'required|string|max:200',
+            'town' => 'nullable|string|max:80',
+            'address' => 'nullable|string|max:250',
+            'starts_on' => 'nullable|date_format:Y-m-d',
+            'ends_on' => ['nullable', 'date_format:Y-m-d', ...($request->filled('starts_on') ? ['after_or_equal:starts_on'] : [])],
+            'details' => 'nullable|string|max:1000',
+            'url' => 'nullable|string|max:500|url:http,https',
+        ], ['ends_on.after_or_equal' => 'The end date is before the start date.']);
+
+        $show = [];
+        foreach (['title', 'venue', 'town', 'address', 'details', 'url'] as $field) {
+            $show[$field] = (string) ($data[$field] ?? '');
+        }
+        foreach (['starts_on', 'ends_on'] as $field) {
+            $show[$field] = $data[$field] ?? null;
+        }
+
+        return $show;
     }
 
     /** The name a link is shown under when none was written: the site's name from the address. */

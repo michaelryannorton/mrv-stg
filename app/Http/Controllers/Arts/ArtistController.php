@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Arts;
 use App\Http\Controllers\Controller;
 use App\Models\Artist;
 use App\Models\ArtPicture;
+use App\Models\ArtShow;
 use App\Support\ArtForm;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,6 +81,8 @@ class ArtistController extends Controller
                 'works' => $artist->artworks->map->only(['id', 'title', 'town']),
             ] : null,
             'pictures' => $artist ? $artist->pictures->map(fn (ArtPicture $picture) => PictureController::row($picture)) : [],
+            'shows' => $artist ? $artist->shows()->orderByDesc('starts_on')->orderByDesc('art_shows.id')->get()
+                ->map(fn (ArtShow $show) => ['id' => $show->id, 'title' => $show->title, 'venue' => $show->venue, 'dates' => $show->dates()]) : [],
         ]);
     }
 

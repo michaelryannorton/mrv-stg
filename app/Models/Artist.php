@@ -25,6 +25,11 @@ class Artist extends Model
         return $this->hasMany(ArtPicture::class)->whereNull('artwork_id')->orderBy('position')->orderBy('id');
     }
 
+    public function shows(): BelongsToMany
+    {
+        return $this->belongsToMany(ArtShow::class, 'art_show_artist');
+    }
+
     public function changes(): HasMany
     {
         return $this->hasMany(ArtistChange::class)->latest('id');

@@ -1,3 +1,4 @@
+import { MyShows, type MyShow } from '@/components/arts/my-shows';
 import { ArtsPage, Field, selectClass, Thumbnail, Tick, type PictureRow } from '@/components/arts/shared';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +16,7 @@ interface Props {
     declined: string | null;
     works: { id: number; code: string; title: string; town: string }[];
     pictures: (PictureRow & { of: string })[];
+    shows: MyShow[];
 }
 
 function AddPhoto({ works }: { works: Props['works'] }) {
@@ -90,7 +92,7 @@ function AddPhoto({ works }: { works: Props['works'] }) {
     );
 }
 
-export default function MyArtistPage({ artist, values, waiting, declined, works, pictures }: Props) {
+export default function MyArtistPage({ artist, values, waiting, declined, works, pictures, shows }: Props) {
     const { data, setData, put, processing, errors } = useForm<Values>(values);
     const text = (key: keyof Values) => ({ id: key, value: data[key], onChange: (v: string) => setData(key, v), error: errors[key] });
 
@@ -162,6 +164,8 @@ export default function MyArtistPage({ artist, values, waiting, declined, works,
                 ))}
                 <AddPhoto works={works} />
             </section>
+
+            <MyShows shows={shows} />
         </ArtsPage>
     );
 }
