@@ -1,27 +1,91 @@
 /**
- * The Public Art directory (public_html/js/art.js), ported in port phase 3. THE DATA HERE ARE PLACEHOLDERS, as in
- * the legacy script: twelve fictional entries with plausible values and real regional city coordinates, no claim
- * that any of these installations exist. The real dataset is a later work item; when it exists, `fetchArt` is the
- * one function to replace (field names are those a future `public_art` table would use). Golden tests run the
- * legacy script and require the same output (art.test.tsx).
+ * Local Arts: public art and its artists. The pages are sent their data (App\Support\ArtDirectory); search, filters,
+ * distance and sort run in the browser, so a visitor's ZIP code or location is never sent anywhere.
+ * This replaced the port of production's art.js and its twelve invented entries (2026-12-07).
  */
+import { miles, type Point } from '@/lib/events-browse';
 import { escapeHtml } from './html';
 import { type PointMarker } from './leaflet-map';
 
-export interface ArtEntry {
-    slug: string;
+/** The ZIP code distances are measured from until the visitor chooses (for testing; Michael, 2026-12-07). */
+export const DEFAULT_ZIP = '92395';
+
+export interface Picture {
+    url: string;
+    credit: string;
+    link: string;
+    license: string;
+    approved: boolean;
+}
+
+export interface ArtistRef {
+    code: string;
+    name: string;
+}
+
+/** How well the map point is known: written in the research, found from the street address, or only the ZIP code. */
+export type Precision = 'recorded' | 'address' | 'approximate' | null;
+
+export interface ArtCard {
+    code: string;
     title: string;
-    art_type: string;
-    artist: string;
-    city: string;
-    venue_name: string;
-    address: string;
-    latitude: number | null;
-    longitude: number | null;
-    year_created: number | null;
+    type: string;
+    town: string;
+    venue: string;
+    year: string;
     status: string;
+    statusLabel: string;
+    point: Point | null;
+    precision: Precision;
+    route66: boolean;
+    credit: string;
+    artists: ArtistRef[];
+    picture: Picture | null;
+    pictureCount: number;
+    text: string;
+}
+
+export interface Artwork {
+    code: string;
+    title: string;
+    type: string;
+    subtype: string;
+    town: string;
+    venue: string;
+    address: string;
+    point: Point | null;
+    precision: Precision;
+    status: string;
+    statusLabel: string;
+    access: string;
+    accessNotes: string;
+    setting: string;
+    year: string;
     materials: string;
+    dimensions: string;
     description: string;
+    themes: string[];
+    artists: ArtistRef[];
+    credit: string;
+    program: string;
+    commissionedBy: string;
+    hostedBy: string;
+    fundedBy: string;
+    route66: boolean;
+    sources: { title: string; url: string }[];
+    pictures: Picture[];
+}
+
+export interface ArtistCard {
+    code: string;
+    name: string;
+    group: boolean;
+    role: string;
+    basedIn: string;
+    memorial: boolean;
+    workCount: number;
+    towns: string[];
+    hasWebsite: boolean;
 }
 
 export interface TypeMeta {
@@ -29,245 +93,166 @@ export interface TypeMeta {
     color: string;
 }
 
-// Fixed order: art type is an identity, not a magnitude (same palette as the Data Explorer's networks).
+// Fixed order: art type is an identity, not a magnitude.
 export const TYPE_META: Record<string, TypeMeta> = {
-    mural: { label: 'Mural', color: '#C1592F' },
-    sculpture: { label: 'Sculpture', color: '#4E7C9B' },
-    installation: { label: 'Installation', color: '#7C8A6E' },
-    mosaic: { label: 'Mosaic', color: '#C79A3D' },
+    Mural: { label: 'Mural', color: '#C1592F' },
+    Sculpture: { label: 'Sculpture', color: '#4E7C9B' },
+    Installation: { label: 'Installation', color: '#7C8A6E' },
+    Memorial: { label: 'Memorial', color: '#7A4B6B' },
+    'Sign / marker': { label: 'Sign / marker', color: '#C79A3D' },
+    'Painted infrastructure': { label: 'Painted infrastructure', color: '#375A73' },
 };
-export const FALLBACK_TYPE: TypeMeta = { label: 'Other', color: '#7A4B6B' };
 
-export const typeMeta = (type: string): TypeMeta => TYPE_META[type] || FALLBACK_TYPE;
+export const typeMeta = (type: string): TypeMeta => TYPE_META[type] || { label: type || 'Other', color: '#55504A' };
 
-export const MOCK_ART: ArtEntry[] = [
-    {
-        slug: 'route-66-renaissance',
-        title: 'Route 66 Renaissance',
-        art_type: 'mural',
-        artist: 'Artist TBD',
-        city: 'Victorville',
-        venue_name: 'Old Town Victorville',
-        address: 'D Street, Victorville, CA',
-        latitude: 34.5395,
-        longitude: -117.2965,
-        year_created: 2019,
-        status: 'active',
-        materials: 'Painted mural on brick',
-        description: 'A colorful mural celebrating Victorville’s history along historic Route 66.',
-    },
-    {
-        slug: 'desert-bloom',
-        title: 'Desert Bloom',
-        art_type: 'sculpture',
-        artist: 'Artist TBD',
-        city: 'Apple Valley',
-        venue_name: 'Apple Valley Town Hall Plaza',
-        address: 'Apple Valley Town Hall, Apple Valley, CA',
-        latitude: 34.5024,
-        longitude: -117.1875,
-        year_created: 2015,
-        status: 'active',
-        materials: 'Welded steel',
-        description: 'A large welded-steel sculpture depicting a blooming yucca, the desert’s signature plant.',
-    },
-    {
-        slug: 'high-desert-skyline',
-        title: 'High Desert Skyline',
-        art_type: 'mural',
-        artist: 'Artist TBD',
-        city: 'Hesperia',
-        venue_name: 'Hesperia Civic Plaza',
-        address: 'Civic Plaza Dr, Hesperia, CA',
-        latitude: 34.4145,
-        longitude: -117.3048,
-        year_created: 2021,
-        status: 'active',
-        materials: 'Painted mural',
-        description: 'A mural depicting the mountain skyline visible from Hesperia’s civic center.',
-    },
-    {
-        slug: 'rails-and-trails',
-        title: 'Rails & Trails',
-        art_type: 'installation',
-        artist: 'Artist TBD',
-        city: 'Barstow',
-        venue_name: 'Barstow Harvey House',
-        address: '681 N 1st Ave, Barstow, CA',
-        latitude: 34.8975,
-        longitude: -117.0225,
-        year_created: 2018,
-        status: 'active',
-        materials: 'Welded steel',
-        description: 'A metal art installation referencing the area’s railroad history at the historic Harvey House.',
-    },
-    {
-        slug: 'alpine-reflections',
-        title: 'Alpine Reflections',
-        art_type: 'sculpture',
-        artist: 'Artist TBD',
-        city: 'Big Bear Lake',
-        venue_name: 'Big Bear Village',
-        address: 'Village Dr, Big Bear Lake, CA',
-        latitude: 34.2445,
-        longitude: -116.9115,
-        year_created: 2012,
-        status: 'active',
-        materials: 'Bronze',
-        description: 'A small sculpture walk through Big Bear Village featuring wildlife-themed bronze pieces.',
-    },
-    {
-        slug: 'joshua-tree-guardians',
-        title: 'Joshua Tree Guardians',
-        art_type: 'installation',
-        artist: 'Artist TBD',
-        city: 'Joshua Tree',
-        venue_name: 'Roadside installation, Hwy 62',
-        address: 'Twentynine Palms Hwy, Joshua Tree, CA',
-        latitude: 34.1365,
-        longitude: -116.3145,
-        year_created: 2016,
-        status: 'active',
-        materials: 'Welded rebar and steel',
-        description: 'Large-scale sculptural figures echoing the Joshua tree’s silhouette along the highway.',
-    },
-    {
-        slug: 'mojave-river-mosaic',
-        title: 'Mojave River Mosaic',
-        art_type: 'mosaic',
-        artist: 'Artist TBD',
-        city: 'Victorville',
-        venue_name: 'Mojave Narrows Regional Park',
-        address: '18000 Yates Rd, Victorville, CA',
-        latitude: 34.4886,
-        longitude: -117.2765,
-        year_created: 2020,
-        status: 'active',
-        materials: 'Ceramic tile mosaic',
-        description: 'A tile mosaic at the park entrance depicting the Mojave River ecosystem.',
-    },
-    {
-        slug: 'windmills-of-the-valley',
-        title: 'Windmills of the Valley',
-        art_type: 'sculpture',
-        artist: 'Artist TBD',
-        city: 'Palmdale',
-        venue_name: 'Palmdale Amphitheater grounds',
-        address: '2723 Rancho Vista Blvd, Palmdale, CA',
-        latitude: 34.576,
-        longitude: -118.1187,
-        year_created: 2014,
-        status: 'active',
-        materials: 'Kinetic metal',
-        description: 'A kinetic wind sculpture referencing the Antelope Valley’s wind farms.',
-    },
-    {
-        slug: 'poppy-fields-forever',
-        title: 'Poppy Fields Forever',
-        art_type: 'mural',
-        artist: 'Artist TBD',
-        city: 'Lancaster',
-        venue_name: 'The BLVD',
-        address: 'W Lancaster Blvd, Lancaster, CA',
-        latitude: 34.6975,
-        longitude: -118.139,
-        year_created: 2017,
-        status: 'active',
-        materials: 'Painted mural',
-        description: 'A mural of California poppies, a nod to the nearby Antelope Valley Poppy Reserve.',
-    },
-    {
-        slug: 'cajon-pass-gateway',
-        title: 'Cajon Pass Gateway',
-        art_type: 'sculpture',
-        artist: 'Artist TBD',
-        city: 'Wrightwood',
-        venue_name: 'Cajon Pass roadside pullout',
-        address: 'Historic Route 66, Cajon Pass, CA',
-        latitude: 34.358,
-        longitude: -117.468,
-        year_created: 2013,
-        status: 'active',
-        materials: 'Stone and metal',
-        description: 'A stone-and-metal gateway sculpture marking the pass between the desert and the valley.',
-    },
-    {
-        slug: 'adelanto-agricultural-heritage',
-        title: 'Adelanto Agricultural Heritage',
-        art_type: 'mural',
-        artist: 'Artist TBD',
-        city: 'Adelanto',
-        venue_name: 'Adelanto City Hall',
-        address: '11600 Air Expressway Blvd, Adelanto, CA',
-        latitude: 34.5798,
-        longitude: -117.4095,
-        year_created: 2022,
-        status: 'active',
-        materials: 'Painted mural',
-        description: 'A mural celebrating the region’s dairy and agricultural heritage.',
-    },
-    {
-        slug: 'lucerne-valley-land-art',
-        title: 'Lucerne Valley Land Art',
-        art_type: 'installation',
-        artist: 'Artist TBD',
-        city: 'Lucerne Valley',
-        venue_name: 'Open desert, off Hwy 18',
-        address: 'Hwy 18, Lucerne Valley, CA',
-        latitude: 34.439,
-        longitude: -116.942,
-        year_created: 2011,
-        status: 'seasonal',
-        materials: 'Earth and stone',
-        description: 'A large-scale earthwork best visited outside the height of summer heat.',
-    },
-];
+export const VIEWS = ['card', 'table', 'map'] as const;
+export type ArtView = (typeof VIEWS)[number];
+export const VIEW_LABELS: Record<ArtView, string> = { card: 'Cards', table: 'Table', map: 'Map' };
 
-/** Placeholder source. Replace with a query.php call when a `public_art` table exists; nothing else changes. */
-export async function fetchArt(): Promise<ArtEntry[]> {
-    return MOCK_ART;
+export const SORTS = ['distance', 'title', 'town', 'newest'] as const;
+export type ArtSort = (typeof SORTS)[number];
+export const SORT_LABELS: Record<ArtSort, string> = { distance: 'Nearest first', title: 'Title', town: 'Town', newest: 'Newest first' };
+
+export interface ArtChoices {
+    q: string;
+    town: string;
+    type: string;
+    route66: boolean;
+    /** Leave out works that are planned, gone or may be gone. */
+    standing: boolean;
+    sort: ArtSort;
+    view: ArtView;
 }
 
-export type ArtView = 'card' | 'table' | 'map';
+export const NO_ART_CHOICES: ArtChoices = { q: '', town: '', type: '', route66: false, standing: false, sort: 'distance', view: 'card' };
 
-export const VIEW_OPTIONS: Array<{ key: ArtView; label: string }> = [
-    { key: 'card', label: 'Card View' },
-    { key: 'table', label: 'Table View' },
-    { key: 'map', label: 'Map View' },
-];
+export function parseArtChoices(search: string): ArtChoices {
+    const params = new URLSearchParams(search);
+    const sort = params.get('sort') as ArtSort;
+    const view = params.get('view') as ArtView;
 
-/** The note shown in the card eyebrow and table: nothing for an active piece. */
-export const statusText = (status: string): string => (status === 'seasonal' ? 'Seasonal access' : status);
-
-export const artCountNote = (count: number): string => `Showing ${count} sample entries — placeholder data, a real dataset is coming soon.`;
-
-/** Types present, in the fixed order. */
-export function typesPresent(art: ArtEntry[]): string[] {
-    const order = Object.keys(TYPE_META);
-    return [...new Set(art.map((a) => a.art_type))].sort((x, y) => order.indexOf(x) - order.indexOf(y));
+    return {
+        q: (params.get('q') ?? '').slice(0, 100),
+        town: params.get('town') ?? '',
+        type: params.get('type') ?? '',
+        route66: params.get('route66') === '1',
+        standing: params.get('standing') === '1',
+        sort: SORTS.includes(sort) ? sort : 'distance',
+        view: VIEWS.includes(view) ? view : 'card',
+    };
 }
 
-export function mappableArt(art: ArtEntry[]): ArtEntry[] {
-    return art.filter((a) => a.latitude != null && a.longitude != null);
+/** Only what differs from the starting state. The ZIP code is never put in the address. */
+export function artQuery(choices: ArtChoices): string {
+    const params = new URLSearchParams();
+    if (choices.view !== 'card') params.set('view', choices.view);
+    if (choices.q.trim()) params.set('q', choices.q.trim());
+    if (choices.town) params.set('town', choices.town);
+    if (choices.type) params.set('type', choices.type);
+    if (choices.route66) params.set('route66', '1');
+    if (choices.standing) params.set('standing', '1');
+    if (choices.sort !== 'distance') params.set('sort', choices.sort);
+
+    const text = params.toString();
+    return text ? `?${text}` : '';
 }
 
-export function artPopupHtml(a: ArtEntry): string {
-    const meta = typeMeta(a.art_type);
-    return `
-      <strong>${escapeHtml(a.title)}</strong><br>
-      <span class="card-note">${escapeHtml(meta.label)} · ${escapeHtml(a.venue_name)}, ${escapeHtml(a.city)}</span>
-      ${a.year_created ? `<br><span class="card-note">${a.year_created}</span>` : ''}
-    `;
+export interface Placed {
+    card: ArtCard;
+    miles: number | null;
 }
 
-export function artPins(art: ArtEntry[]): PointMarker[] {
-    return mappableArt(art).map((a) => ({
-        lat: a.latitude as number,
-        lon: a.longitude as number,
-        radius: 9,
-        fillColor: typeMeta(a.art_type).color,
-        fillOpacity: 0.85,
-        tooltip: escapeHtml(a.title),
-        popup: artPopupHtml(a),
-    }));
+const fold = (text: string): string => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Every word typed must appear somewhere in the artwork's text. */
+export const matchesWords = (text: string, query: string): boolean => {
+    const haystack = fold(text);
+    return fold(query)
+        .split(/\s+/)
+        .filter(Boolean)
+        .every((word) => haystack.includes(word));
+};
+
+const standing = (card: ArtCard): boolean => card.status === 'current' || card.status === 'unchecked';
+
+/** A work known only to its ZIP code is listed as if this much farther, so it does not head the list. */
+const APPROXIMATE_MILES = 5;
+
+const ranked = (placed: Placed): number =>
+    placed.miles === null ? Infinity : placed.miles + (placed.card.precision === 'approximate' ? APPROXIMATE_MILES : 0);
+
+export function browseArt(cards: ArtCard[], choices: ArtChoices, origin: Point | null, radius: number | null): Placed[] {
+    const found = cards
+        .filter(
+            (card) =>
+                (!choices.town || card.town === choices.town) &&
+                (!choices.type || card.type === choices.type) &&
+                (!choices.route66 || card.route66) &&
+                (!choices.standing || standing(card)) &&
+                matchesWords(card.text, choices.q),
+        )
+        .map((card) => ({ card, miles: origin && card.point ? miles(origin, card.point) : null }))
+        .filter((placed) => !radius || !origin || (placed.miles !== null && placed.miles <= radius));
+
+    const byTitle = (a: Placed, b: Placed) => a.card.title.localeCompare(b.card.title);
+    const order: Record<ArtSort, (a: Placed, b: Placed) => number> = {
+        distance: (a, b) => ranked(a) - ranked(b) || byTitle(a, b),
+        title: byTitle,
+        town: (a, b) => a.card.town.localeCompare(b.card.town) || byTitle(a, b),
+        newest: (a, b) => Number(b.card.year || 0) - Number(a.card.year || 0) || byTitle(a, b),
+    };
+
+    return found.sort(order[choices.sort]);
 }
+
+/** The values present with their numbers, by name: the town and type choices. */
+export function optionsOf(cards: ArtCard[], key: 'town' | 'type'): { value: string; count: number }[] {
+    const counts = new Map<string, number>();
+    for (const card of cards) counts.set(card[key], (counts.get(card[key]) ?? 0) + 1);
+
+    return [...counts].map(([value, count]) => ({ value, count })).sort((a, b) => a.value.localeCompare(b.value));
+}
+
+export const byline = (item: { artists: ArtistRef[]; credit: string }): string => item.artists.map((a) => a.name).join(', ') || item.credit;
+
+export function milesText(value: number | null, precision: Precision): string {
+    if (value === null) return '';
+    if (precision === 'approximate') return value < APPROXIMATE_MILES ? 'distance not exact' : `about ${Math.round(value)} mi`;
+
+    return `${value < 10 ? value.toFixed(1) : Math.round(value)} mi`;
+}
+
+/** One pin for each spot, listing what is there. Works known only to their ZIP code are not pinned. */
+export function artPins(cards: ArtCard[], link: (code: string) => string): PointMarker[] {
+    const spots = new Map<string, ArtCard[]>();
+    for (const card of cards) {
+        if (!card.point || card.precision === 'approximate') continue;
+        const key = card.point.join(',');
+        spots.set(key, [...(spots.get(key) ?? []), card]);
+    }
+
+    return [...spots.values()].map((here) => {
+        const first = here[0];
+        const [lat, lon] = first.point as Point;
+        const rows = here.map((card) => `<a href="${escapeHtml(link(card.code))}">${escapeHtml(card.title)}</a>`).join('<br>');
+
+        return {
+            lat,
+            lon,
+            radius: here.length > 1 ? 11 : 8,
+            fillColor: typeMeta(first.type).color,
+            fillOpacity: 0.85,
+            tooltip: escapeHtml(here.length > 1 ? `${here.length} works: ${first.venue || first.town}` : first.title),
+            popup: `<div class="arts-popup">${rows}<br><span class="card-note">${escapeHtml(first.venue || first.town)}</span></div>`,
+        };
+    });
+}
+
+export const initials = (name: string): string =>
+    name
+        .replace(/[^\p{L}\s-]/gu, ' ')
+        .split(/\s+/)
+        .filter((word) => /^\p{Lu}/u.test(word))
+        .slice(0, 2)
+        .map((word) => word[0])
+        .join('') || name.slice(0, 1).toUpperCase();

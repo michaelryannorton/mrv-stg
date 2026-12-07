@@ -41,8 +41,12 @@ function stored(): { origin: Origin | null; radius: number | null } {
     }
 }
 
-export function useOrigin() {
+/**
+ * `defaultZip` is used while the visitor has chosen nothing. It is not stored, so it does not carry to another page.
+ */
+export function useOrigin(defaultZip?: string) {
     const [origin, setOrigin] = useState<Origin | null>(() => (typeof window === 'undefined' ? null : stored().origin));
+    const [fallback, setFallback] = useState<Origin | null>(null);
     const [radius, setRadius] = useState<number | null>(() => (typeof window === 'undefined' ? null : stored().radius));
     const [message, setMessage] = useState('');
 
@@ -54,6 +58,19 @@ export function useOrigin() {
             // Private windows and blocked storage: the choice lasts for this visit only.
         }
     }, [origin, radius]);
+
+    useEffect(() => {
+        if (!defaultZip) return;
+        let live = true;
+        zipPoints().then(
+            (list) => live && list[defaultZip] && setFallback({ zip: defaultZip, point: list[defaultZip] }),
+            () => undefined,
+        );
+
+        return () => {
+            live = false;
+        };
+    }, [defaultZip]);
 
     const applyZip = useCallback(async (input: string) => {
         const zip = parseZip(input);
@@ -96,5 +113,5 @@ export function useOrigin() {
         setMessage('');
     }, []);
 
-    return { origin, radius, message, setRadius, applyZip, applyLocation, clear };
+    return { origin: origin ?? fallback, isDefault: !origin && fallback !== null, radius, message, setRadius, applyZip, applyLocation, clear };
 }

@@ -1,0 +1,669 @@
+[
+ {
+  "code": "ART001",
+  "name": "Vanessa M. Gomez",
+  "group": false,
+  "role": "Visual artist / muralist",
+  "basedIn": "Victorville, CA",
+  "website": "https://vanessamgomez.art/",
+  "memorial": false,
+  "works": [
+   "VIC001",
+   "VIC002",
+   "VIC003",
+   "VIC004",
+   "HES001",
+   "HES002",
+   "HES003",
+   "HES004",
+   "HES005",
+   "APV001",
+   "ADL001",
+   "ADL002",
+   "ADL003",
+   "ADL004",
+   "ADL005",
+   "ADL006",
+   "ADL007",
+   "ADL008"
+  ]
+ },
+ {
+  "code": "ART002",
+  "name": "Robb McDermott",
+  "group": false,
+  "role": "Muralist / sign painter",
+  "basedIn": "San Bernardino, CA",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "VIC005"
+  ]
+ },
+ {
+  "code": "ART003",
+  "name": "Phil Yeh",
+  "group": false,
+  "role": "Cartoonist / muralist",
+  "basedIn": "",
+  "website": "https://www.wingedtiger.com/",
+  "memorial": false,
+  "works": [
+   "VIC006"
+  ]
+ },
+ {
+  "code": "ART004",
+  "name": "Evan Meyer",
+  "group": false,
+  "role": "Muralist / public-art organizer",
+  "basedIn": "",
+  "website": "https://www.beautifyearth.org/",
+  "memorial": false,
+  "works": [
+   "VIC007",
+   "VIC012"
+  ]
+ },
+ {
+  "code": "ART005",
+  "name": "Darren Villegas",
+  "group": false,
+  "role": "Muralist / creative director",
+  "basedIn": "Inland Empire, CA",
+  "website": "https://massmurals.art/",
+  "memorial": false,
+  "works": [
+   "VIC008"
+  ]
+ },
+ {
+  "code": "ART006",
+  "name": "John Pugh",
+  "group": false,
+  "role": "Trompe-l'oeil muralist",
+  "basedIn": "",
+  "website": "https://artofjohnpugh.com/",
+  "memorial": false,
+  "works": [
+   "VIC009"
+  ]
+ },
+ {
+  "code": "ART007",
+  "name": "Aurora Starling",
+  "group": false,
+  "role": "Artist",
+  "basedIn": "High Desert, CA",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "APV002"
+  ]
+ },
+ {
+  "code": "ART008",
+  "name": "Loretta Henson",
+  "group": false,
+  "role": "Artist",
+  "basedIn": "High Desert, CA",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "APV003"
+  ]
+ },
+ {
+  "code": "ART010",
+  "name": "Ramón Contreras",
+  "group": false,
+  "role": "Muralist / painter",
+  "basedIn": "San Bernardino region",
+  "website": "",
+  "memorial": true,
+  "works": [
+   "APV006"
+  ]
+ },
+ {
+  "code": "ART011",
+  "name": "Elmer Long",
+  "group": false,
+  "role": "Folk / assemblage artist",
+  "basedIn": "Oro Grande, CA",
+  "website": "",
+  "memorial": true,
+  "works": [
+   "ORO001"
+  ]
+ },
+ {
+  "code": "ART012",
+  "name": "Jim Savoy",
+  "group": false,
+  "role": "Muralist / art instructor",
+  "basedIn": "Barstow, CA",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR001",
+   "BAR002",
+   "BAR012"
+  ]
+ },
+ {
+  "code": "ART013",
+  "name": "Kevin Varty",
+  "group": false,
+  "role": "Artist",
+  "basedIn": "Barstow area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR002"
+  ]
+ },
+ {
+  "code": "ART014",
+  "name": "Kathy Fierro",
+  "group": false,
+  "role": "Muralist",
+  "basedIn": "Barstow, CA",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR002",
+   "BAR003",
+   "BAR004",
+   "BAR005",
+   "BAR006",
+   "BAR007",
+   "BAR008",
+   "BAR011",
+   "BAR015",
+   "BAR017",
+   "BAR018",
+   "BAR020",
+   "BAR025",
+   "BAR028",
+   "BAR029",
+   "BAR030",
+   "BAR031",
+   "BAR035"
+  ]
+ },
+ {
+  "code": "ART015",
+  "name": "David Brockhurst",
+  "group": false,
+  "role": "Muralist / educator",
+  "basedIn": "Barstow/Newberry Springs area",
+  "website": "",
+  "memorial": true,
+  "works": [
+   "BAR008",
+   "BAR009",
+   "BAR014",
+   "BAR021",
+   "BAR024",
+   "BAR025",
+   "BAR034",
+   "BAR036"
+  ]
+ },
+ {
+  "code": "ART016",
+  "name": "Candice Michelson",
+  "group": false,
+  "role": "Artist / educator",
+  "basedIn": "Barstow area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR008"
+  ]
+ },
+ {
+  "code": "ART017",
+  "name": "Jane Laraman-Brockhurst",
+  "group": false,
+  "role": "Artist / arts organizer",
+  "basedIn": "Barstow/Newberry Springs area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR008",
+   "BAR009",
+   "BAR034"
+  ]
+ },
+ {
+  "code": "ART018",
+  "name": "Alyssa Schwaltz",
+  "group": false,
+  "role": "Artist",
+  "basedIn": "Barstow area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR009"
+  ]
+ },
+ {
+  "code": "ART019",
+  "name": "Bill Smith",
+  "group": false,
+  "role": "Artist",
+  "basedIn": "Barstow area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR009"
+  ]
+ },
+ {
+  "code": "ART020",
+  "name": "Juliette Tison",
+  "group": false,
+  "role": "Muralist / founder",
+  "basedIn": "Barstow, CA",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR011",
+   "BAR022",
+   "BAR023",
+   "BAR025",
+   "BAR028",
+   "BAR029",
+   "BAR030",
+   "BAR031"
+  ]
+ },
+ {
+  "code": "ART021",
+  "name": "Nicole Vargas-Santiago",
+  "group": false,
+  "role": "Muralist",
+  "basedIn": "Barstow area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR018",
+   "BAR019",
+   "BAR020"
+  ]
+ },
+ {
+  "code": "ART022",
+  "name": "Melissa Fierro",
+  "group": false,
+  "role": "Artist",
+  "basedIn": "Barstow area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR022"
+  ]
+ },
+ {
+  "code": "ART023",
+  "name": "Ray Valles",
+  "group": false,
+  "role": "Artist",
+  "basedIn": "Barstow area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR029"
+  ]
+ },
+ {
+  "code": "ART024",
+  "name": "Rhonda Kamel",
+  "group": false,
+  "role": "Artist",
+  "basedIn": "Barstow area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR029"
+  ]
+ },
+ {
+  "code": "ART025",
+  "name": "Karen White",
+  "group": false,
+  "role": "Artist",
+  "basedIn": "Barstow area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR029",
+   "BAR030"
+  ]
+ },
+ {
+  "code": "ART027",
+  "name": "Sara Sandoval",
+  "group": false,
+  "role": "Muralist / visual artist",
+  "basedIn": "Los Angeles / Southern California",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "VIC011",
+   "VIC014"
+  ]
+ },
+ {
+  "code": "ART028",
+  "name": "Alastair Bayardo",
+  "group": false,
+  "role": "Muralist / decorative artist",
+  "basedIn": "Southern California",
+  "website": "https://abayardoartandmurals.com/",
+  "memorial": false,
+  "works": [
+   "VIC013"
+  ]
+ },
+ {
+  "code": "ART029",
+  "name": "Rolf Goetzinger",
+  "group": false,
+  "role": "Mural / water-tank artist",
+  "basedIn": "Sandpoint, Idaho / projects nationwide",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "APV007"
+  ]
+ },
+ {
+  "code": "ART030",
+  "name": "Cristina Jimenez",
+  "group": false,
+  "role": "Muralist / visual artist",
+  "basedIn": "Apple Valley, CA",
+  "website": "https://www.cristinajimenezart.com/",
+  "memorial": false,
+  "works": [
+   "APV008"
+  ]
+ },
+ {
+  "code": "ART035",
+  "name": "Mrs. Zeno",
+  "group": false,
+  "role": "Art educator / mural facilitator",
+  "basedIn": "Oak Hills High School",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "OAK003",
+   "OAK004",
+   "OAK005",
+   "OAK006",
+   "OAK007",
+   "OAK008",
+   "OAK009",
+   "OAK010",
+   "OAK011",
+   "OAK012"
+  ]
+ },
+ {
+  "code": "ART036",
+  "name": "Barry Bettger",
+  "group": false,
+  "role": "School mural artist / Murals For Schools principal",
+  "basedIn": "Murals For Schools Inc.",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "OAK001",
+   "OAK002"
+  ]
+ },
+ {
+  "code": "ART037",
+  "name": "Tom Seibert",
+  "group": false,
+  "role": "School mural artist / Murals For Schools principal",
+  "basedIn": "Murals For Schools Inc.",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "OAK001",
+   "OAK002"
+  ]
+ },
+ {
+  "code": "ART038",
+  "name": "Sultana High School Art Students — 2024 cohort",
+  "group": true,
+  "role": "Student artist collective",
+  "basedIn": "Sultana High School / Hesperia",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "HES025",
+   "HES026"
+  ]
+ },
+ {
+  "code": "ART039",
+  "name": "Mojave High School Graduating Students",
+  "group": true,
+  "role": "Participatory student artist cohort",
+  "basedIn": "Mojave High School / Hesperia",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "HES024"
+  ]
+ },
+ {
+  "code": "ART044",
+  "name": "Hesperia High DEMA Student Muralists — 2018 cohort",
+  "group": true,
+  "role": "Student muralist cohort",
+  "basedIn": "Hesperia High School / DEMA",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "HES032",
+   "HES033",
+   "HES034",
+   "HES035",
+   "HES036",
+   "HES037",
+   "HES038",
+   "HES039",
+   "HES040",
+   "HES041",
+   "HES042",
+   "HES043"
+  ]
+ },
+ {
+  "code": "ART059",
+  "name": "Mesa Grande Elementary Students — 2026 Festival cohort",
+  "group": true,
+  "role": "Student visual artists / installation participants",
+  "basedIn": "Mesa Grande Elementary School",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "HES049"
+  ]
+ },
+ {
+  "code": "ART060",
+  "name": "Jason Thompson",
+  "group": false,
+  "role": "Designer / environmental program director",
+  "basedIn": "Marine Corps Logistics Base Barstow",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR046"
+  ]
+ },
+ {
+  "code": "ART061",
+  "name": "Kim Capp",
+  "group": false,
+  "role": "Muralist",
+  "basedIn": "Barstow / Southern California",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR050"
+  ]
+ },
+ {
+  "code": "ART062",
+  "name": "Rudy Cruz",
+  "group": false,
+  "role": "Muralist",
+  "basedIn": "Barstow area",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR051"
+  ]
+ },
+ {
+  "code": "ART063",
+  "name": "Lee Jackson",
+  "group": false,
+  "role": "Commercial muralist",
+  "basedIn": "Solana Beach, CA / Jacksonville, FL",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "BAR055"
+  ]
+ },
+ {
+  "code": "ART064",
+  "name": "Dennis Parker",
+  "group": false,
+  "role": "Metal sculptor / monument fabricator",
+  "basedIn": "Apple Valley / High Desert",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "APV018"
+  ]
+ },
+ {
+  "code": "ART065",
+  "name": "Ismael Rodriguez",
+  "group": false,
+  "role": "Sculptor",
+  "basedIn": "Hesperia / High Desert",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "VIC025"
+  ]
+ },
+ {
+  "code": "ART067",
+  "name": "Weiming Chen",
+  "group": false,
+  "role": "Sculptor / founder / public-art organizer",
+  "basedIn": "Liberty Sculpture Park, Yermo, CA",
+  "website": "https://en.libertysculpturepark.com/%E9%9B%95%E5%A1%91%E5%AE%B6",
+  "memorial": false,
+  "works": [
+   "YER005",
+   "YER006",
+   "YER007",
+   "YER008",
+   "YER009",
+   "YER010",
+   "YER012",
+   "YER013",
+   "YER014",
+   "YER015",
+   "YER016",
+   "YER017",
+   "YER018",
+   "YER020",
+   "YER021",
+   "YER022",
+   "YER023"
+  ]
+ },
+ {
+  "code": "ART068",
+  "name": "Damien Mitchell",
+  "group": false,
+  "role": "Muralist",
+  "basedIn": "New York / Liberty Sculpture Park project collaborator",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "YER011"
+  ]
+ },
+ {
+  "code": "ART069",
+  "name": "Claude Bell",
+  "group": false,
+  "role": "Sculptor / roadside-figure artist",
+  "basedIn": "Southern California / Knott's Berry Farm orbit",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "CAL007"
+  ]
+ },
+ {
+  "code": "ART070",
+  "name": "Dan Louden",
+  "group": false,
+  "role": "Muralist / sign painter / custom vehicle painter",
+  "basedIn": "Needles / western United States",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "NDL004",
+   "NDL005",
+   "NDL006",
+   "NDL007",
+   "NDL008",
+   "NDL009",
+   "NDL010"
+  ]
+ },
+ {
+  "code": "ART071",
+  "name": "Zach Stanfield",
+  "group": false,
+  "role": "Muralist / designer",
+  "basedIn": "Needles Regional Museum commission",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "NDL002"
+  ]
+ },
+ {
+  "code": "ART072",
+  "name": "Cycle George",
+  "group": false,
+  "role": "Muralist / local public artist",
+  "basedIn": "Needles, CA",
+  "website": "",
+  "memorial": false,
+  "works": [
+   "NDL011",
+   "NDL012"
+  ]
+ }
+]

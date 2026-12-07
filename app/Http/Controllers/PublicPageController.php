@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use App\Services\Content\PageVersions;
+use App\Support\ArtDirectory;
 use App\Support\Content\EditablePages;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -12,7 +13,8 @@ use Inertia\Response;
 /**
  * The public pages ported from the production weather site (docs: logs/2026 1014 1618 Scoping Full Port Of
  * Production Into Laravel.md). They load their data in the browser: Route 66 from the static files in
- * public/route66/data, the others from the weather API (resources/js/lib/mrv/api.ts). Nothing here reads the database.
+ * public/route66/data, the others from the weather API (resources/js/lib/mrv/api.ts). The Local Arts pages are the
+ * exception: they are sent their data. Nothing here reads the database.
  */
 class PublicPageController extends Controller
 {
@@ -76,9 +78,25 @@ class PublicPageController extends Controller
         return $this->page($request, 'climate/index');
     }
 
-    public function publicArt(Request $request): Response
+    /** Local Arts: public art and its artists, from resources/data/public-art (ArtDirectory). */
+    public function publicArt(Request $request, ArtDirectory $art): Response
     {
-        return $this->page($request, 'art/index');
+        return $this->page($request, 'art/index', ['artworks' => $art->artworkCards()]);
+    }
+
+    public function artwork(Request $request, ArtDirectory $art, string $artwork): Response
+    {
+        return $this->page($request, 'art/show', $art->artwork($artwork) ?? abort(404));
+    }
+
+    public function artists(Request $request, ArtDirectory $art): Response
+    {
+        return $this->page($request, 'artists/index', ['artists' => $art->artistCards()]);
+    }
+
+    public function artist(Request $request, ArtDirectory $art, string $artist): Response
+    {
+        return $this->page($request, 'artists/show', $art->artist($artist) ?? abort(404));
     }
 
     /** Recreation: pages written for this app, not ported. */

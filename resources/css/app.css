@@ -6,6 +6,7 @@
 @import './mrv.css' layer(mrv);
 @import './mrv-route66.css' layer(mrv);
 @import './mrv-port.css' layer(mrv);
+@import './mrv-art.css' layer(mrv);
 @import './mrv-leaflet.css';
 /* The date-range picker: its own stylesheet, then the site's theme for it, both unlayered (see mrv-flatpickr.css). */
 @import 'flatpickr/dist/flatpickr.min.css';

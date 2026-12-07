@@ -50,11 +50,22 @@ export const SITE_NAV: NavItem[] = [
             { id: 'climate', label: 'Climate Projections', ready: true, route: 'climate.index' },
         ],
     },
+    // Not on production's navigation: Local Arts (Michael, 2026-12-07). The last three are not written yet.
+    {
+        id: 'localarts',
+        label: 'Local Arts',
+        children: [
+            { id: 'art', label: 'Public Art', ready: true, route: 'art.index' },
+            { id: 'artists', label: 'Local Artists', ready: true, route: 'artists.index' },
+            { id: 'galleries', label: 'Art Galleries', ready: false },
+            { id: 'artwalk', label: 'Art Walk', ready: false },
+            { id: 'artmeetups', label: 'Art Meetups', ready: false },
+        ],
+    },
     {
         id: 'attractions',
         label: 'Attractions',
         children: [
-            { id: 'art', label: 'Public Art', ready: true, route: 'art.index' },
             { id: 'route66', label: 'Route 66', ready: true, route: 'route66.index' },
             { id: 'markets', label: 'Farmers Markets', ready: true, route: 'markets.index' },
         ],

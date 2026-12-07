@@ -1,12 +1,17 @@
 import { type useOrigin } from '@/components/events/use-origin';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 const RADII = [5, 10, 25, 50, 100];
 
 /** "Distance from a ZIP code": the code or the device's location, and how far out to look. */
 export default function DistanceFilter({ from }: { from: ReturnType<typeof useOrigin> }) {
-    const { origin, radius, message, setRadius, applyZip, applyLocation, clear } = from;
+    const { origin, isDefault, radius, message, setRadius, applyZip, applyLocation, clear } = from;
     const [zip, setZip] = useState(origin?.zip ?? '');
+
+    // A default ZIP code arrives after the list of ZIP points has loaded.
+    useEffect(() => {
+        if (origin?.zip) setZip(origin.zip);
+    }, [origin?.zip]);
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -53,7 +58,8 @@ export default function DistanceFilter({ from }: { from: ReturnType<typeof useOr
 
             <p className="event-filter-note" role="status">
                 {message}
-                {!message && origin && (
+                {!message && origin && isDefault && <>Straight-line miles from ZIP {origin.zip}, a starting point. Enter yours to change it.</>}
+                {!message && origin && !isDefault && (
                     <>
                         Straight-line miles from {origin.zip ? `ZIP ${origin.zip}` : 'your location'}. Kept on this device only.{' '}
                         <button

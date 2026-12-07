@@ -40,6 +40,9 @@ Route::get('air-quality', [PublicPageController::class, 'airQuality'])->name('ai
 Route::get('garden-and-grow', [PublicPageController::class, 'garden'])->name('garden.index');
 Route::get('climate-projections', [PublicPageController::class, 'climate'])->name('climate.index');
 Route::get('public-art', [PublicPageController::class, 'publicArt'])->name('art.index');
+Route::get('public-art/{artwork}', [PublicPageController::class, 'artwork'])->where('artwork', '[A-Z0-9-]{1,16}')->name('art.show');
+Route::get('local-artists', [PublicPageController::class, 'artists'])->name('artists.index');
+Route::get('local-artists/{artist}', [PublicPageController::class, 'artist'])->where('artist', '[A-Z0-9-]{1,16}')->name('artists.show');
 
 // Recreation (not on the production weather site). Their words are in resources/js/content/recreation.ts.
 Route::get('activities', [PublicPageController::class, 'activities'])->name('activities.index');
