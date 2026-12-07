@@ -24,6 +24,12 @@ class Source extends Model
         'last_error', 'notes',
     ];
 
+    /**
+     * Hours that must pass before the schedule collects a feed of this type again. The chamber's calendar
+     * (growthzone) has refused the collector since 2026-12-03, so it is asked once a day (Michael, 2026-12-06).
+     */
+    private const HOURS_BETWEEN_RUNS = ['growthzone' => 20];
+
     protected function casts(): array
     {
         return [
@@ -50,9 +56,17 @@ class Source extends Model
 
         return match (true) {
             $this->collector_type === 'ics' => 'every 30 minutes',
-            (bool) ($this->collector_config['scheduled'] ?? false) => 'every 6 hours',
+            (bool) ($this->collector_config['scheduled'] ?? false) => isset(self::HOURS_BETWEEN_RUNS[$this->collector_type]) ? 'once a day' : 'every 6 hours',
             default => null,
         };
+    }
+
+    /** Whether this run of the schedule should collect the feed, going by when it was last asked. */
+    public function dueOnSchedule(): bool
+    {
+        $hours = self::HOURS_BETWEEN_RUNS[$this->collector_type] ?? null;
+
+        return $hours === null || $this->last_checked_at === null || $this->last_checked_at->lte(now()->subHours($hours));
     }
 
     /** A source the app collects from; 'manual' sources (the imported directory, public submissions) are not feeds. */
