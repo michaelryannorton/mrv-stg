@@ -25,7 +25,7 @@ export type ChannelValues = {
 
 const STATUS_HELP: Record<string, string> = {
     draft: 'Being set up. Not listed anywhere public.',
-    active: 'Live. Will be listed on the public channels page once that page exists.',
+    active: 'Live. Listed on the public Channels page.',
     inactive: 'Temporarily hidden.',
     archived: 'Retired. Kept for history.',
 };

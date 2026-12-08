@@ -44,7 +44,7 @@ describe('the name in the header and footer', () => {
 
         expect(header).toContain('Desert Hub <span class="wordmark-accent">Online</span>');
         expect(footer).toContain('Desert Hub <span class="wordmark-accent">Online</span>');
-        expect(footer).toMatch(/© \d{4} Desert Hub Online\. Weather data sourced via Open Meteo\./);
+        expect(footer).toMatch(/© \d{4} Desert Hub Online\. Weather data from Open-Meteo and the National Weather Service\./);
     });
 
     it('keeps the built-in name when no settings arrive', () => {

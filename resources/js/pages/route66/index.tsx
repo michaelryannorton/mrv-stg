@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 
 // Route 66 Centennial, card view (production: route66/index.html with js/cards.js).
 
-const DESCRIPTION = 'Route 66 Centennial card mockup — High Desert sites with a public-domain or Creative Commons photo available.';
+const DESCRIPTION = 'Route 66 Centennial: High Desert sites with a public-domain or Creative Commons photo.';
 
 export default function Route66Index({ preview = false }: { preview?: boolean }) {
     const { pages, account } = resolveNav(preview);
@@ -28,8 +28,8 @@ export default function Route66Index({ preview = false }: { preview?: boolean })
                     <div className="eyebrow">Route 66 Centennial 2026</div>
                     <h1>High Desert Route 66, Site by Site</h1>
                     <p className="lede">
-                        A first look at the card view for the Route 66 project. This mockup shows only the sites we currently have a downloaded,
-                        license-checked photo for &mdash; the rest of the sites will appear here as photo research fills in.
+                        Sites along the High Desert stretch of Route 66. A site appears here once we have a license-checked photo of it; more will be
+                        added as photo research continues.
                     </p>
                     <span className="mockup-note" id="progress-note">
                         {state.status === 'loading'

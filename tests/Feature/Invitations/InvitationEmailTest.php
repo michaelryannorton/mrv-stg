@@ -19,7 +19,7 @@ class InvitationEmailTest extends TestCase
         return Mail::mailer('array')->getSymfonyTransport()->messages()->map(fn ($sent) => $sent->getOriginalMessage())->all();
     }
 
-    private function send(string $token = 'abc123token'): Email
+    private function send(string $token = 'abc123token', string $role = 'curator'): Email
     {
         config([
             'mail.default' => 'array',
@@ -29,7 +29,7 @@ class InvitationEmailTest extends TestCase
         ]);
         $user = User::factory()->create(['name' => 'Casey Curator', 'email' => 'casey@example.test']);
 
-        $user->notify(new UserInvitation($token, 'Michael Norton', 'curator'));
+        $user->notify(new UserInvitation($token, 'Michael Norton', $role));
 
         $messages = $this->sentMessages();
         $this->assertCount(1, $messages);
@@ -61,6 +61,15 @@ class InvitationEmailTest extends TestCase
             $this->assertStringContainsString('If you were not expecting this invitation', $body);
         }
         $this->assertStringContainsString('Set your password', $html);
+    }
+
+    public function test_an_editor_is_told_what_an_editor_can_do(): void
+    {
+        $text = $this->send(role: 'editor')->getTextBody();
+
+        $this->assertStringContainsString('as an editor.', $text);
+        $this->assertStringContainsString('edit pages, pictures and the art section, review Holiday Lights signups', $text);
+        $this->assertStringNotContainsString('as a editor', $text);
     }
 
     public function test_the_message_carries_the_application_name_and_never_a_password(): void

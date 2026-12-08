@@ -11,7 +11,7 @@ import { FormEventHandler } from 'react';
 
 const ROLE_HELP: Record<string, string> = {
     curator: 'Picks events for the channels they are assigned to. Cannot approve or edit events.',
-    editor: 'Curates like a curator, and edits pages and the art section, including approving what artists send.',
+    editor: 'Curates like a curator, edits pages, pictures and the art section (including approving what artists send), and reviews Holiday Lights signups.',
     artist: 'Looks after one artist page. What they send shows only after it is approved.',
 };
 

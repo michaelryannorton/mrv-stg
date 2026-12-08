@@ -33,7 +33,7 @@ describe('the footer built into the code', () => {
         expect(built).toContain('<h4>Explore</h4>');
         expect(built).toContain('<h4>Subscribe</h4>');
         expect(built).toContain('mojaverivervalley.us16.list-manage.com');
-        expect(built).toContain('Weather data sourced via Open Meteo.');
+        expect(built).toContain('Weather data from Open-Meteo and the National Weather Service.');
     });
 });
 
@@ -66,7 +66,7 @@ describe('a saved footer', () => {
     it('leaves out the Subscribe area when it is turned off, but not the data attribution', () => {
         expect(out).not.toContain('<h4>Subscribe</h4>');
         expect(out).not.toContain('list-manage.com');
-        expect(out).toContain('Weather data sourced via Open Meteo.');
+        expect(out).toContain('Weather data from Open-Meteo and the National Weather Service.');
     });
 
     it('leaves out the icons row when no icon has an address, and the tagline when it is empty', () => {
