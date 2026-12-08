@@ -9,6 +9,7 @@ use App\Support\ArtDirectory;
 use App\Support\Content\EditablePages;
 use App\Support\HolidayForm;
 use App\Support\HolidayLights;
+use App\Support\Markets\MarketDirectory;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -36,9 +37,10 @@ class PublicPageController extends Controller
         return $this->page($request, 'route66/show', ['siteId' => $site]);
     }
 
-    public function markets(Request $request): Response
+    /** Farmers markets, from the app's database (MarketDirectory). */
+    public function markets(Request $request, MarketDirectory $markets): Response
     {
-        return $this->page($request, 'markets/index');
+        return $this->page($request, 'markets/index', ['markets' => $markets->cards()]);
     }
 
     public function dataExplorer(Request $request): Response

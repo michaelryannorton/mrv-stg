@@ -23,6 +23,7 @@ import {
     Rss,
     Settings,
     Sparkles,
+    Store,
     Users,
 } from 'lucide-react';
 import AppLogo from './app-logo';
@@ -100,6 +101,13 @@ const holidayNavItem: NavItem = {
     icon: Lightbulb,
 };
 
+// Farmers markets: administrators and editors.
+const marketsNavItem: NavItem = {
+    title: 'Farmers Markets',
+    url: '/manage/markets',
+    icon: Store,
+};
+
 // An artist's own page.
 const artistPageNavItem: NavItem = {
     title: 'My artist page',
@@ -160,7 +168,7 @@ export function AppSidebar() {
         ...(auth.permissions.includes('profile.edit') ? [profileNavItem] : []),
         ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? contentNavItems : []),
         ...(auth.permissions.includes('art.manage') ? [artsNavItem] : []),
-        ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? [holidayNavItem] : []),
+        ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? [holidayNavItem, marketsNavItem] : []),
         ...(auth.roles.includes('artist') ? [artistPageNavItem] : []),
         ...(auth.roles.includes('administrator') ? adminNavItems : []),
     ];

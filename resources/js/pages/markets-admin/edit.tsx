@@ -1,0 +1,306 @@
+import { Flash, selectClass } from '@/components/arts/shared';
+import InputError from '@/components/input-error';
+import { SeasonsFields } from '@/components/markets/seasons-fields';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/app-layout';
+import { type MarketOptions, type MarketValues } from '@/lib/mrv/market-form';
+import { Head, router, useForm } from '@inertiajs/react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+
+interface Saved {
+    id: number;
+    name: string;
+    builtLine: string;
+    seasonNote: string | null;
+    warnings: string[];
+    sources: { name: string; url: string }[];
+    saved: string | null;
+}
+
+type TextKey = {
+    [K in keyof MarketValues]: MarketValues[K] extends string ? K : never;
+}[keyof MarketValues];
+
+function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+    return (
+        <section className="flex flex-col gap-3 border-t pt-4">
+            <h2 className="text-lg font-semibold">{title}</h2>
+            {note && <p className="text-muted-foreground text-sm">{note}</p>}
+            {children}
+        </section>
+    );
+}
+
+function Tick({ id, label, checked, onChange }: { id: string; label: string; checked: boolean; onChange: (v: boolean) => void }) {
+    return (
+        <div className="flex items-center gap-2">
+            <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
+            <Label htmlFor={id}>{label}</Label>
+        </div>
+    );
+}
+
+export default function MarketEdit({ market, values, options }: { market: Saved | null; values: MarketValues; options: MarketOptions }) {
+    const form = useForm<MarketValues>(values);
+    const { data, setData, processing } = form;
+    const errors = form.errors as Record<string, string>;
+    const [ownWording, setOwnWording] = useState(values.schedule_text !== '');
+
+    const save = (e: FormEvent) => {
+        e.preventDefault();
+        // A saved form is drawn again from the stored record, so a looked-up map point shows.
+        const visit = { preserveState: 'errors' as const };
+        if (market) form.put(route('markets.manage.update', market.id), visit);
+        else form.post(route('markets.manage.store'), visit);
+    };
+
+    const field = (key: TextKey, label: string, extra: { long?: boolean; type?: string; hint?: string; mode?: 'decimal' } = {}) => (
+        <div className="flex min-w-0 flex-col gap-1">
+            <Label htmlFor={key}>{label}</Label>
+            {extra.long ? (
+                <Textarea id={key} value={data[key]} onChange={(e) => setData(key, e.target.value)} />
+            ) : (
+                <Input id={key} type={extra.type} inputMode={extra.mode} value={data[key]} onChange={(e) => setData(key, e.target.value)} />
+            )}
+            {extra.hint && <p className="text-muted-foreground text-xs">{extra.hint}</p>}
+            <InputError message={errors[key]} />
+        </div>
+    );
+
+    const title = market ? market.name : 'Add a market';
+
+    return (
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Farmers Markets', href: '/manage/markets' },
+                { title, href: market ? `/manage/markets/${market.id}` : '/manage/markets/create' },
+            ]}
+        >
+            <Head title={title} />
+            <form onSubmit={save} className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h1 className="text-xl font-semibold">{title}</h1>
+                    {market && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => router.post(route('markets.manage.checked', market.id), {}, { preserveState: 'errors' })}
+                        >
+                            Mark as checked today
+                        </Button>
+                    )}
+                </div>
+                <Flash />
+                {market?.saved && <p className="text-muted-foreground text-sm">{market.saved}</p>}
+                {Object.keys(errors).length > 0 && (
+                    <p role="alert" className="text-sm text-red-600">
+                        Not saved. Correct the answers marked below.
+                    </p>
+                )}
+
+                <Section title="Who and where">
+                    {field('name', 'Market name')}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        {field('city', 'City or town')}
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="region">Region (the pin color)</Label>
+                            <select id="region" className={selectClass} value={data.region} onChange={(e) => setData('region', e.target.value)}>
+                                {options.regions.map((region) => (
+                                    <option key={region}>{region}</option>
+                                ))}
+                            </select>
+                            <InputError message={errors.region} />
+                        </div>
+                    </div>
+                    {field('venue_name', 'Venue')}
+                    {field('address', 'Street address')}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        {field('latitude', 'Latitude', { mode: 'decimal' })}
+                        {field('longitude', 'Longitude', { mode: 'decimal' })}
+                    </div>
+                    <p className="text-muted-foreground text-xs">
+                        Leave both empty, or change the address, and saving looks the address up. Numbers you type are kept.
+                    </p>
+                    {field('description', 'Short description (on the card)', { long: true })}
+                </Section>
+
+                <Section title="Days, hours and seasons">
+                    {market?.warnings.map((warning) => (
+                        <p key={warning} className="text-sm text-amber-700 dark:text-amber-400">
+                            {warning}
+                        </p>
+                    ))}
+                    <SeasonsFields seasons={data.seasons} options={options} errors={errors} onChange={(seasons) => setData('seasons', seasons)} />
+
+                    <div className="flex flex-col gap-2">
+                        <Label>Closed dates</Label>
+                        {data.closed_dates.map((date, i) => (
+                            <div key={i} className="flex items-center gap-2">
+                                <Input
+                                    aria-label={`Closed date ${i + 1}`}
+                                    className="w-48"
+                                    type="date"
+                                    value={date}
+                                    onChange={(e) =>
+                                        setData(
+                                            'closed_dates',
+                                            data.closed_dates.map((d, n) => (n === i ? e.target.value : d)),
+                                        )
+                                    }
+                                />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() =>
+                                        setData(
+                                            'closed_dates',
+                                            data.closed_dates.filter((_, n) => n !== i),
+                                        )
+                                    }
+                                >
+                                    Remove
+                                </Button>
+                                <InputError message={errors[`closed_dates.${i}`]} />
+                            </div>
+                        ))}
+                        <div>
+                            <Button type="button" variant="outline" size="sm" onClick={() => setData('closed_dates', [...data.closed_dates, ''])}>
+                                Add a closed date
+                            </Button>
+                        </div>
+                    </div>
+
+                    <div className="bg-muted/40 flex flex-col gap-2 rounded-md p-3 text-sm">
+                        <p className="font-medium">The days-and-hours line on the card</p>
+                        {market && (
+                            <p>
+                                Built from the saved seasons: <strong>{market.builtLine}</strong>
+                            </p>
+                        )}
+                        {market?.seasonNote && <p>Season note visitors see today: {market.seasonNote}</p>}
+                        <Tick
+                            id="own-wording"
+                            label="Use my own wording instead"
+                            checked={ownWording}
+                            onChange={(on) => {
+                                setOwnWording(on);
+                                setData('schedule_text', on ? (market?.builtLine ?? '') : '');
+                            }}
+                        />
+                        {ownWording && (
+                            <>
+                                {field('schedule_text', 'Your wording', {
+                                    hint: 'It does not change when you change the seasons above.',
+                                })}
+                            </>
+                        )}
+                    </div>
+                </Section>
+
+                <Section title="Checking">
+                    <Tick
+                        id="needs_check"
+                        label="Show “Verify before visiting”"
+                        checked={data.needs_check}
+                        onChange={(v) => setData('needs_check', v)}
+                    />
+                    {data.needs_check && field('check_note', 'The reason visitors see')}
+                    {field('checked_on', 'Details last checked', { type: 'date' })}
+                </Section>
+
+                <Section title="Links">
+                    {field('website', 'Official website')}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        {Object.entries(options.platforms).map(([key, label]) => (
+                            <div key={key} className="flex min-w-0 flex-col gap-1">
+                                <Label htmlFor={`link-${key}`}>{label}</Label>
+                                <Input
+                                    id={`link-${key}`}
+                                    value={data.links[key] ?? ''}
+                                    onChange={(e) => setData('links', { ...data.links, [key]: e.target.value })}
+                                />
+                                <InputError message={errors[`links.${key}`]} />
+                            </div>
+                        ))}
+                    </div>
+                </Section>
+
+                <Section title="Shopping">
+                    {field('products', 'Products, separated by commas', { long: true, hint: 'The card shows the first five.' })}
+                    <div className="grid gap-3 sm:grid-cols-3">
+                        {Object.entries(options.programs).map(([key, label]) => (
+                            <div key={key} className="flex flex-col gap-1">
+                                <Label htmlFor={`program-${key}`}>{label}</Label>
+                                <select
+                                    id={`program-${key}`}
+                                    className={selectClass}
+                                    value={data.programs[key] ?? 'no'}
+                                    onChange={(e) => setData('programs', { ...data.programs, [key]: e.target.value })}
+                                >
+                                    {Object.entries(options.programAnswers).map(([value, answer]) => (
+                                        <option key={value} value={value}>
+                                            {answer}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        ))}
+                    </div>
+                </Section>
+
+                <Section title="Extra detail" note="Kept for later. The public page does not show these.">
+                    {field('why_visit', 'Why visit', { long: true })}
+                    {field('location_notes', 'Finding the spot')}
+                    {field('parking_notes', 'Parking')}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        {field('phone', 'Phone')}
+                        {field('email', 'Email')}
+                    </div>
+                    {field('operator_name', 'Who runs it')}
+                </Section>
+
+                <Section title="Ours only" note="Never shown to the public.">
+                    {field('internal_notes', 'Notes', { long: true })}
+                    {market && market.sources.length > 0 && (
+                        <div className="text-sm">
+                            <p className="font-medium">Research sources</p>
+                            <ul className="list-disc pl-5">
+                                {market.sources.map((source) => (
+                                    <li key={source.url + source.name}>
+                                        {/^https?:\/\//i.test(source.url) ? (
+                                            <a className="underline" href={source.url} target="_blank" rel="noopener noreferrer">
+                                                {source.name || source.url}
+                                            </a>
+                                        ) : (
+                                            source.name
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </Section>
+
+                <div className="flex flex-col gap-3 border-t pt-4">
+                    <Tick
+                        id="is_hidden"
+                        label="Hide this market from the public page"
+                        checked={data.is_hidden}
+                        onChange={(v) => setData('is_hidden', v)}
+                    />
+                    <div>
+                        <Button type="submit" disabled={processing}>
+                            {market ? 'Save' : 'Add the market'}
+                        </Button>
+                    </div>
+                </div>
+            </form>
+        </AppLayout>
+    );
+}

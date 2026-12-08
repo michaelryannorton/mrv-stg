@@ -1,9 +1,9 @@
 /**
- * The Farmers Market Directory's rules (public_html/js/markets.js), ported in port phase 3: the JSON columns that
- * arrive as strings, region colors, which markets are flagged, the EBT check, and the popup and count text.
- * Golden tests run the legacy script over the saved production response and variants (markets.test.tsx).
+ * The Farmers Market Directory's rules (public_html/js/markets.js), ported in port phase 3: region colors, which
+ * markets are flagged, the EBT check, and the popup and count text. The records now come with the page from the app
+ * (App\Support\Markets\MarketDirectory) under the old endpoint's field names; parseMarket still reads that endpoint's
+ * string columns for the golden tests, which run the legacy script over a saved response (directory-pages.test.tsx).
  */
-import { fetchJson, MRV_API_BASE, type FetchLike } from './api';
 import { escapeHtml } from './html';
 import { type PointMarker } from './leaflet-map';
 
@@ -30,6 +30,9 @@ export interface MarketRow {
     social_accounts?: Array<{ platform: string; url: string }> | string | null;
     sources?: unknown;
     data_notes?: string[] | string | null;
+    /** The season or an upcoming closure, in words; only when there is something to say. */
+    season_note?: string | null;
+    checked_label?: string | null;
 }
 
 /** A market after its JSON columns are parsed. */
@@ -81,15 +84,6 @@ export function parseMarket(row: MarketRow): Market {
     return m as unknown as Market;
 }
 
-export async function fetchMarkets(fetchImpl?: FetchLike): Promise<Market[]> {
-    const rows = await fetchJson<MarketRow[]>(
-        `${MRV_API_BASE}/query.php?table=farmers_markets&limit=500`,
-        fetchImpl,
-        (status) => `Market fetch failed: HTTP ${status}`,
-    );
-    return rows.map(parseMarket);
-}
-
 export const needsReview = (m: Market): boolean => !!m.verification_status && m.verification_status !== 'verified';
 
 export function acceptsEbt(m: Market): boolean {
@@ -131,11 +125,12 @@ export const SOCIAL_LABELS: Record<string, string> = { facebook: 'Facebook', ins
 /** The map popup (a Leaflet popup takes an HTML string; every value from the data is escaped). */
 export function marketPopupHtml(m: Market): string {
     const badge = needsReview(m) ? '<div class="market-popup-flag">Schedule needs confirmation</div>' : '';
+    const season = m.season_note ? `<div class="market-popup-season">${escapeHtml(m.season_note)}</div>` : '';
     return `
       <strong>${escapeHtml(m.name)}</strong><br>
       <span class="card-note">${escapeHtml(m.city)} · ${escapeHtml(m.region)}</span><br>
       ${escapeHtml(m.schedule_summary || '')}
-      ${badge}
+      ${badge}${season}
     `;
 }
 

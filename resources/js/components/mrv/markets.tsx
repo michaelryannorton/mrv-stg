@@ -56,6 +56,7 @@ export function MarketCard({ market: m }: { market: Market }) {
             </div>
             <h3>{m.name}</h3>
             <p className="market-schedule">{m.schedule_summary || 'Schedule not yet confirmed'}</p>
+            {m.season_note ? <p className="market-season">{m.season_note}</p> : null}
             <p className="card-note">
                 {m.venue_name || ''}
                 {m.venue_name && m.address ? ' · ' : ''}
@@ -71,6 +72,7 @@ export function MarketCard({ market: m }: { market: Market }) {
                 </a>
             ) : null}
             <Social market={m} />
+            {m.checked_label ? <p className="market-checked">{m.checked_label}</p> : null}
         </div>
     );
 }

@@ -54,3 +54,14 @@ Under **Art**:
 ## Holiday Lights {#help-editor-holiday}
 
 Under **Holiday Lights**: **Publish** puts a signup on the map, looking up its street address. **Take off the map** or **Decline** removes it, **Mark as done** closes a change request or question, and **Delete** removes the record for good. A change request is not linked to its listing, so find the listing by its address. Places that come from the organizers' Google map are changed there.
+
+## Farmers markets {#help-editor-markets}
+
+**Farmers Markets** in the sidebar lists the markets on [the public page](#page-markets), those needing attention first: a dated season that has ended, a "Verify before visiting" flag, no check in 90 days, or no map point. **Saving puts the change on the page at once.**
+
+- **Seasons:** choose all year, the same months each year, dates for one year, or no set dates. Add a day and hours for each. Use two seasons when hours differ between summer and winter.
+- **The line on the card** is built from the seasons. Tick **Use my own wording** when it cannot say what you need; your wording does not change when the seasons do.
+- **Mark as checked today** records that you confirmed the details and found nothing to change.
+- **Map point:** leave latitude and longitude empty and saving looks up the address.
+- A market cannot be deleted. **Hide** takes it off the page and keeps it.
+

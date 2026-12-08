@@ -34,7 +34,11 @@ audience: everyone
 
 ## Farmers Markets {#page-markets}
 
-[Open Farmers Markets](/farmers-markets). Markets with their days and seasons, on a map colored by region and as cards. **A market marked "Verify before visiting" has details that sources disagree on.** Schedules change, so confirm with the market.
+[Open Farmers Markets](/farmers-markets). Markets with their days and seasons, on a map colored by region and as cards.
+
+- **"Verify before visiting"** marks a market whose details are in doubt.
+- **A season line**, such as "Out of season now" or "Season starts", appears under the hours when a market is not in season. A closed date is announced two weeks ahead.
+- **"Details last checked"** is the month the card was last confirmed. Schedules change, so check with the market.
 
 ## Holiday Lights {#page-holiday}
 

@@ -30,6 +30,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
 use App\Http\Controllers\ManualController;
+use App\Http\Controllers\Markets\MarketController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -165,6 +166,16 @@ Route::middleware(['auth'])->group(function () {
         Route::post('media', [MediaController::class, 'store'])->name('media.store');
         Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
         Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+    });
+
+    // Farmers markets: administrators and editors.
+    Route::prefix('manage/markets')->name('markets.manage.')->middleware('role:administrator|editor')->group(function () {
+        Route::get('/', [MarketController::class, 'index'])->name('index');
+        Route::get('create', [MarketController::class, 'create'])->name('create');
+        Route::post('/', [MarketController::class, 'store'])->name('store');
+        Route::get('{market}', [MarketController::class, 'edit'])->whereNumber('market')->name('edit');
+        Route::put('{market}', [MarketController::class, 'update'])->whereNumber('market')->name('update');
+        Route::post('{market}/checked', [MarketController::class, 'checked'])->whereNumber('market')->name('checked');
     });
 
     // Holiday Lights signups: administrators and editors. Kept outside /admin, which stays administrator-only.
