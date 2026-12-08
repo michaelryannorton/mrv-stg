@@ -112,6 +112,44 @@ class HolidaySignupTest extends TestCase
         $this->assertSame(0, HolidaySubmission::count());
     }
 
+    public function test_an_address_typed_without_https_gets_it(): void
+    {
+        $this->send('event', $this->event([
+            'ticket_url' => 'example.com/tickets?show=1', 'photo_url' => 'www.example.org/flyer.jpg',
+            'links' => "facebook.com/choir,\nFind us: www.example.org/choir.\nhttp://example.net",
+        ]))->assertSessionHasNoErrors();
+
+        $data = HolidaySubmission::sole()->data;
+        $this->assertSame('https://example.com/tickets?show=1', $data['ticket_url']);
+        $this->assertSame('https://www.example.org/flyer.jpg', $data['photo_url']);
+        $this->assertSame("https://facebook.com/choir\nFind us: https://www.example.org/choir\nhttp://example.net", $data['links']);
+    }
+
+    public function test_other_text_in_the_links_box_is_accepted_and_left_as_typed(): void
+    {
+        $this->send('event', $this->event(['links' => "none.\n@choir on Instagram,\npat@example.org"]))->assertSessionHasNoErrors();
+        $this->assertSame("none.\n@choir on Instagram,\npat@example.org", HolidaySubmission::sole()->data['links']);
+
+        $this->send('event', $this->event(['ticket_url' => 'pat@example.org']))
+            ->assertSessionHasErrors(['ticket_url' => 'Please paste a web address, such as facebook.com/yourpage.']);
+    }
+
+    public function test_a_refusal_is_worded_as_a_request(): void
+    {
+        $this->send('event', $this->event(['event_type' => 'Other']), ['contact_name' => ''])->assertSessionHasErrors([
+            'contact_name' => 'Please tell us your name.',
+            'event_type_other' => 'Please tell us what kind of event it is.',
+        ]);
+
+        foreach (['display', 'event', 'change', 'question'] as $kind) {
+            $this->send($kind, [], ['contact_name' => '', 'contact_email' => '', 'agreed' => false]);
+            foreach (session('errors')->all() as $message) {
+                $this->assertStringStartsWith('Please ', $message);
+            }
+            $this->app['session.store']->forget('errors');
+        }
+    }
+
     public function test_a_script_stores_nothing(): void
     {
         $this->send('display', $this->listing(), ['homepage_url' => 'https://spam.example'])->assertSessionHas('success');

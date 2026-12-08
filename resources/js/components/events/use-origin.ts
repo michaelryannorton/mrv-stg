@@ -43,21 +43,25 @@ function stored(): { origin: Origin | null; radius: number | null } {
 
 /**
  * `defaultZip` is used while the visitor has chosen nothing. It is not stored, so it does not carry to another page.
+ *
+ * `ownRadius` is for a page that should open showing everything: it starts at any distance, and a distance chosen there
+ * lasts for the visit and leaves the one saved for the other pages as it was.
  */
-export function useOrigin(defaultZip?: string) {
+export function useOrigin(defaultZip?: string, { ownRadius = false }: { ownRadius?: boolean } = {}) {
     const [origin, setOrigin] = useState<Origin | null>(() => (typeof window === 'undefined' ? null : stored().origin));
     const [fallback, setFallback] = useState<Origin | null>(null);
-    const [radius, setRadius] = useState<number | null>(() => (typeof window === 'undefined' ? null : stored().radius));
+    const [radius, setRadius] = useState<number | null>(() => (typeof window === 'undefined' || ownRadius ? null : stored().radius));
     const [message, setMessage] = useState('');
 
     useEffect(() => {
         try {
-            if (origin || radius) window.localStorage.setItem(STORE, JSON.stringify({ origin, radius }));
+            const kept = ownRadius ? stored().radius : radius;
+            if (origin || kept) window.localStorage.setItem(STORE, JSON.stringify({ origin, radius: kept }));
             else window.localStorage.removeItem(STORE);
         } catch {
             // Private windows and blocked storage: the choice lasts for this visit only.
         }
-    }, [origin, radius]);
+    }, [origin, radius, ownRadius]);
 
     useEffect(() => {
         if (!defaultZip) return;
@@ -108,6 +112,11 @@ export function useOrigin(defaultZip?: string) {
     }, []);
 
     const clear = useCallback(() => {
+        try {
+            window.localStorage.removeItem(STORE);
+        } catch {
+            // As above.
+        }
         setOrigin(null);
         setRadius(null);
         setMessage('');

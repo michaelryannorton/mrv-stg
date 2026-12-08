@@ -111,11 +111,13 @@ class ReviewController extends Controller
 
     private function save(Request $request, HolidaySubmission $submission): void
     {
+        $request->merge(HolidayForm::withSchemes($request->only('photo_url', 'ticket_url', 'links')));
+
         $data = $request->validate([
             ...HolidayForm::rules($submission->kind),
             'latitude' => 'nullable|required_with:longitude|numeric|between:32,43',
             'longitude' => 'nullable|required_with:latitude|numeric|between:-125,-113',
-        ], [], HolidayForm::names());
+        ], HolidayForm::messages());
 
         $latitude = isset($data['latitude']) ? round((float) $data['latitude'], 6) : null;
         $longitude = isset($data['longitude']) ? round((float) $data['longitude'], 6) : null;

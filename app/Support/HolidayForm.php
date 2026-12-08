@@ -112,14 +112,78 @@ class HolidayForm
         };
     }
 
-    /** @return array<string, string> The names validation messages use. */
-    public static function names(): array
+    /** What a refused answer tells the sender. @return array<string, string> */
+    public static function messages(): array
     {
+        $address = 'Please paste a web address, such as facebook.com/yourpage.';
+        $year = 'Please check the year of this date.';
+
         return [
-            'title' => 'name', 'hours' => 'times', 'town_other' => 'town', 'first_date' => 'first date', 'last_date' => 'last date', 'about' => 'description',
-            'photo_url' => 'photo or flyer link', 'ticket_url' => 'ticket or RSVP link', 'walk_up' => 'walk-up choice',
-            'event_type' => 'type of event', 'event_type_other' => 'type of event', 'change_action' => 'update or remove choice',
-            'message' => 'message',
+            'kind.required' => 'Please choose what you would like to do.',
+            'kind.in' => 'Signups for 2026 are closed.',
+            'contact_name.required' => 'Please tell us your name.',
+            'contact_email.required' => 'Please give us your email address.',
+            'contact_email.email' => 'Please check the email address.',
+            'agreed.accepted' => 'Please read and agree to the terms.',
+            'title.required' => 'Please give it a name.',
+            'address.required' => 'Please give the street address.',
+            'town.required' => 'Please choose a town.',
+            'town_other.required_if' => 'Please tell us which town.',
+            'state.required' => 'Please choose a state.',
+            'first_date.required' => 'Please give the date.',
+            'first_date.after_or_equal' => $year,
+            'first_date.before_or_equal' => $year,
+            'last_date.after_or_equal' => 'The last date cannot be before the first date. Please check both.',
+            'last_date.before_or_equal' => $year,
+            'date_format' => 'Please choose a date.',
+            'hours.required' => 'Please give the start and end times.',
+            'about.required' => 'Please describe the event.',
+            'walk_up.required' => 'Please choose whether visitors can walk up.',
+            'event_type.required' => 'Please choose the type of event.',
+            'event_type_other.required_if' => 'Please tell us what kind of event it is.',
+            'change_action.required' => 'Please choose update or remove.',
+            'message.required' => 'Please write a short message.',
+            'photo_url.url' => $address,
+            'ticket_url.url' => $address,
+            'latitude.required_with' => 'Please give both the latitude and the longitude.',
+            'longitude.required_with' => 'Please give both the latitude and the longitude.',
+            'latitude.between' => 'That latitude is outside the area of the map.',
+            'longitude.between' => 'That longitude is outside the area of the map.',
+            'max' => 'Please make this shorter.',
+            'required' => 'Please answer this question.',
+            'in' => 'Please choose one from the list.',
         ];
+    }
+
+    /**
+     * People type web addresses without "https://": it is added here, before the answers are checked and stored.
+     * Anything that does not look like a web address is left as typed.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, string>
+     */
+    public static function withSchemes(array $input): array
+    {
+        $fix = function (string $word): string {
+            // A comma or full stop after an address is not part of it.
+            $bare = rtrim($word, '.,;');
+
+            // A name with a dot and an ending of two or more letters, then perhaps a port, path or query. An email
+            // address or "javascript:" does not match.
+            if (preg_match('~^(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}(?::\d+)?(?:[/?#]\S*)?$~u', $bare)) {
+                return 'https://'.$bare;
+            }
+
+            return preg_match('~^https?://~i', $bare) ? $bare : $word;
+        };
+
+        $fixed = [];
+        foreach (['photo_url', 'ticket_url', 'links'] as $key) {
+            if (is_string($input[$key] ?? null)) {
+                $fixed[$key] = (string) preg_replace_callback('/\S+/', fn (array $m) => $fix($m[0]), trim($input[$key]));
+            }
+        }
+
+        return $fixed;
     }
 }

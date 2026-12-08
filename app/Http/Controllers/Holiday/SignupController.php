@@ -49,8 +49,10 @@ class SignupController extends Controller
                 return $back->with('error', 'That was sent very quickly. What you entered is still in the form. Please wait a few seconds and send it again.');
         }
 
+        $request->merge(HolidayForm::withSchemes($request->only('photo_url', 'ticket_url', 'links')));
+
         $kinds = HolidayForm::signupsOpen() ? array_keys(HolidayForm::KINDS) : ['change', 'question'];
-        $kind = $request->validate(['kind' => ['required', Rule::in($kinds)]], ['kind.in' => 'Signups for 2026 are closed.'])['kind'];
+        $kind = $request->validate(['kind' => ['required', Rule::in($kinds)]], HolidayForm::messages())['kind'];
         $listing = in_array($kind, ['display', 'event'], true);
 
         $data = $request->validate([
@@ -58,7 +60,7 @@ class SignupController extends Controller
             'contact_email' => 'required|email|max:255',
             'agreed' => $listing ? 'accepted' : 'nullable',
             ...HolidayForm::rules($kind),
-        ], ['agreed.accepted' => 'Please read and agree to the terms.'], HolidayForm::names());
+        ], HolidayForm::messages());
 
         $submission = HolidaySubmission::create([
             'kind' => $kind,

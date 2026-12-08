@@ -98,7 +98,7 @@ export default function HolidayLights({ places, fetchedAt, mapUrl, signupsOpen, 
     const { pages, account } = resolveNav(preview);
     const [choices, setChoices] = useState<LightChoices>(() => openingChoices(places));
     const [copied, setCopied] = useState(false);
-    const from = useOrigin(DEFAULT_ZIP);
+    const from = useOrigin(DEFAULT_ZIP, { ownRadius: true });
     const point = from.origin?.point ?? null;
 
     const change = (next: Partial<LightChoices>) => setChoices((current) => ({ ...current, ...next }));

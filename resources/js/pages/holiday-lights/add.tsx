@@ -7,7 +7,7 @@ import { classes } from '@/lib/mrv/classes';
 import { EMPTY_VALUES, type HolidayOptions } from '@/lib/mrv/holiday-form';
 import { type SharedData } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { type FormEventHandler } from 'react';
+import { useEffect, type FormEventHandler } from 'react';
 
 interface Props {
     options: HolidayOptions;
@@ -32,12 +32,20 @@ export default function HolidayAdd({ options, signupsOpen, startKind, formToken 
     });
     const listing = data.kind === 'display' || data.kind === 'event';
 
+    // A refused send leaves the visitor looking at the first question that needs an answer.
+    useEffect(() => {
+        if (Object.keys(errors).length) document.querySelector('form .field-error')?.scrollIntoView({ block: 'center' });
+    }, [errors]);
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         // Only a real success clears the form; a refusal also comes back to this page and must keep what was typed.
         post(route('holiday.store'), {
+            preserveScroll: true,
             onSuccess: (page) => {
                 const props = page.props as unknown as SharedData & Props;
+                // The thank-you or the refusal is at the top of the page.
+                window.scrollTo(0, 0);
                 if (!props.flash?.success) return;
                 setData((current) => ({
                     ...EMPTY_VALUES,
@@ -48,7 +56,6 @@ export default function HolidayAdd({ options, signupsOpen, startKind, formToken 
                     homepage_url: '',
                     form_token: props.formToken,
                 }));
-                window.scrollTo(0, 0);
             },
         });
     };
@@ -67,7 +74,8 @@ export default function HolidayAdd({ options, signupsOpen, startKind, formToken 
 
             <section className="alt">
                 <div className="mrv-container" style={{ maxWidth: '760px' }}>
-                    {flash?.success && <div className="notice success">{flash.success}</div>}
+                    {/* The thank-you leaves once the next entry is started. */}
+                    {flash?.success && !data.kind && <div className="notice success">{flash.success}</div>}
                     {flash?.error && <div className="notice error">{flash.error}</div>}
 
                     <div className="notice preview holiday-public">

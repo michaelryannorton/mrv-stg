@@ -61,7 +61,7 @@ export function HolidayFields({ kind, options, values, errors, set }: Props) {
     const text = (
         key: TextKey,
         label: string,
-        extra: { help?: string; type?: string; placeholder?: string; rows?: number; maxLength?: number } = {},
+        extra: { help?: string; type?: string; inputMode?: 'url'; placeholder?: string; rows?: number; maxLength?: number } = {},
     ) => {
         const { help, rows, ...input } = extra;
         return (
@@ -124,8 +124,9 @@ export function HolidayFields({ kind, options, values, errors, set }: Props) {
 
     const photo = (label: string) =>
         text('photo_url', label, {
-            type: 'url',
-            placeholder: 'https://',
+            // Not type="url": the browser would refuse an address typed without https://, which the server adds.
+            inputMode: 'url',
+            placeholder: 'Paste a link',
             help: 'A link from Google Photos, Google Drive, Facebook or Instagram. No link? Send the form anyway, then send the picture to the HD Holiday Light Tour page on Messenger with the name of your listing.',
         });
 
@@ -207,8 +208,12 @@ export function HolidayFields({ kind, options, values, errors, set }: Props) {
                     <h2>The details</h2>
                     {text('about', 'Describe the event', { rows: 5, maxLength: 2000 })}
                     {text('cost', 'Cost to attend', { maxLength: 200, placeholder: 'Free, or the price' })}
-                    {text('ticket_url', 'Ticket or RSVP link', { type: 'url', placeholder: 'https://' })}
-                    {text('links', 'Website or social media links', { rows: 2, maxLength: 1000, help: 'One to a line, starting with https://' })}
+                    {text('ticket_url', 'Ticket or RSVP link', { inputMode: 'url', placeholder: 'Paste a link' })}
+                    {text('links', 'Website or social media links', {
+                        rows: 2,
+                        maxLength: 1000,
+                        help: 'One to a line, such as facebook.com/yourpage',
+                    })}
                     <div className="form-pair">
                         {pick('setting', 'Indoors or outdoors?', options.settings, 'Not sure')}
                         {text('ages', 'Age limit, if any', { maxLength: 60, placeholder: 'All ages' })}
