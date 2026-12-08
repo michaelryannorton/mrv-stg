@@ -348,4 +348,181 @@
   .site-notice a:hover { text-decoration-thickness: 2px; }
   .site-notice-close { background: none; border: 0; color: inherit; font: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 4px 8px; }
   .site-notice-close:focus-visible, .site-notice a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+  /* Holiday Lights */
+  .holiday-intro { margin-bottom: 22px; }
+  .holiday-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .holiday-buttons .btn-toggle { font-family: inherit; }
+  .holiday-grid { align-items: start; }
+  .holiday-count { margin: 26px 0 14px; font-size: 1.3rem; }
+  .holiday-card { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 90px; }
+  .holiday-card p { margin: 0; }
+  .holiday-card:target { border-color: var(--color-terracotta); box-shadow: var(--shadow-md); }
+  .holiday-when { font-weight: 600; }
+  .holiday-text { white-space: pre-line; overflow-wrap: anywhere; }
+  .holiday-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: auto !important; padding-top: 4px; }
+  .holiday-read { margin-top: 16px; }
+  .holiday-credit { grid-column: 1 / -1; }
+  .holiday-public { text-align: left; border-radius: var(--radius-sm); margin-bottom: 18px; }
+  .holiday-kinds { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+  .holiday-kinds legend { font-weight: 600; margin-bottom: 8px; }
+  .holiday-kinds label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .holiday-terms { list-style: disc; padding-left: 20px; }
+  .holiday-terms li { margin-bottom: 4px; }
+  .form-section fieldset { border: 0; padding: 0; margin: 0; }
+  .form-section legend { font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; }
+  .form-section h2 { font-size: 1.2rem; margin: 0; }
+  .holiday-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 32px; }
+  .holiday-more li { margin-bottom: 8px; }
+  .holiday-more ul { list-style: disc; padding-left: 20px; }
+}
+
+/* The Manual page: a contents column beside the text; one column on a narrow screen. */
+.mrv-site {
+  .manual-search {
+    margin: 18px 0 24px;
+    max-width: 520px;
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--color-sand-300);
+      border-radius: 8px;
+      background: var(--color-white);
+      font: inherit;
+    }
+  }
+
+  .manual-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .manual-contents {
+    font-size: 0.9rem;
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 8px;
+    }
+
+    h3 {
+      font-size: 0.9rem;
+      margin: 14px 0 4px;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    li {
+      margin: 3px 0;
+    }
+
+    .manual-sub {
+      padding-left: 12px;
+      font-size: 0.85rem;
+    }
+  }
+
+  .manual-body {
+    min-width: 0;
+    max-width: 720px;
+    overflow-wrap: break-word;
+
+    a {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    ul,
+    ol {
+      padding-left: 22px;
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    li {
+      margin: 4px 0;
+    }
+
+    p,
+    ul,
+    ol,
+    table {
+      margin: 0 0 12px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--color-sand-200);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+  }
+
+  .manual-part {
+    margin-bottom: 40px;
+  }
+
+  .manual-section {
+    /* Clear of the sticky header when a link jumps here. */
+    scroll-margin-top: 90px;
+    margin-bottom: 24px;
+  }
+
+  .manual-contents-toggle {
+    padding: 8px 14px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .manual-contents-list:not(.open) {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .manual-contents-toggle {
+      display: none;
+    }
+
+    .manual-contents-list:not(.open) {
+      display: block;
+    }
+
+    .manual-layout {
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    .manual-contents {
+      position: sticky;
+      top: 90px;
+      max-height: calc(100vh - 110px);
+      overflow-y: auto;
+    }
+  }
 }

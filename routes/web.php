@@ -9,6 +9,12 @@ use App\Http\Controllers\Admin\SourceSettingsController;
 use App\Http\Controllers\Admin\SubmissionModerationController;
 use App\Http\Controllers\Admin\UserAssignmentController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Arts\ArtistController;
+use App\Http\Controllers\Arts\ArtworkController;
+use App\Http\Controllers\Arts\MyArtistPageController;
+use App\Http\Controllers\Arts\PictureController;
+use App\Http\Controllers\Arts\ReviewController;
+use App\Http\Controllers\Arts\ShowController;
 use App\Http\Controllers\ChannelPageController;
 use App\Http\Controllers\Content\FooterController;
 use App\Http\Controllers\Content\MediaController;
@@ -21,6 +27,9 @@ use App\Http\Controllers\Data\QueryController;
 use App\Http\Controllers\Data\SummaryController;
 use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
+use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
+use App\Http\Controllers\ManualController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -35,6 +44,9 @@ Route::get('/', [PublicPageController::class, 'home'])->name('home');
 Route::get('route-66', [PublicPageController::class, 'route66Index'])->name('route66.index');
 Route::get('route-66/{site}', [PublicPageController::class, 'route66Show'])->where('site', '[A-Za-z0-9._~-]{1,64}')->name('route66.show');
 Route::get('farmers-markets', [PublicPageController::class, 'markets'])->name('markets.index');
+Route::get('holiday-lights', [PublicPageController::class, 'holidayLights'])->name('holiday.index');
+Route::get('holiday-lights/add', [HolidaySignupController::class, 'create'])->name('holiday.create');
+Route::post('holiday-lights/add', [HolidaySignupController::class, 'store'])->middleware('throttle:holiday-signups')->name('holiday.store');
 Route::get('data-explorer', [PublicPageController::class, 'dataExplorer'])->name('data.index');
 Route::get('city-explorer', [PublicPageController::class, 'city'])->name('city.index');
 Route::get('overview', [PublicPageController::class, 'overview'])->name('overview.index');
@@ -44,8 +56,12 @@ Route::get('air-quality', [PublicPageController::class, 'airQuality'])->name('ai
 Route::get('garden-and-grow', [PublicPageController::class, 'garden'])->name('garden.index');
 Route::get('climate-projections', [PublicPageController::class, 'climate'])->name('climate.index');
 Route::get('public-art', [PublicPageController::class, 'publicArt'])->name('art.index');
+Route::get('public-art/{artwork}', [PublicPageController::class, 'artwork'])->where('artwork', '[A-Z0-9-]{1,16}')->name('art.show');
+Route::get('local-artists', [PublicPageController::class, 'artists'])->name('artists.index');
+Route::get('local-artists/{artist}', [PublicPageController::class, 'artist'])->where('artist', '[A-Z0-9-]{1,16}')->name('artists.show');
 
 // Recreation (not on the production weather site). Their words are in resources/js/content/recreation.ts.
+Route::get('manual', ManualController::class)->name('manual.index');
 Route::get('activities', [PublicPageController::class, 'activities'])->name('activities.index');
 Route::get('activities/geocaching', [PublicPageController::class, 'geocaching'])->name('activities.geocaching');
 
@@ -149,6 +165,61 @@ Route::middleware(['auth'])->group(function () {
         Route::post('media', [MediaController::class, 'store'])->name('media.store');
         Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
         Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+    });
+
+    // Holiday Lights signups: administrators and editors. Kept outside /admin, which stays administrator-only.
+    Route::prefix('manage/holiday')->name('holiday.manage.')->middleware('role:administrator|editor')->group(function () {
+        Route::get('/', [HolidayReviewController::class, 'index'])->name('index');
+        Route::get('{submission}', [HolidayReviewController::class, 'edit'])->whereNumber('submission')->name('edit');
+        Route::put('{submission}', [HolidayReviewController::class, 'update'])->whereNumber('submission')->name('update');
+        Route::post('{submission}/publish', [HolidayReviewController::class, 'publish'])->whereNumber('submission')->name('publish');
+        Route::post('{submission}/close', [HolidayReviewController::class, 'close'])->whereNumber('submission')->name('close');
+        Route::delete('{submission}', [HolidayReviewController::class, 'destroy'])->whereNumber('submission')->name('destroy');
+    });
+
+    // The art section's dashboard: administrators and editors. Kept outside /admin, which stays administrator-only.
+    Route::prefix('manage/arts')->name('arts.')->middleware('permission:art.manage')->group(function () {
+        Route::get('artworks', [ArtworkController::class, 'index'])->name('artworks.index');
+        Route::get('artworks/create', [ArtworkController::class, 'create'])->name('artworks.create');
+        Route::post('artworks', [ArtworkController::class, 'store'])->name('artworks.store');
+        Route::get('artworks/{artwork}/edit', [ArtworkController::class, 'edit'])->whereNumber('artwork')->name('artworks.edit');
+        Route::put('artworks/{artwork}', [ArtworkController::class, 'update'])->whereNumber('artwork')->name('artworks.update');
+
+        Route::get('artists', [ArtistController::class, 'index'])->name('artists.index');
+        Route::get('artists/create', [ArtistController::class, 'create'])->name('artists.create');
+        Route::post('artists', [ArtistController::class, 'store'])->name('artists.store');
+        Route::get('artists/{artist}/edit', [ArtistController::class, 'edit'])->whereNumber('artist')->name('artists.edit');
+        Route::put('artists/{artist}', [ArtistController::class, 'update'])->whereNumber('artist')->name('artists.update');
+
+        Route::post('pictures', [PictureController::class, 'store'])->name('pictures.store');
+        Route::put('pictures/{picture}', [PictureController::class, 'update'])->whereNumber('picture')->name('pictures.update');
+        Route::delete('pictures/{picture}', [PictureController::class, 'destroy'])->whereNumber('picture')->name('pictures.destroy');
+        Route::post('pictures/{picture}/main', [PictureController::class, 'main'])->whereNumber('picture')->name('pictures.main');
+
+        Route::get('shows', [ShowController::class, 'index'])->name('shows.index');
+        Route::get('shows/create', [ShowController::class, 'create'])->name('shows.create');
+        Route::post('shows', [ShowController::class, 'store'])->name('shows.store');
+        Route::get('shows/{show}/edit', [ShowController::class, 'edit'])->whereNumber('show')->name('shows.edit');
+        Route::put('shows/{show}', [ShowController::class, 'update'])->whereNumber('show')->name('shows.update');
+        Route::delete('shows/{show}', [ShowController::class, 'destroy'])->whereNumber('show')->name('shows.destroy');
+        Route::post('shows/{show}/approve', [ReviewController::class, 'approveShow'])->whereNumber('show')->name('shows.approve');
+        Route::post('shows/{show}/decline', [ReviewController::class, 'declineShow'])->whereNumber('show')->name('shows.decline');
+
+        Route::get('changes', [ReviewController::class, 'changes'])->name('changes.index');
+        Route::post('changes/{change}/approve', [ReviewController::class, 'approve'])->whereNumber('change')->name('changes.approve');
+        Route::post('changes/{change}/decline', [ReviewController::class, 'decline'])->whereNumber('change')->name('changes.decline');
+        Route::get('permissions', [ReviewController::class, 'permissions'])->name('permissions');
+    });
+
+    // An artist's own page. No id in the address: it is the artist record tied to the signed-in account.
+    Route::prefix('my-artist-page')->name('artist-page.')->middleware('permission:artist-page.edit')->group(function () {
+        Route::get('/', [MyArtistPageController::class, 'edit'])->name('edit');
+        Route::put('/', [MyArtistPageController::class, 'update'])->name('update');
+        Route::post('pictures', [MyArtistPageController::class, 'addPicture'])->middleware('throttle:30,60')->name('pictures.store');
+        Route::delete('pictures/{picture}', [MyArtistPageController::class, 'removePicture'])->whereNumber('picture')->name('pictures.destroy');
+        Route::post('shows', [MyArtistPageController::class, 'addShow'])->middleware('throttle:30,60')->name('shows.store');
+        Route::put('shows/{show}', [MyArtistPageController::class, 'updateShow'])->whereNumber('show')->middleware('throttle:30,60')->name('shows.update');
+        Route::delete('shows/{show}', [MyArtistPageController::class, 'removeShow'])->whereNumber('show')->name('shows.destroy');
     });
 
     // Every /admin route is administrator-only. Curators and editors get their own /curate pages

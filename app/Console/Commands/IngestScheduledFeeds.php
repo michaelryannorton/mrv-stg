@@ -10,7 +10,8 @@ use Illuminate\Console\Command;
 /**
  * The feeds marked to be collected on a schedule (collector_config "scheduled"), other than calendar
  * (ICS) feeds, which ingest:ics already collects every 30 minutes. Being active is not enough: the
- * database holds active sources nobody has decided to collect.
+ * database holds active sources nobody has decided to collect. A feed of a type that is asked less
+ * often (Source::dueOnSchedule) is passed over until it is due.
  */
 class IngestScheduledFeeds extends Command
 {
@@ -30,6 +31,6 @@ class IngestScheduledFeeds extends Command
             return self::SUCCESS;
         }
 
-        return $this->runFeeds($sources, $runner);
+        return $this->runFeeds($sources->filter(fn (Source $source) => $source->dueOnSchedule()), $runner);
     }
 }

@@ -1,3 +1,4 @@
+import { ArtistSelect } from '@/components/arts/artist-select';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
@@ -35,6 +36,8 @@ interface EditUserProps {
     assignments: Assignment[];
     available_channels: { id: number; name: string }[];
     assignment_roles: string[];
+    artists: { id: number; name: string }[];
+    artist_id: number | null;
 }
 
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
@@ -60,13 +63,13 @@ function RoleSelect({ id, value, options, onChange }: { id?: string; value: stri
     );
 }
 
-export default function EditUser({ user, roles, assignments, available_channels, assignment_roles }: EditUserProps) {
+export default function EditUser({ user, roles, assignments, available_channels, assignment_roles, artists, artist_id }: EditUserProps) {
     const { flash } = usePage<SharedData>().props;
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Users', href: '/admin/users' },
         { title: user.name, href: `/admin/users/${user.id}/edit` },
     ];
-    const roleForm = useForm({ role: user.role ?? 'curator' });
+    const roleForm = useForm({ role: user.role ?? 'curator', artist_id: artist_id ? String(artist_id) : '' });
     const assignForm = useForm({ channel_id: '', role: 'curator' });
 
     const saveRole: FormEventHandler = (e) => {
@@ -158,6 +161,14 @@ export default function EditUser({ user, roles, assignments, available_channels,
                         <RoleSelect id="role" value={roleForm.data.role} options={roles} onChange={(value) => roleForm.setData('role', value)} />
                         <InputError message={roleForm.errors.role} />
                     </div>
+                    {roleForm.data.role === 'artist' && (
+                        <ArtistSelect
+                            artists={artists}
+                            value={roleForm.data.artist_id}
+                            onChange={(value) => roleForm.setData('artist_id', value)}
+                            error={roleForm.errors.artist_id}
+                        />
+                    )}
                     <div>
                         <Button type="submit" disabled={roleForm.processing}>
                             Save role
@@ -165,7 +176,8 @@ export default function EditUser({ user, roles, assignments, available_channels,
                     </div>
                 </form>
 
-                <section className="border-sidebar-border/70 flex flex-col gap-3 rounded-md border p-4">
+                {/* Artists are not curators, so there are no channels to give them. */}
+                <section className="border-sidebar-border/70 flex flex-col gap-3 rounded-md border p-4" hidden={user.role === 'artist'}>
                     <h2 className="text-sm font-semibold">Channels</h2>
                     <p className="text-muted-foreground text-xs">
                         {user.name} can feature and exclude events only in the channels listed here. The role in a channel only orders the public

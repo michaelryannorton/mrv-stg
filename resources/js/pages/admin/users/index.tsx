@@ -44,7 +44,9 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-xl font-semibold">Users</h1>
-                        <p className="text-muted-foreground text-sm">Invite editors and curators by email. They choose their own password.</p>
+                        <p className="text-muted-foreground text-sm">
+                            Invite editors, curators and artists by email. They choose their own password.
+                        </p>
                     </div>
                     <Button asChild>
                         <Link href={route('admin.users.create')}>

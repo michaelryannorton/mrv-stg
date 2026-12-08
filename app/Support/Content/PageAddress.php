@@ -25,7 +25,7 @@ class PageAddress
      */
     private const RESERVED = [
         '_status', '.well-known', 'up', 'storage', 'build', 'route66', 'zip', 'fonts', 'images',
-        'admin', 'content', 'curate', 'settings', 'data', 'port', 'dashboard', 'invitation',
+        'admin', 'content', 'curate', 'settings', 'data', 'port', 'dashboard', 'invitation', 'manage', 'my-artist-page',
         'login', 'logout', 'register', 'email', 'verify-email', 'confirm-password', 'forgot-password', 'reset-password',
     ];
 

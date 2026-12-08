@@ -2,6 +2,7 @@
 
 namespace App\Services\Content;
 
+use App\Models\ArtPicture;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\PageVersion;
@@ -75,8 +76,9 @@ class MediaStore
     }
 
     /**
-     * Where the picture is in use: a page whose published version, scheduled publish or draft holds it, and the share
-     * picture. Earlier versions do not hold it (Michael, 2026-12-08): restoring one leaves a deleted picture empty.
+     * Where the picture is in use: a page whose published version, scheduled publish or draft holds it, the share
+     * picture, and the art pages. Earlier page versions do not hold it (Michael, 2026-12-08): restoring one leaves a
+     * deleted picture empty.
      *
      * @return list<string>
      */
@@ -128,7 +130,11 @@ class MediaStore
             $pages[] = 'Site settings (the share picture)';
         }
 
-        return $pages;
+        $art = ArtPicture::with(['artwork', 'artist'])->where('media_id', $media->id)->get()
+            ->map(fn (ArtPicture $picture) => $picture->artwork?->title ?? $picture->artist?->name)
+            ->filter()->unique()->values()->all();
+
+        return [...$pages, ...$art];
     }
 
     public function delete(Media $media): void

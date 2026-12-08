@@ -47,6 +47,25 @@ class ScheduledFeedsTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_the_chamber_calendar_is_asked_once_a_day(): void
+    {
+        $chamber = $this->source('chamber', 'growthzone', ['scheduled' => true], ['last_checked_at' => now()->subHours(18)]);
+        $this->source('library', 'tribe_events', ['scheduled' => true], ['last_checked_at' => now()->subHours(6)]);
+        Http::fake(['*' => Http::response(['total_pages' => 1, 'events' => []])]);
+
+        $this->artisan('ingest:feeds')->assertSuccessful();
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://example.test/library'));
+        $this->assertTrue($chamber->fresh()->last_checked_at->lt(now()->subHours(17)));
+
+        $this->travel(6)->hours();
+        $this->artisan('ingest:feeds')->assertSuccessful();
+
+        Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://example.test/chamber'));
+        $this->assertTrue($chamber->fresh()->last_checked_at->gt(now()->subMinute()));
+    }
+
     public function test_scheduled_sources_and_how_often(): void
     {
         $marked = $this->source('marked', 'growthzone', ['scheduled' => true]);
@@ -54,7 +73,8 @@ class ScheduledFeedsTest extends TestCase
         $calendar = $this->source('calendar', 'ics');
 
         $this->assertSame([$marked->id, $calendar->id], Source::scheduled()->orderBy('id')->pluck('id')->all());
-        $this->assertSame('every 6 hours', $marked->schedule());
+        $this->assertSame('once a day', $marked->schedule());
+        $this->assertSame('every 6 hours', $this->source('library', 'tribe_events', ['scheduled' => true])->schedule());
         $this->assertSame('every 30 minutes', $calendar->schedule());
         $this->assertNull($unmarked->schedule());
     }

@@ -6,6 +6,7 @@
 @import './mrv.css' layer(mrv);
 @import './mrv-route66.css' layer(mrv);
 @import './mrv-port.css' layer(mrv);
+@import './mrv-art.css' layer(mrv);
 @import './mrv-leaflet.css';
 /* The date-range picker: its own stylesheet, then the site's theme for it, both unlayered (see mrv-flatpickr.css). */
 @import 'flatpickr/dist/flatpickr.min.css';
@@ -219,3 +220,14 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* The Holiday Lights review screen uses the public form's questions (components/holiday/fields.tsx) on a dashboard page. */
+.holiday-review .form-section { display: flex; flex-direction: column; gap: 1rem; border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; }
+.holiday-review .form-section h2 { font-weight: 600; }
+.holiday-review .form-field { display: flex; flex-direction: column; gap: 0.4rem; border: 0; padding: 0; margin: 0; }
+.holiday-review .form-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.holiday-review .form-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+.holiday-review legend { font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
+.holiday-review select { height: 2.25rem; border: 1px solid var(--input); border-radius: 0.375rem; background: var(--background); padding: 0 0.75rem; font-size: 0.875rem; }
+.holiday-review .card-note { font-size: 0.8rem; color: var(--muted-foreground); }
+.holiday-review .field-error { font-size: 0.85rem; color: var(--destructive); }

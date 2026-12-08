@@ -10,6 +10,7 @@ use DOMXPath;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use RuntimeException;
+use SimpleXMLElement;
 
 /**
  * GrowthZone (ChamberMaster) public event calendars, as chambers of commerce use them. The list is
@@ -19,6 +20,12 @@ use RuntimeException;
  * logs/2026 1127 2039 Feed Candidates, And Plan Addition For Automatic Coordinates And Live Distance.md.
  *
  * One request per month and one per event, spaced apart, a few times a day.
+ *
+ * When the calendar's pages are refused (HTTP 403, as a bot check answers; the Greater High Desert
+ * Chamber's from 2026-12-03), the calendar's own published RSS feeds are read instead. They give the
+ * day, title, description and address of an event but no time of day and no place, so their items are
+ * marked partial: EventIngestor adds them for review and never rewrites a stored event with them.
+ * The refusal is not worked around. See logs/2026 1206 1254 Chamber Calendar Access Found Through Its RSS Feeds.md.
  */
 class GrowthZoneCollector
 {
@@ -30,17 +37,35 @@ class GrowthZoneCollector
 
     private const TIMEZONE = 'America/Los_Angeles';
 
+    /** The calendar's published event feeds. The first must be readable; the others add what it leaves out. */
+    private const FEEDS = ['UpcomingEvents', 'NewEvents', 'FeaturedEvents'];
+
+    /** Shown with a feed-only event, so that "all day" is not taken for its real time. */
+    public const FEED_NOTE = 'The start time and place are not given here. See the event page.';
+
     /**
      * @return list<array{external_id: string, title: string, description: ?string,
      *     start_at: Carbon, end_at: ?Carbon, all_day: bool, location: ?string, url: ?string,
-     *     timezone: string, raw: string}>
+     *     timezone: string, raw: string, partial?: bool}>
      */
     public function fetch(string $feedUrl, int $windowDays = 180, ?FeedArchive $archive = null): array
     {
         $base = rtrim($feedUrl, '/');
         $now = now(self::TIMEZONE);
         $horizon = $now->copy()->addDays($windowDays);
+
+        return $this->fromPages($base, $now, $horizon, $archive)
+            ?? $this->fromFeeds($base, $now, $horizon, $archive);
+    }
+
+    /** @return list<array<string, mixed>>|null the events from their own pages, or null when the pages are refused */
+    private function fromPages(string $base, Carbon $now, Carbon $horizon, ?FeedArchive $archive): ?array
+    {
         $pages = $this->eventPages($base, $now->copy(), $horizon, $archive);
+
+        if ($pages === null) {
+            return null;
+        }
 
         if ($pages === []) {
             throw new RuntimeException('No events found on the calendar pages; the page layout may have changed.');
@@ -48,6 +73,7 @@ class GrowthZoneCollector
 
         $occurrences = [];
         $failed = 0;
+        $refused = 0;
 
         foreach (array_slice($pages, 0, self::MAX_EVENTS, true) as $id => $url) {
             Sleep::for(self::PAUSE_MS)->milliseconds();
@@ -55,6 +81,7 @@ class GrowthZoneCollector
 
             if (! $response->successful()) {
                 $failed++;
+                $refused += $response->status() === 403 ? 1 : 0;
 
                 continue;
             }
@@ -75,6 +102,10 @@ class GrowthZoneCollector
             $occurrences[] = $item;
         }
 
+        if ($refused > count($pages) / 2) {
+            return null;
+        }
+
         if ($failed > count($pages) / 2) {
             throw new RuntimeException("{$failed} of ".count($pages).' event pages could not be read.');
         }
@@ -83,13 +114,17 @@ class GrowthZoneCollector
     }
 
     /** @return array<string, string> event page address by event number */
-    private function eventPages(string $base, Carbon $from, Carbon $to, ?FeedArchive $archive): array
+    private function eventPages(string $base, Carbon $from, Carbon $to, ?FeedArchive $archive): ?array
     {
         $root = preg_replace('#^(https?://[^/]+).*$#i', '$1', $base);
         $pages = [];
 
         for ($month = $from->startOfMonth(); $month->lte($to); $month->addMonthNoOverflow()) {
             $response = Http::timeout(20)->get($base.'/calendar/'.$month->format('Y-m-d'));
+
+            if ($response->status() === 403) {
+                return null;
+            }
 
             if (! $response->successful()) {
                 throw new RuntimeException("Chamber calendar fetch failed with HTTP {$response->status()}");
@@ -112,6 +147,91 @@ class GrowthZoneCollector
         }
 
         return $pages;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function fromFeeds(string $base, Carbon $now, Carbon $horizon, ?FeedArchive $archive): array
+    {
+        $root = preg_replace('#^(https?://[^/]+).*$#i', '$1', $base);
+        $items = [];
+
+        foreach (self::FEEDS as $position => $name) {
+            Sleep::for(self::PAUSE_MS)->milliseconds();
+            $response = Http::timeout(20)->get("{$root}/Feed/rss/{$name}.rss");
+            $feed = $response->successful() ? $this->xml($response->body()) : null;
+
+            if ($feed === null) {
+                if ($position === 0) {
+                    throw new RuntimeException("Chamber calendar pages were refused and its RSS feed could not be read (HTTP {$response->status()}).");
+                }
+
+                continue;
+            }
+
+            $archive?->add('rss-'.$name, $response->body());
+
+            foreach ($feed->channel->item as $entry) {
+                $item = $this->feedItem($entry, $root);
+
+                if ($item !== null && $item['end_at']->gte($now) && $item['start_at']->lte($horizon)) {
+                    $items[$item['external_id']] ??= $item;
+                }
+            }
+        }
+
+        if ($items === []) {
+            throw new RuntimeException('Chamber calendar pages were refused and its RSS feeds list no upcoming event.');
+        }
+
+        return array_values($items);
+    }
+
+    private function xml(string $body): ?SimpleXMLElement
+    {
+        $previous = libxml_use_internal_errors(true);
+        $xml = simplexml_load_string(preg_replace('/^\xEF\xBB\xBF/', '', $body), SimpleXMLElement::class, LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        return $xml !== false && isset($xml->channel) ? $xml : null;
+    }
+
+    /** An item is titled "12/08/2026 - Name" and links the event's page on the calendar's own site. */
+    private function feedItem(SimpleXMLElement $entry, string $root): ?array
+    {
+        $link = trim((string) $entry->link);
+
+        if (! str_starts_with($link, $root.'/') || ! preg_match('#^[^?]*/events/details/[a-z0-9\-]*-(\d+)(?:\?|$)#i', $link, $id)) {
+            return null;
+        }
+
+        if (! preg_match('#^\s*(\d{2})/(\d{2})/(\d{4})\s*-\s*(.+)$#s', (string) $entry->title, $parts)
+            || ! checkdate((int) $parts[1], (int) $parts[2], (int) $parts[3])) {
+            return null;
+        }
+
+        $title = PlainText::line($parts[4]);
+
+        if ($title === null) {
+            return null;
+        }
+
+        $day = Carbon::create((int) $parts[3], (int) $parts[1], (int) $parts[2], 0, 0, 0, self::TIMEZONE);
+
+        return [
+            'external_id' => $id[1],
+            'title' => $title,
+            'description' => implode("\n\n", array_filter([PlainText::clean((string) $entry->description), self::FEED_NOTE])),
+            'start_at' => $day,
+            // To the end of the day, so the event is not treated as over on its own date.
+            'end_at' => $day->copy()->setTime(23, 59),
+            'all_day' => true,
+            'location' => null,
+            'url' => strtok($link, '?'),
+            'timezone' => self::TIMEZONE,
+            'raw' => (string) $entry->asXML(),
+            'partial' => true,
+        ];
     }
 
     private function parse(string $html, string $id, string $url): ?array

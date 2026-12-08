@@ -1,4 +1,3 @@
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
@@ -6,18 +5,20 @@ import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
+    Brush,
     CalendarCheck,
     CircleUser,
-    Files,
     FileText,
-    Folder,
+    Files,
     Image as ImageIcon,
     Inbox,
     Layers,
     LayoutGrid,
+    Lightbulb,
     Link2,
     ListTree,
     MapPin,
+    Palette,
     PanelBottom,
     Rss,
     Settings,
@@ -30,6 +31,13 @@ const dashboardNavItem: NavItem = {
     title: 'Dashboard',
     url: '/dashboard',
     icon: LayoutGrid,
+};
+
+// The site's manual, for everyone who signs in; it shows each role's own help.
+const manualNavItem: NavItem = {
+    title: 'Manual',
+    url: '/manual',
+    icon: BookOpen,
 };
 
 // Shown to anyone who holds the channels.curate permission (editors, curators, administrators).
@@ -78,6 +86,27 @@ const contentNavItems: NavItem[] = [
     },
 ];
 
+// The art section: anyone with art.manage (administrators and editors).
+const artsNavItem: NavItem = {
+    title: 'Art',
+    url: '/manage/arts/artworks',
+    icon: Palette,
+};
+
+// Holiday Lights signups: administrators and editors.
+const holidayNavItem: NavItem = {
+    title: 'Holiday Lights',
+    url: '/manage/holiday',
+    icon: Lightbulb,
+};
+
+// An artist's own page.
+const artistPageNavItem: NavItem = {
+    title: 'My artist page',
+    url: '/my-artist-page',
+    icon: Brush,
+};
+
 // Shown only to administrators; the server enforces this too (every /admin route needs the role).
 const adminNavItems: NavItem[] = [
     {
@@ -122,26 +151,17 @@ const adminNavItems: NavItem[] = [
     },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        url: 'https://github.com/laravel/react-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        url: 'https://laravel.com/docs/starter-kits',
-        icon: BookOpen,
-    },
-];
-
 export function AppSidebar() {
     const { auth } = usePage<SharedData>().props;
     const mainNavItems = [
         dashboardNavItem,
+        manualNavItem,
         ...(auth.permissions.includes('channels.curate') ? [curateNavItem] : []),
         ...(auth.permissions.includes('profile.edit') ? [profileNavItem] : []),
         ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? contentNavItems : []),
+        ...(auth.permissions.includes('art.manage') ? [artsNavItem] : []),
+        ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? [holidayNavItem] : []),
+        ...(auth.roles.includes('artist') ? [artistPageNavItem] : []),
         ...(auth.roles.includes('administrator') ? adminNavItems : []),
     ];
 
@@ -164,7 +184,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

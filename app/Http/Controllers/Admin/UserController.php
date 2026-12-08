@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Artist;
 use App\Models\Channel;
 use App\Models\CuratorAssignment;
 use App\Models\User;
 use App\Notifications\UserInvitation;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,13 +23,13 @@ use Throwable;
 
 /**
  * Administrator-only user invitations (Phase 2 slice 1c-i; the whole /admin group requires the
- * administrator role). Only the editor and curator roles can be invited, so no one but the
+ * administrator role). Only the editor, curator and artist roles can be invited, so no one but the
  * existing administrator(s) can ever send an invitation. Administrator accounts are not managed
  * here: the page lists them read-only.
  */
 class UserController extends Controller
 {
-    public const INVITABLE_ROLES = ['editor', 'curator'];
+    public const INVITABLE_ROLES = ['editor', 'curator', 'artist'];
 
     /** Minimum seconds between two invitation emails to the same person. */
     private const RESEND_THROTTLE = 60;
@@ -45,7 +47,7 @@ class UserController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('admin/users/create', ['roles' => self::INVITABLE_ROLES]);
+        return Inertia::render('admin/users/create', ['roles' => self::INVITABLE_ROLES, 'artists' => $this->artistChoices()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -56,6 +58,7 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'role' => ['required', Rule::in(self::INVITABLE_ROLES)],
+            'artist_id' => $this->artistRule($request),
         ]);
 
         $existing = User::where('email', $data['email'])->first();
@@ -78,6 +81,7 @@ class UserController extends Controller
                 ]);
                 $user->forceFill(['invited_at' => now(), 'invited_by_user_id' => $request->user()->id])->save();
                 $user->assignRole($data['role']);
+                $this->tieArtist($user, $data);
 
                 $this->sendInvitation($user, $request->user(), $data['role']);
 
@@ -104,6 +108,8 @@ class UserController extends Controller
         return Inertia::render('admin/users/edit', [
             'user' => [...$this->row($user), 'role' => $user->roles->first()?->name, 'invited_by' => $user->invitedBy?->name],
             'roles' => self::INVITABLE_ROLES,
+            'artists' => $this->artistChoices($user),
+            'artist_id' => Artist::where('user_id', $user->id)->value('id'),
             'assignments' => $assignments->map(fn (CuratorAssignment $a) => [
                 'channel_id' => $a->channel_id,
                 'channel_name' => $a->channel->name,
@@ -122,11 +128,19 @@ class UserController extends Controller
     {
         abort_if($this->isAdministrator($user), 404);
 
-        $data = $request->validate(['role' => ['required', Rule::in(self::INVITABLE_ROLES)]]);
+        $data = $request->validate([
+            'role' => ['required', Rule::in(self::INVITABLE_ROLES)],
+            'artist_id' => $this->artistRule($request, $user),
+        ]);
 
-        $user->syncRoles([$data['role']]);
+        DB::transaction(function () use ($user, $data) {
+            $user->syncRoles([$data['role']]);
+            $this->tieArtist($user, $data);
+        });
 
-        return redirect()->route('admin.users.index')->with('success', "{$user->name} is now a {$data['role']}.");
+        $article = preg_match('/^[aeiou]/', $data['role']) ? 'an' : 'a';
+
+        return redirect()->route('admin.users.index')->with('success', "{$user->name} is now {$article} {$data['role']}.");
     }
 
     public function resend(Request $request, User $user): RedirectResponse
@@ -180,6 +194,30 @@ class UserController extends Controller
         });
 
         return redirect()->route('admin.users.index')->with('success', "{$user->name} was removed.");
+    }
+
+    /** An artist account is tied to one artist page that has no other account. */
+    private function artistRule(Request $request, ?User $user = null): array
+    {
+        return $request->input('role') === 'artist'
+            ? ['required', 'integer', Rule::exists('artists', 'id')->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $user?->id))]
+            : ['exclude'];
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function tieArtist(User $user, array $data): void
+    {
+        Artist::where('user_id', $user->id)->update(['user_id' => null]);
+
+        if ($data['role'] === 'artist') {
+            Artist::whereKey($data['artist_id'])->update(['user_id' => $user->id]);
+        }
+    }
+
+    /** @return Collection<int, Artist> the artist pages an account can be tied to */
+    private function artistChoices(?User $user = null): Collection
+    {
+        return Artist::whereNull('user_id')->orWhere('user_id', $user?->id)->orderBy('name')->get(['id', 'name']);
     }
 
     private function sendInvitation(User $user, User $inviter, string $role): void

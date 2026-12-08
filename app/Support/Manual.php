@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+/**
+ * The site's manual, written as Markdown in resources/manual/. Each file is one part with a title and an audience;
+ * each "## Title {#id}" or "### Title {#id}" heading is one section with its own address. A part for signed-in
+ * roles is only sent to someone who has that role.
+ */
+class Manual
+{
+    private const HEADING = '/^(#{2,3}) (.+?) \{#([a-z0-9-]+)\}$/';
+
+    /** @return list<array{title: string, audience: string, sections: list<array{id: string, title: string, level: int, html: string, text: string}>}> */
+    public function partsFor(?User $viewer): array
+    {
+        return array_values(array_filter($this->parts(), fn (array $part) => $this->maySee($part['audience'], $viewer)));
+    }
+
+    /** @return list<array{title: string, audience: string, sections: list<array{id: string, title: string, level: int, html: string, text: string}>}> */
+    public function parts(): array
+    {
+        $files = glob(resource_path('manual/*.md')) ?: [];
+        sort($files);
+
+        return array_map(fn (string $file) => $this->part($file), $files);
+    }
+
+    private function maySee(string $audience, ?User $viewer): bool
+    {
+        return match ($audience) {
+            'everyone' => true,
+            'artist' => (bool) $viewer?->hasAnyRole(['artist', 'administrator']),
+            'curator' => (bool) $viewer?->can('channels.curate'),
+            'editor' => (bool) $viewer?->hasAnyRole(['editor', 'administrator']),
+            'administrator' => (bool) $viewer?->hasRole('administrator'),
+            default => false,
+        };
+    }
+
+    /** @return array{title: string, audience: string, sections: list<array{id: string, title: string, level: int, html: string, text: string}>} */
+    private function part(string $file): array
+    {
+        $source = str_replace("\r\n", "\n", (string) file_get_contents($file));
+        if (! preg_match('/\A---\ntitle: (.+)\naudience: ([a-z]+)\n---\n(.*)\z/s', $source, $found)) {
+            throw new RuntimeException(basename($file).' has no title and audience at the top.');
+        }
+        [, $title, $audience, $body] = $found;
+
+        $sections = [];
+        $current = null;
+        foreach (explode("\n", $body) as $line) {
+            if (preg_match(self::HEADING, $line, $heading)) {
+                if ($current) {
+                    $sections[] = $this->section($current);
+                }
+                $current = ['level' => strlen($heading[1]), 'title' => $heading[2], 'id' => $heading[3], 'lines' => []];
+            } elseif ($current) {
+                $current['lines'][] = $line;
+            }
+        }
+        if ($current) {
+            $sections[] = $this->section($current);
+        }
+
+        return ['title' => $title, 'audience' => $audience, 'sections' => $sections];
+    }
+
+    /**
+     * @param  array{level: int, title: string, id: string, lines: list<string>}  $section
+     * @return array{id: string, title: string, level: int, html: string, text: string}
+     */
+    private function section(array $section): array
+    {
+        $html = Str::markdown(implode("\n", $section['lines']), ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+        // A space at each tag, so that words in neighboring cells and list items stay separate for the search.
+        $text = trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $html)), ENT_QUOTES)));
+
+        return ['id' => $section['id'], 'title' => $section['title'], 'level' => $section['level'], 'html' => $html, 'text' => $text];
+    }
+}

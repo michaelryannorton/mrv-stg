@@ -87,6 +87,12 @@ export default function SiteHeader({ pages = SITE_NAV, activeId, account = true 
                         );
                     })}
 
+                    {account && (
+                        <Link href="/manual" className={activeId === 'manual' ? 'active' : undefined}>
+                            Manual
+                        </Link>
+                    )}
+
                     {account &&
                         (auth.user ? (
                             <Link href={route('dashboard')}>Dashboard</Link>

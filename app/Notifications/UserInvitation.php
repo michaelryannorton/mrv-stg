@@ -31,7 +31,9 @@ class UserInvitation extends Notification
         return (new MailMessage)
             ->subject('You are invited to Mojave River Valley Community')
             ->greeting("Hello {$notifiable->name},")
-            ->line("{$this->inviterName} has invited you to help curate community events as a {$this->role}.")
+            ->line($this->role === 'artist'
+                ? "{$this->inviterName} has invited you to look after your artist page on Mojave River Valley."
+                : "{$this->inviterName} has invited you to help curate community events as a {$this->role}.")
             ->action('Set your password', $url)
             ->line('This link can be used once and expires on '.$expiresAt->format('F j, Y').'.')
             ->line('If you were not expecting this invitation, you can ignore this email.')

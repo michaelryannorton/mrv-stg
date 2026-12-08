@@ -1,0 +1,56 @@
+---
+title: For editors
+audience: editor
+---
+## Editing pages {#help-editor-pages}
+
+**Pages** lists the pages that can be edited: the front page, Activities, Geocaching and any [page you make](#help-editor-new-pages).
+
+1. Choose **Edit**. "Outline" moves, shows and hides sections.
+2. **Save draft** changes nothing a visitor sees. There is no autosave.
+3. Under **More**, preview the saved draft in a new tab.
+4. **Publish**, then press again. Or under **More**, set a time to publish later (Pacific).
+5. To undo, use **More**: restore an earlier version, then publish; or go back to the built-in page.
+
+## Making a new page {#help-editor-new-pages}
+
+Under **Pages**, fill in **New page**: a title, an address and a blank page or a copy of another. The address uses lower-case letters, digits and hyphens, in up to three parts, such as `hiking` or `activities/hiking`. Nobody sees the page until you publish it.
+
+- **Change address** under a page moves it. The old address sends visitors to the new one.
+- To take a page down, open it in the editor and choose **More**, then **Take the page offline**.
+- A new page is not added to the menu or footer by itself. Add it with [Header menu](#help-editor-menu) or [Footer](#help-editor-footer).
+
+## The header menu {#help-editor-menu}
+
+Under **Header menu** you can rename, reorder, hide, group or remove items, and add a site page, a page you made or a link. **Save the menu** applies at once: there is no draft. **Go back to the built-in header** removes your saved menu.
+
+## The footer {#help-editor-footer}
+
+Under **Footer** you can change the line under the name, the social network addresses, the list of links and the Subscribe area's heading and text. An empty social address leaves its icon out. The sign-up form itself and the data credit cannot be changed here. Saving applies at once: there is no draft.
+
+## Site settings {#help-editor-settings}
+
+Under **Site settings**:
+
+- **Site name** and **Description**: used in the header, page titles and link previews.
+- **Share picture**: shown when a link to the site is shared. Add it under [Pictures](#help-editor-pictures) first.
+- **Notice banner**: a short message across the top of the site, with an optional link, start and end (Pacific). Changing its text or link shows it again to people who closed it.
+
+Saving applies at once: there is no draft.
+
+## Pictures {#help-editor-pictures}
+
+Add pictures under **Pictures**: JPEG, PNG or WebP, under the size shown. Give each a description of what it shows, a credit and a license; a page using it cannot be published without them. A picture cannot be deleted while a published, scheduled or draft page, an art page or the share picture uses it. Earlier versions of a page do not count, so restoring one can leave a picture empty. Pictures on a page come from this library, not from other websites' addresses.
+
+## Art, artists and shows {#help-editor-art}
+
+Under **Art**:
+
+- **Waiting for review** holds what artists send. Approve it, or decline it with a note the artist will see.
+- **Withhold** leaves an item off once the site is public. **Hide** takes it off now.
+- Tick **We have permission to publish this picture** only when you do. The **Permissions** tab lists pictures still waiting.
+- An uploaded picture file can be opened by anyone who has its address, so link to a picture you do not yet have permission for.
+
+## Holiday Lights {#help-editor-holiday}
+
+Under **Holiday Lights**: **Publish** puts a signup on the map, looking up its street address. **Take off the map** or **Decline** removes it, **Mark as done** closes a change request or question, and **Delete** removes the record for good. A change request is not linked to its listing, so find the listing by its address. Places that come from the organizers' Google map are changed there.

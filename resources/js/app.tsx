@@ -5,6 +5,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
 import { initializeTheme } from './hooks/use-appearance';
+import { PAGE_TITLE as HOLIDAY_TITLE } from './lib/mrv/holiday';
 import { pageTitle } from './lib/page-title';
 
 declare global {
@@ -24,8 +25,9 @@ const rememberName = (page: { props: Record<string, unknown> }) => {
 
 createInertiaApp({
     // The public pages carry production's own titles ("Data Explorer — Mojave River Valley"): their ending is the
-    // site's name, which Site settings can change. Every other page gets the name added.
-    title: (title) => pageTitle(title, siteName, builtInName),
+    // site's name, which Site settings can change. Every other page gets the name added. The Holiday Lights page keeps
+    // its title exactly as the organizer wrote it.
+    title: (title) => (title === HOLIDAY_TITLE ? title : pageTitle(title, siteName, builtInName)),
     resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
     setup({ el, App, props }) {
         rememberName(props.initialPage);

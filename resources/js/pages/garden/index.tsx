@@ -141,7 +141,7 @@ export default function GardenIndex({ preview = false }: { preview?: boolean }) 
                     </div>
                     <p className="card-note" style={{ marginTop: '8px', maxWidth: '640px' }}>
                         Modeled data for planning and comparison, not a substitute for a soil test or your local extension office's advice — see the
-                        caveats below each chart, and the full data-source specs linked in the footer.
+                        caveats below each chart, and <a href="/manual#page-garden">the Manual</a>.
                     </p>
                 </div>
             </section>
@@ -210,9 +210,7 @@ export default function GardenIndex({ preview = false }: { preview?: boolean }) 
                     </div>
                     <p className="card-note" style={{ marginTop: '10px' }}>
                         Soil temperature and moisture here are modeled (Open-Meteo), not measured at your actual soil — see{' '}
-                        <a href="docs/data-sources/open-meteo.md">the data spec</a> for real resolution and known limitations, and{' '}
-                        <a href="docs/data-sources/nrcs-ssurgo.md">the NRCS soil-profile spec</a> for the separate, coarser soil-type dataset this
-                        project also collects.
+                        <a href="/manual#source-open-meteo">the Manual</a> for resolution and known limitations.
                     </p>
                 </div>
             </section>
