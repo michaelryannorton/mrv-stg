@@ -41,8 +41,8 @@ export default function CuratorProfile({ profile, blurb_limit }: ProfileProps) {
                 <div>
                     <h1 className="text-xl font-semibold">Public profile</h1>
                     <p className="text-muted-foreground text-sm">
-                        This is the short introduction readers see next to the channels you curate on the website. It is separate from the
-                        introduction you write for each newsletter edition, and from your account settings (name, email, password).
+                        This is the short introduction readers see next to the channels you curate on the website. It is separate from your account
+                        settings (name, email, password).
                     </p>
                 </div>
 
@@ -78,7 +78,7 @@ export default function CuratorProfile({ profile, blurb_limit }: ProfileProps) {
                     <span>
                         Show this profile on my channels&apos; public pages
                         <span className="text-muted-foreground block text-xs">
-                            Nothing is shown publicly until the channel pages launch, and then only for profiles with this box checked.
+                            Nothing from this profile is shown publicly unless this box is checked.
                         </span>
                     </span>
                 </label>

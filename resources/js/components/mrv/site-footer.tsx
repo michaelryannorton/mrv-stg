@@ -143,7 +143,7 @@ export default function SiteFooter({ pages = SITE_NAV, activeId, dataStatus = nu
             </div>
 
             <div className="footer-bottom mrv-container">
-                <div>&copy; {new Date().getFullYear()} Mojave River Valley. Weather data sourced via Open Meteo.</div>
+                <div>&copy; {new Date().getFullYear()} Mojave River Valley. Weather data from Open-Meteo and the National Weather Service.</div>
                 <div id="data-status" className={dataStatus ? `data-status ${dataStatus.state}` : 'data-status hidden'}>
                     <span className="dot"></span>
                     <span>{dataStatus?.message ?? ''}</span>
