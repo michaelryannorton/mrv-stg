@@ -227,7 +227,7 @@ class PageController extends Controller
             : null;
 
         return $version
-            ? ['title' => $version->title, 'description' => $version->description, 'data' => $version->data]
+            ? ['title' => $version->title, 'description' => $version->description, 'data' => PageData::usable($version->data)]
             : ($page?->made ? EditablePages::blankContent($page->name) : EditablePages::startingContent($key));
     }
 

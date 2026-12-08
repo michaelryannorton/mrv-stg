@@ -1,7 +1,7 @@
 import { Button, createUsePuck, useGetPuck } from '@puckeditor/core';
 import { useEffect, useState } from 'react';
 import { send } from './api';
-import { fingerprint, useSession } from './session';
+import { fingerprint, statusLine, useSession, type Note } from './session';
 import { type PageState } from './types';
 
 // Save, preview, publish now or later, history, and going back to the built-in page.
@@ -12,12 +12,13 @@ export default function Toolbar() {
     const { page, state, setState, saved, setSaved } = useSession();
     const data = useEditor((s) => s.appState.data);
     const getPuck = useGetPuck();
-    const [message, setMessage] = useState('');
+    const [note, setNote] = useState<Note | null>(null);
     const [busy, setBusy] = useState(false);
     const [open, setOpen] = useState(false);
     const [at, setAt] = useState('');
     const [confirming, setConfirming] = useState<string | null>(null);
-    const dirty = fingerprint(data) !== saved;
+    const now = fingerprint(data);
+    const dirty = now !== saved;
 
     // The browser asks before leaving with changes that are not saved.
     useEffect(() => {
@@ -51,11 +52,13 @@ export default function Toolbar() {
     async function run(work: () => Promise<string>) {
         setBusy(true);
         setConfirming(null);
-        setMessage('Working…');
+        // Taken before the work starts: an edit made while it runs is not covered by what it reports.
+        const about = fingerprint(getPuck().appState.data);
+        setNote({ text: 'Working…', about });
         try {
-            setMessage(await work());
+            setNote({ text: await work(), about });
         } catch (error) {
-            setMessage((error as Error).message);
+            setNote({ text: (error as Error).message, about });
         } finally {
             setBusy(false);
         }
@@ -95,7 +98,7 @@ export default function Toolbar() {
                 All pages
             </a>
             <span role="status" style={{ maxWidth: 300, lineHeight: 1.3 }}>
-                {message || (dirty ? 'Changes not saved' : state.scheduled ? `Scheduled for ${state.scheduled.at}` : status)}
+                {statusLine(note, now, saved, state.scheduled ? `Scheduled for ${state.scheduled.at}` : status)}
             </span>
             <Button variant="secondary" onClick={saveDraft} disabled={busy}>
                 Save draft

@@ -3,12 +3,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { send } from '@/editor/api';
+import { useUnsavedWarning } from '@/hooks/use-unsaved-warning';
 import AppLayout from '@/layouts/app-layout';
 import { AddItems, MenuRows, type MadePage } from '@/menu/menu-editor';
 import { builtInFooter, type FooterSettings, type LeafItem, type Menu } from '@/menu/model';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 interface Saved {
     at: string;
@@ -36,14 +37,7 @@ export default function FooterScreen({
     const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
     const [confirmingReset, setConfirmingReset] = useState(false);
 
-    // The same guard the page editor has: leaving with unsaved changes asks first.
-    useEffect(() => {
-        if (!dirty) return;
-        const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-        window.addEventListener('beforeunload', warn);
-
-        return () => window.removeEventListener('beforeunload', warn);
-    }, [dirty]);
+    useUnsavedWarning(dirty);
 
     const change = (next: FooterSettings) => {
         setFooter(next);

@@ -98,6 +98,13 @@ class PageData
                 }
 
                 return $value;
+            case 'src':
+                // A picture's own address: on this site. One from elsewhere would be published with no credit or license.
+                if (! is_string($value) || strlen($value) > 2000 || ($value !== '' && ! self::onSite($value))) {
+                    $fail('a picture must come from the library or from this site. Add it at Pictures, then choose it here.');
+                }
+
+                return $value;
             case 'number':
                 if (! is_int($value) || $value < 0 || $value > 20000) {
                     $fail('this setting must be a whole number.');
@@ -131,6 +138,41 @@ class PageData
         }
 
         $fail('unknown kind of setting.');
+    }
+
+    /**
+     * A stored version as it can be worked on now. A library picture deleted since, or a picture address from another
+     * site stored before those were refused, is emptied: the editor could not save the page with it.
+     */
+    public static function usable(array $page): array
+    {
+        $walk = function (array $blocks) use (&$walk): array {
+            return array_map(function (array $block) use (&$walk) {
+                foreach (BlockDefinitions::slots($block['type']) as $slot) {
+                    $block['props'][$slot] = $walk($block['props'][$slot] ?? []);
+                }
+                if (in_array($block['type'], self::PICTURE_BLOCKS, true)) {
+                    $media = $block['props']['media'] ?? null;
+                    if ($media !== null && ! Media::whereKey($media)->exists()) {
+                        $block['props']['media'] = null;
+                    }
+                    $src = $block['props']['src'] ?? '';
+                    if ($src !== '' && ! self::onSite($src)) {
+                        $block['props']['src'] = '';
+                    }
+                }
+
+                return $block;
+            }, $blocks);
+        };
+        $page['content'] = $walk($page['content'] ?? []);
+
+        return $page;
+    }
+
+    private static function onSite(string $address): bool
+    {
+        return preg_match('#^/(?!/)[^\s\\\\]*$#', $address) === 1;
     }
 
     /**

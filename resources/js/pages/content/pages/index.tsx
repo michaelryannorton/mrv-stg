@@ -41,7 +41,7 @@ export default function PagesIndex({ pages, copyable }: { pages: Row[]; copyable
                             <Button size="sm" asChild className="ml-auto">
                                 <a href={route('content.pages.edit', page.key)}>Edit</a>
                             </Button>
-                            {page.made && <ChangeAddress page={page} />}
+                            {page.made && <ChangeAddress key={page.address} page={page} />}
                         </li>
                     ))}
                 </ul>
@@ -112,10 +112,10 @@ function NewPage({ copyable }: { copyable: { key: string; name: string }[] }) {
 }
 
 function ChangeAddress({ page }: { page: Row }) {
-    const { data, setData, put, processing, errors, reset } = useForm({ address: page.address.replace(/^\//, '') });
+    const { data, setData, put, processing, errors } = useForm({ address: page.address.replace(/^\//, '') });
     const submit: FormEventHandler = (event) => {
         event.preventDefault();
-        put(route('content.pages.address', page.key), { preserveScroll: true, onSuccess: () => reset() });
+        put(route('content.pages.address', page.key), { preserveScroll: true });
     };
 
     return (

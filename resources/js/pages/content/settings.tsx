@@ -4,10 +4,11 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { send } from '@/editor/api';
 import { type LibraryPicture } from '@/editor/types';
+import { useUnsavedWarning } from '@/hooks/use-unsaved-warning';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 interface NoticeForm {
     show: boolean;
@@ -62,14 +63,7 @@ export default function SettingsScreen({
     const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
     const [confirmingReset, setConfirmingReset] = useState(false);
 
-    // The same guard the page editor has: leaving with unsaved changes asks first.
-    useEffect(() => {
-        if (!dirty) return;
-        const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-        window.addEventListener('beforeunload', warn);
-
-        return () => window.removeEventListener('beforeunload', warn);
-    }, [dirty]);
+    useUnsavedWarning(dirty);
 
     const change = (next: SettingsForm) => {
         setSettings(next);

@@ -283,6 +283,7 @@
   .picture-figure figcaption a { text-decoration: underline; text-underline-offset: 3px; }
 
   /* A library picture placed inside a text, with its credit below it. */
+  .text-picture { max-width: 100%; height: auto; }
   .text-picture-credit { display: block; margin-top: 6px; font-size: 0.8rem; color: var(--color-dusk-soft); }
   .text-picture-credit a { text-decoration: underline; text-underline-offset: 3px; }
 

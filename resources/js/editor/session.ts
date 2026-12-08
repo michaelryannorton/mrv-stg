@@ -16,6 +16,18 @@ export function useSession() {
     return session;
 }
 
+/** What a button reported, and the page (as a fingerprint) it was reported about. */
+export interface Note {
+    text: string;
+    about: string;
+}
+
+/** The toolbar's status line: a report while the page is unchanged since it, otherwise where the page stands. */
+export function statusLine(note: Note | null, now: string, saved: string, otherwise: string): string {
+    if (note && note.about === now && note.text) return note.text;
+    return now !== saved ? 'Changes not saved' : otherwise;
+}
+
 /** The same data with its keys in order: the editor rebuilds blocks with their settings in another order. */
 function ordered(value: unknown): unknown {
     if (Array.isArray(value)) return value.map(ordered);

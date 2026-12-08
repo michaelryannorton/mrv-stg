@@ -173,6 +173,81 @@ class MediaTest extends TestCase
         $this->assertSame(1, Media::count());
     }
 
+    private function picture(): Media
+    {
+        $this->upload(UploadedFile::fake()->image('a.jpg', 600, 400));
+        $media = Media::latest('id')->first();
+        $media->update(['alt' => 'A view', 'credit' => 'Someone', 'license' => 'own']);
+
+        return $media;
+    }
+
+    private function blocks(?int $media): array
+    {
+        return ['title' => 'X', 'data' => ['content' => [['type' => 'Picture', 'props' => ['id' => 'p', 'media' => $media]]]]];
+    }
+
+    private function assertHeld(Media $media, string $where): void
+    {
+        $this->actingAs($this->admin)->delete(route('content.media.destroy', $media))->assertSessionHasErrors('delete');
+        $this->assertStringContainsString("Trail page ({$where})", session('errors')->first('delete'));
+        $this->assertTrue($media->exists());
+        session()->forget('errors');
+    }
+
+    public function test_a_draft_a_scheduled_publish_and_the_published_page_each_hold_a_picture(): void
+    {
+        $media = $this->picture();
+        $page = Page::create(['path' => 'x', 'name' => 'Trail page']);
+        $versions = new PageVersions;
+        $draft = $versions->save($page, $this->blocks($media->id), $this->admin, null);
+        $this->assertHeld($media, 'draft');
+
+        $versions->publish($page, $this->admin, $draft->token(), now()->addDay()->toImmutable());
+        $this->assertHeld($media, 'scheduled');
+
+        $versions->cancelSchedule($page);
+        $versions->publish($page, $this->admin, $versions->draft($page)->token());
+        $this->assertHeld($media, 'published');
+
+        // Taken out of the draft only, the published page still holds it.
+        $versions->save($page->refresh(), $this->blocks(null), $this->admin, null);
+        $this->assertHeld($media, 'published');
+    }
+
+    public function test_a_picture_only_earlier_versions_use_can_be_deleted_and_restoring_one_leaves_it_empty(): void
+    {
+        $media = $this->picture();
+        $page = Page::create(['path' => 'x', 'name' => 'Trail page']);
+        $versions = new PageVersions;
+        $first = $versions->publish($page, $this->admin, $versions->save($page, $this->blocks($media->id), $this->admin, null)->token());
+        $this->travel(1)->minutes();
+        $versions->publish($page, $this->admin, $versions->save($page, $this->blocks(null), $this->admin, null)->token());
+
+        $this->actingAs($this->admin)->delete(route('content.media.destroy', $media))->assertSessionHasNoErrors();
+
+        $this->assertSame(0, Media::count());
+        $this->assertSame([], Storage::disk('public')->allFiles("media/{$media->key}"));
+        $restored = $versions->restore($page->refresh(), $first->refresh(), $this->admin, null);
+        $this->assertNull($restored->data['content'][0]['props']['media']);
+    }
+
+    public function test_a_page_taken_offline_does_not_hold_a_picture_and_the_editor_opens_without_it(): void
+    {
+        $media = $this->picture();
+        $page = Page::create(['path' => 'x', 'name' => 'Trail page', 'made' => true]);
+        $versions = new PageVersions;
+        $versions->publish($page, $this->admin, $versions->save($page, $this->blocks($media->id), $this->admin, null)->token());
+        $this->travel(1)->minutes();
+        $versions->takeOffline($page->refresh());
+
+        $this->actingAs($this->admin)->delete(route('content.media.destroy', $media))->assertSessionHasNoErrors();
+
+        $this->get(route('content.pages.edit', $page->id))->assertOk()->assertInertia(fn ($screen) => $screen
+            ->where('content.data.content.0.props.media', null));
+        $this->get(route('content.pages.preview', $page->id))->assertOk();
+    }
+
     public function test_the_screen_lists_the_pictures(): void
     {
         $this->upload(UploadedFile::fake()->image('a.jpg', 600, 400));

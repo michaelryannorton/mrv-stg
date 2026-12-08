@@ -92,7 +92,7 @@
                 "type": "media"
             },
             "src": {
-                "type": "href"
+                "type": "src"
             },
             "alt": {
                 "type": "text",
@@ -276,7 +276,7 @@
                 "type": "media"
             },
             "src": {
-                "type": "href"
+                "type": "src"
             },
             "alt": {
                 "type": "text",
@@ -389,7 +389,7 @@
                 "type": "media"
             },
             "src": {
-                "type": "href"
+                "type": "src"
             },
             "alt": {
                 "type": "text",

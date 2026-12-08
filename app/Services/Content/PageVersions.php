@@ -122,7 +122,7 @@ class PageVersions
     {
         abort_unless($version->page_id === $page->id, 404);
 
-        return $this->save($page, ['title' => $version->title, 'description' => $version->description, 'data' => $version->data], $user, $token, $version->locale);
+        return $this->save($page, ['title' => $version->title, 'description' => $version->description, 'data' => PageData::usable($version->data)], $user, $token, $version->locale);
     }
 
     private function of(Page $page, string $locale)

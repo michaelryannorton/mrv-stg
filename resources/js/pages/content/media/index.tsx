@@ -119,7 +119,10 @@ function DetailsForm({ picture, licenses, onDone }: { picture: Picture; licenses
                 </select>
                 <InputError message={form.errors.license} />
             </label>
-            <p className="text-muted-foreground text-xs">A page that already shows this picture takes up changes when it is next published.</p>
+            <p className="text-muted-foreground text-xs">
+                A page that already shows this picture takes up changes when it is next published. It can be deleted once no published page, scheduled
+                publish or draft uses it; earlier versions that used it lose it.
+            </p>
             <div className="flex flex-wrap items-center gap-2">
                 <Button type="submit" size="sm" disabled={form.processing || !form.isDirty}>
                     Save details

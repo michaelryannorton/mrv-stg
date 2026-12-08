@@ -3,6 +3,7 @@
 namespace App\Services\Content;
 
 use App\Models\Media;
+use App\Models\Page;
 use App\Models\PageVersion;
 use App\Models\User;
 use App\Support\Content\ContentException;
@@ -73,7 +74,12 @@ class MediaStore
         ]);
     }
 
-    /** @return list<string> Names of the pages that use the picture, in any version, so that history can be restored. */
+    /**
+     * Where the picture is in use: a page whose published version, scheduled publish or draft holds it, and the share
+     * picture. Earlier versions do not hold it (Michael, 2026-12-08): restoring one leaves a deleted picture empty.
+     *
+     * @return list<string>
+     */
     public function usedBy(Media $media): array
     {
         $prefix = Media::URL_PREFIX.$media->key.'/';
@@ -96,25 +102,40 @@ class MediaStore
             return false;
         };
 
+        $versions = app(PageVersions::class);
+        $locales = PageVersion::query()->distinct()->pluck('locale');
         $pages = [];
-        foreach (PageVersion::with('page')->lazyById(100) as $version) {
-            if ($holds($version->data) || $holds($version->prepared)) {
-                $pages[$version->page_id] = $version->page->name;
+        foreach (Page::query()->lazyById(100) as $page) {
+            $where = [];
+            foreach ($locales as $locale) {
+                $current = [
+                    'published' => $versions->live($page, $locale),
+                    'scheduled' => $versions->scheduled($page, $locale),
+                    'draft' => $versions->draft($page, $locale),
+                ];
+                foreach ($current as $kind => $version) {
+                    if ($version && ($holds($version->data) || $holds($version->prepared))) {
+                        $where[$kind] = $kind;
+                    }
+                }
+            }
+            if ($where !== []) {
+                $pages[] = "{$page->name} (".implode(', ', $where).')';
             }
         }
 
         if (app(SiteSettings::class)->usesPicture($media)) {
-            $pages['site-settings'] = 'Site settings (the share picture)';
+            $pages[] = 'Site settings (the share picture)';
         }
 
-        return array_values($pages);
+        return $pages;
     }
 
     public function delete(Media $media): void
     {
         $pages = $this->usedBy($media);
         if ($pages !== []) {
-            throw new ContentException('This picture is used by: '.implode(', ', $pages).'. Take it out of those pages first.');
+            throw new ContentException('This picture is used by: '.implode(', ', $pages).'. Remove it there first. A published page keeps it until you publish without it or take the page offline.');
         }
         Storage::disk('public')->deleteDirectory("media/{$media->key}");
         $media->delete();

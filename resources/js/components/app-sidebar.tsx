@@ -62,16 +62,19 @@ const contentNavItems: NavItem[] = [
         title: 'Header menu',
         url: '/content/menu',
         icon: ListTree,
+        reload: true,
     },
     {
         title: 'Footer',
         url: '/content/footer',
         icon: PanelBottom,
+        reload: true,
     },
     {
         title: 'Site settings',
         url: '/content/settings',
         icon: Settings,
+        reload: true,
     },
 ];
 

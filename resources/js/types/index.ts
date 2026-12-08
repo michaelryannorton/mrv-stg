@@ -22,6 +22,8 @@ export interface NavItem {
     url: string;
     icon?: LucideIcon | null;
     isActive?: boolean;
+    /** Open with a full page load rather than inside the app. */
+    reload?: boolean;
 }
 
 export interface SiteNotice {

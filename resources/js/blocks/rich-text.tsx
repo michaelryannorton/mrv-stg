@@ -27,6 +27,7 @@ function TextPicture({ image }: { image: ImageNode }) {
     return (
         <>
             <img
+                className="text-picture"
                 src={image.src}
                 srcSet={image.srcSet}
                 sizes={image.srcSet ? '(min-width: 800px) 720px, 100vw' : undefined}

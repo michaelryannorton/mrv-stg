@@ -71,7 +71,7 @@ const pictureFields = {
         label: 'Picture from the library',
         render: ({ value, onChange }: any): ReactNode => <PictureField value={value} onChange={onChange} />,
     },
-    src: text('Picture address (if not from the library)'),
+    src: text('Picture address on this site (if not from the library)'),
     alt: text('Description (alt text)'),
 };
 const pictureDefaults = { media: null, src: '', alt: '', width: 0, height: 0 };
@@ -161,7 +161,7 @@ export const config: Config = {
                     ['photo', 'Photo'],
                 ]),
                 wanted: text('Picture wanted (shown while empty)'),
-                src: text('Picture address (if not from the library)'),
+                src: text('Picture address on this site (if not from the library)'),
                 alt: text('Description (alt text)'),
                 credit: long('Credit and license'),
                 creditLabel: text('Credit link text'),

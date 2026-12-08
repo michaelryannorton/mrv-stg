@@ -76,6 +76,31 @@ class PageDataTest extends TestCase
         PageData::check($this->page($this->block('Button', ['label' => 'x', 'href' => ''])));
     }
 
+    public function test_a_picture_address_must_be_on_this_site(): void
+    {
+        foreach (['Picture', 'HeroPhoto', 'SpotlightCard'] as $type) {
+            foreach (['https://elsewhere.example/a.jpg', 'http://elsewhere.example/a.jpg', '//elsewhere.example/a.jpg', 'data:image/png;base64,x'] as $address) {
+                $this->assertRefused($this->page($this->block($type, ['src' => $address])), 'from the library or from this site');
+            }
+            PageData::check($this->page($this->block($type, ['src' => '/images/recreation/map.webp'])));
+            PageData::check($this->page($this->block($type, ['src' => ''])));
+        }
+    }
+
+    public function test_a_stored_page_is_made_usable_again_by_emptying_what_can_no_longer_be_saved(): void
+    {
+        $page = $this->page($this->block('Section', ['content' => [
+            $this->block('Picture', ['media' => 99, 'src' => 'https://elsewhere.example/a.jpg', 'wanted' => 'A view'], 'gone'),
+            $this->block('Picture', ['media' => null, 'src' => '/images/a.webp'], 'kept'),
+        ]], 'section'));
+
+        $usable = PageData::usable($page)['content'][0]['props']['content'];
+
+        $this->assertSame([null, '', 'A view'], [$usable[0]['props']['media'], $usable[0]['props']['src'], $usable[0]['props']['wanted']]);
+        $this->assertSame('/images/a.webp', $usable[1]['props']['src']);
+        PageData::check(PageData::usable($page));
+    }
+
     public function test_preparing_leaves_out_hidden_sections_and_editor_only_settings(): void
     {
         $checked = PageData::check($this->page(
