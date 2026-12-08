@@ -1,0 +1,19 @@
+---
+title: For artists
+audience: artist
+---
+## Your account {#help-artist-account}
+
+You receive an email with a link, valid for 7 days, to choose your password. If it has expired, ask the person who invited you to send a new one. Afterwards [sign in](/login) and open **My artist page** in the sidebar.
+
+## Editing your page {#help-artist-page}
+
+Change your name, kind of work, town, description, website and links, then **Send for approval**. Put one link on each line, for example `Instagram | https://...`. Nothing changes on your public page until someone approves it, and you get an email when they have looked.
+
+## Sending photos {#help-artist-photos}
+
+Use **Send a photo**. Say what it shows and who took it, and confirm you took it or have permission to share it.
+
+## Shows {#help-artist-shows}
+
+Add where your work is on view: title, venue, town, dates and a link. A new or changed show waits for approval. A show that also lists other artists cannot be changed from your page; ask us to change it.

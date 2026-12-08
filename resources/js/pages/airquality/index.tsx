@@ -138,8 +138,9 @@ export default function AirQualityIndex({ preview = false }: { preview?: boolean
                         </span>
                     </div>
                     <p className="card-note" style={{ marginTop: '8px', maxWidth: '640px' }}>
-                        <strong>This data only goes back to August 2022</strong> — much shorter than the 2016&ndash;present record everywhere else on
-                        this site. Averages and "typical" figures below reflect however many partial years are actually available, not a full decade.
+                        <strong>This data only goes back to August 2022</strong> — much shorter than the daily weather record, which the weather pages
+                        show from 2017. Averages and "typical" figures below reflect however many partial years are actually available, not a full
+                        decade.
                     </p>
                 </div>
             </section>
@@ -266,8 +267,8 @@ export default function AirQualityIndex({ preview = false }: { preview?: boolean
                         </div>
                     </div>
                     <p className="card-note" style={{ marginTop: '10px' }}>
-                        Modeled data (Open-Meteo), not a physical monitor at your location — see{' '}
-                        <a href="docs/data-sources/open-meteo.md">the data spec</a> for resolution and limitations.
+                        Modeled data (Open-Meteo), not a physical monitor at your location — see <a href="/manual#source-open-meteo">the Manual</a>{' '}
+                        for resolution and limitations.
                     </p>
                 </div>
             </section>

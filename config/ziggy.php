@@ -54,6 +54,7 @@ return [
             'airquality.index',
             'garden.index',
             'climate.index',
+            'manual.index',
             'activities.index',
             'activities.geocaching',
         ],

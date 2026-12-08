@@ -26,6 +26,7 @@ use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
+use App\Http\Controllers\ManualController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -56,6 +57,7 @@ Route::get('local-artists', [PublicPageController::class, 'artists'])->name('art
 Route::get('local-artists/{artist}', [PublicPageController::class, 'artist'])->where('artist', '[A-Z0-9-]{1,16}')->name('artists.show');
 
 // Recreation (not on the production weather site). Their words are in resources/js/content/recreation.ts.
+Route::get('manual', ManualController::class)->name('manual.index');
 Route::get('activities', [PublicPageController::class, 'activities'])->name('activities.index');
 Route::get('activities/geocaching', [PublicPageController::class, 'geocaching'])->name('activities.geocaching');
 

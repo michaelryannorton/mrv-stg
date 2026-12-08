@@ -1,4 +1,3 @@
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
@@ -11,7 +10,6 @@ import {
     CircleUser,
     FileText,
     Files,
-    Folder,
     Image as ImageIcon,
     Inbox,
     Layers,
@@ -30,6 +28,13 @@ const dashboardNavItem: NavItem = {
     title: 'Dashboard',
     url: '/dashboard',
     icon: LayoutGrid,
+};
+
+// The site's manual, for everyone who signs in; it shows each role's own help.
+const manualNavItem: NavItem = {
+    title: 'Manual',
+    url: '/manual',
+    icon: BookOpen,
 };
 
 // Shown to anyone who holds the channels.curate permission (editors, curators, administrators).
@@ -125,23 +130,11 @@ const adminNavItems: NavItem[] = [
     },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        url: 'https://github.com/laravel/react-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        url: 'https://laravel.com/docs/starter-kits',
-        icon: BookOpen,
-    },
-];
-
 export function AppSidebar() {
     const { auth } = usePage<SharedData>().props;
     const mainNavItems = [
         dashboardNavItem,
+        manualNavItem,
         ...(auth.permissions.includes('channels.curate') ? [curateNavItem] : []),
         ...(auth.permissions.includes('profile.edit') ? [profileNavItem] : []),
         ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? contentNavItems : []),
@@ -170,7 +163,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
