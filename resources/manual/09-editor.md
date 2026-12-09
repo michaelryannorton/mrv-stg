@@ -63,5 +63,6 @@ Under **Holiday Lights**: **Publish** puts a signup on the map, looking up its s
 - **The line on the card** is built from the seasons. Tick **Use my own wording** when it cannot say what you need; your wording does not change when the seasons do.
 - **Mark as checked today** records that you confirmed the details and found nothing to change.
 - **Map point:** leave latitude and longitude empty and saving looks up the address.
+- **Notes**, under **Ours only** near the bottom of the form, are seen by administrators and editors and never appear on the public page. Put reminders there, such as a call to make.
 - A market cannot be deleted. **Hide** takes it off the page and keeps it.
 
