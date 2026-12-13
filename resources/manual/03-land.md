@@ -47,6 +47,6 @@ The wells whose level changed most over about ten years. Select a row to see tha
 
 ## Data Explorer {#page-data}
 
-[Open the Data Explorer](/data-explorer). A map of the weather stations around the region: airport, fire-weather, utility and volunteer stations. Select a legend entry to hide or show a type.
+[Open the Data Explorer](/data-explorer), also linked at the foot of each page. A map of the weather stations around the region: airport, fire-weather, utility and volunteer stations. Select a legend entry to hide or show a type.
 
 The type is a **best guess** from the station's identifier. The list was gathered once, in July 2026, so a station on the map may have stopped reporting. Being on the map does not mean the site uses its readings: see [where the weather figures come from](#source-open-meteo).

@@ -9,8 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 // Data Explorer (production: stations.html with js/stations.js): every observation station, toggled by network.
 
-const DESCRIPTION =
-    "Every weather station, fire-weather RAWS site, and monitoring location feeding this project's data across the Mojave River Valley region.";
+const DESCRIPTION = 'A map of weather stations in and around the Mojave River Valley.';
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; stations: Station[] };
 
@@ -55,9 +54,9 @@ export default function DataIndex({ preview = false }: { preview?: boolean }) {
                 <meta head-key="description" name="description" content={DESCRIPTION} />
             </Head>
 
-            <DirectoryHero eyebrow="Data Explorer" title="Where our data comes from">
-                Every dot on this map is a real weather-observation location feeding this site — airports, remote fire-weather stations, utility
-                monitoring sites, and volunteer/community stations across the greater Victor Valley region.
+            <DirectoryHero eyebrow="Data Explorer" title="Weather stations around the region">
+                Weather stations across the greater Victor Valley region, such as airports, remote fire-weather stations, utility monitoring sites and
+                community stations. <a href="/manual#page-data">How to read this page</a>.
             </DirectoryHero>
 
             <section>

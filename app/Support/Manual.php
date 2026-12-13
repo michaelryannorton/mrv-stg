@@ -8,8 +8,8 @@ use RuntimeException;
 
 /**
  * The site's manual, written as Markdown in resources/manual/. Each file is one part with a title and an audience;
- * each "## Title {#id}" or "### Title {#id}" heading is one section with its own address. A part for signed-in
- * roles is only sent to someone who has that role.
+ * each "## Title {#id}" or "### Title {#id}" heading is one section with its own address. A part for members is only
+ * sent to someone signed in, and a part for a role only to someone who has that role.
  */
 class Manual
 {
@@ -18,7 +18,11 @@ class Manual
     /** @return list<array{title: string, audience: string, sections: list<array{id: string, title: string, level: int, html: string, text: string}>}> */
     public function partsFor(?User $viewer): array
     {
-        return array_values(array_filter($this->parts(), fn (array $part) => $this->maySee($part['audience'], $viewer)));
+        $parts = array_values(array_filter($this->parts(), fn (array $part) => $this->maySee($part['audience'], $viewer)));
+        // A signed-in reader's own help comes first; the order within each group is that of the files.
+        usort($parts, fn (array $a, array $b) => ($a['audience'] === 'everyone') <=> ($b['audience'] === 'everyone'));
+
+        return $parts;
     }
 
     /** @return list<array{title: string, audience: string, sections: list<array{id: string, title: string, level: int, html: string, text: string}>}> */
@@ -34,6 +38,7 @@ class Manual
     {
         return match ($audience) {
             'everyone' => true,
+            'member' => $viewer !== null,
             'artist' => (bool) $viewer?->hasAnyRole(['artist', 'administrator']),
             'curator' => (bool) $viewer?->can('channels.curate'),
             'editor' => (bool) $viewer?->hasAnyRole(['editor', 'administrator']),

@@ -314,6 +314,9 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                             {cityData?.lastChecked ? `Data last checked ${cityData.lastChecked}` : ''}
                         </span>
                     </div>
+                    <p className="card-note" style={{ marginTop: '8px' }}>
+                        <a href="/manual#page-city">How to read this page</a>.
+                    </p>
                     <p className="card-note" id="geo-note" style={{ marginTop: '8px' }}>
                         {geo}
                     </p>

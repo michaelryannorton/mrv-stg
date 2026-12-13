@@ -24,8 +24,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 // Earthquake Activity (production: earthquakes.html with js/earthquakes.js): a regional map and a list of recent events.
 
-const DESCRIPTION =
-    'Recent and historical earthquake activity across the Mojave River Valley region, drawn from the full USGS catalog for this area.';
+const DESCRIPTION = 'Recent earthquake activity around the Mojave River Valley, from the U.S. Geological Survey.';
 
 export default function EarthquakesIndex({ preview = false }: { preview?: boolean }) {
     const { pages, account } = resolveNav(preview);
@@ -86,8 +85,8 @@ export default function EarthquakesIndex({ preview = false }: { preview?: boolea
             </Head>
 
             <DirectoryHero eyebrow="Earthquake Activity" title="What's shaking in the Mojave River Valley">
-                Every earthquake USGS has recorded for this region — recent activity and the full historical catalog, not just the ones large enough
-                to make the news.
+                Recent earthquakes around the region, as recorded by the U.S. Geological Survey, including many too small to make the news.{' '}
+                <a href="/manual#page-earthquakes">How to read this page</a>.
             </DirectoryHero>
 
             <section>

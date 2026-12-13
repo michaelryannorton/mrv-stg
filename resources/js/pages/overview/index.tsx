@@ -112,6 +112,9 @@ export default function OverviewIndex({ preview = false }: { preview?: boolean }
                         From Victorville to Big Bear, explore a decade of temperature, rainfall, and wind data for the communities that make up the
                         region — built for locals, visitors, gardeners, and climate watchers alike.
                     </p>
+                    <p className="card-note">
+                        <a href="/manual#page-overview">How to read this page</a>.
+                    </p>
                 </div>
             </section>
 

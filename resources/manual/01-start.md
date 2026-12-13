@@ -8,9 +8,17 @@ This manual explains what the Mojave River Valley site shows, where the informat
 
 - Type in the search box to find a word anywhere in the manual.
 - Every section has its own address, so you can bookmark it or send it to someone.
+- Signed in? Help for your account and your role is at the top of the contents list.
 - New to the weather pages? Read [how to read the weather figures](#reading-figures) first.
 
 Main parts: [weather and climate pages](#page-overview), [land and water pages](#page-earthquakes), [community pages](#page-events), [data sources](#source-open-meteo) and [how the site connects to other services](#connect-overview).
+
+## Finding your way around the site {#finding-pages}
+
+- The pages are grouped in the menu across the top. **Data Explorer** is not in that menu; it is linked at the foot of each page.
+- A grayed menu entry, such as Compare Cities or Art Walk, is a page that has not been built yet.
+- **Channels** appears in the menu once there is a channel to show.
+- **Distance.** Events, Public Art and Holiday Lights can show how far away things are, from a ZIP code or your location. It is worked out in your browser, is kept only on your device and is never sent to the site. **Forget it** clears it.
 
 ## How to read the weather figures {#reading-figures}
 

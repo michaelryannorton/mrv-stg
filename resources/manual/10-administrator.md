@@ -4,11 +4,11 @@ audience: administrator
 ---
 ## Accounts and roles {#help-admin-accounts}
 
-Under **Users**, invite an editor, curator or artist; the link is valid for 7 days and you never see their password. You can resend or revoke an invitation, assign channels, and remove an account.
+Under **Users**, invite an editor, curator or artist; the link is valid for 7 days and you never see their password. An artist account is tied to an artist page, so add the artist under **Art** first. You can resend or revoke an invitation, change a role, assign channels, and remove an account.
 
 | Role | Can use |
 |---|---|
-| Editor | [Pages and pictures](#help-editor-pages), [art](#help-editor-art), [Holiday Lights](#help-editor-holiday), and [curating](#help-curator-channels) assigned channels |
+| Editor | [Pages and pictures](#help-editor-pages), the [menu](#help-editor-menu), [footer](#help-editor-footer) and [site settings](#help-editor-settings), [art](#help-editor-art), [Holiday Lights](#help-editor-holiday), [farmers markets](#help-editor-markets), [curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Curator | [Curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Artist | [Their own artist page](#help-artist-page) |
 
@@ -23,7 +23,13 @@ Under **Users**, invite an editor, curator or artist; the link is valid for 7 da
 
 ## Submissions and your own events {#help-admin-submissions}
 
-**Submissions** holds what the public sent in. **Approving publishes at once.** You get an email at 8:07 AM Pacific while any are waiting. **Clip an event** adds one yourself, published or saved under **My drafts**.
+**Submissions** holds what the public sent in. **Approving publishes at once.** **Clip an event** adds one yourself, published or saved under **My drafts**. That screen also has a bookmarklet: drag it to your bookmarks bar, then click it on an event's page to fill in the form from that page.
+
+## Emails you receive {#help-admin-email}
+
+- **Event submissions:** one email at 8:07 AM Pacific on days when any are waiting.
+- **Holiday Lights:** one when a new signup starts waiting, and one for each request to change or remove a listing.
+- **Art:** one when an artist sends something for review.
 
 ## Places, feeds and channels {#help-admin-places}
 

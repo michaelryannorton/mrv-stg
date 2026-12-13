@@ -147,7 +147,7 @@ export default function GroundwaterIndex({ preview = false }: { preview?: boolea
 
             <DirectoryHero eyebrow="Groundwater" title="What's happening to the water under the valley">
                 Much of the High Desert's water comes from wells. These are the wells that the U.S. Geological Survey and its partners measure, with
-                decades of readings, and what those readings show.
+                decades of readings, and what those readings show. <a href="/manual#page-groundwater">How to read this page</a>.
             </DirectoryHero>
 
             <section>

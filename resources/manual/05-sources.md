@@ -7,8 +7,8 @@ audience: everyone
 [Open-Meteo](https://open-meteo.com/) provides modeled weather: a weather model fed by stations, satellites and other observations, filling in places that have no station. Licensed [CC BY 4.0](https://open-meteo.com/en/license).
 
 - **Used by:** [City Explorer](#page-city), [Overview](#page-overview), [Garden & Grow](#page-garden) and [Air Quality](#page-air).
-- **Covers:** daily weather shown from 2017; air quality from August 2022.
-- **Updated:** once a day for weather. The last few days are re-read, because the model can revise them.
+- **Covers:** daily weather shown from 2017; air quality from August 2022. Both run up to yesterday.
+- **Updated:** weather once a day; air quality every hour. The last few days are re-read, because the model can revise them.
 - **Limits:** a grid of roughly 5 miles; not a measurement at your address.
 
 ## National Weather Service: current conditions and alerts {#source-nws}

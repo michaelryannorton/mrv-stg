@@ -7,8 +7,9 @@ audience: everyone
 [Open Events](/events). Upcoming events from [local calendars](#source-events) and from [people who send them in](#page-submit).
 
 - **Views:** cards, table, map, day, week and month.
-- **Filters:** search words, city, topic, dates and distance. Audience and "free" choices appear when some events carry them.
-- **Distance** uses a ZIP code or your location. It is worked out in your browser and is never sent to the site.
+- **Filters:** search words, city, topic, dates and [distance](#finding-pages). Audience and "free" choices appear when some events carry them.
+- **Add to calendar:** choose Google, or Apple / Outlook for a calendar file.
+- **On a card:** "Curator's pick" marks an event a channel curator featured. "Also" lists other dates of the same event.
 - **"More info"** opens the event's own page. **"Source calendar"** opens the calendar it came from, when the event has no page of its own.
 - Check with the organizer before you travel: events move or are canceled.
 
@@ -22,15 +23,19 @@ audience: everyone
 
 ## Public Art {#page-art}
 
-[Open Public Art](/public-art). Murals, sculpture and other works around the High Desert, with a map where the exact or street location is known. A work whose location is known only by ZIP code is listed but not put on the map. Details come from research and can be out of date; check access before you visit.
+[Open Public Art](/public-art). Murals, sculpture and other works around the High Desert, as cards, a table or a map. Each work has its own page.
+
+- **Filters:** search words, town, type, Route 66 and [distance](#finding-pages). **Leave out planned and removed** hides works that are not there to see.
+- A work whose location is known only by ZIP code is listed but not put on the map.
+- Details come from research and can be out of date; check access before you visit.
 
 ## Local Artists {#page-artists}
 
-[Open Local Artists](/local-artists). The artists behind the works, with the shows where their work is on view. Artists with an account look after their own pages.
+[Open Local Artists](/local-artists). The artists behind the works. Each artist's page has their works and the shows where their work is on view. Artists with an account look after their own pages.
 
 ## Route 66 {#page-route66}
 
-[Open Route 66](/route-66). Sites along the High Desert stretch. A site appears once there is a photo that may be used; each photo shows its license and credit.
+[Open Route 66](/route-66). Sites along the High Desert stretch. Each site has its own page. A site appears once there is a photo that may be used; each photo shows its license and credit.
 
 ## Farmers Markets {#page-markets}
 
@@ -42,7 +47,11 @@ audience: everyone
 
 ## Holiday Lights {#page-holiday}
 
-[Open Holiday Lights](/holiday-lights). Light displays and holiday events for the season, on a map and as a list, sent in by the public. They are not checked in person. [Add your display or event](/holiday-lights/add), or use the same form to change or remove a listing.
+[Open Holiday Lights](/holiday-lights). Light displays and holiday events in the Victor Valley and Pahrump Valley, on a map and as a list. Listings come from [the tour organizers' Google map](#connect-google-map) and from this site's own form. They are not checked in person.
+
+- **Filters:** light displays or holiday events, area, walk-up friendly, lights set to music and [distance](#finding-pages).
+- **Open in Google Maps** opens the organizers' map. **Share with friends** shares the page's address.
+- [Add your display or event](/holiday-lights/add), or use the same form to change or remove a listing or ask a question. An address you send for a listing is public. The form says when signups close.
 
 ## Recreation {#page-recreation}
 

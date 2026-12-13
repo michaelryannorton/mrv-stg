@@ -49,11 +49,11 @@ class ManualTest extends TestCase
     public function test_each_role_receives_its_own_help(): void
     {
         $this->assertSame(self::PUBLIC_PARTS, $this->titles(null));
-        $this->assertSame([...self::PUBLIC_PARTS, 'For artists'], $this->titles($this->userWith('artist')));
-        $this->assertSame([...self::PUBLIC_PARTS, 'For curators'], $this->titles($this->userWith('curator')));
-        $this->assertSame([...self::PUBLIC_PARTS, 'For curators', 'For editors'], $this->titles($this->userWith('editor')));
+        $this->assertSame(['Your account', 'For artists', ...self::PUBLIC_PARTS], $this->titles($this->userWith('artist')));
+        $this->assertSame(['Your account', 'For curators', ...self::PUBLIC_PARTS], $this->titles($this->userWith('curator')));
+        $this->assertSame(['Your account', 'For curators', 'For editors', ...self::PUBLIC_PARTS], $this->titles($this->userWith('editor')));
         $this->assertSame(
-            [...self::PUBLIC_PARTS, 'For artists', 'For curators', 'For editors', 'For administrators'],
+            ['Your account', 'For artists', 'For curators', 'For editors', 'For administrators', ...self::PUBLIC_PARTS],
             $this->titles($this->userWith('administrator')),
         );
     }
@@ -91,6 +91,20 @@ class ManualTest extends TestCase
         foreach (array_unique($found[1]) as $path) {
             $route = Route::getRoutes()->match(request()->create($path));
             $this->assertNotNull($route->getName(), $path);
+        }
+    }
+
+    public function test_each_data_page_links_to_its_section(): void
+    {
+        $sections = array_column(array_merge(...array_column((new Manual)->partsFor(null), 'sections')), 'id');
+        $pages = [
+            'overview' => 'page-overview', 'city' => 'page-city', 'garden' => 'page-garden', 'airquality' => 'page-air',
+            'climate' => 'page-climate', 'earthquakes' => 'page-earthquakes', 'groundwater' => 'page-groundwater', 'data' => 'page-data',
+        ];
+
+        foreach ($pages as $folder => $section) {
+            $this->assertContains($section, $sections, $folder);
+            $this->assertStringContainsString('/manual#'.$section.'"', (string) file_get_contents(resource_path("js/pages/{$folder}/index.tsx")), $folder);
         }
     }
 

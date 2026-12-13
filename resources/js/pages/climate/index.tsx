@@ -103,6 +103,9 @@ export default function ClimateIndex({ preview = false }: { preview?: boolean })
                         Seven high-resolution climate models, each run forward to 2050 and adjusted to this location's own recorded weather. The point
                         is the direction and the size of the change, and how much the models disagree.
                     </p>
+                    <p className="card-note">
+                        <a href="/manual#page-climate">How to read this page</a>.
+                    </p>
                 </div>
             </section>
 

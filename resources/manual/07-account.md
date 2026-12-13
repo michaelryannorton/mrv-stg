@@ -1,0 +1,10 @@
+---
+title: Your account
+audience: member
+---
+## Signing in and your settings {#help-account}
+
+- Accounts are by invitation. The link in the invitation email is valid for 7 days and is where you choose your password.
+- **Forgot your password?** Use the link on the [sign-in page](/login). The emailed reset link is valid for 60 minutes.
+- Once signed in, **Dashboard** at the top of the site opens your screens. They are listed in the sidebar, which shows only what your account can use.
+- Select your name at the foot of the sidebar for **Settings** (your name, email address, password, and a light, dark or system appearance) and **Log out**.

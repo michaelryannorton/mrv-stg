@@ -22,9 +22,10 @@ The number of communities and years covered, and the hottest day, coldest day, w
 
 How much of **San Bernardino County** was in drought each week since 2000, from the [U.S. Drought Monitor](#source-drought). The county is far larger than the valley, so this describes the wider region.
 
+- **Range:** Last 5 Years, Last 10 Years or Since 2000 changes what the chart shows. The cards always use the whole record.
 - **Categories:** D0 Abnormally Dry (not yet drought), D1 Moderate, D2 Severe, D3 Extreme, D4 Exceptional.
 - **The chart** stacks the categories. Each color is the share of the county in that category and no worse. The total height of the colors is the share that is at least abnormally dry.
-- **The cards:** "In Drought Now" is D1 or worse in the latest week. "Worst Week Since 2000" is the week with the largest share in D3 or worse. "Weeks Mostly in Drought" is the share of weeks when more than half the county was in D1 or worse.
+- **The cards:** "In Drought Now" is D1 or worse in the latest week, and "Abnormally Dry or Worse" is D0 or worse in the same week. "Worst Week Since 2000" is the week with the largest share in D3 or worse. "Weeks Mostly in Drought" is the share of weeks when more than half the county was in D1 or worse.
 - **The table** of the latest 12 weeks counts each column as that category *or worse*, which is how the Drought Monitor publishes it. So its numbers differ from the bands on the chart.
 
 ## City Explorer {#page-city}

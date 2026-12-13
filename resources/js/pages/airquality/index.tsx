@@ -268,7 +268,7 @@ export default function AirQualityIndex({ preview = false }: { preview?: boolean
                     </div>
                     <p className="card-note" style={{ marginTop: '10px' }}>
                         Modeled data (Open-Meteo), not a physical monitor at your location — see <a href="/manual#source-open-meteo">the Manual</a>{' '}
-                        for resolution and limitations.
+                        for resolution and limitations, and <a href="/manual#page-air">how to read this page</a>.
                     </p>
                 </div>
             </section>

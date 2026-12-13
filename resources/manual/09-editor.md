@@ -47,13 +47,16 @@ Add pictures under **Pictures**: JPEG, PNG or WebP, under the size shown. Give e
 Under **Art**:
 
 - **Waiting for review** holds what artists send. Approve it, or decline it with a note the artist will see.
+- **Artworks**, **Artists** and **Shows** add and edit records. On a work, **Is it there?** says whether it can still be seen.
 - **Withhold** leaves an item off once the site is public. **Hide** takes it off now.
 - Tick **We have permission to publish this picture** only when you do. The **Permissions** tab lists pictures still waiting.
 - An uploaded picture file can be opened by anyone who has its address, so link to a picture you do not yet have permission for.
 
+You get an email when an artist sends something in for review. No second one is sent while something from that artist is still waiting.
+
 ## Holiday Lights {#help-editor-holiday}
 
-Under **Holiday Lights**: **Publish** puts a signup on the map, looking up its street address. **Take off the map** or **Decline** removes it, **Mark as done** closes a change request or question, and **Delete** removes the record for good. A change request is not linked to its listing, so find the listing by its address. Places that come from the organizers' Google map are changed there.
+Under **Holiday Lights**: **Publish** puts a signup on the map, looking up its street address. **Take off the map** or **Decline** removes it, **Mark as done** closes a change request or question, and **Delete** removes the record for good. A change request is not linked to its listing, so find the listing by its address. Places that come from the organizers' Google map are changed there. Emails about waiting signups go to administrators, so look here during the season.
 
 ## Farmers markets {#help-editor-markets}
 
