@@ -21,7 +21,7 @@ The owner and co-organizers use **Invite people** on the group's page.
 
 - **Members** lists who belongs. **Remove** ends a membership, and a new invitation can bring the person back. **Ban** ends it and stops new invitations from working for them until you lift it. A lifted ban does not put them back.
 - **Edit page** changes the description, welcome message, rules, links, picture, who outside the group can see it, the member list setting, and whether moderators can remove and ban. The group's name and web address are changed by an administrator.
-- **Who outside the group can see it** starts as *Hidden*. *Listed* shows the name, description and city to anyone. *Public* also shows the picture, topics, links and public events. Read your links and description before choosing *Public*: a chat or video invitation in them would be open to anyone. Members, rules and the welcome message are never shown. **See the public page** shows the result, and can be used before you change anything.
+- **Who outside the group can see it** starts as *Public*: anyone who can see the site is shown the name, picture, description, city, topics, links and public events. *Listed* shows the name, description and city only. *Hidden* shows nothing. This does not change who can join, which is by invitation. Check your links and description: a chat or video invitation in them is open to whoever can see the page. Members, rules and the welcome message are never shown. **See the public page** shows the result.
 - To hand on the group, the owner offers ownership to a member under **Members**. It changes when that person accepts.
 
 ## Scheduling events {#help-leaders-events}

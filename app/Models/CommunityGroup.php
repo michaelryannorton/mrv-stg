@@ -29,7 +29,7 @@ class CommunityGroup extends Model
 
     protected $casts = ['links' => 'array', 'picture_widths' => 'array', 'show_member_list' => 'boolean', 'moderators_can_remove' => 'boolean', 'moderators_can_message' => 'boolean', 'members_can_schedule' => 'boolean', 'slow_mode_minutes' => 'integer', 'joins_paused_at' => 'datetime', 'posting_paused_at' => 'datetime'];
 
-    protected $attributes = ['status' => 'draft', 'visibility' => 'hidden', 'show_member_list' => true, 'moderators_can_remove' => false, 'moderators_can_message' => false, 'members_can_schedule' => false, 'post_approval' => 'off', 'slow_mode_minutes' => 0, 'event_topics' => 'members'];
+    protected $attributes = ['status' => 'draft', 'visibility' => 'public', 'show_member_list' => true, 'moderators_can_remove' => false, 'moderators_can_message' => false, 'members_can_schedule' => false, 'post_approval' => 'off', 'slow_mode_minutes' => 0, 'event_topics' => 'members'];
 
     public function categories(): BelongsToMany
     {

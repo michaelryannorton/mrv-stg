@@ -96,7 +96,8 @@ class GroupMessageTest extends TestCase
             ->where('messages.0.canRemove', false)->where('announceUrl', null));
         $this->actingAs($this->owner)->get('/groups/walkers')->assertInertia(fn (Assert $page) => $page
             ->where('messages.0.delivery', ['sent' => 2, 'waiting' => 0])->where('messages.0.canReport', false));
-        $this->actingAs($outsider)->get('/groups/walkers')->assertNotFound();
+        $this->actingAs($outsider)->get('/groups/walkers')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('groups/public')->missing('members')->missing('messages')->missing('topics'));
     }
 
     public function test_only_leaders_send_and_moderators_only_where_the_group_allows(): void

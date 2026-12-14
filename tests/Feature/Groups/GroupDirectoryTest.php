@@ -57,12 +57,21 @@ class GroupDirectoryTest extends TestCase
         ]);
     }
 
-    public function test_a_new_group_is_hidden(): void
+    public function test_a_group_is_public_unless_it_is_set_otherwise(): void
     {
         $group = CommunityGroup::create(['name' => 'New', 'slug' => 'new', 'status' => 'active']);
 
-        $this->assertSame('hidden', $group->fresh()->visibility);
-        $this->get('/groups/new')->assertNotFound();
+        $this->assertSame('public', $group->fresh()->visibility);
+        $this->get('/groups/new')->assertOk();
+    }
+
+    public function test_invitation_governs_joining_and_not_seeing(): void
+    {
+        $outsider = $this->person('Nora New', null);
+
+        $this->actingAs($outsider)->get('/groups')->assertInertia(fn (Assert $page) => $page->where('directory.0.name', 'Walkers'));
+        $this->actingAs($outsider)->get('/groups/walkers')->assertOk()->assertInertia(fn (Assert $page) => $page->component('groups/public'));
+        $this->assertNull($this->group->membershipFor($outsider));
     }
 
     public function test_a_visitor_sees_a_public_groups_page_and_no_member_matter(): void
@@ -113,7 +122,7 @@ class GroupDirectoryTest extends TestCase
     public function test_the_directory_lists_public_and_listed_groups_to_a_visitor(): void
     {
         CommunityGroup::create(['name' => 'Menders', 'slug' => 'menders', 'status' => 'active', 'visibility' => 'listed']);
-        CommunityGroup::create(['name' => 'Quiet', 'slug' => 'quiet', 'status' => 'active']);
+        CommunityGroup::create(['name' => 'Quiet', 'slug' => 'quiet', 'status' => 'active', 'visibility' => 'hidden']);
 
         $this->get('/groups')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('groups/index')

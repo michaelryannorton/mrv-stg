@@ -49,7 +49,8 @@ class GroupPagesTest extends TestCase
         $this->actingAs($resident)->get('/groups')->assertInertia(fn (Assert $page) => $page
             ->has('groups', 1)->where('groups.0.slug', $mine->slug)->has('others', 0));
         $this->actingAs($resident)->get("/groups/{$mine->slug}")->assertOk();
-        $this->actingAs($resident)->get("/groups/{$theirs->slug}")->assertNotFound();
+        $this->actingAs($resident)->get("/groups/{$theirs->slug}")->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('groups/public')->missing('members')->missing('messages')->missing('topics'));
     }
 
     public function test_an_administrator_sees_every_group(): void
@@ -107,7 +108,8 @@ class GroupPagesTest extends TestCase
         $this->actingAs($admin)->delete("/admin/groups/{$group->id}/members/{$membership->id}")->assertRedirect();
 
         $this->assertSame('removed', $membership->fresh()->status);
-        $this->actingAs($resident)->get("/groups/{$group->slug}")->assertNotFound();
+        $this->actingAs($resident)->get("/groups/{$group->slug}")->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('groups/public')->missing('members')->missing('messages')->missing('topics'));
     }
 
     public function test_the_admin_screens_are_for_administrators(): void

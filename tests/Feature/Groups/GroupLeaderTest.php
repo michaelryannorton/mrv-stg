@@ -103,7 +103,8 @@ class GroupLeaderTest extends TestCase
     public function test_a_banned_person_stays_out_even_with_a_new_code(): void
     {
         $this->actingAs($this->owner)->post($this->url('groups.members.ban', $this->member))->assertRedirect();
-        $this->actingAs($this->member)->get(route('groups.show', 'walkers'))->assertNotFound();
+        $this->actingAs($this->member)->get(route('groups.show', 'walkers'))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('groups/public')->missing('members')->missing('messages')->missing('topics'));
 
         $code = app(Invitations::class)->code($this->group, $this->owner, 1, 7, 'member');
         $this->actingAs($this->member)->post(route('groups.join.store', $code), ['terms' => true, 'adult' => true]);

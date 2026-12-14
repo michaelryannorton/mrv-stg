@@ -4,8 +4,8 @@ audience: groups
 ---
 ## The directory {#help-groups-directory}
 
-- **Groups**, in the Community menu at [/groups](/groups), lists the groups that have chosen to be listed. It needs no account. While the site is private, you have to be signed in to see it.
-- A **Public** group has a page showing what it is about, its links and its coming public events. A **Listed** group shows its name, description and city. A group that is neither is not mentioned at all.
+- **Groups**, in the Community menu at [/groups](/groups), lists the groups. An invitation is needed to join a group, not to see it. While the site is private, you have to be signed in; after that no account is needed.
+- A group is **Public** unless its leaders choose otherwise. A Public group has a page showing what it is about, its links and its coming public events. A **Listed** group shows its name, description and city. A group set to **Hidden** is not mentioned at all.
 - These pages never name a group's members or say how many there are. Membership is by invitation.
 
 ## Joining a group {#help-groups-join}

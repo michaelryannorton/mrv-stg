@@ -15,6 +15,7 @@ use App\Support\Groups\Invitations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -275,7 +276,8 @@ class GroupModerationTest extends TestCase
         $place = $this->group->membershipFor($writer)->id;
         $this->actingAs($coOrganizer)->post("/groups/walkers/members/{$place}/ban");
 
-        $this->actingAs($writer)->get('/groups/walkers')->assertNotFound();
+        $this->actingAs($writer)->get('/groups/walkers')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('groups/public')->missing('members')->missing('messages')->missing('topics'));
         $decision = ModerationLog::where('action', 'banned')->sole();
         $this->actingAs($writer)->post("/groups/decisions/{$decision->id}", ['body' => 'Please'])->assertSessionHas('success');
         $appeal = GroupAppeal::sole();
