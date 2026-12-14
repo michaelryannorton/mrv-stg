@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\SecondStepController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -58,6 +59,11 @@ Route::middleware('auth')->group(function () {
         ->name('password.confirm');
 
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
+
+    // The second sign-in step for administrators and group leaders.
+    Route::get('two-step', [SecondStepController::class, 'show'])->name('two-step.show');
+    Route::post('two-step', [SecondStepController::class, 'store'])->middleware('throttle:10,1')->name('two-step.store');
+    Route::post('two-step/resend', [SecondStepController::class, 'resend'])->middleware('throttle:3,10')->name('two-step.resend');
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');

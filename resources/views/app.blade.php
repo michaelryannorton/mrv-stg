@@ -27,6 +27,10 @@
                 <meta property="og:image:alt" content="{{ $share['image']['alt'] }}">
                 <meta name="twitter:image" content="{{ $share['image']['url'] }}">
             @endif
+            @if ($share['structured'])
+                {{-- The flags keep any text in it from ending the script element. --}}
+                <script type="application/ld+json">{!! json_encode($share['structured'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
+            @endif
         @endif
 
         {{-- A signed-in user gets every route; a signed-out visitor only the sign-in routes, plus the public pages when the invite-only gate is off (config/ziggy.php). --}}

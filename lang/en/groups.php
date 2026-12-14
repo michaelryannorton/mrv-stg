@@ -151,6 +151,7 @@ return [
         'event_draft_saved' => 'Saved as a draft. Members cannot see it yet.',
         'named' => 'Public pages will show your name and picture.',
         'rsvp_blocked' => 'Removed, and blocked from the group.',
+        'concern_sent' => 'Your report was sent to the site’s administrators.',
         'sender_blocked' => ':name was blocked from the group.',
         'question_sent' => 'Sent to the organizers. Their answer will come by email.',
         'question_answered' => 'Your answer was sent.',
@@ -192,6 +193,8 @@ return [
     'postponed_was' => 'Postponed, new date to come (was :when)',
 
     'refused' => [
+        'concern_too_fast' => 'That was sent very quickly. Wait a few seconds and send it again.',
+        'concern_reload' => 'This form has expired. Reload the page and send it again.',
         'too_many_questions' => 'You have sent this group several questions today. Try again tomorrow.',
         'feedback_empty' => 'Choose a rating or write something.',
         'feedback_removed' => 'A leader removed what you wrote about this event, so it cannot be written again.',

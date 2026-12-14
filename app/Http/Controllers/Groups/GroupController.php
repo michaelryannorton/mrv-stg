@@ -26,6 +26,7 @@ use App\Support\Groups\PublicGroup;
 use App\Support\Groups\PublicHosts;
 use App\Support\Groups\Questions;
 use App\Support\Groups\SharePicture;
+use App\Support\Groups\StructuredData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -152,6 +153,9 @@ class GroupController extends Controller
                 : null,
             'shareImage' => $as === 'public' ? SharePicture::of(GroupPictures::sources($group), '') : null,
             'preview' => $preview ? ['visibility' => $group->visibility, 'status' => $group->status] : null,
+            'structuredData' => $as === 'public' && ! $preview && $group->visibility === 'public'
+                ? StructuredData::group($group, SharePicture::of(GroupPictures::sources($group), ''))
+                : null,
             // For the tags a link preview reads.
             'title' => $group->name,
             'description' => GroupCard::summary($group),

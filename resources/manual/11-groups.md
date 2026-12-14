@@ -140,3 +140,4 @@ Select your name at the foot of the menu, then **Settings**.
 - **Report** under a topic or reply sends it, with a copy of its text, to the people who handle it. A post by a leader or moderator goes to the site's administrators only.
 - **Block** beside a person's name hides you from each other in member lists and in conversations. They are not told. **People you have blocked**, at the foot of a group's page, undoes it.
 - If someone is in danger, call 911 first.
+- On a public group or event page, **Report this group** or **Report this event** sends your report to the site’s administrators. Once the site is open, no account is needed, and you may leave an email address so that they can write to you. If someone is in danger now, call 911.

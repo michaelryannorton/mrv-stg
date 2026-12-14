@@ -140,6 +140,12 @@ export default function PublicGroupPage({ group, preview, calendarUrl }: PublicG
                     </p>
                     <p className="card-note">
                         <Link href={preview ? `${route('groups.index')}?view=public` : route('groups.index')}>{t('public.allGroups')}</Link>
+                        {!preview && (
+                            <>
+                                {' · '}
+                                <Link href={route('groups.concern.create', group.slug)}>{t('concern.groupLink')}</Link>
+                            </>
+                        )}
                     </p>
                 </div>
             </section>

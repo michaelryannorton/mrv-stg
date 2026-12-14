@@ -263,4 +263,23 @@ class GroupPublicViewTest extends TestCase
         $this->actingAs($outsider)->get($this->path($event, '/public.ics'))->assertOk();
         $this->actingAs($outsider)->get('/groups/walkers')->assertInertia(fn (Assert $page) => $page->where('calendarUrl', null));
     }
+
+    public function test_search_engines_are_given_what_the_public_page_shows_and_no_more(): void
+    {
+        $event = $this->event('Walk </script><b>');
+
+        $html = $this->get($this->path($event))->assertOk()->getContent();
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $found);
+        $record = json_decode($found[1] ?? '', true);
+
+        $this->assertSame(['Event', 'Walk </script><b>', 'https://schema.org/EventScheduled'], [$record['@type'], $record['name'], $record['eventStatus']]);
+        $this->assertSame('https://schema.org/MixedEventAttendanceMode', $record['eventAttendanceMode']);
+        $this->assertSame('Walkers', $record['organizer']['name']);
+        $this->assertStringNotContainsString('Hidden Lane', $found[1]);
+        $this->assertStringNotContainsString('video.example.org', $found[1]);
+
+        $this->get('/groups/walkers')->assertSee('"@type":"Organization"', false);
+        $this->group->update(['visibility' => 'listed']);
+        $this->get('/groups/walkers')->assertDontSee('application/ld+json', false);
+    }
 }

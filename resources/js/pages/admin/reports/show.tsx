@@ -21,6 +21,8 @@ interface ShowProps {
         made: string;
         wantsContact: boolean;
         reporter: Person;
+        /** Set where no account is on the report: a visitor, or an account since removed. */
+        visitor: { email: string | null } | null;
         subject: Person;
         group: { name: string; slug: string; status: string } | null;
         snapshot: { label: string; value: string }[];
@@ -88,7 +90,11 @@ export default function ShowReport({
                 <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
                     <dt className="text-muted-foreground">Reported by</dt>
                     <dd>
-                        {person(report.reporter)}
+                        {report.visitor?.email
+                            ? `A visitor (${report.visitor.email})`
+                            : report.visitor
+                              ? 'A visitor, or an account since removed'
+                              : person(report.reporter)}
                         {report.wantsContact ? '. They may be contacted.' : '. They did not ask to be contacted.'}
                     </dd>
                     {report.subject && (

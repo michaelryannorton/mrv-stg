@@ -16,6 +16,7 @@ use App\Support\Groups\PublicGroupEvent;
 use App\Support\Groups\PublicHosts;
 use App\Support\Groups\Questions;
 use App\Support\Groups\SharePicture;
+use App\Support\Groups\StructuredData;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
@@ -47,6 +48,7 @@ class PublicEventController extends Controller
         return Inertia::render('groups/events/public', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'event' => $page,
+            'structuredData' => $preview ? null : StructuredData::event($group, $page),
             'takesAnswers' => $group->outsiders_can_answer && ! $event->settings?->invite_only,
             // Null for a visitor, a member looking, or a preview.
             'answering' => $outsider ? [

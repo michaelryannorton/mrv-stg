@@ -9,10 +9,12 @@ use App\Models\User;
 use App\Models\UserProfile;
 use App\Notifications\AccountDeletionRequested;
 use App\Support\Account\EmailChange;
+use App\Support\Account\PersonalData;
 use App\Support\Account\ProfilePictures;
 use App\Support\Content\ContentException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -149,5 +151,27 @@ class ProfileController extends Controller
         $request->user()->forceFill(['deletion_requested_at' => null])->save();
 
         return to_route('profile.edit');
+    }
+
+    /** The password again, then the file can be fetched for a few minutes. */
+    public function prepareData(Request $request): RedirectResponse
+    {
+        $request->validate(['current_password' => ['required', 'current_password']]);
+        $request->session()->put('data_download_until', now()->addMinutes(5)->getTimestamp());
+
+        return back()->with('status', 'data-ready');
+    }
+
+    public function data(Request $request): HttpResponse|RedirectResponse
+    {
+        if ($request->session()->get('data_download_until', 0) < now()->getTimestamp()) {
+            return redirect()->route('profile.edit');
+        }
+        $name = 'mojave-river-valley-my-data-'.now('America/Los_Angeles')->toDateString().'.json';
+
+        return response(json_encode(PersonalData::for($request->user()), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))
+            ->header('Content-Type', 'application/json; charset=utf-8')
+            ->header('Content-Disposition', 'attachment; filename="'.$name.'"')
+            ->header('Cache-Control', 'no-store');
     }
 }

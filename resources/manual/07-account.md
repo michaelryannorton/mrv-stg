@@ -8,3 +8,5 @@ audience: member
 - **Forgot your password?** Use the link on the [sign-in page](/login). The emailed reset link is valid for 60 minutes.
 - Once signed in, **Dashboard** at the top of the site opens your screens. They are listed in the sidebar, which shows only what your account can use.
 - Select your name at the foot of the sidebar for **Settings** (your name, email address, password, and a light, dark or system appearance) and **Log out**.
+- **A code by email** is also asked of administrators and of anyone who owns, co-organizes or moderates a group. It comes after the password, works for ten minutes, and you can have that device remembered for 30 days. Changing your password ends the remembering.
+- **Download your data**, under **Settings**, gives you a file of what the site holds about your account, after your password. Other people’s details are not in it.

@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Log;
 /** Filing a report: who it goes to, the copy kept of what was reported, and the notice to administrators. */
 class Reports
 {
+    /** Past this many reports from visitors in an hour, no more are emailed one by one; the daily list carries them. */
+    private const VISITOR_NOTICES_AN_HOUR = 10;
+
     /** A report about the group itself is about what its organizers put there, so it goes to administrators. */
     public function aboutGroup(CommunityGroup $group, User $reporter, array $data): Report
     {
@@ -70,6 +73,26 @@ class Reports
             'subject_type' => 'topic',
             'group_topic_id' => $topic->id,
             'snapshot' => ['title' => $topic->title, 'text' => Polls::asText($topic)],
+        ]);
+    }
+
+    /**
+     * From a public page, by a visitor or a person outside the group. About the group, or about one of its events;
+     * an administrator handles it.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function fromPublicPage(CommunityGroup $group, ?Event $event, ?User $reporter, array $data): Report
+    {
+        return $this->file($group, $reporter, $data, [
+            'subject_type' => $event === null ? 'group' : 'event',
+            'event_id' => $event?->id,
+            'admin_only' => true,
+            'snapshot' => array_filter([
+                'name' => $event === null ? $group->name : $event->title,
+                'group' => $group->name,
+                'description' => $event === null ? $group->description : $event->description,
+            ]),
         ]);
     }
 
@@ -168,20 +191,26 @@ class Reports
         ]);
     }
 
-    private function file(CommunityGroup $group, User $reporter, array $data, array $subject): Report
+    private function file(CommunityGroup $group, ?User $reporter, array $data, array $subject): Report
     {
         $urgent = in_array($data['category'], Report::SAFETY, true) || ($subject['subject_type'] === 'member' && $subject['admin_only']);
 
         $report = Report::create([
             ...$subject,
             'community_group_id' => $group->id,
-            'reporter_id' => $reporter->id,
+            'reporter_id' => $reporter?->id,
+            'reporter_email' => $reporter === null ? ($data['email'] ?? null) : null,
             'category' => $data['category'],
             'description' => $data['description'] ?? null,
             'wants_contact' => (bool) ($data['wants_contact'] ?? false),
             'urgent' => $urgent,
             'admin_only' => $subject['admin_only'] || $urgent,
         ]);
+
+        // A flood of them from the open form would otherwise be a flood of mail.
+        if ($reporter === null && Report::whereNull('reporter_id')->where('created_at', '>', now()->subHour())->count() > self::VISITOR_NOTICES_AN_HOUR) {
+            return $report;
+        }
 
         // The report is stored either way; a mail failure is logged and the daily list still carries it.
         foreach (User::role('administrator')->whereNotNull('email')->get() as $administrator) {

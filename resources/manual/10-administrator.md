@@ -21,9 +21,28 @@ Under **Users**, invite an editor, curator, artist or community member (a person
 - **Members** on a group's page lists who belongs. The owner gives the roles of co-organizer and moderator, and offers ownership to a member, who must accept. The owner and co-organizers remove or ban; a moderator can too where **Moderators can remove and ban members** is ticked. Removing lets a new invitation bring the person back; a ban does not until it is lifted.
 - **Edit page** lets a group's owner and co-organizers change what the page says, its picture and its settings. The name, address and status are changed by an administrator.
 - A member can **Report** a group, an event, a message or another member, **Block** a person (neither then sees the other in member lists) and leave. An owner hands the group on before leaving.
+- A report sent from a public page without an account shows **A visitor**, with an email address if one was given. No more than ten an hour from visitors are emailed to you one by one; all are in the queue and the daily list.
 - **Reports** in the side menu is the queue of all reports. Each shows who sent it and what was reported as it was then. You can set its status, add a note, remove or ban the person, or archive the group; for an event you can open it or remove its picture. A report about a leader, about the group's page, or about a threat or a child goes to administrators only; the last two and reports about leaders are marked urgent. A group's leaders and moderators see other reports about their members, without the name of who sent them.
 - Administrators get an email for each new report, and one a day listing those still waiting. A report about a person with a picture or description also lets you remove them.
 - A person can ask under **Settings** for their account to be deleted. You get an email, and **Users** marks the account. Open it and remove it there. A group the person owned then has no owner until you appoint one under **Manage groups**.
+
+## If something serious is reported {#help-admin-incidents}
+
+This is a draft of the steps for a threat, an assault, a child at risk, or anything like them. Change it to match what you will really do.
+
+1. **If someone is in danger now, call 911.** For a child being exploited, also report to the CyberTipline of the National Center for Missing & Exploited Children, at report.cybertip.org or 1-800-843-5678.
+2. Open the report under **Reports** (urgent ones are at the top) and set it to **Under review**.
+3. **Keep what was reported.** The report holds a copy. Do not remove the account yet: removing it deletes that person’s replies and photos, except a photo a report is holding. Never download, copy or forward an image of child abuse.
+4. **Stop it going on:** remove or ban the person from the group, from the report. For a group, a leader or you can **Pause new members** and **Pause posting** under **Moderation**, set **Who outside the group can see it** to **Hidden**, or archive it.
+5. **Ask before acting further** where police or a lawyer are involved: what to keep, what to take down, and what you must report.
+6. Tell the person who reported it that you have it, if they asked to be contacted. Do not promise secrecy you cannot keep.
+7. Write what happened and what you did, with times, in the report’s notes.
+
+There is no way yet to stop one account from signing in without removing it.
+
+## Sign-in {#help-admin-sign-in}
+
+Administrators and group leaders enter a code sent by email after their password. If the site cannot send email, nobody who needs a code can sign in: set `SECOND_STEP=false` in the server’s settings file, run `php artisan optimize:clear`, and set it back once mail works.
 
 ## Reviewing events {#help-admin-queue}
 

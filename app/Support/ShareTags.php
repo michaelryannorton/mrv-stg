@@ -21,7 +21,7 @@ class ShareTags
 
     /**
      * @param  array{component?: string, props?: array<string, mixed>}  $page
-     * @return array{title: string, description: string, url: string, site_name: string, image: ?array<string, mixed>}|null
+     * @return array{title: string, description: string, url: string, site_name: string, image: ?array<string, mixed>, structured: ?array<string, mixed>}|null
      */
     public static function for(array $page, string $url): ?array
     {
@@ -41,6 +41,8 @@ class ShareTags
             'description' => $description,
             'url' => $url,
             'site_name' => $site['name'],
+            // A public group or event page says what it is, for search engines (Support\Groups\StructuredData).
+            'structured' => Str::startsWith($component, 'groups/') ? ($props['structuredData'] ?? null) : null,
             // A public group or event page shows its own picture, where it has one.
             'image' => (Str::startsWith($component, 'groups/') ? ($props['shareImage'] ?? null) : null) ?? $site['image'],
         ];

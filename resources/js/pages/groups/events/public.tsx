@@ -194,6 +194,12 @@ export default function PublicEventPage({
                             </>
                         )}
                         <Link href={route('groups.index')}>{t('publicEvent.allGroups')}</Link>
+                        {!preview && (
+                            <>
+                                {' · '}
+                                <Link href={`${route('groups.concern.create', group.slug)}?event=${event.uuid}`}>{t('concern.eventLink')}</Link>
+                            </>
+                        )}
                     </p>
                 </div>
             </section>

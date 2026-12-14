@@ -43,6 +43,7 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
         remove_picture: false,
     });
     const deletion = useForm({ current_password: '' });
+    const data = useForm({ current_password: '' });
     const fileInput = useRef<HTMLInputElement>(null);
     const changingEmail = account.data.email !== auth.user.email;
 
@@ -63,6 +64,16 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                 about.setData((data) => ({ ...data, picture: null, remove_picture: false }));
                 if (fileInput.current) fileInput.current.value = '';
             },
+        });
+    };
+
+    const submitData: FormEventHandler = (e) => {
+        e.preventDefault();
+        data.post(route('profile.data.confirm'), {
+            preserveScroll: true,
+            // The file comes from a plain request, which the browser saves without leaving the page.
+            onSuccess: () => window.location.assign(route('profile.data')),
+            onFinish: () => data.reset(),
         });
     };
 
@@ -222,6 +233,27 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                         </label>
                     </div>
                 )}
+
+                <div className="space-y-4">
+                    <HeadingSmall title={t('account.data')} description={t('account.dataNote')} />
+                    <form onSubmit={submitData} className="space-y-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="data-password">{t('account.yourPassword')}</Label>
+                            <Input
+                                id="data-password"
+                                type="password"
+                                value={data.data.current_password}
+                                onChange={(e) => data.setData('current_password', e.target.value)}
+                                required
+                                autoComplete="current-password"
+                            />
+                            <InputError message={data.errors.current_password} />
+                        </div>
+                        <Button variant="outline" disabled={data.processing}>
+                            {t('account.dataButton')}
+                        </Button>
+                    </form>
+                </div>
 
                 {canAskForDeletion && (
                     <div className="space-y-4">

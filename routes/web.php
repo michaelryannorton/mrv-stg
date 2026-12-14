@@ -41,6 +41,7 @@ use App\Http\Controllers\Groups\EventPrintController;
 use App\Http\Controllers\Groups\EventResponseController;
 use App\Http\Controllers\Groups\EventTemplateController;
 use App\Http\Controllers\Groups\FileController;
+use App\Http\Controllers\Groups\GroupConcernController;
 use App\Http\Controllers\Groups\GroupController;
 use App\Http\Controllers\Groups\GroupEventController;
 use App\Http\Controllers\Groups\GroupExportController;
@@ -179,6 +180,10 @@ Route::prefix('email/answers/{user}')->name('groups.unsubscribe.answers.')->wher
     Route::get('/', [EventEmailController::class, 'showAccount'])->name('show');
     Route::post('/', [EventEmailController::class, 'saveAccount'])->name('update');
 });
+
+// Reporting a public group or event page, signed in or not.
+Route::get('groups/{group:slug}/concern', [GroupConcernController::class, 'create'])->name('groups.concern.create');
+Route::post('groups/{group:slug}/concern', [GroupConcernController::class, 'store'])->middleware('throttle:group-concern')->name('groups.concern.store');
 
 Route::middleware(['auth'])->group(function () {
     // Groups. Every route here is named groups.*, which is what an account that came in through a group can reach.

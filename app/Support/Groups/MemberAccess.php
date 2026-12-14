@@ -22,6 +22,7 @@ class MemberAccess
         'groups.*',
         'login',
         'logout',
+        'two-step.*',
         'password.*',
         'invitation.*',
         'verification.*',

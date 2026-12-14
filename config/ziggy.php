@@ -69,6 +69,8 @@ return [
             'groups.index',
             'groups.show',
             'groups.events.show',
+            'groups.concern.create',
+            'groups.concern.store',
             'groups.public-calendar',
             'groups.events.public-calendar',
         ],

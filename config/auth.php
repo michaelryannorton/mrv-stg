@@ -121,6 +121,14 @@ return [
     |
     */
 
+    // A code by email for administrators and group leaders (App\Support\Account\SecondStep). Off on a developer's
+    // machine unless asked for; SECOND_STEP=false in a server's .env turns it off while mail is down.
+    'second_step' => [
+        'enabled' => (bool) env('SECOND_STEP', env('APP_ENV') !== 'local'),
+        'remember_days' => 30,
+        'code_minutes' => 10,
+    ],
+
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
 ];

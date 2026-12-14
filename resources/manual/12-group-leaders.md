@@ -8,6 +8,8 @@ audience: leaders
 - **Co-organizer.** Invites people, edits the group's page, removes and bans moderators and members, and handles reports.
 - **Moderator.** Handles reports, and removes or bans members where the group has that setting on.
 
+Owners, co-organizers and moderators are asked for a code, sent by email, as well as their password. A new device asks again.
+
 ## Inviting people {#help-leaders-invite}
 
 The owner and co-organizers use **Invite people** on the group's page.

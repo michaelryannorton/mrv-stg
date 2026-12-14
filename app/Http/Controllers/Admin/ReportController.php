@@ -61,6 +61,8 @@ class ReportController extends Controller
                 'made' => $report->created_at->setTimezone('America/Los_Angeles')->format('M j, Y g:i A').' Pacific',
                 'wantsContact' => $report->wants_contact,
                 'reporter' => $report->reporter?->only(['name', 'email']),
+                // Sent from the open form by someone who was not signed in.
+                'visitor' => $report->reporter_id === null ? ['email' => $report->reporter_email] : null,
                 'subject' => $report->subject?->only(['name', 'email']),
                 'group' => $report->group ? ['name' => $report->group->name, 'slug' => $report->group->slug, 'status' => $report->group->status] : null,
                 'snapshot' => collect($report->snapshot)->map(fn ($value, $key) => [

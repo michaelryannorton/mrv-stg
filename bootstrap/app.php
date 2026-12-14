@@ -3,6 +3,7 @@
 use App\Http\Controllers\StatusHealthController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InviteOnlyGate;
+use App\Http\Middleware\RequireSecondStep;
 use App\Http\Middleware\ResolveMadePage;
 use App\Support\CloudflareProxies;
 use App\Support\Content\PageAddress;
@@ -42,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             InviteOnlyGate::class,
+            RequireSecondStep::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

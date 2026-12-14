@@ -21,6 +21,10 @@ Route::middleware('auth')->group(function () {
     Route::post('settings/deletion', [ProfileController::class, 'askForDeletion'])->name('profile.deletion.store');
     Route::delete('settings/deletion', [ProfileController::class, 'withdrawDeletion'])->name('profile.deletion.destroy');
 
+    // A person's own copy of what the site holds about them.
+    Route::post('settings/data', [ProfileController::class, 'prepareData'])->middleware('throttle:6,10')->name('profile.data.confirm');
+    Route::get('settings/data', [ProfileController::class, 'data'])->middleware('throttle:10,60')->name('profile.data');
+
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('settings/password', [PasswordController::class, 'update'])->name('password.update');
 
