@@ -10,6 +10,7 @@ use App\Models\ModerationLog;
 use App\Support\Groups\EventHosts;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\PublicHosts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -42,6 +43,10 @@ class EventHostController extends Controller
 
         if ($request->validate(['accept' => 'required|boolean'])['accept']) {
             $row->update(['status' => 'accepted']);
+            // The accept button says that hosts are named on public pages.
+            if ($row->role === 'host') {
+                PublicHosts::told($group, $request->user());
+            }
 
             return back()->with('success', __('groups.done.host_accepted'));
         }

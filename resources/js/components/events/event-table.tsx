@@ -66,7 +66,9 @@ export default function EventTable({ events, sort, descending, origin, onSort, l
                                     </td>
                                     <td className="nowrap">{formatEventTime(event)}</td>
                                     <td>
-                                        {event.link ? (
+                                        {event.group ? (
+                                            <a href={event.group.event_url}>{event.title}</a>
+                                        ) : event.link ? (
                                             <a href={event.link.url} target="_blank" rel="noopener noreferrer">
                                                 {event.title}
                                                 <span className="sr-only"> (opens another site in a new tab)</span>
@@ -75,6 +77,11 @@ export default function EventTable({ events, sort, descending, origin, onSort, l
                                             event.title
                                         )}
                                         {event.is_free && <span className="event-badge free">Free</span>}
+                                        {event.group && (
+                                            <div className="card-note">
+                                                With <a href={event.group.url}>{event.group.name}</a>
+                                            </div>
+                                        )}
                                     </td>
                                     <td>{event.venue ? event.venue.name : event.place}</td>
                                     <td>{cityOf(event) === UNKNOWN_CITY ? <span className="card-note">Not known</span> : cityOf(event)}</td>

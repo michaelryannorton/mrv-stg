@@ -56,6 +56,7 @@ use App\Http\Controllers\Groups\GuideController;
 use App\Http\Controllers\Groups\JoinController;
 use App\Http\Controllers\Groups\ModerationController;
 use App\Http\Controllers\Groups\PhotoController;
+use App\Http\Controllers\Groups\PublicEventController;
 use App\Http\Controllers\Groups\TopicController;
 use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
@@ -200,6 +201,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('leave', [GroupMemberController::class, 'leave'])->name('leave');
             Route::put('email', [EventEmailController::class, 'update'])->name('email.update');
             Route::post('ownership', [GroupMemberController::class, 'respondToOffer'])->name('ownership.respond');
+            Route::put('naming', [GroupMemberController::class, 'naming'])->name('naming');
             Route::delete('ownership', [GroupMemberController::class, 'withdrawOffer'])->name('ownership.withdraw');
             Route::post('report', [GroupSafetyController::class, 'reportGroup'])->middleware('throttle:group-report')->name('report');
             Route::get('reports', [GroupSafetyController::class, 'reports'])->name('reports.index');
@@ -270,7 +272,6 @@ Route::middleware(['auth'])->group(function () {
             Route::get('events/new', [GroupEventController::class, 'create'])->name('events.create');
             Route::post('events', [GroupEventController::class, 'store'])->name('events.store');
             Route::prefix('events/{uuid}')->name('events.')->whereUuid('uuid')->group(function () {
-                Route::get('/', [GroupEventController::class, 'show'])->name('show');
                 Route::get('edit', [GroupEventController::class, 'edit'])->name('edit');
                 Route::put('/', [GroupEventController::class, 'update'])->name('update');
                 Route::delete('/', [GroupEventController::class, 'destroy'])->name('destroy');
@@ -507,6 +508,9 @@ Route::middleware(['auth'])->group(function () {
 // not taken for a group.
 Route::get('groups', GroupsHomeController::class)->name('groups.index');
 Route::get('groups/{group}', [GroupController::class, 'show'])->name('groups.show');
+Route::get('groups/{group}/calendar.ics', [PublicEventController::class, 'feed'])->name('groups.public-calendar');
+Route::get('groups/{group}/events/{uuid}', [GroupEventController::class, 'show'])->whereUuid('uuid')->name('groups.events.show');
+Route::get('groups/{group}/events/{uuid}/public.ics', [PublicEventController::class, 'calendar'])->whereUuid('uuid')->name('groups.events.public-calendar');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

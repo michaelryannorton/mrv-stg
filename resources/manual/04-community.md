@@ -10,6 +10,7 @@ audience: everyone
 - **Filters:** search words, city, topic, dates and [distance](#finding-pages). Audience and "free" choices appear when some events carry them.
 - **Add to calendar:** choose Google, or Apple / Outlook for a calendar file.
 - **On a card:** "Curator's pick" marks an event a channel curator featured. "Also" lists other dates of the same event.
+- **A group's public event** names the group. Its title opens the event's page on this site, and the group's name opens the group's page.
 - **"More info"** opens the event's own page. **"Source calendar"** opens the calendar it came from, when the event has no page of its own.
 - Check with the organizer before you travel: events move or are canceled.
 

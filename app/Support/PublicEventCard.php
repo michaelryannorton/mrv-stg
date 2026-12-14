@@ -16,7 +16,8 @@ use Illuminate\Support\Collection as BaseCollection;
  * (as plain text) and the eligibility note were added by Michael's decision of 2026-11-27. The same
  * day Michael approved a map and distances on /events, so that page, and no other, is also given the
  * venue's map point and whether the venue is the online one. On 2026-11-29 Michael added the venue's street
- * address, for the location of a calendar entry (calendar_location); the page itself does not print it.
+ * address, for the location of a calendar entry (calendar_location); the page itself does not print it. On
+ * 2026-12-14 he decided that a public group event names its group and links to its pages.
  */
 class PublicEventCard
 {
@@ -29,6 +30,7 @@ class PublicEventCard
         'audiences:id,name,slug',
         'eventSources:id,event_id,source_id,is_primary',
         'eventSources.source:id,base_url,collector_type',
+        'group:id,name,slug',
     ];
 
     /** Access scopes for which a visitor is told to check that they may attend. */
@@ -69,6 +71,16 @@ class PublicEventCard
             'tags' => $taxonomy($event->tags),
             'audiences' => $taxonomy($event->audiences),
         ];
+
+        // Only a public event of an active group that is not hidden gets here (the Event model's rule), so
+        // naming its group and linking to both pages discloses what the group's own page does.
+        if ($event->community_group_id !== null && $event->group !== null) {
+            $card['group'] = [
+                'name' => $event->group->name,
+                'url' => route('groups.show', $event->group->slug, false),
+                'event_url' => route('groups.events.show', [$event->group->slug, $event->uuid], false),
+            ];
+        }
 
         if ($isPick !== null) {
             $card['is_pick'] = $isPick;

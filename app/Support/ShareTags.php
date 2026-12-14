@@ -16,7 +16,7 @@ class ShareTags
     /** Components (by name) that are public pages. */
     private const PUBLIC = [
         'home', 'overview/', 'city/', 'garden/', 'airquality/', 'earthquakes/', 'groundwater/', 'climate/', 'art/', 'route66/',
-        'markets/', 'data/', 'events/', 'channels/', 'submit/', 'activities/', 'content/show', 'groups/index', 'groups/public',
+        'markets/', 'data/', 'events/', 'channels/', 'submit/', 'activities/', 'content/show', 'groups/index', 'groups/public', 'groups/events/public',
     ];
 
     /**
@@ -32,7 +32,7 @@ class ShareTags
         $site = app(SiteSettings::class)->resolved();
         $props = $page['props'] ?? [];
         // Pages made in the editor and public group pages bring their own words.
-        $own = in_array($component, ['content/show', 'groups/public'], true);
+        $own = in_array($component, ['content/show', 'groups/public', 'groups/events/public'], true);
         $title = $own && is_string($props['title'] ?? null) && $props['title'] !== '' ? $props['title'] : null;
         $description = $own && is_string($props['description'] ?? null) && trim($props['description']) !== '' ? $props['description'] : $site['description'];
 
@@ -41,7 +41,8 @@ class ShareTags
             'description' => $description,
             'url' => $url,
             'site_name' => $site['name'],
-            'image' => $site['image'],
+            // A public group or event page shows its own picture, where it has one.
+            'image' => (Str::startsWith($component, 'groups/') ? ($props['shareImage'] ?? null) : null) ?? $site['image'],
         ];
     }
 }

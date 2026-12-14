@@ -20,8 +20,10 @@
             <meta name="twitter:description" content="{{ $share['description'] }}">
             @if ($share['image'])
                 <meta property="og:image" content="{{ $share['image']['url'] }}">
-                <meta property="og:image:width" content="{{ $share['image']['width'] }}">
-                <meta property="og:image:height" content="{{ $share['image']['height'] }}">
+                @isset($share['image']['width'])
+                    <meta property="og:image:width" content="{{ $share['image']['width'] }}">
+                    <meta property="og:image:height" content="{{ $share['image']['height'] }}">
+                @endisset
                 <meta property="og:image:alt" content="{{ $share['image']['alt'] }}">
                 <meta name="twitter:image" content="{{ $share['image']['url'] }}">
             @endif

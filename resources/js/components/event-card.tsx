@@ -30,8 +30,13 @@ export default function EventCard({ event, layout = 'list', distance = null, mor
             <div className="event-card-head">
                 <div>
                     {layout === 'day' && <p className="event-time">{formatEventTime(event)}</p>}
-                    <h3>{event.title}</h3>
+                    <h3>{event.group ? <a href={event.group.event_url}>{event.title}</a> : event.title}</h3>
                     {layout === 'list' && <p className="card-note">{formatWhen(event)}</p>}
+                    {event.group && (
+                        <p className="card-note">
+                            With <a href={event.group.url}>{event.group.name}</a>
+                        </p>
+                    )}
                     {(event.place || distance !== null) && (
                         <p className="card-note">
                             {event.place}

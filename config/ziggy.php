@@ -68,6 +68,9 @@ return [
             'activities.geocaching',
             'groups.index',
             'groups.show',
+            'groups.events.show',
+            'groups.public-calendar',
+            'groups.events.public-calendar',
         ],
     ],
 ];

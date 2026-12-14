@@ -5,8 +5,10 @@ audience: groups
 ## The directory {#help-groups-directory}
 
 - **Groups**, in the Community menu at [/groups](/groups), lists the groups. An invitation is needed to join a group, not to see it. While the site is private, you have to be signed in; after that no account is needed.
-- A group is **Public** unless its leaders choose otherwise. A Public group has a page showing what it is about, its links and its coming public events. A **Listed** group shows its name, description and city. A group set to **Hidden** is not mentioned at all.
-- These pages never name a group's members or say how many there are. Membership is by invitation.
+- A group is **Public** unless its leaders choose otherwise. A Public group has a page showing what it is about, its links, who it is for and what to expect, its coming and past public events, and how many members it has unless the group hides that. A **Listed** group shows its name, description and city. A group set to **Hidden** is not mentioned at all.
+- Each public event has its own page: time, place name, description, picture, what to know before going, and how many people are going unless the guest list is for leaders only. A street address a leader typed and the online link are not on it. A venue chosen from the site's list shows that venue's address.
+- These pages never name a group's members. Leaders and hosts are named, with their profile picture, only if they agree. Membership is by invitation.
+- Once the site is open, a Public group's page offers a calendar subscription to its public events.
 
 ## Joining a group {#help-groups-join}
 
@@ -19,6 +21,7 @@ audience: groups
 ## Your groups {#help-groups-pages}
 
 - **Groups** shows your own groups at the top, above the directory. A group's page has what it is about, its rules, links, and, where the group shows it, its member list.
+- If you run a group or host one of its events, **Your name on public pages**, at the top of the group's page, lets you choose whether public pages name you. You can change it at any time.
 - **See the public page** on a group's page shows what a person outside the group sees. **See the public directory**, at the foot of the Groups page, does the same for the list.
 - The member list never shows an email address. It shows each person's name, role, and whatever they added to their profile.
 - **Leave this group** is at the foot of the group's page. To come back you need a new invitation. The owner of a group hands it to someone else before leaving.

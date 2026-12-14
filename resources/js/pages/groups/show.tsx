@@ -53,6 +53,8 @@ interface ShowProps {
     manage: { members: boolean; settings: boolean; reports: boolean; openReports: number; moderation: boolean; held: number };
     canLeave: boolean;
     offeredToYou: boolean;
+    /** Set for a leader or a host: what they chose about being named on public pages. */
+    naming: { answer: boolean | null } | null;
     reportCategories: Record<string, string>;
     events: { upcoming: EventCard[]; past: EventCard[] };
     scheduleUrl: string | null;
@@ -72,6 +74,31 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     );
 }
 
+/** A leader or host says whether public pages may name them; until they answer, it is a question. */
+function Naming({ slug, answer }: { slug: string; answer: boolean | null }) {
+    const choose = (named: boolean) => router.put(route('groups.naming', slug), { named }, { preserveScroll: true });
+
+    return (
+        <section className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-4">
+            <h2 className="font-medium">{t('naming.title')}</h2>
+            <p className="text-muted-foreground text-sm">{t('naming.ask')}</p>
+            <div className="flex flex-wrap items-center gap-2">
+                {answer !== null && <span className="text-sm">{t(answer ? 'naming.on' : 'naming.off')}</span>}
+                {answer !== true && (
+                    <Button size="sm" variant="outline" onClick={() => choose(true)}>
+                        {t('naming.show')}
+                    </Button>
+                )}
+                {answer !== false && (
+                    <Button size="sm" variant="outline" onClick={() => choose(false)}>
+                        {t('naming.hide')}
+                    </Button>
+                )}
+            </div>
+        </section>
+    );
+}
+
 export default function ShowGroup({
     group,
     role,
@@ -84,6 +111,7 @@ export default function ShowGroup({
     manage,
     canLeave,
     offeredToYou,
+    naming,
     reportCategories,
     events,
     scheduleUrl,
@@ -125,6 +153,7 @@ export default function ShowGroup({
                         </div>
                     </div>
                 )}
+                {naming && <Naming slug={group.slug} answer={naming.answer} />}
                 <GroupPicture picture={group.picture} sizes="(min-width: 1024px) 990px, 95vw" className="max-h-80 rounded-lg" />
 
                 <header className="flex flex-wrap items-start justify-between gap-3">

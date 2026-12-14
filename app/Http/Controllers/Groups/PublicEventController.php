@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers\Groups;
+
+use App\Http\Controllers\Controller;
+use App\Models\CommunityGroup;
+use App\Models\Event;
+use App\Support\EventCalendarFile;
+use App\Support\Groups\CalendarFile;
+use App\Support\Groups\MemberAccess;
+use App\Support\Groups\PublicGroup;
+use App\Support\Groups\PublicGroupEvent;
+use App\Support\Groups\PublicHosts;
+use App\Support\Groups\SharePicture;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response as Page;
+
+/** A group's public events for people outside it: the page of one, and calendar files. */
+class PublicEventController extends Controller
+{
+    /** How far back the calendar subscription goes. */
+    private const PAST_DAYS = 90;
+
+    public function page(CommunityGroup $group, Event $event, bool $preview): Page
+    {
+        $page = PublicGroupEvent::page($event);
+        // A listed group's page gives no events, but a public event of it still has its own.
+        $named = $preview || PublicGroup::isListed($group);
+
+        return Inertia::render('groups/events/public', [
+            'group' => ['name' => $group->name, 'slug' => $group->slug],
+            'event' => $page,
+            'hosts' => PublicHosts::ofEvent($group, $event),
+            'preview' => $preview ? ['shown' => PublicGroupEvent::find($group, $event->uuid) !== null] : null,
+            'groupLinked' => $named,
+            'calendarUrl' => ! $preview && $event->status === 'scheduled' && ! $page['over']
+                ? route('groups.events.public-calendar', [$group->slug, $event->uuid])
+                : null,
+            // For the tags a link preview reads.
+            'title' => $event->title,
+            'description' => $page['excerpt'],
+            'shareImage' => SharePicture::of($page['picture'], $page['picture']['alt'] ?? ''),
+        ]);
+    }
+
+    /** "Add to calendar" for one public event, under Groups so that a community-only account can use it. */
+    public function calendar(Request $request, string $group, string $uuid): Response
+    {
+        $event = PublicGroupEvent::find($this->group($request, $group), $uuid);
+        abort_unless($event !== null && $event->status === 'scheduled', 404);
+
+        return $this->file(EventCalendarFile::make($event), $event->title);
+    }
+
+    /** A Public group's public events, for a calendar app to subscribe to. */
+    public function feed(Request $request, string $group): Response
+    {
+        $group = $this->group($request, $group);
+        abort_unless(PublicGroup::isListed($group) && $group->visibility === 'public', 404);
+
+        $host = Str::slug((string) parse_url((string) config('app.url'), PHP_URL_HOST), '.');
+        $entries = PublicGroupEvent::query($group)
+            ->where('events.start_at', '>=', now()->subDays(self::PAST_DAYS))
+            ->orderBy('start_at')->limit(200)->get()
+            ->map(function (Event $event) use ($group, $host) {
+                $card = PublicGroupEvent::line($event);
+
+                return [
+                    'uid' => $card['uuid'].'@'.$host,
+                    'start' => $card['start_at'],
+                    'end' => $card['end_at'] ?? $card['start_at']->copy()->addHour(),
+                    'changed' => $event->updated_at ?? now(),
+                    'summary' => $card['title'],
+                    'location' => $card['place'],
+                    'description' => (string) $card['excerpt'],
+                    'url' => route('groups.events.show', [$group->slug, $card['uuid']]),
+                    'status' => match ($event->status) {
+                        'cancelled' => 'CANCELLED',
+                        'postponed' => 'TENTATIVE',
+                        default => 'CONFIRMED',
+                    },
+                ];
+            })->all();
+
+        return $this->file(CalendarFile::make($group->name, $entries), $group->name);
+    }
+
+    private function group(Request $request, string $slug): CommunityGroup
+    {
+        $user = $request->user();
+        abort_unless($user ? MemberAccess::maySeeGroups($user) : config('groups.enabled'), 404);
+
+        return CommunityGroup::where('slug', $slug)->firstOrFail();
+    }
+
+    private function file(string $body, string $name): Response
+    {
+        $name = trim(Str::limit(Str::slug($name), 60, ''), '-') ?: 'events';
+
+        return response($body, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$name.'.ics"',
+        ]);
+    }
+}

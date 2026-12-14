@@ -18,6 +18,12 @@ interface SettingsProps {
         city: string | null;
         status: string;
         show_member_list: boolean;
+        show_member_count: boolean;
+        who_for: string | null;
+        cost_note: string | null;
+        experience_note: string | null;
+        access_note: string | null;
+        languages: string | null;
         visibility: string;
         moderators_can_remove: boolean;
         moderators_can_message: boolean;
@@ -46,6 +52,12 @@ export default function GroupSettings({ group, categories }: SettingsProps) {
         city: group.city ?? '',
         status: group.status,
         show_member_list: group.show_member_list,
+        show_member_count: group.show_member_count,
+        who_for: group.who_for ?? '',
+        cost_note: group.cost_note ?? '',
+        experience_note: group.experience_note ?? '',
+        access_note: group.access_note ?? '',
+        languages: group.languages ?? '',
         visibility: group.visibility,
         moderators_can_remove: group.moderators_can_remove,
         moderators_can_message: group.moderators_can_message,

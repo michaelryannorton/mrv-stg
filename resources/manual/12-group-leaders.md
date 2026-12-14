@@ -21,14 +21,16 @@ The owner and co-organizers use **Invite people** on the group's page.
 
 - **Members** lists who belongs. **Remove** ends a membership, and a new invitation can bring the person back. **Ban** ends it and stops new invitations from working for them until you lift it. A lifted ban does not put them back.
 - **Edit page** changes the description, welcome message, rules, links, picture, who outside the group can see it, the member list setting, and whether moderators can remove and ban. The group's name and web address are changed by an administrator.
-- **Who outside the group can see it** starts as *Public*: anyone who can see the site is shown the name, picture, description, city, topics, links and public events. *Listed* shows the name, description and city only. *Hidden* shows nothing. This does not change who can join, which is by invitation. Check your links and description: a chat or video invitation in them is open to whoever can see the page. Members, rules and the welcome message are never shown. **See the public page** shows the result.
+- **Who outside the group can see it** starts as *Public*: anyone who can see the site is shown the name, picture, description, city, topics, links, public events and the details below. *Listed* shows the name, description and city only, though a public event of the group still has its own page and is in the events list. *Hidden* shows nothing, and takes the group's events out of the events list. This does not change who can join, which is by invitation. Check your links and description: a chat or video invitation in them is open to whoever can see the page. Members' names, rules and the welcome message are never shown. **See the public page** shows the result.
+- **On the public page**, under **Edit page**, takes who the group is for, cost, experience needed, accessibility and languages. An empty box shows nothing. The number of members is shown unless you untick it.
+- Owners, co-organizers and hosts are named on public pages only if they agree. Accepting ownership or a request to host says so; anyone can change the choice under **Your name on public pages** on the group's page.
 - To hand on the group, the owner offers ownership to a member under **Members**. It changes when that person accepts.
 
 ## Scheduling events {#help-leaders-events}
 
 The owner and co-organizers use **Schedule an event** on the group's page. Times are Pacific time.
 
-- **Who can see it.** *Group members* is the default: nobody outside the group sees that the event exists. *Everyone* also puts it in the site's public events list with its title, time, place name and details. The street address and the online link are shown to members only, in both cases.
+- **Who can see it.** *Group members* is the default: nobody outside the group sees that the event exists. *Everyone* also puts it in the site's public events list, with the group's name, and gives it a public page with its title, time, place name, details, picture, topics, what to know before going and the number going. A street address you type and the online link are not on either. A venue chosen with **Use a place** from the site's venue list shows that venue's address, unless you keep the location to people who are going. **See the public page for this event** shows the result.
 - Do not type a home address as the place name of a public event.
 - **Places** sets a limit. When it is reached, people join a waitlist in order and move up when someone drops out or you raise the limit. Lowering it removes nobody.
 - **Who sees the guest list:** members see names, members see the number only, or leaders only. You always see the names, and can take a person off the list. A group that hides its member list hides its guest lists too.

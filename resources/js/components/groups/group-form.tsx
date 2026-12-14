@@ -19,6 +19,12 @@ export type GroupValues = {
     city: string;
     status: string;
     show_member_list: boolean;
+    show_member_count: boolean;
+    who_for: string;
+    cost_note: string;
+    experience_note: string;
+    access_note: string;
+    languages: string;
     visibility: string;
     moderators_can_remove: boolean;
     moderators_can_message: boolean;
@@ -61,6 +67,14 @@ export default function GroupForm({ initial, categories, statuses = [], submitLa
             <Label htmlFor={name}>{label}</Label>
             <Input id={name} value={data[name]} maxLength={max} required={name === 'name'} onChange={(e) => setData(name, e.target.value)} />
             {help && <p className="text-muted-foreground text-xs">{help}</p>}
+            <InputError message={errors[name]} />
+        </div>
+    );
+
+    const detail = (name: 'who_for' | 'cost_note' | 'experience_note' | 'access_note' | 'languages', label: string, max: number) => (
+        <div className="grid gap-1">
+            <Label htmlFor={name}>{label}</Label>
+            <Input id={name} value={data[name]} maxLength={max} onChange={(e) => setData(name, e.target.value)} />
             <InputError message={errors[name]} />
         </div>
     );
@@ -194,6 +208,20 @@ export default function GroupForm({ initial, categories, statuses = [], submitLa
                 <p className="text-muted-foreground text-xs">{t(`form.visibilityHelp.${data.visibility}` as MessageKey)}</p>
                 <InputError message={errors.visibility} />
             </div>
+
+            <fieldset className="grid gap-3">
+                <legend className="text-sm font-medium">{t('form.publicDetails')}</legend>
+                <p className="text-muted-foreground text-xs">{t('form.publicDetailsHelp')}</p>
+                {detail('who_for', t('form.whoFor'), 300)}
+                {detail('cost_note', t('form.cost'), 200)}
+                {detail('experience_note', t('form.experience'), 200)}
+                {detail('access_note', t('form.access'), 500)}
+                {detail('languages', t('form.languages'), 100)}
+                <label className="flex items-center gap-2 text-sm">
+                    <Checkbox checked={data.show_member_count} onCheckedChange={(on) => setData('show_member_count', on === true)} />
+                    {t('form.showMemberCount')}
+                </label>
+            </fieldset>
 
             <label className="flex items-center gap-2 text-sm">
                 <Checkbox checked={data.show_member_list} onCheckedChange={(on) => setData('show_member_list', on === true)} />

@@ -146,6 +146,8 @@ return [
         'saved' => 'Saved.',
         'event_scheduled' => 'The event is scheduled.',
         'event_draft_saved' => 'Saved as a draft. Members cannot see it yet.',
+        'named' => 'Public pages will show your name and picture.',
+        'unnamed' => 'Public pages will not name you.',
         'event_cancelled' => 'The event is cancelled.',
         'event_postponed' => 'The event is postponed. Change its date under Edit to put it back on.',
         'template_saved' => 'Saved. Choose it when you schedule an event.',

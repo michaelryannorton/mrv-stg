@@ -21,6 +21,8 @@ use App\Support\Groups\GroupPictures;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\PublicGroup;
+use App\Support\Groups\PublicHosts;
+use App\Support\Groups\SharePicture;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -77,6 +79,8 @@ class GroupController extends Controller
                 'picture' => GroupPictures::sources($group),
             ],
             'publicUrl' => route('groups.show', [$group->slug, 'view' => 'public']),
+            // Asked of leaders and hosts: whether public pages may name them.
+            'naming' => $mine && PublicHosts::mayBeNamed($group, $user) ? ['answer' => $mine->named_publicly] : null,
             'visibility' => $group->visibility,
             'role' => $mine ? GroupMembership::roleLabel($mine->role) : null,
             'memberCount' => $memberships->count(),
@@ -134,6 +138,11 @@ class GroupController extends Controller
 
         return Inertia::render('groups/public', [
             'group' => $page,
+            // A calendar app cannot pass the invite-only gate, so no subscription is offered while it is on.
+            'calendarUrl' => $as === 'public' && ! $preview && ! config('app.invite_only') && $group->visibility === 'public'
+                ? route('groups.public-calendar', $group->slug)
+                : null,
+            'shareImage' => $as === 'public' ? SharePicture::of(GroupPictures::sources($group), '') : null,
             'preview' => $preview ? ['visibility' => $group->visibility, 'status' => $group->status] : null,
             // For the tags a link preview reads.
             'title' => $group->name,

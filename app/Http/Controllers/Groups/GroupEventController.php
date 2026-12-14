@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Groups;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RequireGroupTerms;
 use App\Models\Category;
 use App\Models\CommunityGroup;
 use App\Models\Event;
@@ -34,6 +35,7 @@ use App\Support\Groups\MemberAccess;
 use App\Support\Groups\OutdoorWeather;
 use App\Support\Groups\Photos;
 use App\Support\Groups\Polls;
+use App\Support\Groups\PublicGroupEvent;
 use App\Support\Groups\RepeatingEvents;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,10 +48,28 @@ use Inertia\Response;
  */
 class GroupEventController extends Controller
 {
-    public function show(Request $request, CommunityGroup $group, string $uuid): Response
+    /**
+     * A member who may see the event gets their screen; anyone else gets the public page of a public event. The
+     * group is looked up here, not by the route, so that a signed-out visitor cannot tell a hidden group from none.
+     */
+    public function show(Request $request, string $group, string $uuid): Response|RedirectResponse
     {
         $user = $request->user();
-        abort_unless(MemberAccess::maySeeGroups($user) && $group->visibleTo($user), 404);
+        abort_unless($user ? MemberAccess::maySeeGroups($user) : config('groups.enabled'), 404);
+        $group = CommunityGroup::where('slug', $group)->firstOrFail();
+        $member = $user !== null && $group->visibleTo($user);
+        $preview = $member && $request->query('view') === 'public';
+
+        if (! $member || $preview) {
+            $event = PublicGroupEvent::find($group, $uuid, $preview);
+            abort_if($event === null, 404);
+
+            return app(PublicEventController::class)->page($group, $event, $preview);
+        }
+
+        if ($away = RequireGroupTerms::turnAway($request)) {
+            return $away;
+        }
         $event = $this->find($group, $uuid);
         $rules = GroupRules::for($group, $user);
         $manages = $rules->managesEvent($event);
@@ -66,6 +86,7 @@ class GroupEventController extends Controller
 
         return Inertia::render('groups/events/show', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
+            'publicUrl' => $event->group_audience === 'public' ? route('groups.events.show', [$group->slug, $event->uuid, 'view' => 'public']) : null,
             'event' => [
                 ...GroupEvents::card($event),
                 'description' => $event->description,

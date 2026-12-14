@@ -34,6 +34,8 @@ interface ShowEventProps {
         takenDown: boolean;
     };
     calendarUrl: string | null;
+    /** The page people outside the group see, for a public event. */
+    publicUrl: string | null;
     picture: Picture | null;
     details: Details;
     canReport: boolean;
@@ -71,6 +73,7 @@ export default function ShowEvent(props: ShowEventProps) {
         group,
         event,
         calendarUrl,
+        publicUrl,
         picture,
         details,
         canReport,
@@ -108,6 +111,13 @@ export default function ShowEvent(props: ShowEventProps) {
                     </div>
                     <p>{event.when}</p>
                     <p className="text-muted-foreground text-sm">{t('event.pacific')}</p>
+                    {publicUrl && (
+                        <p className="text-sm">
+                            <Link href={publicUrl} className="underline underline-offset-4">
+                                {t('publicEvent.seePage')}
+                            </Link>
+                        </p>
+                    )}
                     {calendarUrl && (
                         // A file to download, so a plain link rather than a visit within the site.
                         <p className="text-sm">

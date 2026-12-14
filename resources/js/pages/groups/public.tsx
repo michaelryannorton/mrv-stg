@@ -1,22 +1,12 @@
 import { type TextNode } from '@/blocks/rich-text';
 import { GroupText } from '@/components/groups/group-text';
+import { PublicEventList, type PublicEventLine } from '@/components/groups/public-event-list';
+import { PublicHosts, type PublicHost } from '@/components/groups/public-hosts';
 import { type Picture } from '@/components/groups/types';
 import { DirectoryHero } from '@/components/mrv/directory-hero';
 import PublicLayout from '@/layouts/public-layout';
-import { formatWhen } from '@/lib/event-formatting';
 import { t } from '@/lib/i18n';
 import { Head, Link } from '@inertiajs/react';
-
-interface PublicEvent {
-    id: number;
-    title: string;
-    start_at: string;
-    end_at: string | null;
-    timezone: string;
-    all_day: boolean;
-    place: string | null;
-    excerpt: string | null;
-}
 
 interface PublicGroupProps {
     group: {
@@ -29,13 +19,26 @@ interface PublicGroupProps {
         picture: Picture | null;
         links: { label: string; url: string }[];
         /** Null for a group that shows only its name, description and city. */
-        events: PublicEvent[] | null;
+        events: PublicEventLine[] | null;
+        pastEvents: PublicEventLine[] | null;
+        hosts: PublicHost[];
+        members: number | null;
+        about: Partial<Record<'who_for' | 'cost' | 'experience' | 'access' | 'languages', string>>;
     };
+    calendarUrl: string | null;
     /** Set when a member is looking at what a person outside sees. */
     preview: { visibility: string; status: string } | null;
 }
 
-export default function PublicGroupPage({ group, preview }: PublicGroupProps) {
+const ABOUT = [
+    ['who_for', 'public.whoFor'],
+    ['cost', 'public.cost'],
+    ['experience', 'public.experience'],
+    ['access', 'public.accessibility'],
+    ['languages', 'public.languages'],
+] as const;
+
+export default function PublicGroupPage({ group, preview, calendarUrl }: PublicGroupProps) {
     const hidden = preview !== null && (preview.visibility === 'hidden' || preview.status !== 'active');
 
     return (
@@ -43,7 +46,13 @@ export default function PublicGroupPage({ group, preview }: PublicGroupProps) {
             <Head title={group.name} />
 
             <DirectoryHero eyebrow={t('directory.eyebrow')} title={group.name}>
-                {[group.city, ...group.categories].filter(Boolean).join(' · ')}
+                {[
+                    group.city,
+                    ...group.categories,
+                    group.members === null ? null : group.members === 1 ? t('public.memberOne') : t('public.members', { count: group.members }),
+                ]
+                    .filter(Boolean)
+                    .join(' · ')}
             </DirectoryHero>
 
             <section className="alt">
@@ -81,6 +90,24 @@ export default function PublicGroupPage({ group, preview }: PublicGroupProps) {
                         )}
                     </div>
 
+                    {Object.keys(group.about).length > 0 && (
+                        <>
+                            <div className="section-heading" style={{ marginTop: '28px' }}>
+                                <h2>{t('public.aboutTitle')}</h2>
+                            </div>
+                            <dl className="card" style={{ maxWidth: '720px' }}>
+                                {ABOUT.filter(([key]) => group.about[key]).map(([key, label]) => (
+                                    <div key={key} style={{ marginBottom: '10px' }}>
+                                        <dt className="card-note">{t(label)}</dt>
+                                        <dd style={{ margin: 0 }}>{group.about[key]}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </>
+                    )}
+
+                    <PublicHosts title={t('public.hosts')} hosts={group.hosts} />
+
                     {group.events && (
                         <>
                             <div className="section-heading" style={{ marginTop: '28px' }}>
@@ -89,16 +116,22 @@ export default function PublicGroupPage({ group, preview }: PublicGroupProps) {
                             {group.events.length === 0 ? (
                                 <p>{t('public.noEvents')}</p>
                             ) : (
-                                <div className="grid-markets grid">
-                                    {group.events.map((event) => (
-                                        <div key={event.id} className="card">
-                                            <h3>{event.title}</h3>
-                                            <p className="card-note">{[formatWhen(event), event.place].filter(Boolean).join(' · ')}</p>
-                                            {event.excerpt && <p>{event.excerpt}</p>}
-                                        </div>
-                                    ))}
-                                </div>
+                                <PublicEventList group={group.slug} events={group.events} preview={preview !== null} />
                             )}
+                            {calendarUrl && (
+                                <p>
+                                    <a href={calendarUrl.replace(/^https?:/, 'webcal:')}>{t('public.subscribe')}</a>
+                                </p>
+                            )}
+                        </>
+                    )}
+
+                    {group.pastEvents && group.pastEvents.length > 0 && (
+                        <>
+                            <div className="section-heading" style={{ marginTop: '28px' }}>
+                                <h2>{t('public.pastEvents')}</h2>
+                            </div>
+                            <PublicEventList group={group.slug} events={group.pastEvents} preview={preview !== null} />
                         </>
                     )}
 

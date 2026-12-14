@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\PublicHosts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -155,9 +156,23 @@ class GroupMemberController extends Controller
         }
 
         $group->appoint($user, 'owner');
+        // The accept button says that leaders are named on the public page.
+        PublicHosts::told($group, $user);
         ModerationLog::record('offer_accepted', $group, $user, $user->id);
 
         return back()->with('success', __('groups.done.now_own', ['group' => $group->name]));
+    }
+
+    /** A leader or host chooses whether public pages name them. */
+    public function naming(Request $request, CommunityGroup $group): RedirectResponse
+    {
+        $user = $request->user();
+        $this->rules($user, $group);
+        abort_unless(PublicHosts::mayBeNamed($group, $user), 403);
+        $named = $request->validate(['named' => 'required|boolean'])['named'];
+        $group->activeMemberships()->where('user_id', $user->id)->update(['named_publicly' => $named]);
+
+        return back()->with('success', __($named ? 'groups.done.named' : 'groups.done.unnamed'));
     }
 
     private function endMembership(Request $request, CommunityGroup $group, GroupMembership $membership, string $status): RedirectResponse

@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The one definition of what a person outside a group is told about it. A Public group gives its page and its
- * public events; a Listed one its name, description and city; a Hidden, draft or archived one nothing. Members,
- * how many there are, the rules, the welcome message and online links are never here. Every field is named, so
- * a column added to groups later is not sent by accident.
+ * public events; a Listed one its name, description and city; a Hidden, draft or archived one nothing. Members'
+ * names (only leaders who agreed are named), the rules, the welcome message and online links are never here.
+ * Every field is named, so a column added to groups later is not sent by accident.
  */
 class PublicGroup
 {
@@ -57,7 +57,17 @@ class PublicGroup
             'categories' => $public ? $group->categories->pluck('name')->sort()->values()->all() : [],
             'picture' => $public ? GroupPictures::sources($group) : null,
             'links' => $public ? self::links($group) : [],
-            'events' => $public ? self::events($group) : null,
+            'events' => $public ? self::events($group, past: false) : null,
+            'pastEvents' => $public ? self::events($group, past: true) : null,
+            'hosts' => $public ? PublicHosts::ofGroup($group) : [],
+            'members' => $public && $group->show_member_count ? $group->activeMemberships()->count() : null,
+            'about' => $public ? array_filter([
+                'who_for' => $group->who_for,
+                'cost' => $group->cost_note,
+                'experience' => $group->experience_note,
+                'access' => $group->access_note,
+                'languages' => $group->languages,
+            ], filled(...)) : [],
         ];
     }
 
@@ -72,24 +82,19 @@ class PublicGroup
     }
 
     /**
-     * The group's coming events that are public. The events' own public-only rule decides which those are, so
+     * The group's public events, coming or past. The events' own public-only rule decides which those are, so
      * this page shows what /events shows and nothing more.
      */
-    private static function events(CommunityGroup $group): array
+    private static function events(CommunityGroup $group, bool $past): array
     {
         return Event::query()
             ->published()
-            ->upcoming()
-            ->where('events.community_group_id', $group->id)
             ->with(PublicEventCard::RELATIONS)
-            ->orderBy('start_at')
+            ->where('events.community_group_id', $group->id)
+            ->when($past, fn ($query) => $query->ended()->orderByDesc('start_at'), fn ($query) => $query->upcoming()->orderBy('start_at'))
             ->limit(10)
             ->get()
-            ->map(function (Event $event) {
-                $card = PublicEventCard::make($event);
-
-                return collect($card)->only(['id', 'title', 'start_at', 'end_at', 'timezone', 'all_day', 'place', 'excerpt'])->all();
-            })
+            ->map(PublicGroupEvent::line(...))
             ->all();
     }
 }

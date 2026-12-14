@@ -93,7 +93,7 @@ class Event extends Model
     /**
      * An event that belongs to a group is private unless everything says otherwise, so that a page, feed or count
      * written without groups in mind leaves it out. It is public only when its leader chose that, it is neither a
-     * draft nor cancelled (the public cards do not show a cancellation), and its group is active. A group's own screens
+     * draft nor cancelled (the public cards do not show a cancellation), and its group is active and not hidden. A group's own screens
      * reach their events through CommunityGroup::events().
      */
     protected static function booted(): void
@@ -107,7 +107,9 @@ class Event extends Model
                     ->whereExists(fn ($group) => $group->selectRaw('1')
                         ->from('community_groups')
                         ->whereColumn('community_groups.id', 'events.community_group_id')
-                        ->where('community_groups.status', 'active'))));
+                        ->where('community_groups.status', 'active')
+                        // A hidden group has nothing public.
+                        ->where('community_groups.visibility', '!=', 'hidden'))));
         });
     }
 
