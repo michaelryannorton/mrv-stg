@@ -50,7 +50,7 @@ class EventTemplates
             'category_ids' => Category::query()->whereIn('id', $details['category_ids'] ?? [])->pluck('id')->all(),
         ]);
 
-        return [...$values, 'venue_id' => $details['venue_id'] ?? null];
+        return [...$values, 'venue_id' => $details['venue_id'] ?? null, 'questions' => $details['questions'] ?? []];
     }
 
     public static function of(CommunityGroup $group)

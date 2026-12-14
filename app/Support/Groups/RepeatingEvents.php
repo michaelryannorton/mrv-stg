@@ -248,6 +248,8 @@ class RepeatingEvents
             'guest_limit' => $data['guest_limit'] ?? null,
             'opens_days' => $data['opens_days'] ?? null,
             'closes_hours' => $data['closes_hours'] ?? null,
+            'questions' => $data['questions'] ?? [],
+            'waiver' => $data['waiver'] ?? null,
         ];
     }
 }

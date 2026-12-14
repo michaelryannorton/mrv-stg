@@ -14,10 +14,10 @@ class EventResponse extends Model
      */
     public const CHOICES = ['going', 'interested', 'declined'];
 
-    protected $fillable = ['user_id', 'answer', 'hide_name', 'waitlisted_at', 'guests', 'approved_at', 'refused_at'];
+    protected $fillable = ['user_id', 'answer', 'hide_name', 'waitlisted_at', 'guests', 'approved_at', 'refused_at', 'answers'];
 
     protected $casts = [
-        'hide_name' => 'boolean', 'waitlisted_at' => 'datetime', 'guests' => 'array', 'approved_at' => 'datetime', 'refused_at' => 'datetime',
+        'hide_name' => 'boolean', 'waitlisted_at' => 'datetime', 'guests' => 'array', 'approved_at' => 'datetime', 'refused_at' => 'datetime', 'answers' => 'array',
     ];
 
     /** The places this answer takes: the person and the people they bring. */

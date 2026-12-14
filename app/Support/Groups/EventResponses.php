@@ -54,11 +54,12 @@ class EventResponses
 
     /**
      * @param  list<string>|null  $guests  a name, or an empty string, for each; null leaves them as they are
+     * @param  list<array{id: string, question: string, answer: string}>|null  $answers  null leaves them as they are
      * @return EventResponse|null null when there is not room for that many more, and nothing was changed
      */
-    public static function answer(Event $event, User $user, string $choice, bool $hideName, ?array $guests = null): ?EventResponse
+    public static function answer(Event $event, User $user, string $choice, bool $hideName, ?array $guests = null, ?array $answers = null): ?EventResponse
     {
-        return DB::transaction(function () use ($event, $user, $choice, $hideName, $guests) {
+        return DB::transaction(function () use ($event, $user, $choice, $hideName, $guests, $answers) {
             self::lock($event);
             $response = $event->responses()->firstOrNew(['user_id' => $user->id]);
             $before = $response->answer;
@@ -84,6 +85,8 @@ class EventResponses
                 'answer' => $answer,
                 'hide_name' => $hideName,
                 'guests' => $guests === [] ? null : $guests,
+                // Asked of those signing up, and not kept for anyone else.
+                'answers' => $choice === 'going' ? ($answers ?? $response->answers) : null,
                 'waitlisted_at' => $answer === 'waitlisted' ? ($response->waitlisted_at ?? now()) : null,
             ])->save();
 
@@ -190,14 +193,19 @@ class EventResponses
         $blocked = Blocks::hiddenFrom($user);
 
         $all = $event->responses()->with('user:id,name')->orderBy('created_at')->orderBy('id')->get();
+        $signed = EventQuestions::acceptedBy($event);
         $of = fn (string $answer) => $all->where('answer', $answer)->values();
         $going = $of('going');
         $waiting = $of('waitlisted')->sortBy([['waitlisted_at', 'asc'], ['id', 'asc']])->values();
         $mine = $all->firstWhere('user_id', $user->id);
         $shown = fn (Collection $responses) => $responses->reject(fn (EventResponse $r) => in_array($r->user_id, $blocked, true))->values();
-        // Guests' names go to those who run the event, and back to the person who gave them.
+        // Guests' names and answers go to those who run the event, and back to the person who gave them.
         $rows = fn (Collection $responses) => $shown($responses)
-            ->map(fn (EventResponse $r) => ['id' => $r->id, 'name' => $r->user->name, 'nameHidden' => $r->hide_name, 'guests' => $r->guests ?? []])->all();
+            ->map(fn (EventResponse $r) => [
+                'id' => $r->id, 'name' => $r->user->name, 'nameHidden' => $r->hide_name, 'guests' => $r->guests ?? [],
+                'answers' => array_map(fn (array $a) => ['question' => $a['question'], 'answer' => $a['answer']], $r->answers ?? []),
+                'waiver' => $signed === null ? null : in_array($r->user_id, $signed, true),
+            ])->all();
         $heads = $going->sum(fn (EventResponse $r) => $r->party());
         $window = self::window($event);
         $waitingAt = $waiting->search(fn (EventResponse $r) => $r->user_id === $user->id);
@@ -217,6 +225,13 @@ class EventResponses
             'goingCount' => $leads || ($member && $list !== 'leaders') ? $heads : null,
             'guestLimit' => max((int) $event->settings?->guest_limit, count($mine?->guests ?? [])),
             'guests' => $mine?->guests ?? [],
+            'questions' => $event->settings?->questions ?? [],
+            'answers' => (object) array_column($mine?->answers ?? [], 'answer', 'id'),
+            'waiver' => $event->settings?->waiver === null ? null : [
+                'text' => $event->settings->waiver,
+                'version' => EventQuestions::version($event),
+                'acceptedAt' => ($accepted = EventQuestions::accepted($event, $user)) ? self::local($accepted->accepted_at) : null,
+            ],
             'approval' => (bool) $event->settings?->approval,
             'window' => $window['stage'],
             'opens' => $window['opens'] ? self::local($window['opens']) : null,

@@ -8,12 +8,14 @@ use App\Models\Event;
 use App\Models\EventResponse;
 use App\Models\ModerationLog;
 use App\Support\Groups\EventInvites;
+use App\Support\Groups\EventQuestions;
 use App\Support\Groups\EventResponses;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /** Members answering a group event, and its leaders and hosts approving people or taking them off the list. */
 class EventResponseController extends Controller
@@ -35,15 +37,44 @@ class EventResponseController extends Controller
             'hide_name' => 'boolean',
             'guests' => ['nullable', 'array', 'list', "max:{$most}"],
             'guests.*' => 'nullable|string|max:80',
+            'answers' => 'nullable|array',
+            'answers.*' => 'nullable|string|max:500',
+            // Which text of the waiver the person ticked, so that a change in between is not accepted unread.
+            'waiver' => 'nullable|string|size:64',
         ], ['guests.max' => __('groups.refused.too_many_guests')]);
         $guests = array_key_exists('guests', $data) ? array_map(fn (?string $name) => trim((string) $name), $data['guests'] ?? []) : null;
 
         if (! EventResponses::mayStill($event, $mine, $data['answer'], $guests)) {
             return back()->with('error', __(EventResponses::window($event)['stage'] === 'before' ? 'groups.refused.signup_not_open' : 'groups.refused.signup_closed'));
         }
-        $response = EventResponses::answer($event, $user, $data['answer'], (bool) ($data['hide_name'] ?? false), $guests);
+        // Signing up takes the answers and the waiver. Someone who already holds a place keeps it without them.
+        $answers = null;
+        $accepts = false;
+        if ($data['answer'] === 'going') {
+            $holds = in_array($mine?->answer, ['going', 'waitlisted', 'requested'], true);
+            $version = EventQuestions::version($event);
+            $accepts = $version !== null && ($data['waiver'] ?? null) === $version;
+            // Everything missing is said at once.
+            $errors = $version !== null && ! $accepts && ! $holds && EventQuestions::accepted($event, $user) === null
+                ? ['waiver' => __('groups.refused.waiver_required')]
+                : [];
+            if (! $holds || array_key_exists('answers', $data)) {
+                try {
+                    $answers = EventQuestions::answers($event, $data['answers'] ?? [], $mine?->answers) ?? [];
+                } catch (ValidationException $unanswered) {
+                    $errors += $unanswered->errors();
+                }
+            }
+            if ($errors !== []) {
+                throw ValidationException::withMessages($errors);
+            }
+        }
+        $response = EventResponses::answer($event, $user, $data['answer'], (bool) ($data['hide_name'] ?? false), $guests, $answers);
         if ($response === null) {
             return back()->with('error', __('groups.refused.no_room'));
+        }
+        if ($accepts) {
+            EventQuestions::accept($event, $user);
         }
 
         return back()->with('success', __("groups.done.rsvp_{$response->answer}"));

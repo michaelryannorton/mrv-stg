@@ -208,6 +208,10 @@ class GroupEventController extends Controller
     {
         $rules = $this->authorizeCreator($request, $group);
         $data = $request->validate(GroupEvents::rules($group, null, $rules->schedulesEvents()), GroupEvents::messages());
+        // A waiver speaks for the group, so it is the leaders' to write.
+        if (! $rules->schedulesEvents()) {
+            $data['waiver'] = null;
+        }
         $event = empty($data['repeat'])
             ? GroupEvents::save($group, $request->user(), $data)
             : RepeatingEvents::create($group, $request->user(), $data);
@@ -231,6 +235,9 @@ class GroupEventController extends Controller
     {
         [$event, $rules] = $this->authorizeManager($request, $group, $uuid);
         $data = $request->validate(GroupEvents::rules($group, $event, $rules->schedulesEvents()), GroupEvents::messages());
+        if (! $rules->schedulesEvents()) {
+            $data['waiver'] = $event->settings?->waiver;
+        }
         if ($event->group_series_id !== null && ($data['scope'] ?? 'one') === 'following') {
             abort_unless($event->start_at->isFuture() && $rules->changesSeries($event), 403);
             RepeatingEvents::changeFollowing($group, $request->user(), $event, $data);
@@ -359,6 +366,7 @@ class GroupEventController extends Controller
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
             'groupTopics' => $group->categories()->pluck('categories.id'),
             'canBePublic' => $canBePublic,
+            'canSetWaiver' => $rules->schedulesEvents(),
         ]);
     }
 

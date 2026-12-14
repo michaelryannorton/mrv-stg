@@ -1,9 +1,11 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { type Question } from '@/components/groups/event-questions';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { t } from '@/lib/i18n';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 interface Row {
@@ -11,6 +13,9 @@ interface Row {
     name: string;
     nameHidden: boolean;
     guests: string[];
+    answers: { question: string; answer: string }[];
+    /** Null where the event has no waiver. */
+    waiver: boolean | null;
 }
 
 export interface Rsvp {
@@ -30,6 +35,9 @@ export interface Rsvp {
     window: 'before' | 'open' | 'after';
     opens: string | null;
     closes: string | null;
+    questions: Question[];
+    answers: Record<string, string>;
+    waiver: { text: string; version: string; acceptedAt: string | null } | null;
 }
 
 /** "with 2 guests: Sam, no name given" */
@@ -45,16 +53,35 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
     const [hide, setHide] = useState(rsvp.hideName);
     const [guests, setGuests] = useState(rsvp.guests);
     const [removing, setRemoving] = useState<Row | null>(null);
+    const [answers, setAnswers] = useState(rsvp.answers);
+    const [accepts, setAccepts] = useState(false);
+    const errors = usePage().props.errors as Record<string, string | undefined>;
     const options = { preserveScroll: true, preserveState: true };
+    const holds = rsvp.mine === 'going' || rsvp.mine === 'waitlisted' || rsvp.mine === 'requested';
+    const answersChanged = rsvp.questions.some((question) => (answers[question.id ?? ''] ?? '') !== (rsvp.answers[question.id ?? ''] ?? ''));
+    const unsigned = rsvp.waiver !== null && rsvp.waiver.acceptedAt === null;
 
+    const send = (choice: string, hideName: boolean, withGuests: string[], withForm: boolean) =>
+        router.post(
+            route('groups.events.respond', [group, uuid]),
+            {
+                answer: choice,
+                hide_name: hideName,
+                guests: withGuests,
+                ...(withForm && rsvp.questions.length > 0 ? { answers } : {}),
+                ...(choice === 'going' && accepts && rsvp.waiver ? { waiver: rsvp.waiver.version } : {}),
+            },
+            options,
+        );
+    // The questions go with signing up; someone already signed up saves changes to them with their own button.
     const answer = (choice: string, hideName: boolean, withGuests: string[] = guests) =>
-        router.post(route('groups.events.respond', [group, uuid]), { answer: choice, hide_name: hideName, guests: withGuests }, options);
+        send(choice, hideName, withGuests, choice === 'going' && !holds);
     const approve = (row: Row, approved: boolean) =>
         router.put(route('groups.events.responses.update', [group, uuid, row.id]), { approve: approved }, options);
 
     // Someone on the waitlist, or waiting to be approved, has asked to go, so that is the button shown as chosen.
     const chosen = rsvp.mine === 'waitlisted' || rsvp.mine === 'requested' ? 'going' : rsvp.mine === 'not_approved' ? null : rsvp.mine;
-    const holds = rsvp.mine === 'going' || rsvp.mine === 'waitlisted' || rsvp.mine === 'requested';
+    const asks = rsvp.window === 'open' || holds;
     const choices =
         rsvp.window === 'after'
             ? rsvp.mine !== null
@@ -80,9 +107,9 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
 
     const rosterParts = rsvp.roster
         ? [
-              { heading: t('rsvp.rosterRequested'), rows: rsvp.roster.requested, approves: ['yes', 'no'] },
-              { heading: t('rsvp.rosterGoing'), rows: rsvp.roster.going },
-              { heading: t('rsvp.rosterWaiting'), rows: rsvp.roster.waiting },
+              { heading: t('rsvp.rosterRequested'), rows: rsvp.roster.requested, approves: ['yes', 'no'], signs: true },
+              { heading: t('rsvp.rosterGoing'), rows: rsvp.roster.going, signs: true },
+              { heading: t('rsvp.rosterWaiting'), rows: rsvp.roster.waiting, signs: true },
               { heading: t('rsvp.rosterInterested'), rows: rsvp.roster.interested },
               { heading: t('rsvp.rosterDeclined'), rows: rsvp.roster.declined },
               { heading: t('rsvp.rosterNotApproved'), rows: rsvp.roster.notApproved, approves: ['yes'] },
@@ -134,6 +161,85 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
                                 </div>
                             )}
                         </fieldset>
+                    )}
+                    {asks && rsvp.questions.length > 0 && (
+                        <fieldset className="grid gap-3">
+                            <legend className="mb-1 text-sm font-medium">{t('rsvp.questions')}</legend>
+                            <p className="text-muted-foreground text-sm">{t('rsvp.answersSeen')}</p>
+                            {rsvp.questions.map((question) => {
+                                const id = question.id ?? '';
+                                const value = answers[id] ?? '';
+                                const set = (typed: string) => setAnswers({ ...answers, [id]: typed });
+
+                                return (
+                                    <div key={id} className="grid gap-1">
+                                        <label htmlFor={`answer-${id}`} className="text-sm">
+                                            {question.label}
+                                            {question.required && <span className="text-muted-foreground"> ({t('rsvp.required')})</span>}
+                                        </label>
+                                        {question.kind === 'choice' ? (
+                                            <select
+                                                id={`answer-${id}`}
+                                                value={value}
+                                                onChange={(picked) => set(picked.target.value)}
+                                                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                                            >
+                                                <option value="">{t('rsvp.choose')}</option>
+                                                {question.options.map((option) => (
+                                                    <option key={option} value={option}>
+                                                        {option}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        ) : (
+                                            <Input id={`answer-${id}`} value={value} maxLength={500} onChange={(typed) => set(typed.target.value)} />
+                                        )}
+                                        <InputError message={errors[`answers.${id}`]} />
+                                    </div>
+                                );
+                            })}
+                            {holds && answersChanged && (
+                                <div>
+                                    <Button type="button" size="sm" onClick={() => send('going', hide, rsvp.guests, true)}>
+                                        {t('rsvp.saveAnswers')}
+                                    </Button>
+                                </div>
+                            )}
+                        </fieldset>
+                    )}
+                    {asks && rsvp.waiver !== null && (
+                        <div className="grid gap-2">
+                            <h3 className="text-sm font-medium" id="waiver-heading">
+                                {t('rsvp.waiver')}
+                            </h3>
+                            <div
+                                tabIndex={0}
+                                role="region"
+                                aria-labelledby="waiver-heading"
+                                className="border-sidebar-border/70 max-h-48 overflow-y-auto rounded-md border p-3 text-sm whitespace-pre-line"
+                            >
+                                {rsvp.waiver.text}
+                            </div>
+                            {unsigned ? (
+                                <>
+                                    {holds && <p className="text-sm">{t('rsvp.waiverPlease')}</p>}
+                                    <label className="flex items-center gap-2 text-sm">
+                                        <Checkbox checked={accepts} onCheckedChange={(on) => setAccepts(on === true)} />
+                                        {t('rsvp.waiverAccept')}
+                                    </label>
+                                    <InputError message={errors.waiver} />
+                                    {holds && accepts && (
+                                        <div>
+                                            <Button type="button" size="sm" onClick={() => send('going', hide, rsvp.guests, false)}>
+                                                {t('rsvp.waiverSend')}
+                                            </Button>
+                                        </div>
+                                    )}
+                                </>
+                            ) : (
+                                <p className="text-muted-foreground text-sm">{t('rsvp.waiverAccepted', { when: rsvp.waiver.acceptedAt ?? '' })}</p>
+                            )}
+                        </div>
                     )}
                     <div className="flex flex-wrap gap-2">
                         {rsvp.window !== 'before' &&
@@ -193,6 +299,15 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
                                             {row.name}
                                             {row.nameHidden && <span className="text-muted-foreground"> ({t('rsvp.nameHidden')})</span>}
                                             {row.guests.length > 0 && <span className="text-muted-foreground block">{guestText(row.guests)}</span>}
+                                            {row.answers.map((given) => (
+                                                <span key={given.question} className="text-muted-foreground block">
+                                                    {given.question}: {given.answer}
+                                                </span>
+                                            ))}
+                                            {part.signs && row.waiver === false && <span className="block">{t('rsvp.waiverMissing')}</span>}
+                                            {part.signs && row.waiver === true && (
+                                                <span className="text-muted-foreground block">{t('rsvp.waiverDone')}</span>
+                                            )}
                                         </span>
                                         {rsvp.canRemove && (
                                             <span className="flex shrink-0 items-center gap-2">

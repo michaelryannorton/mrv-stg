@@ -44,6 +44,7 @@ class GroupEvents
 
         return [
             ...EventDetails::rules(),
+            ...EventQuestions::rules(),
             'title' => 'required|string|max:200',
             'description' => 'nullable|string|max:5000',
             'date' => $date,
@@ -186,6 +187,8 @@ class GroupEvents
             'guest_list' => $data['guest_list'] ?? 'members',
             'hide_location' => (bool) ($data['hide_location'] ?? false),
             'signup_url' => $data['signup_url'] ?? null,
+            'questions' => EventQuestions::clean($data['questions'] ?? null),
+            'waiver' => trim((string) ($data['waiver'] ?? '')) ?: null,
             ...EventDetails::settings($data),
         ]);
         $event->unsetRelation('settings');
@@ -237,6 +240,8 @@ class GroupEvents
             'opens_days' => (string) $event->settings?->opens_days,
             'closes_hours' => (string) $event->settings?->closes_hours,
             'signup_url' => $event->settings?->signup_url ?? '',
+            'questions' => $event->settings?->questions ?? [],
+            'waiver' => $event->settings?->waiver ?? '',
             'venue_id' => $event->settings?->venue_id,
             'access' => EventDetails::accessForm($event->settings?->access),
             'ages' => $event->settings?->ages ?? '',

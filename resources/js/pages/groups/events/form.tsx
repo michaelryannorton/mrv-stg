@@ -1,4 +1,5 @@
 import { AccessFields, NO_ACCESS, PlacePicker, TopicFields, type Access, type Places } from '@/components/groups/event-details-fields';
+import { QuestionFields, type Question } from '@/components/groups/event-questions';
 import { TemplatePicker, type Template } from '@/components/groups/event-templates';
 import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
@@ -41,6 +42,8 @@ type Values = {
     ages: string;
     photos: boolean;
     category_ids: number[];
+    questions: Question[];
+    waiver: string;
 };
 
 interface FormProps {
@@ -57,6 +60,8 @@ interface FormProps {
     groupTopics: number[];
     templates: Template[];
     postponed: boolean;
+    /** A waiver speaks for the group, so only its leaders write one. */
+    canSetWaiver: boolean;
 }
 
 const BLANK: Values = {
@@ -88,10 +93,12 @@ const BLANK: Values = {
     ages: '',
     photos: false,
     category_ids: [],
+    questions: [],
+    waiver: '',
 };
 
 export default function EventForm(props: FormProps) {
-    const { group, event, copy, series, canBePublic, places, categories, groupTopics, templates, postponed } = props;
+    const { group, event, copy, series, canBePublic, places, categories, groupTopics, templates, postponed, canSetWaiver } = props;
     const form = useForm<Values>({ ...BLANK, category_ids: groupTopics, ...(event ?? copy ?? {}) });
     const heading = event ? t('event.editTitle', { title: event.title }) : t('event.newTitle', { group: group.name });
     const back = event ? route('groups.events.show', [group.slug, event.uuid]) : route('groups.show', group.slug);
@@ -104,6 +111,11 @@ export default function EventForm(props: FormProps) {
 
     const submit = (submitted: React.FormEvent) => {
         submitted.preventDefault();
+        // A blank line between choices is not a choice.
+        form.transform((data) => ({
+            ...data,
+            questions: data.questions.map((question) => ({ ...question, options: question.options.filter((option) => option.trim() !== '') })),
+        }));
         if (event) {
             form.put(route('groups.events.update', [group.slug, event.uuid]));
         } else {
@@ -288,6 +300,26 @@ export default function EventForm(props: FormProps) {
                         {field('opens_days', t('event.opensDays'), 'number', t('event.opensHelp'))}
                         {field('closes_hours', t('event.closesHours'), 'number', t('event.closesHelp'))}
                     </div>
+                    <QuestionFields value={form.data.questions} onChange={(questions) => form.setData('questions', questions)} errors={form.errors} />
+                    {canSetWaiver ? (
+                        <div className="grid gap-2">
+                            <Label htmlFor="event-waiver">{t('event.waiver')}</Label>
+                            <Textarea
+                                id="event-waiver"
+                                rows={5}
+                                maxLength={5000}
+                                value={form.data.waiver}
+                                onChange={(change) => form.setData('waiver', change.target.value)}
+                                aria-describedby="event-waiver-help"
+                            />
+                            <p id="event-waiver-help" className="text-muted-foreground text-sm">
+                                {t('event.waiverHelp')}
+                            </p>
+                            <InputError message={form.errors.waiver} />
+                        </div>
+                    ) : (
+                        <p className="text-muted-foreground text-sm">{t('event.waiverLeaders')}</p>
+                    )}
                     <fieldset className="grid gap-2">
                         <legend className="mb-2 text-sm font-medium">{t('event.guestList')}</legend>
                         {choice('guest_list', 'members', t('event.guestMembers'), t('event.guestMembersHelp'))}

@@ -32,6 +32,9 @@ audience: groups
 - Where an event takes guests, **Add a guest** before you choose **Going**, or add one later and **Save guests**. A first name is optional, and only the people who run the event see it. Each guest takes a place.
 - Where a leader or host approves who comes, **Going** sends a request. You are emailed if it is not approved, or when you are on the list.
 - Some events open sign-up a set number of days ahead, or close it before they start. After it closes you can still give up your place or bring fewer people.
+- Some events ask questions, or have a waiver to accept. Answer the ones marked required and tick the waiver before you choose **Going**. **Interested** and **Can’t go** ask nothing.
+- Your answers are seen by you and by those who run the event. You can change them with **Save answers** while you are signed up.
+- A record of the waiver text you accepted, your name and the time is kept, also after you cancel. If the waiver changes, you keep your place and are asked to accept the new text.
 - Some events are only for people invited. If you are not invited, you do not see them.
 - A leader may ask you to host an event. Open it to **Accept** or **Decline**; you can **Step down** later.
 - An online event's link goes through the site, which records that you opened it. The event's leaders and hosts can see that.

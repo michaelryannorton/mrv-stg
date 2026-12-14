@@ -16,6 +16,7 @@ interface Person {
     recorded: { by: string | null; at: string } | null;
     openedLink: boolean;
     guests: string[];
+    noWaiver: boolean;
 }
 
 interface CheckInProps {
@@ -75,6 +76,7 @@ export default function CheckIn({ group, event, people }: CheckInProps) {
                                     {[
                                         person.answer && answers[person.answer],
                                         person.guests.length > 0 && guestText(person.guests),
+                                        person.noWaiver && t('checkin.noWaiver'),
                                         person.openedLink && t('checkin.opened'),
                                         person.recorded &&
                                             (person.recorded.by === null

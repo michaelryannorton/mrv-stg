@@ -36,6 +36,9 @@ class CheckIns
         $present = EventCheckin::with('checkedBy:id,name')->where('event_id', $event->id)->get()->keyBy('user_id');
         $opened = $sees ? DB::table('event_joins')->where('event_id', $event->id)->pluck('user_id')->all() : [];
 
+        // Whoever lets people in can ask for a waiver that is still missing.
+        $signed = EventQuestions::acceptedBy($event);
+
         $ids = $answers->keys()->merge($present->keys());
         if ($rules->editsSettings()) {
             $ids = $ids->merge($group->activeMemberships()->pluck('user_id'));
@@ -58,6 +61,7 @@ class CheckIns
                     ]
                     : null,
                 'openedLink' => in_array($user->id, $opened, true),
+                'noWaiver' => $signed !== null && ($answers[$user->id] ?? null) === 'going' && ! in_array($user->id, $signed, true),
             ])->values()->all();
     }
 

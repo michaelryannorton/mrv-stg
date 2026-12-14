@@ -63,6 +63,14 @@ The owner and co-organizers use **Schedule an event** on the group's page. Times
 - The group's page shows the next two dates of each repeating event; an event's page lists more.
 - **Duplicate** on an event starts a new one with the same details. You choose the date.
 
+## Questions and waivers {#help-leaders-questions}
+
+- On the event form, **Add a question** asks up to 8: answered in a few words or by choosing one answer, and required or not. Do not ask for health details, identity numbers or payment information.
+- Answers show under **Who is going**, to leaders and the event's hosts only.
+- **Waiver** can be added or changed by the owner or a co-organizer. People accept it to sign up. **Who is going** shows who has not accepted it as it now reads, and so does the check-in page. No email is sent when you change it.
+- A waiver does not replace insurance. Have the wording checked by someone qualified. Guests are not asked to accept it, and it is not a signature.
+- A repeating event, a saved template and a copied event carry the questions and waiver.
+
 ## Hosts, helpers and check-in {#help-leaders-hosts}
 
 - On an event's page, the owner and co-organizers add a member under **Hosts and helpers**. For a repeating event, tick **Every date** to cover the whole series.
