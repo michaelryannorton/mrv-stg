@@ -11,11 +11,12 @@ interface PhotosProps {
     newer: string | null;
     older: string | null;
     canAdd: boolean;
+    maxBytes: number;
     pausedNote: string | null;
     reportCategories: Record<string, string>;
 }
 
-export default function Photos({ group, photos, newer, older, canAdd, pausedNote, reportCategories }: PhotosProps) {
+export default function Photos({ group, photos, newer, older, canAdd, maxBytes, pausedNote, reportCategories }: PhotosProps) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('nav.groups'), href: '/groups' },
         { title: group.name, href: `/groups/${group.slug}` },
@@ -28,7 +29,7 @@ export default function Photos({ group, photos, newer, older, canAdd, pausedNote
             <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
                 <Flash />
                 <h1 className="text-xl font-semibold">{t('photo.heading', { group: group.name })}</h1>
-                {canAdd && <AddPhoto group={group.slug} />}
+                {canAdd && <AddPhoto group={group.slug} maxBytes={maxBytes} />}
                 {pausedNote && <p className="text-muted-foreground text-sm">{pausedNote}</p>}
                 {photos.length === 0 ? (
                     <p className="text-sm">{t('photo.none')}</p>

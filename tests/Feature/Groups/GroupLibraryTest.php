@@ -12,6 +12,7 @@ use App\Models\ModerationLog;
 use App\Models\Report;
 use App\Models\User;
 use App\Support\Account\AccountRemoval;
+use App\Support\Groups\GroupFiles;
 use App\Support\Groups\Invitations;
 use App\Support\Groups\Photos;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -94,6 +95,22 @@ class GroupLibraryTest extends TestCase
         $this->actingAs($this->person())->get($this->image($photo))->assertNotFound();
         auth()->logout();
         $this->get($this->image($photo))->assertRedirect();
+    }
+
+    public function test_the_sites_upload_settings_cover_what_the_app_allows(): void
+    {
+        $settings = parse_ini_file(public_path('.user.ini'));
+        $upload = ini_parse_quantity($settings['upload_max_filesize']);
+
+        $this->assertGreaterThanOrEqual(Photos::MAX_KILOBYTES * 1024, $upload);
+        $this->assertGreaterThanOrEqual(GroupFiles::MAX_KILOBYTES * 1024, $upload);
+        // The rest of the form needs room too.
+        $this->assertGreaterThan($upload, ini_parse_quantity($settings['post_max_size']));
+        // The forms are told what this server takes, never more than the app allows.
+        $member = $this->person('member');
+        $this->actingAs($member)->get('/groups/walkers/photos')->assertInertia(fn ($page) => $page->where('maxBytes', Photos::maxBytes()));
+        $this->actingAs($member)->get('/groups/walkers/files')->assertInertia(fn ($page) => $page->where('maxBytes', GroupFiles::maxBytes()));
+        $this->assertLessThanOrEqual(Photos::MAX_KILOBYTES * 1024, Photos::maxBytes());
     }
 
     public function test_consent_and_a_picture_are_needed(): void

@@ -56,7 +56,7 @@ interface ShowEventProps {
     } | null;
     messages: Message[];
     conversation: { topics: TopicCard[]; canPost: boolean; pausedNote: string | null } | null;
-    album: { photos: Photo[]; more: boolean; canAdd: boolean; pausedNote: string | null } | null;
+    album: { photos: Photo[]; maxBytes: number; more: boolean; canAdd: boolean; pausedNote: string | null } | null;
     messageUrl: string | null;
     reportCategories: Record<string, string>;
 }
@@ -234,7 +234,7 @@ export default function ShowEvent(props: ShowEventProps) {
                                 </Link>
                             </p>
                         )}
-                        {album.canAdd && <AddPhoto key={event.uuid} group={group.slug} event={event.uuid} />}
+                        {album.canAdd && <AddPhoto key={event.uuid} group={group.slug} event={event.uuid} maxBytes={album.maxBytes} />}
                         {album.pausedNote && <p className="text-muted-foreground text-sm">{album.pausedNote}</p>}
                     </section>
                 )}

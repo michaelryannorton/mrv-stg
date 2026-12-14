@@ -36,6 +36,7 @@ class PhotoController extends Controller
             'newer' => $photos->previousPageUrl(),
             'older' => $photos->nextPageUrl(),
             'canAdd' => $may && $paused === null,
+            'maxBytes' => Photos::maxBytes(),
             'pausedNote' => $paused,
             'reportCategories' => Report::categoryLabels(),
         ]);
@@ -50,7 +51,7 @@ class PhotoController extends Controller
         abort_unless(Conversations::maySee($group, $event, $user), 404);
         abort_unless(Conversations::mayPost($group, $event, $user), 403);
         $data = $request->validate([
-            'picture' => 'required|file|max:15360',
+            'picture' => 'required|file|max:'.Photos::MAX_KILOBYTES,
             'caption' => 'nullable|string|max:200',
             // That everyone who can be recognized agreed.
             'consent' => 'accepted',

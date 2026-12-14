@@ -27,6 +27,8 @@ class Photos
 
     public const SIZES = ['small', 'large'];
 
+    public const MAX_KILOBYTES = 15360;
+
     /** Each picture shown is a PHP request on a host that limits processes, so a page shows few. */
     public const PER_PAGE = 12;
 
@@ -37,6 +39,12 @@ class Photos
      *
      * @throws ContentException when the file is not a picture that can be redrawn
      */
+    /** The largest picture this server takes, which can be less than the site allows. */
+    public static function maxBytes(): int
+    {
+        return (int) min(self::MAX_KILOBYTES * 1024, UploadedFile::getMaxFilesize());
+    }
+
     public function add(CommunityGroup $group, ?Event $event, User $author, UploadedFile $file, ?string $caption): GroupPhoto
     {
         ['width' => $width, 'height' => $height, 'files' => $files] = $this->media->redraw($file->getRealPath());

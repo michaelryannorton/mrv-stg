@@ -105,7 +105,7 @@ export function PhotoGrid({ group, photos, categories }: { group: string; photos
 }
 
 /** A button that opens the form for one photo, for the group or for one event. */
-export function AddPhoto({ group, event }: { group: string; event?: string }) {
+export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: number; event?: string }) {
     const [open, setOpen] = useState(false);
     const form = useForm<{ picture: File | null; caption: string; consent: boolean; event: string | null }>({
         picture: null,
@@ -113,6 +113,10 @@ export function AddPhoto({ group, event }: { group: string; event?: string }) {
         consent: false,
         event: event ?? null,
     });
+
+    const limit = Math.floor(maxBytes / 1048576);
+    // Said before sending, because the server refuses it without saying why.
+    const tooLarge = (form.data.picture?.size ?? 0) > maxBytes;
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -147,7 +151,8 @@ export function AddPhoto({ group, event }: { group: string; event?: string }) {
                     required
                     onChange={(e) => form.setData('picture', e.target.files?.[0] ?? null)}
                 />
-                <InputError message={form.errors.picture} />
+                <p className="text-muted-foreground text-xs">{t('photo.limit', { size: limit })}</p>
+                <InputError message={tooLarge ? t('upload.tooLarge', { size: limit }) : form.errors.picture} />
             </div>
             <div className="grid gap-2">
                 <Label htmlFor="photo-caption">{t('photo.caption')}</Label>
@@ -163,7 +168,7 @@ export function AddPhoto({ group, event }: { group: string; event?: string }) {
             <InputError message={form.errors.consent} />
             <p className="text-muted-foreground text-xs">{event ? t('photo.whoSeesEvent') : t('photo.whoSees')}</p>
             <div className="flex gap-2">
-                <Button type="submit" size="sm" disabled={form.processing || !form.data.consent || !form.data.picture}>
+                <Button type="submit" size="sm" disabled={form.processing || !form.data.consent || !form.data.picture || tooLarge}>
                     {form.processing ? t('photo.sending') : t('photo.send')}
                 </Button>
                 <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>

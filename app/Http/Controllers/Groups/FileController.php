@@ -36,6 +36,7 @@ class FileController extends Controller
                 ]),
             'canAdd' => $this->mayAdd($group, $user),
             'types' => GroupFiles::TYPES,
+            'maxBytes' => GroupFiles::maxBytes(),
         ]);
     }
 

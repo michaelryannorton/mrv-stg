@@ -333,6 +333,7 @@ class GroupEventController extends Controller
             'photos' => $photos->take(Photos::PER_PAGE)->map(fn (GroupPhoto $photo) => Photos::card($group, $photo, $user)),
             // The rest are in the group's album.
             'more' => $photos->count() > Photos::PER_PAGE,
+            'maxBytes' => Photos::maxBytes(),
             'canAdd' => $may && $paused === null,
             'pausedNote' => $paused,
         ];

@@ -23,6 +23,12 @@ class GroupFiles
     public const TYPES = ['pdf', 'txt', 'csv', 'docx', 'xlsx', 'pptx', 'odt', 'ods'];
 
     /** @return array<int, string> the upload's rules; a word-processor file is a zip inside, hence zip among the contents */
+    /** The largest file this server takes, which can be less than the site allows. */
+    public static function maxBytes(): int
+    {
+        return (int) min(self::MAX_KILOBYTES * 1024, UploadedFile::getMaxFilesize());
+    }
+
     public static function rules(): array
     {
         return [

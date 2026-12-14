@@ -24,11 +24,15 @@ interface FilesProps {
     files: SharedFile[];
     canAdd: boolean;
     types: string[];
+    maxBytes: number;
 }
 
-function AddFile({ group, types }: { group: string; types: string[] }) {
+function AddFile({ group, types, maxBytes }: { group: string; types: string[]; maxBytes: number }) {
     const form = useForm<{ file: File | null }>({ file: null });
     const input = useRef<HTMLInputElement>(null);
+
+    const limit = Math.floor(maxBytes / 1048576);
+    const tooLarge = (form.data.file?.size ?? 0) > maxBytes;
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -55,10 +59,10 @@ function AddFile({ group, types }: { group: string; types: string[] }) {
                 required
                 onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)}
             />
-            <InputError message={form.errors.file} />
-            <p className="text-muted-foreground text-xs">{t('file.note')}</p>
+            <InputError message={tooLarge ? t('upload.tooLarge', { size: limit }) : form.errors.file} />
+            <p className="text-muted-foreground text-xs">{t('file.note', { size: limit })}</p>
             <div>
-                <Button type="submit" size="sm" disabled={form.processing || !form.data.file}>
+                <Button type="submit" size="sm" disabled={form.processing || !form.data.file || tooLarge}>
                     {t('file.send')}
                 </Button>
             </div>
@@ -66,7 +70,7 @@ function AddFile({ group, types }: { group: string; types: string[] }) {
     );
 }
 
-export default function Files({ group, files, canAdd, types }: FilesProps) {
+export default function Files({ group, files, canAdd, types, maxBytes }: FilesProps) {
     const [removing, setRemoving] = useState<SharedFile | null>(null);
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('nav.groups'), href: '/groups' },
@@ -80,7 +84,7 @@ export default function Files({ group, files, canAdd, types }: FilesProps) {
             <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
                 <Flash />
                 <h1 className="text-xl font-semibold">{t('file.heading', { group: group.name })}</h1>
-                {canAdd && <AddFile group={group.slug} types={types} />}
+                {canAdd && <AddFile group={group.slug} types={types} maxBytes={maxBytes} />}
                 {files.length === 0 ? (
                     <p className="text-sm">{t('file.none')}</p>
                 ) : (
