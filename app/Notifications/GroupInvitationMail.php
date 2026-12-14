@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Support\Groups\GroupEvents;
 use App\Support\Groups\MailText;
 use Carbon\CarbonInterface;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -31,7 +32,7 @@ class GroupInvitationMail extends Notification
             ->greeting(__('groups.mail.greeting'))
             ->line(__('groups.mail.invitation.intro', ['inviter' => MailText::plain($this->inviterName), 'group' => $group]))
             ->action(__('groups.mail.invitation.action'), route('groups.join.show', $this->code))
-            ->line(__('groups.mail.invitation.expires', ['date' => $this->expiresAt->isoFormat('LL')]))
+            ->line(__('groups.mail.invitation.expires', ['date' => $this->expiresAt->toImmutable()->setTimezone(GroupEvents::ZONE)->isoFormat('LL')]))
             ->line(__('groups.mail.invitation.ignore'))
             ->salutation(__('groups.mail.sign_off'));
     }

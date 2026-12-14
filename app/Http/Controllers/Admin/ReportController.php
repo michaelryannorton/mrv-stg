@@ -8,6 +8,7 @@ use App\Models\ModerationLog;
 use App\Models\Report;
 use App\Support\Account\ProfilePictures;
 use App\Support\Groups\EventPictures;
+use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupMessages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ class ReportController extends Controller
                     'category' => Report::categoryLabel($r->category),
                     'urgent' => $r->urgent,
                     'status' => Report::statusLabel($r->status),
-                    'made' => $r->created_at->toFormattedDateString(),
+                    'made' => $r->created_at->copy()->setTimezone(GroupEvents::ZONE)->toFormattedDateString(),
                 ]),
         ]);
     }

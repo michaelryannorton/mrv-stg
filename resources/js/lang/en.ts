@@ -530,7 +530,7 @@ const en = {
     'series.end': 'Cancel this and later dates',
     'series.endTitle': 'Stop this repeating event?',
     'series.endWarning':
-        '“{title}” stops repeating from this date. Dates people answered are marked cancelled and those people are emailed once. Dates nobody answered are removed.',
+        '“{title}” stops repeating. This date stays on the page, marked cancelled. Later dates people answered are marked cancelled too, and later dates nobody answered are removed. People who answered are emailed once.',
 } as const;
 
 export default en;

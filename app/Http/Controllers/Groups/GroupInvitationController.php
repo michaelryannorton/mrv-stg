@@ -8,6 +8,7 @@ use App\Models\GroupInvitation;
 use App\Models\GroupMembership;
 use App\Models\User;
 use App\Support\Groups\Blocks;
+use App\Support\Groups\GroupEvents;
 use App\Support\Groups\Invitations;
 use App\Support\Groups\InviteCode;
 use App\Support\Groups\MemberAccess;
@@ -43,7 +44,7 @@ class GroupInvitationController extends Controller
                     'role' => GroupMembership::roleLabel($i->role),
                     'uses' => $i->uses,
                     'maxUses' => $i->max_uses,
-                    'expires' => $i->expires_at->isoFormat('ll'),
+                    'expires' => $i->expires_at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('ll'),
                     'state' => $i->state(),
                     'issuedBy' => $i->issuer?->name,
                     'joined' => $i->memberships->reject(fn (GroupMembership $m) => in_array($m->user_id, $hidden, true))->map(fn (GroupMembership $m) => $m->user->name)->values(),

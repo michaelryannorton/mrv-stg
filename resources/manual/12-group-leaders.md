@@ -58,7 +58,7 @@ The owner and co-organizers use **Schedule an event** on the group's page. Times
 - When you schedule an event, **Repeats** offers every week, every two weeks, or every month on the same date or the same weekday. A **Last date** is optional; without one, dates keep being added a few months ahead.
 - Each date is its own event, with its own answers, places and waitlist.
 - To change one, open it and choose **This date only** or **This and later dates**. A date you changed on its own is left alone by later changes to the rest.
-- **Cancel this date** cancels one. **Cancel this and later dates** stops the repeat: dates people answered are marked cancelled and those people get one email; dates nobody answered are removed.
+- **Cancel this date** cancels one. **Cancel this and later dates** stops the repeat. The date you are on is marked cancelled and stays on the page. Later dates people answered are marked cancelled too, and later dates nobody answered are removed. People who answered get one email.
 - How often an event repeats cannot be changed. Stop it and schedule a new one.
 - The group's page shows the next two dates of each repeating event; an event's page lists more.
 - **Duplicate** on an event starts a new one with the same details. You choose the date.

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\Groups\Blocks;
 use App\Support\Groups\EventHosts;
 use App\Support\Groups\EventInvites;
+use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupMessages;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
@@ -118,7 +119,7 @@ class GroupSafetyController extends Controller
                     'category' => Report::categoryLabel($r->category),
                     'description' => $r->description,
                     'status' => $r->status,
-                    'made' => $r->created_at->isoFormat('ll'),
+                    'made' => $r->created_at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('ll'),
                 ]),
         ]);
     }

@@ -7,6 +7,7 @@ use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
 use App\Models\ModerationLog;
 use App\Models\User;
+use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
 use Illuminate\Http\RedirectResponse;
@@ -37,14 +38,14 @@ class GroupMemberController extends Controller
                     'id' => $m->id,
                     'name' => $m->user->name,
                     'role' => $m->role,
-                    'joined' => $m->joined_at?->isoFormat('ll'),
+                    'joined' => $m->joined_at?->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('ll'),
                     'you' => $m->user_id === $user->id,
                     'removable' => $rules->canRemove($m),
                     'offered' => $m->user_id === $group->ownership_offered_to,
                 ])
                 ->values(),
             'banned' => $group->memberships()->where('status', 'banned')->with('user:id,name')->get()
-                ->map(fn (GroupMembership $m) => ['id' => $m->id, 'name' => $m->user->name, 'when' => $m->ended_at?->isoFormat('ll')])
+                ->map(fn (GroupMembership $m) => ['id' => $m->id, 'name' => $m->user->name, 'when' => $m->ended_at?->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('ll')])
                 ->values(),
         ]);
     }
