@@ -51,14 +51,17 @@ Schedule::command('groups:notify-open-reports')->dailyAt('08:12')->timezone('Ame
 
 // Email about group events. Reminders are queued in the scheduler's own process; the sending command is started only
 // when something is waiting, so an idle day starts no process. Each run sends a few, within the daily limit.
-Schedule::call(fn () => config('groups.enabled') && GroupNotices::queueReminders())
-    ->hourlyAt(21)->name('group-reminders')->withoutOverlapping(10);
+// The switch goes in when(), not in the job: a job that returns false is logged as a failed one.
+Schedule::call(fn () => GroupNotices::queueReminders())
+    ->hourlyAt(21)->name('group-reminders')->withoutOverlapping(10)
+    ->when(fn () => config('groups.enabled'));
 Schedule::command('groups:send-mail')->cron('4-59/5 * * * *')->withoutOverlapping(10)
     ->when(fn () => config('groups.enabled') && GroupNotices::hasWaiting());
 
 // Repeating group events: once a day, the dates that have come within reach are made, in the scheduler's own process.
-Schedule::call(fn () => config('groups.enabled') && RepeatingEvents::extendAll())
-    ->dailyAt('03:26')->timezone('America/Los_Angeles')->name('group-series')->withoutOverlapping(30);
+Schedule::call(fn () => RepeatingEvents::extendAll())
+    ->dailyAt('03:26')->timezone('America/Los_Angeles')->name('group-series')->withoutOverlapping(30)
+    ->when(fn () => config('groups.enabled'));
 
 // The status dashboard's scheduler marker: the health endpoint reports how long ago this last ran.
 Schedule::call(fn () => StatusHealthController::recordSchedulerRun())
