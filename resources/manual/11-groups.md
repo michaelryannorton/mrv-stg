@@ -2,6 +2,12 @@
 title: Groups
 audience: groups
 ---
+## The directory {#help-groups-directory}
+
+- **Groups**, in the Community menu at [/groups](/groups), lists the groups that have chosen to be listed. It needs no account. While the site is private, you have to be signed in to see it.
+- A **Public** group has a page showing what it is about, its links and its coming public events. A **Listed** group shows its name, description and city. A group that is neither is not mentioned at all.
+- These pages never name a group's members or say how many there are. Membership is by invitation.
+
 ## Joining a group {#help-groups-join}
 
 - You join by invitation: an email sent to you, or a code or link that a leader of the group gives you.
@@ -12,7 +18,8 @@ audience: groups
 
 ## Your groups {#help-groups-pages}
 
-- **Groups** lists the groups you belong to. A group's page has what it is about, its rules, links, and, where the group shows it, its member list.
+- **Groups** shows your own groups at the top, above the directory. A group's page has what it is about, its rules, links, and, where the group shows it, its member list.
+- **See the public page** on a group's page shows what a person outside the group sees. **See the public directory**, at the foot of the Groups page, does the same for the list.
 - The member list never shows an email address. It shows each person's name, role, and whatever they added to their profile.
 - **Leave this group** is at the foot of the group's page. To come back you need a new invitation. The owner of a group hands it to someone else before leaving.
 

@@ -46,6 +46,8 @@ export interface SharedData {
     flash: { success?: string; error?: string };
     /** True once at least one channel is active; the public header shows its Channels link only then. */
     public_channels: boolean;
+    /** True when the viewer may open Groups or a group is listed; the Groups link shows only then. */
+    public_groups: boolean;
     /** The header menu saved in the admin, already resolved for visitors; null while the header built into the code is used. */
     site_menu: ResolvedItem[] | null;
     /** The footer saved in the admin, already resolved for visitors; null while the footer built into the code is used. */

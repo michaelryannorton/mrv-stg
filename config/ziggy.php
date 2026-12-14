@@ -66,6 +66,8 @@ return [
             'manual.index',
             'activities.index',
             'activities.geocaching',
+            'groups.index',
+            'groups.show',
         ],
     ],
 ];

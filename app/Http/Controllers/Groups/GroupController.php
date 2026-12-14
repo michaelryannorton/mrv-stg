@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Groups;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RequireGroupTerms;
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
 use App\Models\GroupPhoto;
@@ -13,11 +14,14 @@ use App\Support\Content\MarkdownTree;
 use App\Support\ExternalUrl;
 use App\Support\Groups\Blocks;
 use App\Support\Groups\Conversations;
+use App\Support\Groups\GroupCard;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupMessages;
 use App\Support\Groups\GroupPictures;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\PublicGroup;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,11 +29,29 @@ use Inertia\Response;
 /** A group's own page. */
 class GroupController extends Controller
 {
-    public function show(Request $request, CommunityGroup $group): Response
+    /**
+     * A member gets the group's screen; anyone else gets what the group's visibility allows. The group is looked
+     * up here, not by the route, so that a signed-out visitor cannot tell a hidden group from no group.
+     */
+    public function show(Request $request, string $group): Response|RedirectResponse
     {
         $user = $request->user();
-        // Not found, not forbidden: a person outside the group is not told that it exists.
-        abort_unless(MemberAccess::maySeeGroups($user) && $group->visibleTo($user), 404);
+        abort_unless($user ? MemberAccess::maySeeGroups($user) : config('groups.enabled'), 404);
+
+        $group = CommunityGroup::where('slug', $group)->firstOrFail();
+        $member = $user !== null && $group->visibleTo($user);
+        $preview = $member && $request->query('view') === 'public';
+
+        if (! $member || $preview) {
+            // Not found, not forbidden: a person outside a hidden group is not told that it exists.
+            abort_unless($preview || PublicGroup::isListed($group), 404);
+
+            return $this->publicPage($group, $preview);
+        }
+
+        if ($away = RequireGroupTerms::turnAway($request)) {
+            return $away;
+        }
 
         $memberships = $group->activeMemberships()->with('user:id,name', 'user.profile')->get();
         $mine = $memberships->firstWhere('user_id', $user->id);
@@ -54,6 +76,8 @@ class GroupController extends Controller
                     ->values(),
                 'picture' => GroupPictures::sources($group),
             ],
+            'publicUrl' => route('groups.show', [$group->slug, 'view' => 'public']),
+            'visibility' => $group->visibility,
             'role' => $mine ? GroupMembership::roleLabel($mine->role) : null,
             'memberCount' => $memberships->count(),
             // Names, roles and what each person put in their profile; never an email address. Null when the group does not show its list to this person.
@@ -99,6 +123,21 @@ class GroupController extends Controller
             'reportCategories' => Report::categoryLabels(),
             'events' => GroupEvents::listFor($group, $user, $manage->schedulesEvents()),
             'scheduleUrl' => $manage->createsEvents() ? route('groups.events.create', $group->slug) : null,
+        ]);
+    }
+
+    private function publicPage(CommunityGroup $group, bool $preview): Response
+    {
+        // A preview of a hidden group shows what choosing Public would show.
+        $as = $group->visibility === 'listed' ? 'listed' : 'public';
+        $page = PublicGroup::page($group, $as);
+
+        return Inertia::render('groups/public', [
+            'group' => $page,
+            'preview' => $preview ? ['visibility' => $group->visibility, 'status' => $group->status] : null,
+            // For the tags a link preview reads.
+            'title' => $group->name,
+            'description' => GroupCard::summary($group),
         ]);
     }
 }

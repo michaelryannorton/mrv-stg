@@ -8,6 +8,7 @@ use App\Services\Content\SiteMenu;
 use App\Services\Content\SiteSettings;
 use App\Support\Account\ProfilePictures;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\PublicGroup;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -64,6 +65,10 @@ class HandleInertiaRequests extends Middleware
             // Lazy: the public header shows its Channels link only once a channel is active, so
             // there is never a link to an empty list.
             'public_channels' => fn () => Channel::active()->exists(),
+            // The same for Groups: a person who may open them, or a visitor when a group is listed.
+            'public_groups' => fn () => $request->user() !== null
+                ? MemberAccess::maySeeGroups($request->user())
+                : config('groups.enabled') && PublicGroup::listed()->exists(),
             // The public header menu an administrator or editor saved, or null for the one built into the code.
             'site_menu' => fn () => app(SiteMenu::class)->forHeader(),
             // The footer saved in the admin, or null for the one built into the code.

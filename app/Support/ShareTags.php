@@ -16,7 +16,7 @@ class ShareTags
     /** Components (by name) that are public pages. */
     private const PUBLIC = [
         'home', 'overview/', 'city/', 'garden/', 'airquality/', 'earthquakes/', 'groundwater/', 'climate/', 'art/', 'route66/',
-        'markets/', 'data/', 'events/', 'channels/', 'submit/', 'activities/', 'content/show',
+        'markets/', 'data/', 'events/', 'channels/', 'submit/', 'activities/', 'content/show', 'groups/index', 'groups/public',
     ];
 
     /**
@@ -31,7 +31,8 @@ class ShareTags
         }
         $site = app(SiteSettings::class)->resolved();
         $props = $page['props'] ?? [];
-        $own = $component === 'content/show';
+        // Pages made in the editor and public group pages bring their own words.
+        $own = in_array($component, ['content/show', 'groups/public'], true);
         $title = $own && is_string($props['title'] ?? null) && $props['title'] !== '' ? $props['title'] : null;
         $description = $own && is_string($props['description'] ?? null) && trim($props['description']) !== '' ? $props['description'] : $site['description'];
 

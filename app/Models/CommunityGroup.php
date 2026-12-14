@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\DB;
 /** A group inside the Community section. */
 class CommunityGroup extends Model
 {
+    /** Who outside a group sees it: nobody, its name and city, or its page and public events. */
+    public const VISIBILITIES = ['hidden', 'listed', 'public'];
+
     public const STATUSES = ['draft', 'active', 'archived'];
 
     /** Addresses under /groups that are, or will be, pages of their own. */
@@ -21,12 +24,12 @@ class CommunityGroup extends Model
     protected $fillable = [
         'name', 'slug', 'summary', 'description', 'welcome_message', 'rules', 'city', 'links',
         'picture_key', 'picture_widths', 'status', 'show_member_list', 'source_url', 'created_by', 'moderators_can_remove', 'moderators_can_message', 'members_can_schedule', 'ownership_offered_to',
-        'post_approval', 'held_words', 'slow_mode_minutes', 'event_topics', 'joins_paused_at', 'posting_paused_at',
+        'visibility', 'post_approval', 'held_words', 'slow_mode_minutes', 'event_topics', 'joins_paused_at', 'posting_paused_at',
     ];
 
     protected $casts = ['links' => 'array', 'picture_widths' => 'array', 'show_member_list' => 'boolean', 'moderators_can_remove' => 'boolean', 'moderators_can_message' => 'boolean', 'members_can_schedule' => 'boolean', 'slow_mode_minutes' => 'integer', 'joins_paused_at' => 'datetime', 'posting_paused_at' => 'datetime'];
 
-    protected $attributes = ['status' => 'draft', 'show_member_list' => true, 'moderators_can_remove' => false, 'moderators_can_message' => false, 'members_can_schedule' => false, 'post_approval' => 'off', 'slow_mode_minutes' => 0, 'event_topics' => 'members'];
+    protected $attributes = ['status' => 'draft', 'visibility' => 'hidden', 'show_member_list' => true, 'moderators_can_remove' => false, 'moderators_can_message' => false, 'members_can_schedule' => false, 'post_approval' => 'off', 'slow_mode_minutes' => 0, 'event_topics' => 'members'];
 
     public function categories(): BelongsToMany
     {

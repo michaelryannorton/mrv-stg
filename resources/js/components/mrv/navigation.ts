@@ -18,8 +18,8 @@ export interface NavPage {
     href?: string;
     /** Production lists this page in the footer's Explore list but not in the header (Data Explorer). */
     footerOnly?: boolean;
-    /** Hide the entry unless this shared prop is true (Channels shows once a channel is public). */
-    requires?: 'public_channels';
+    /** Hide the entry unless this shared prop is true (Channels and Groups show once there is something to see). */
+    requires?: 'public_channels' | 'public_groups';
 }
 
 export interface NavGroup {
@@ -79,6 +79,7 @@ export const SITE_NAV: NavItem[] = [
             { id: 'events', label: 'Events', ready: true, route: 'events.index' },
             { id: 'channels', label: 'Channels', ready: true, route: 'channels.index', requires: 'public_channels' },
             { id: 'submit', label: 'Submit an Event', ready: true, route: 'submit.create' },
+            { id: 'groups', label: 'Groups', ready: true, route: 'groups.index', requires: 'public_groups' },
         ],
     },
     // Not on production's navigation, which only has the greyed heading.
@@ -142,4 +143,14 @@ export const resolveNav = (preview: boolean): { pages: NavItem[]; account: boole
     preview ? { pages: PRODUCTION_PREVIEW_NAV, account: false } : { pages: SITE_NAV, account: true };
 
 /** The class list of a dropdown group in the header: `nav-group`, plus `active` when a page inside is current and `open` while its menu is shown. */
+/**
+ * The header and footer of a signed-in account that can reach Groups and nothing else (auth.limited): every
+ * other link would only bring it back here.
+ */
+export const LIMITED_NAV: NavItem[] = [{ id: 'groups', label: 'Groups', ready: true, route: 'groups.index' }];
+
+/** Whether an entry is shown, given the shared props it may depend on. */
+export const meets = (page: NavPage, props: { public_channels?: boolean; public_groups?: boolean }): boolean =>
+    !page.requires || !!props[page.requires];
+
 export const navGroupClass = (hasActiveChild: boolean, open: boolean): string => `nav-group${hasActiveChild ? ' active' : ''}${open ? ' open' : ''}`;

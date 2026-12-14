@@ -1,7 +1,7 @@
 import { FOOTER_WORDS, menuToNav, type ResolvedFooter } from '@/menu/model';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { flatPages, SITE_NAV, type NavItem, type NavPage } from './navigation';
+import { flatPages, meets, SITE_NAV, type NavItem, type NavPage } from './navigation';
 import { pageHref } from './site-header';
 import { SOCIAL_LINKS, type SocialLink } from './social-links';
 import { useSiteName, Wordmark } from './wordmark';
@@ -54,7 +54,7 @@ function ExploreItem({ page, activeId }: { page: NavPage; activeId?: string }) {
  * organization's Mailchimp list in a new tab, exactly as on production.
  */
 export default function SiteFooter({ pages = SITE_NAV, activeId, dataStatus = null, footer = null }: SiteFooterProps) {
-    const { public_channels: hasChannels } = usePage<SharedData>().props;
+    const shared = usePage<SharedData>().props;
     const siteName = useSiteName();
 
     // A saved footer names the icons that have an address, with that address; the built-in one has all nine, linking nowhere yet.
@@ -66,9 +66,7 @@ export default function SiteFooter({ pages = SITE_NAV, activeId, dataStatus = nu
           })
         : SOCIAL_LINKS;
     const socialMid = Math.ceil(social.length / 2);
-    const explore = (footer ? (menuToNav(footer.explore.items) as NavPage[]) : flatPages(pages)).filter(
-        (page) => page.requires !== 'public_channels' || hasChannels,
-    );
+    const explore = (footer ? (menuToNav(footer.explore.items) as NavPage[]) : flatPages(pages)).filter((page) => meets(page, shared));
     const exploreMid = Math.ceil(explore.length / 2);
 
     return (

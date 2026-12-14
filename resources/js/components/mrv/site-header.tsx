@@ -1,7 +1,7 @@
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import { isGroup, navGroupClass, SITE_NAV, type NavItem, type NavPage } from './navigation';
+import { isGroup, meets, navGroupClass, SITE_NAV, type NavItem, type NavPage } from './navigation';
 import { useSiteName, Wordmark } from './wordmark';
 
 /** The address of a ready page: its Ziggy route, or a literal href (previews only). */
@@ -34,7 +34,9 @@ interface SiteHeaderProps {
  * when anything else is clicked.
  */
 export default function SiteHeader({ pages = SITE_NAV, activeId, account = true }: SiteHeaderProps) {
-    const { auth, public_channels: hasChannels } = usePage<SharedData>().props;
+    const shared = usePage<SharedData>().props;
+    const { auth } = shared;
+    const limited = !!auth.user && auth.limited;
     const siteName = useSiteName();
     const [openId, setOpenId] = useState<string | null>(null);
 
@@ -45,7 +47,7 @@ export default function SiteHeader({ pages = SITE_NAV, activeId, account = true 
         return () => document.removeEventListener('click', close);
     }, []);
 
-    const visible = (page: NavPage) => !page.footerOnly && (page.requires !== 'public_channels' || hasChannels);
+    const visible = (page: NavPage) => !page.footerOnly && meets(page, shared);
 
     return (
         <header id="site-header" className="site-header">
@@ -87,7 +89,7 @@ export default function SiteHeader({ pages = SITE_NAV, activeId, account = true 
                         );
                     })}
 
-                    {account && (
+                    {account && !limited && (
                         <Link href="/manual" className={activeId === 'manual' ? 'active' : undefined}>
                             Manual
                         </Link>
@@ -95,7 +97,12 @@ export default function SiteHeader({ pages = SITE_NAV, activeId, account = true 
 
                     {account &&
                         (auth.user ? (
-                            <Link href={route('dashboard')}>Dashboard</Link>
+                            limited ? (
+                                // A literal address: this account has no dashboard.
+                                <Link href="/settings/profile">Your account</Link>
+                            ) : (
+                                <Link href={route('dashboard')}>Dashboard</Link>
+                            )
                         ) : (
                             <Link href={route('login')} className={activeId === 'login' ? 'active' : undefined}>
                                 Sign in

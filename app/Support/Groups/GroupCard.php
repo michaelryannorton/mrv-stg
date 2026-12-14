@@ -14,7 +14,7 @@ class GroupCard
         return [
             'slug' => $group->slug,
             'name' => $group->name,
-            'summary' => $group->summary ?: Str::limit(Str::squish(self::plainText(MarkdownTree::make((string) $group->description))), 160),
+            'summary' => self::summary($group),
             'city' => $group->city,
             'categories' => $group->categories->pluck('name')->sort()->values()->all(),
             'members' => (int) $group->active_memberships_count,
@@ -22,6 +22,11 @@ class GroupCard
             'status' => $group->status,
             'role' => $role,
         ];
+    }
+
+    public static function summary(CommunityGroup $group): string
+    {
+        return $group->summary ?: Str::limit(Str::squish(self::plainText(MarkdownTree::make((string) $group->description))), 160);
     }
 
     /** The words of a description without its formatting. */

@@ -6,6 +6,7 @@ use App\Models\CommunityGroup;
 use App\Support\Content\ContentException;
 use App\Support\ExternalUrl;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /** The details of a group that both an administrator and the group's leaders edit. */
@@ -20,6 +21,7 @@ class GroupDetails
             'rules' => 'nullable|string|max:5000',
             'city' => 'nullable|string|max:80',
             'show_member_list' => 'boolean',
+            'visibility' => ['sometimes', 'required', Rule::in(CommunityGroup::VISIBILITIES)],
             'moderators_can_remove' => 'boolean',
             'moderators_can_message' => 'boolean',
             'members_can_schedule' => 'boolean',
@@ -65,6 +67,7 @@ class GroupDetails
             'city' => $group->city,
             'status' => $group->status,
             'show_member_list' => $group->show_member_list,
+            'visibility' => $group->visibility,
             'moderators_can_remove' => $group->moderators_can_remove,
             'moderators_can_message' => $group->moderators_can_message,
             'members_can_schedule' => $group->members_can_schedule,

@@ -181,7 +181,6 @@ Route::middleware(['auth'])->group(function () {
 
     // Everything else asks for the current terms first.
     Route::middleware(RequireGroupTerms::class)->group(function () {
-        Route::get('groups', GroupsHomeController::class)->name('groups.index');
         // Before the group's own address, which would otherwise take "blocked" for a group.
         Route::get('groups/blocked', [GroupSafetyController::class, 'blocked'])->name('groups.blocked.index');
         Route::delete('groups/blocked/{block}', [GroupSafetyController::class, 'unblock'])->whereNumber('block')->name('groups.blocked.destroy');
@@ -193,7 +192,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('groups/decisions/{decision}', [AppealController::class, 'store'])->whereNumber('decision')->middleware('throttle:group-report')->name('groups.decisions.appeal');
         Route::get('groups/appeals', [AppealController::class, 'index'])->name('groups.appeals.index');
         Route::put('groups/appeals/{appeal}', [AppealController::class, 'update'])->whereNumber('appeal')->name('groups.appeals.update');
-        Route::get('groups/{group:slug}', [GroupController::class, 'show'])->name('groups.show');
         Route::get('groups/{group:slug}/settings', [GroupSettingsController::class, 'edit'])->name('groups.settings.edit');
         Route::put('groups/{group:slug}/settings', [GroupSettingsController::class, 'update'])->name('groups.settings.update');
         Route::prefix('groups/{group:slug}')->name('groups.')->group(function () {
@@ -503,6 +501,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('submissions/bulk', [SubmissionModerationController::class, 'bulk'])->name('submissions.bulk');
     });
 });
+
+// The group directory and a group's page are open to anyone: what each shows depends on who is asking. The
+// invite-only gate still applies. Registered after the signed-in routes, so that words such as "calendar" are
+// not taken for a group.
+Route::get('groups', GroupsHomeController::class)->name('groups.index');
+Route::get('groups/{group}', [GroupController::class, 'show'])->name('groups.show');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

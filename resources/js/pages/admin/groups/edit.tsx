@@ -32,6 +32,7 @@ interface EditProps {
         city: string | null;
         status: string;
         show_member_list: boolean;
+        visibility: string;
         moderators_can_remove: boolean;
         moderators_can_message: boolean;
         members_can_schedule: boolean;
@@ -64,6 +65,7 @@ export default function EditGroup({ group, members, categories, statuses, roles 
         city: group.city ?? '',
         status: group.status,
         show_member_list: group.show_member_list,
+        visibility: group.visibility,
         moderators_can_remove: group.moderators_can_remove,
         moderators_can_message: group.moderators_can_message,
         members_can_schedule: group.members_can_schedule,

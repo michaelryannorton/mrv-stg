@@ -30,6 +30,7 @@ export default function CreateGroup({ categories, statuses }: CreateProps) {
                         city: '',
                         status: 'draft',
                         show_member_list: true,
+                        visibility: 'hidden',
                         moderators_can_remove: false,
                         moderators_can_message: false,
                         members_can_schedule: false,

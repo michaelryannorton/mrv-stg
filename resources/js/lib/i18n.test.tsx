@@ -89,6 +89,8 @@ describe('screen text', () => {
         const built = [
             'status.',
             'form.statusHelp.',
+            'form.visibility.',
+            'form.visibilityHelp.',
             'invite.state.',
             'members.count.',
             'message.recipients.',

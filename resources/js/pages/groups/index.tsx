@@ -1,74 +1,124 @@
-import { GroupCard } from '@/components/groups/group-card';
-import { type GroupCardData } from '@/components/groups/types';
-import AppLayout from '@/layouts/app-layout';
+import { marksFor, PublicGroupCard, type PublicCardData } from '@/components/groups/public-card';
+import { memberCount, type GroupCardData } from '@/components/groups/types';
+import { DirectoryHero } from '@/components/mrv/directory-hero';
+import PublicLayout from '@/layouts/public-layout';
 import { t } from '@/lib/i18n';
-import { type BreadcrumbItem } from '@/types';
-import { Head, Link } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/react';
 
-function Grid({ groups }: { groups: GroupCardData[] }) {
+interface GroupsProps {
+    /** The viewer's own groups; empty for a visitor. */
+    groups: GroupCardData[];
+    directory: PublicCardData[];
+    /** For an administrator: the groups the directory leaves out. */
+    others: GroupCardData[];
+    appeals: number;
+    /** A signed-in person's own view of the page. */
+    member: boolean;
+    preview: boolean;
+}
+
+function Heading({ title, note }: { title: string; note?: string }) {
     return (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="section-heading">
+            <h2>{title}</h2>
+            {note && <p className="card-note">{note}</p>}
+        </div>
+    );
+}
+
+function Own({ groups }: { groups: GroupCardData[] }) {
+    return (
+        <div className="grid-markets grid">
             {groups.map((group) => (
-                <GroupCard key={group.slug} group={group} />
+                <PublicGroupCard key={group.slug} group={group} note={memberCount(group.members)} marks={marksFor(group.role, group.status)} />
             ))}
         </div>
     );
 }
 
-export default function GroupsHome({ groups, others, appeals }: { groups: GroupCardData[]; others: GroupCardData[]; appeals: number }) {
-    const breadcrumbs: BreadcrumbItem[] = [{ title: t('nav.groups'), href: '/groups' }];
+export default function GroupsDirectory({ groups, directory, others, appeals, member, preview }: GroupsProps) {
+    const { flash } = usePage<SharedData>().props;
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title={t('home.title')} />
-            <div className="flex w-full max-w-5xl flex-col gap-6 p-4">
-                <h1 className="text-2xl font-semibold">{t('home.title')}</h1>
-                {appeals > 0 && (
-                    <p className="text-sm">
-                        <Link href={route('groups.appeals.index')} className="underline underline-offset-4">
-                            {t('appeal.waiting', { count: appeals })}
-                        </Link>
+        <PublicLayout activeId="groups">
+            <Head title={t('home.title')}>
+                <meta head-key="description" name="description" content={t('directory.intro')} />
+            </Head>
+
+            <DirectoryHero eyebrow={t('directory.eyebrow')} title={t('directory.title')}>
+                {t('directory.intro')}
+            </DirectoryHero>
+
+            <section className="alt">
+                <div className="mrv-container">
+                    {preview && (
+                        <p className="draft-note">
+                            {t('public.previewDirectory')} <Link href={route('groups.index')}>{t('public.previewBack')}</Link>
+                        </p>
+                    )}
+                    {flash?.success && <p role="status">{flash.success}</p>}
+                    {flash?.error && <p role="alert">{flash.error}</p>}
+                    {appeals > 0 && (
+                        <p>
+                            <Link href={route('groups.appeals.index')}>{t('appeal.waiting', { count: appeals })}</Link>
+                        </p>
+                    )}
+
+                    {member && (
+                        <>
+                            <Heading title={t('home.yours')} />
+                            {groups.length === 0 ? <p>{t('home.none')}</p> : <Own groups={groups} />}
+                        </>
+                    )}
+
+                    {(!member || directory.length > 0) && (
+                        <>
+                            <Heading title={member ? t('directory.more') : t('directory.all')} />
+                            {directory.length === 0 ? (
+                                <div className="card empty-card">
+                                    <p className="card-note">{t('directory.none')}</p>
+                                </div>
+                            ) : (
+                                <div className="grid-markets grid">
+                                    {directory.map((group) => (
+                                        <PublicGroupCard key={group.slug} group={group} preview={preview} />
+                                    ))}
+                                </div>
+                            )}
+                        </>
+                    )}
+
+                    {others.length > 0 && (
+                        <>
+                            <Heading title={t('home.others')} note={t('home.othersNote')} />
+                            <Own groups={others} />
+                        </>
+                    )}
+
+                    <p style={{ marginTop: '28px' }}>
+                        {t('public.byInvitation')} <Link href={route('groups.join.code')}>{t('public.haveCode')}</Link>
                     </p>
-                )}
-
-                {groups.length === 0 ? (
-                    <p className="text-muted-foreground">{t('home.none')}</p>
-                ) : (
-                    <section className="flex flex-col gap-3">
-                        <h2 className="text-lg font-medium">{t('home.yours')}</h2>
-                        <Grid groups={groups} />
-                    </section>
-                )}
-
-                {others.length > 0 && (
-                    <section className="flex flex-col gap-3">
-                        <h2 className="text-lg font-medium">{t('home.others')}</h2>
-                        <p className="text-muted-foreground text-sm">{t('home.othersNote')}</p>
-                        <Grid groups={others} />
-                    </section>
-                )}
-
-                <footer className="text-muted-foreground flex flex-wrap gap-4 border-t pt-4 text-sm">
-                    <Link href={route('groups.calendar.index')} className="underline underline-offset-4">
-                        {t('calendar.title')}
-                    </Link>
-                    <Link href={route('groups.attendance')} className="underline underline-offset-4">
-                        {t('attendance.title')}
-                    </Link>
-                    <Link href={route('groups.decisions.index')} className="underline underline-offset-4">
-                        {t('decisions.title')}
-                    </Link>
-                    <Link href={route('groups.help')} className="underline underline-offset-4">
-                        {t('nav.help')}
-                    </Link>
-                    <a href={route('groups.join.terms')} className="underline underline-offset-4">
-                        {t('home.terms')}
-                    </a>
-                    <a href={route('groups.join.privacy')} className="underline underline-offset-4">
-                        {t('home.privacy')}
-                    </a>
-                </footer>
-            </div>
-        </AppLayout>
+                    {member && (
+                        <p className="card-note">
+                            <Link href={route('groups.calendar.index')}>{t('calendar.title')}</Link>
+                            {' · '}
+                            <Link href={route('groups.attendance')}>{t('attendance.title')}</Link>
+                            {' · '}
+                            <Link href={route('groups.decisions.index')}>{t('decisions.title')}</Link>
+                            {' · '}
+                            <Link href={route('groups.help')}>{t('nav.help')}</Link>
+                            {' · '}
+                            <Link href={`${route('groups.index')}?view=public`}>{t('public.seeDirectory')}</Link>
+                        </p>
+                    )}
+                    <p className="card-note">
+                        <a href={route('groups.join.terms')}>{t('home.terms')}</a>
+                        {' · '}
+                        <a href={route('groups.join.privacy')}>{t('home.privacy')}</a>
+                    </p>
+                </div>
+            </section>
+        </PublicLayout>
     );
 }

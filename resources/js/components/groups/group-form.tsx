@@ -19,6 +19,7 @@ export type GroupValues = {
     city: string;
     status: string;
     show_member_list: boolean;
+    visibility: string;
     moderators_can_remove: boolean;
     moderators_can_message: boolean;
     members_can_schedule: boolean;
@@ -174,6 +175,24 @@ export default function GroupForm({ initial, categories, statuses = [], submitLa
                 </Select>
                 <p className="text-muted-foreground text-xs">{t(`form.statusHelp.${data.status}` as MessageKey)}</p>
                 <InputError message={errors.status} />
+            </div>
+
+            <div className="grid gap-2">
+                <Label htmlFor="visibility">{t('form.visibility')}</Label>
+                <Select value={data.visibility} onValueChange={(value) => setData('visibility', value)}>
+                    <SelectTrigger id="visibility">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {['hidden', 'listed', 'public'].map((value) => (
+                            <SelectItem key={value} value={value}>
+                                {t(`form.visibility.${value}` as MessageKey)}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <p className="text-muted-foreground text-xs">{t(`form.visibilityHelp.${data.visibility}` as MessageKey)}</p>
+                <InputError message={errors.visibility} />
             </div>
 
             <label className="flex items-center gap-2 text-sm">

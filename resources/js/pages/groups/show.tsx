@@ -12,7 +12,7 @@ import { memberCount, type Picture } from '@/components/groups/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { t } from '@/lib/i18n';
+import { t, type MessageKey } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
@@ -47,6 +47,8 @@ interface ShowProps {
     memberCount: number;
     members: Member[] | null;
     editUrl: string | null;
+    publicUrl: string;
+    visibility: string;
     inviteUrl: string | null;
     manage: { members: boolean; settings: boolean; reports: boolean; openReports: number; moderation: boolean; held: number };
     canLeave: boolean;
@@ -76,6 +78,8 @@ export default function ShowGroup({
     memberCount: count,
     members,
     editUrl,
+    publicUrl,
+    visibility,
     inviteUrl,
     manage,
     canLeave,
@@ -130,6 +134,12 @@ export default function ShowGroup({
                             {[group.city, ...group.categories, memberCount(count)].filter(Boolean).join(' · ')}
                         </p>
                         {group.summary && <p className="text-sm">{group.summary}</p>}
+                        <p className="text-muted-foreground text-xs">
+                            {t('form.visibility')}: {t(`form.visibility.${visibility}` as MessageKey)}.{' '}
+                            <Link href={publicUrl} className="underline underline-offset-4">
+                                {t('public.seePage')}
+                            </Link>
+                        </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         {group.status !== 'active' && (
