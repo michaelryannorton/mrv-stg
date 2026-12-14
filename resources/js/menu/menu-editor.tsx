@@ -15,7 +15,7 @@ export interface MadePage {
     live: boolean;
 }
 
-const selectClass = 'border-input bg-card h-9 rounded-md border px-3 text-sm';
+const selectClass = 'border-input bg-card h-9 rounded-md border px-3 text-sm w-full min-w-0';
 
 /** The rows of a menu, a group's own rows beneath it. */
 export function MenuRows({ menu, madePages, onChange, label }: { menu: Menu; madePages: MadePage[]; onChange: (menu: Menu) => void; label: string }) {
@@ -109,7 +109,7 @@ function Row({
                 </Button>
             </div>
             {item.kind !== 'group' && groups.length > 0 && (
-                <div className="grid gap-1">
+                <div className="grid max-w-full min-w-0 gap-1">
                     <Label htmlFor={`move-${item.id}`} className="text-xs">
                         In
                     </Label>
@@ -173,7 +173,7 @@ export function AddItems({
         <div className="border-sidebar-border/70 dark:border-sidebar-border flex flex-col gap-4 rounded-md border p-4">
             <h2 className="font-semibold">Add to the menu</h2>
             <div className="flex flex-wrap items-end gap-2">
-                <div className="grid gap-1">
+                <div className="grid max-w-full min-w-0 gap-1">
                     <Label htmlFor="add-page">A page</Label>
                     <select id="add-page" className={selectClass} value={choice} onChange={(event) => setChoice(event.target.value)}>
                         <option value="">Choose a page</option>
