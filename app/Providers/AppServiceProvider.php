@@ -69,6 +69,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('group-report', fn (Request $request) => [
             Limit::perHour(20)->by('group-report:'.$request->user()?->id)->response($tooMany),
         ]);
+        // Reactions and votes.
+        RateLimiter::for('group-react', fn (Request $request) => [
+            Limit::perMinute(60)->by('group-react:'.$request->user()?->id)->response($tooMany),
+        ]);
         RateLimiter::for('group-invite', fn (Request $request) => [
             Limit::perHour(30)->by('group-invite:'.$request->user()?->id)->response($tooMany),
             Limit::perDay(100)->by('group-invite-day:'.$request->user()?->id)->response($tooMany),

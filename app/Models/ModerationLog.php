@@ -49,6 +49,8 @@ class ModerationLog extends Model
         'topic_unpinned' => 'Unpinned a topic',
         'topic_closed' => 'Closed a topic',
         'topic_reopened' => 'Reopened a topic',
+        'poll_ended' => 'Ended a poll',
+        'poll_reopened' => 'Reopened a poll',
         'topic_removed' => 'Removed a topic',
         'reply_removed' => 'Removed a reply',
         'post_approved' => 'Approved a post',

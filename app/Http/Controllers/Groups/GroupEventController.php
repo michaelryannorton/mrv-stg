@@ -29,6 +29,7 @@ use App\Support\Groups\GroupMessages;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\Polls;
 use App\Support\Groups\RepeatingEvents;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -189,7 +190,15 @@ class GroupEventController extends Controller
             $copy = EventTemplates::values($group, $request->integer('template'));
         }
 
-        return $this->form($group, $rules, null, $copy);
+        // From a date poll: its title and the chosen day.
+        $date = null;
+        if ($copy === null && $request->filled('poll')) {
+            $copy = Polls::asEvent($group, $request->integer('poll'), $request->user());
+            abort_if($copy === null, 404);
+            $date = $copy['date'];
+        }
+
+        return $this->form($group, $rules, null, $copy, $date);
     }
 
     public function store(Request $request, CommunityGroup $group): RedirectResponse
@@ -308,7 +317,7 @@ class GroupEventController extends Controller
     }
 
     /** @param  array<string, mixed>|null  $copy  what a new event starts from */
-    private function form(CommunityGroup $group, GroupRules $rules, ?Event $event, ?array $copy = null): Response
+    private function form(CommunityGroup $group, GroupRules $rules, ?Event $event, ?array $copy = null, ?string $date = null): Response
     {
         $series = $event?->series;
         $canBePublic = GroupEvents::mayBePublic($group, $event, $rules->schedulesEvents());
@@ -316,9 +325,9 @@ class GroupEventController extends Controller
         return Inertia::render('groups/events/form', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'event' => $event ? [...GroupEvents::formValues($event), 'until' => $series?->until?->toDateString() ?? ''] : null,
-            // Everything but the date, which is the one thing a copy must choose.
+            // A copy of an event has no date yet, the one thing it must choose; a date poll brings the date.
             'copy' => $copy === null ? null : [
-                ...$copy, 'uuid' => null, 'date' => '', 'draft' => false,
+                ...$copy, 'uuid' => null, 'date' => $date ?? '', 'draft' => false,
                 ...$canBePublic ? [] : ['audience' => 'group'],
             ],
             'templates' => $event === null && $rules->schedulesEvents() ? EventTemplates::names($group) : [],

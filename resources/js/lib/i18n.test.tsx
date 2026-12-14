@@ -86,7 +86,20 @@ describe('screen text', () => {
                 }),
             ).join('\n');
         // Keys built from a value: the ending is filled in at run time.
-        const built = ['status.', 'form.statusHelp.', 'invite.state.', 'members.count.', 'message.recipients.', 'accessItem.', 'topic.replies.', 'mod.days.', 'mod.slowEvery.'];
+        const built = [
+            'status.',
+            'form.statusHelp.',
+            'invite.state.',
+            'members.count.',
+            'message.recipients.',
+            'accessItem.',
+            'topic.replies.',
+            'mod.days.',
+            'mod.slowEvery.',
+            'react.kind.',
+            'poll.votes.',
+            'poll.voters.',
+        ];
         const unused = Object.keys(en).filter((key) => !built.some((start) => key.startsWith(start)) && !all.includes(`'${key}'`));
         expect(unused).toEqual([]);
     });

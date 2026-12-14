@@ -59,12 +59,14 @@ audience: groups
 - **Conversations** on a group's page lists the latest topics. **All conversations** opens the rest, where **Start a topic** posts a new one.
 - An event's page has its own conversation. It is read by the members who can see the event, so for an invitation-only event, by those invited. A draft has none.
 - Open a topic to read it and to **Reply**. The page does not update by itself: reload it to see new replies.
+- **React** under a topic or reply adds one of five reactions. Press it again to take it back. Others see the totals, not who reacted.
+- When you start a topic, **Add a poll** puts 2 to 10 choices under it: answers, or dates for something not yet scheduled (dates are offered in the group's conversations, not on an event). **Save my vote** records your choice, and you can change or withdraw it until voting ends. Others see the totals, not who chose what.
 - Nothing posted in a conversation is emailed.
 - What you post is plain text. It cannot be edited: **Remove** takes your own topic or reply down, and you can post again. Removing a topic takes its replies with it.
 - A leader can pin a topic to the top, close it to new replies, or remove a post.
 - In an archived group you can read but not post.
 - A group may hold some posts until a leader or moderator approves them. Yours shows **Waiting for approval**, and only you and they can see it.
-- A leader can slow a group down, or pause posting by one person or by everyone. Where you would write, the page then says so and when you can post again.
+- A leader can slow a group down, or pause posting by one person or by everyone. Where you would write, the page then says so and when you can post again. While your posting is paused you can still vote in polls, but not react.
 
 ## Decisions and appeals {#help-groups-appeals}
 

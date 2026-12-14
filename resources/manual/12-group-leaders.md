@@ -89,6 +89,8 @@ The owner and co-organizers use **Schedule an event** on the group's page. Times
 - The owner, co-organizers and moderators can **Pin to the top**, **Close to replies** and **Remove**. A moderator cannot remove what the owner or a co-organizer wrote.
 - A removed post is no longer shown to anyone. It comes back only if an appeal is granted. Removals, pins and closings are recorded.
 - Posts are not emailed, so look at the group's page to see what is new.
+- A topic can carry a poll. Its starter or a moderator can **End voting** and **Reopen voting**; closing the topic to replies ends it too. You see the totals, not who chose what.
+- For a poll of dates, whoever can schedule events has **Schedule this date** under each date still to come. It opens the new event form with the date, the time and the topic's title filled in: change the title to the event's name before saving.
 
 ## Moderation {#help-leaders-moderation}
 
@@ -102,10 +104,10 @@ The owner and co-organizers also set:
 - **Approval before a post appears**: none, a new member's first posts (until one has been accepted), or every post by a member.
 - **Slow mode**: one post for each member every 1, 5, 15 or 60 minutes.
 - **Who may start a topic about an event**: any member who can see it, or hosts and leaders only. Anyone who can see it may reply.
-- **Words that hold a post for approval**, one on each line. A new member's post with more than two links is held as well.
+- **Words that hold a post for approval**, one on each line. A poll's choices are checked too. A new member's post with more than two links is held as well.
 - **Pause new members** and **Pause posting**, for when something has gone wrong. Invitations are not used up while joining is paused.
 
-Leaders and moderators are not held, slowed or paused by these rules.
+Leaders and moderators are not held, slowed or paused by these rules. A person whose posting is paused cannot react, but can still vote.
 
 ## Appeals {#help-leaders-appeals}
 

@@ -11,9 +11,14 @@ use App\Models\Report;
 use App\Models\User;
 use App\Support\Groups\Blocks;
 use App\Support\Groups\Conversations;
+use App\Support\Groups\GroupEvents;
+use App\Support\Groups\Polls;
+use App\Support\Groups\Reactions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -47,7 +52,7 @@ class TopicController extends Controller
         abort_if($uuid !== null && $event === null, 404);
         $this->authorizePost($group, $event, $user);
         abort_unless(Conversations::mayStart($group, $event, $user), 403);
-        $data = $request->validate(['title' => 'required|string|max:150', 'body' => 'required|string|max:4000']);
+        $data = $this->topicData($request, $event);
         if ($refusal = $this->refusal($group, $user)) {
             return back()->with('error', $refusal);
         }
@@ -68,6 +73,9 @@ class TopicController extends Controller
         $mayPost = Conversations::mayPost($group, $event, $user);
         $paused = $mayPost ? Conversations::pausedNote($group, $user) : null;
 
+        $replies = Conversations::visible($topic->replies()->with('author:id,name'), $group, $user, $hidden)->orderBy('id')->limit(500)->get();
+        $reactions = Reactions::on('group_reply_id', $replies->pluck('id'), $user);
+
         return Inertia::render('groups/topics/show', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'event' => $event === null ? null : ['uuid' => $event->uuid, 'title' => $event->title],
@@ -82,17 +90,21 @@ class TopicController extends Controller
                 'waiting' => $topic->held_at !== null,
                 'canRemove' => Conversations::mayRemove($group, $user, $topic->author_id),
                 'canReport' => $topic->author_id !== $user->id && $topic->body !== null && $topic->held_at === null,
+                'reactions' => Reactions::on('group_topic_id', [$topic->id], $user)->get($topic->id, []),
             ],
-            'replies' => Conversations::visible($topic->replies()->with('author:id,name'), $group, $user, $hidden)->orderBy('id')->limit(500)->get()
-                ->map(fn (GroupReply $reply) => [
-                    'id' => $reply->id,
-                    'body' => $reply->body,
-                    'author' => $reply->author?->name,
-                    'made' => Conversations::when($reply->created_at),
-                    'canRemove' => Conversations::mayRemove($group, $user, $reply->author_id),
-                    'canReport' => $reply->author_id !== $user->id && $reply->held_at === null,
-                    'waiting' => $reply->held_at !== null,
-                ]),
+            'poll' => Polls::forViewer($group, $topic, $user, $mayPost),
+            // A person whose posting is paused does not react either.
+            'canReact' => $topic->held_at === null && $mayPost && $paused === null,
+            'replies' => $replies->map(fn (GroupReply $reply) => [
+                'id' => $reply->id,
+                'body' => $reply->body,
+                'author' => $reply->author?->name,
+                'made' => Conversations::when($reply->created_at),
+                'canRemove' => Conversations::mayRemove($group, $user, $reply->author_id),
+                'canReport' => $reply->author_id !== $user->id && $reply->held_at === null,
+                'waiting' => $reply->held_at !== null,
+                'reactions' => $reactions->get($reply->id, []),
+            ]),
             'canReply' => $open && $mayPost && $paused === null,
             'pausedNote' => $open ? $paused : null,
             'moderates' => Conversations::moderates($group, $user),
@@ -114,6 +126,67 @@ class TopicController extends Controller
         $reply = Conversations::reply($topic, $user, $data['body']);
 
         return $reply->held_at === null ? back() : back()->with('success', __('groups.done.post_waiting'));
+    }
+
+    /** Choose in the topic's poll; an empty list withdraws the vote. A pause on posting does not stop voting. */
+    public function vote(Request $request, CommunityGroup $group, string $topic): RedirectResponse
+    {
+        $user = $request->user();
+        [$topic, $event] = $this->find($group, $topic, $user);
+        abort_if($topic->poll_kind === null || in_array($topic->author_id, Blocks::hiddenFrom($user), true), 404);
+        $this->authorizePost($group, $event, $user);
+        abort_unless(Polls::open($topic), 403);
+        $chosen = $request->validate([
+            'options' => ['present', 'array', 'max:'.($topic->poll_multiple ? Polls::MAX : 1)],
+            'options.*' => ['integer', 'distinct', Rule::exists('group_poll_options', 'id')->where('group_topic_id', $topic->id)],
+        ])['options'];
+        Polls::vote($topic, $user, array_map('intval', $chosen));
+
+        return back()->with('success', __($chosen === [] ? 'groups.done.vote_withdrawn' : 'groups.done.voted'));
+    }
+
+    /** End the topic's poll, or open it again: its starter or a moderator. */
+    public function poll(Request $request, CommunityGroup $group, string $topic): RedirectResponse
+    {
+        $user = $request->user();
+        [$topic, $event] = $this->find($group, $topic, $user);
+        abort_if($topic->poll_kind === null, 404);
+        $this->authorizePost($group, $event, $user);
+        abort_unless($topic->held_at === null && Polls::mayEnd($group, $topic, $user), 403);
+        Polls::end($group, $topic, $user, (bool) $request->validate(['ended' => 'required|boolean'])['ended']);
+
+        return back();
+    }
+
+    public function react(Request $request, CommunityGroup $group, string $topic): RedirectResponse
+    {
+        $user = $request->user();
+        [$topic, $event] = $this->find($group, $topic, $user);
+        abort_if(in_array($topic->author_id, Blocks::hiddenFrom($user), true), 404);
+
+        return $this->setReaction($request, $group, $event, $topic, $user);
+    }
+
+    public function reactReply(Request $request, CommunityGroup $group, string $topic, int $reply): RedirectResponse
+    {
+        $user = $request->user();
+        [$topic, $event] = $this->find($group, $topic, $user);
+        $hidden = Blocks::hiddenFrom($user);
+        abort_if(in_array($topic->author_id, $hidden, true), 404);
+        $reply = $topic->replies()->whereNull('removed_at')->findOrFail($reply);
+        abort_if(in_array($reply->author_id, $hidden, true) || ! Conversations::maySeePost($group, $user, $reply), 404);
+
+        return $this->setReaction($request, $group, $event, $reply, $user);
+    }
+
+    private function setReaction(Request $request, CommunityGroup $group, ?Event $event, GroupTopic|GroupReply $post, User $user): RedirectResponse
+    {
+        $this->authorizePost($group, $event, $user);
+        abort_if($post->held_at !== null || Conversations::pausedNote($group, $user) !== null, 403);
+        $data = $request->validate(['kind' => ['required', Rule::in(Reactions::KINDS)], 'on' => 'required|boolean']);
+        Reactions::set($post, $user, $data['kind'], (bool) $data['on']);
+
+        return back();
     }
 
     /** Pin or close, or undo either. */
@@ -174,6 +247,48 @@ class TopicController extends Controller
     {
         abort_unless(Conversations::maySee($group, $event, $user), 404);
         abort_unless(Conversations::mayPost($group, $event, $user), 403);
+    }
+
+    /**
+     * A new topic's title, text and, where one was added, its poll. A poll may stand without text; a date poll belongs
+     * to the group, not to an event that already has its date.
+     *
+     * @return array{title: string, body: string, poll?: array<string, mixed>}
+     */
+    private function topicData(Request $request, ?Event $event): array
+    {
+        $kind = $request->input('poll.kind');
+        // Without a kind there is no poll, and nothing of one is kept.
+        if (! is_string($kind) || $kind === '') {
+            $kind = null;
+        }
+        $data = $request->validate([
+            'title' => 'required|string|max:150',
+            'body' => $kind === null ? 'required|string|max:4000' : 'nullable|string|max:4000',
+            ...$kind === null ? [] : [
+                'poll.kind' => ['required', Rule::in($event === null ? Polls::KINDS : ['choice'])],
+                'poll.multiple' => 'sometimes|boolean',
+                'poll.options' => ['required', 'array', 'list', 'min:'.Polls::MIN, 'max:'.Polls::MAX],
+                ...$kind === 'date' ? [
+                    'poll.options.*.date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.now(GroupEvents::ZONE)->toDateString()],
+                    'poll.options.*.time' => 'nullable|date_format:H:i',
+                ] : [
+                    'poll.options.*.label' => 'required|string|max:100|distinct:ignore_case',
+                ],
+            ],
+        ], [
+            'poll.options.*.label.distinct' => __('groups.refused.poll_same'),
+            'poll.options.*.date.after_or_equal' => __('groups.refused.poll_past'),
+        ]);
+        $data['body'] ??= '';
+        if ($kind === 'date') {
+            $days = array_map(fn (array $option) => $option['date'].' '.($option['time'] ?? ''), $data['poll']['options']);
+            if (count(array_unique($days)) !== count($days)) {
+                throw ValidationException::withMessages(['poll.options' => __('groups.refused.poll_same')]);
+            }
+        }
+
+        return $data;
     }
 
     /** What a list of topics needs to offer a new one, or to say why it does not. */

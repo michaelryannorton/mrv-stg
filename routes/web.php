@@ -217,6 +217,11 @@ Route::middleware(['auth'])->group(function () {
                     Route::put('/', [TopicController::class, 'update'])->name('update');
                     Route::delete('/', [TopicController::class, 'destroy'])->name('destroy');
                     Route::post('report', [GroupSafetyController::class, 'reportTopic'])->middleware('throttle:group-report')->name('report');
+                    Route::put('poll', [TopicController::class, 'poll'])->name('poll');
+                    Route::put('vote', [TopicController::class, 'vote'])->middleware('throttle:group-react')->name('vote');
+                    Route::put('reaction', [TopicController::class, 'react'])->middleware('throttle:group-react')->name('react');
+                    Route::put('replies/{reply}/reaction', [TopicController::class, 'reactReply'])->whereNumber('reply')
+                        ->middleware('throttle:group-react')->name('replies.react');
                     Route::post('replies', [TopicController::class, 'reply'])->name('replies.store');
                     Route::delete('replies/{reply}', [TopicController::class, 'destroyReply'])->whereNumber('reply')->name('replies.destroy');
                     Route::post('replies/{reply}/report', [GroupSafetyController::class, 'reportReply'])->whereNumber('reply')

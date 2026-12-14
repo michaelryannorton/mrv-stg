@@ -66,7 +66,7 @@ class Reports
         return $this->aboutPost($group, $reporter, $data, $topic->author, [
             'subject_type' => 'topic',
             'group_topic_id' => $topic->id,
-            'snapshot' => ['title' => $topic->title, 'text' => $topic->body],
+            'snapshot' => ['title' => $topic->title, 'text' => Polls::asText($topic)],
         ]);
     }
 

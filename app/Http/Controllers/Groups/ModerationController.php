@@ -14,6 +14,7 @@ use App\Support\Groups\Conversations;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\Moderation;
+use App\Support\Groups\Polls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -148,7 +149,7 @@ class ModerationController extends Controller
                 'id' => $post instanceof GroupReply ? $post->id : $topic->uuid,
                 'topic' => $topic->uuid,
                 'title' => $topic->title,
-                'body' => $post->body,
+                'body' => $post instanceof GroupTopic ? Polls::asText($post) : $post->body,
                 'author' => $post->author?->name,
                 'made' => Conversations::when($post->created_at),
                 'reason' => __("groups.held.{$post->held_reason}"),

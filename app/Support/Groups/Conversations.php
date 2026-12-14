@@ -183,6 +183,7 @@ class Conversations
             'pinned' => $topic->pinned_at !== null,
             'closed' => $topic->closed_at !== null,
             'waiting' => $topic->held_at !== null,
+            'poll' => $topic->poll_kind !== null,
         ];
     }
 
@@ -193,9 +194,12 @@ class Conversations
 
     public static function start(CommunityGroup $group, ?Event $event, User $author, array $data): GroupTopic
     {
-        $reason = self::holdReason($group, $author, $data['title']."\n".$data['body']);
+        $poll = $data['poll'] ?? null;
+        // The choices of a poll are read by the word and link filters too.
+        $choices = collect($poll['options'] ?? [])->pluck('label')->filter()->implode("\n");
+        $reason = self::holdReason($group, $author, $data['title']."\n".$data['body']."\n".$choices);
 
-        return GroupTopic::create([
+        $topic = GroupTopic::create([
             'uuid' => (string) Str::uuid(),
             'community_group_id' => $group->id,
             'event_id' => $event?->id,
@@ -206,6 +210,11 @@ class Conversations
             'held_at' => $reason === null ? null : now(),
             'held_reason' => $reason,
         ]);
+        if ($poll !== null) {
+            Polls::create($topic, $poll);
+        }
+
+        return $topic;
     }
 
     public static function reply(GroupTopic $topic, User $author, string $body): GroupReply
@@ -263,7 +272,14 @@ class Conversations
     {
         GroupReply::where('author_id', $userId)->delete();
         foreach (GroupTopic::where('author_id', $userId)->withCount('replies')->get() as $topic) {
-            $topic->replies_count > 0 ? $topic->update(['body' => null]) : $topic->delete();
+            if ($topic->replies_count === 0) {
+                $topic->delete();
+
+                continue;
+            }
+            // The choices were its author's words too.
+            $topic->pollOptions()->delete();
+            $topic->update(['body' => null, 'poll_kind' => null]);
         }
     }
 }

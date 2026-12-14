@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\GroupAppeal;
 use App\Models\GroupReply;
+use App\Models\GroupTopic;
 use App\Models\ModerationLog;
 use App\Support\Groups\Appeals;
 use App\Support\Groups\Conversations;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\Polls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -97,7 +99,7 @@ class AppealController extends Controller
 
         return [
             'title' => $post instanceof GroupReply ? $post->topic->title : $post?->title,
-            'text' => $post?->body,
+            'text' => $post instanceof GroupTopic ? Polls::asText($post) : $post?->body,
         ];
     }
 }

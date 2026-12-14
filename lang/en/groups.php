@@ -83,6 +83,8 @@ return [
         'page' => 'Event page: :url',
     ],
     'done' => [
+        'voted' => 'Your vote was saved.',
+        'vote_withdrawn' => 'Your vote was withdrawn.',
         'post_waiting' => 'Your post is waiting for a leader to approve it.',
         'post_approved' => 'The post was approved.',
         'post_refused' => 'The post was not approved.',
@@ -152,6 +154,8 @@ return [
     'refused' => [
         'group_posting_paused' => 'Posting is paused in this group for now.',
         'posting_paused' => 'A leader paused your posting in this group until :date.',
+        'poll_same' => 'Each choice has to be different.',
+        'poll_past' => 'Choose today or a later day.',
         'slow_mode' => 'This group has slow mode on. You can post again in :minutes min.',
         'posting_fast' => 'You have posted many times in a short while. Try again in :minutes min.',
         'picture_agreement' => 'Say that the people in the picture agreed to it being shown.',

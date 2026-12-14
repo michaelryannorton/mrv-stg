@@ -1,3 +1,4 @@
+import { NO_POLL, PollDraft, PollFields, pollData } from '@/components/groups/poll-fields';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ export interface TopicCard {
     pinned: boolean;
     closed: boolean;
     waiting: boolean;
+    poll: boolean;
 }
 
 export function TopicList({ group, topics }: { group: string; topics: TopicCard[] }) {
@@ -31,6 +33,7 @@ export function TopicList({ group, topics }: { group: string; topics: TopicCard[
                         >
                             {topic.title}
                         </Link>
+                        {topic.poll && <Badge variant="secondary">{t('poll.badge')}</Badge>}
                         {topic.pinned && <Badge variant="secondary">{t('topic.pinned')}</Badge>}
                         {topic.closed && <Badge variant="outline">{t('topic.closed')}</Badge>}
                         {topic.waiting && <Badge variant="outline">{t('topic.waiting')}</Badge>}
@@ -47,10 +50,14 @@ export function TopicList({ group, topics }: { group: string; topics: TopicCard[
 /** A button that opens the form for a new topic, in the group or about one event. */
 export function NewTopic({ group, event }: { group: string; event?: string }) {
     const [open, setOpen] = useState(false);
+    const [poll, setPoll] = useState<PollDraft>(NO_POLL);
     const form = useForm({ title: '', body: '', event: event ?? null });
+    // The server names a poll's errors by their place in it; the first is enough to show.
+    const pollError = Object.entries(form.errors).find(([field]) => field.startsWith('poll'))?.[1];
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
+        form.transform((data) => ({ ...data, poll: pollData(poll) }));
         form.post(route('groups.topics.store', group), { preserveScroll: true });
     };
 
@@ -79,17 +86,19 @@ export function NewTopic({ group, event }: { group: string; event?: string }) {
                 <InputError message={form.errors.title} />
             </div>
             <div className="grid gap-2">
-                <Label htmlFor="topic-body">{t('topic.body')}</Label>
+                <Label htmlFor="topic-body">{t(poll.kind === 'none' ? 'topic.body' : 'poll.details')}</Label>
                 <Textarea
                     id="topic-body"
                     rows={5}
                     maxLength={4000}
-                    required
+                    required={poll.kind === 'none'}
                     value={form.data.body}
                     onChange={(e) => form.setData('body', e.target.value)}
                 />
                 <InputError message={form.errors.body} />
             </div>
+            <PollFields draft={poll} dates={!event} onChange={setPoll} />
+            <InputError message={pollError} />
             <p className="text-muted-foreground text-xs">{event ? t('topic.whoSeesEvent') : t('topic.whoSees')}</p>
             <div className="flex gap-2">
                 <Button type="submit" size="sm" disabled={form.processing}>

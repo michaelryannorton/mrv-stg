@@ -1,5 +1,7 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
+import { Poll, PollData } from '@/components/groups/poll';
+import { Reaction, Reactions } from '@/components/groups/reactions';
 import { ReportDialog } from '@/components/groups/report-dialog';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +20,7 @@ interface Post {
     canRemove: boolean;
     canReport: boolean;
     waiting: boolean;
+    reactions: Reaction[];
 }
 
 interface Topic extends Post {
@@ -38,6 +41,8 @@ interface TopicProps {
     event: { uuid: string; title: string } | null;
     topic: Topic;
     replies: Reply[];
+    poll: PollData | null;
+    canReact: boolean;
     canReply: boolean;
     pausedNote: string | null;
     moderates: boolean;
@@ -47,7 +52,7 @@ interface TopicProps {
 /** The post a dialog is about: the topic itself, or one reply. */
 type Target = 'topic' | Reply;
 
-export default function ShowTopic({ group, event, topic, replies, canReply, pausedNote, moderates, reportCategories }: TopicProps) {
+export default function ShowTopic({ group, event, topic, replies, poll, canReact, canReply, pausedNote, moderates, reportCategories }: TopicProps) {
     const [reporting, setReporting] = useState<Target | null>(null);
     const [removing, setRemoving] = useState<Target | null>(null);
     const form = useForm({ body: '' });
@@ -137,9 +142,11 @@ export default function ShowTopic({ group, event, topic, replies, canReply, paus
                     {topic.body === null ? (
                         <p className="text-muted-foreground text-sm">{t('topic.textGone')}</p>
                     ) : (
-                        <p className="text-sm break-words whitespace-pre-line">{topic.body}</p>
+                        topic.body !== '' && <p className="text-sm break-words whitespace-pre-line">{topic.body}</p>
                     )}
+                    {poll && <Poll key={`${topic.uuid}:${poll.mine.join(',')}`} poll={poll} group={group.slug} topic={topic.uuid} />}
                     {approval('topic', topic)}
+                    <Reactions reactions={topic.reactions} canReact={canReact} url={route('groups.topics.react', here)} name={name('topic')} />
                     {actions('topic', topic)}
                 </article>
 
@@ -170,6 +177,12 @@ export default function ShowTopic({ group, event, topic, replies, canReply, paus
                                 <p className="text-muted-foreground text-xs">{[reply.author, reply.made].filter(Boolean).join(' · ')}</p>
                                 <p className="text-sm break-words whitespace-pre-line">{reply.body}</p>
                                 {approval(reply, reply)}
+                                <Reactions
+                                    reactions={reply.reactions}
+                                    canReact={canReact && !reply.waiting}
+                                    url={route('groups.topics.replies.react', [...here, reply.id])}
+                                    name={name(reply)}
+                                />
                                 {actions(reply, reply)}
                             </li>
                         ))}
