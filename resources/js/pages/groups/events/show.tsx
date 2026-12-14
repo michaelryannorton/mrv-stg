@@ -6,6 +6,7 @@ import { SaveTemplate } from '@/components/groups/event-templates';
 import { Flash } from '@/components/groups/flash';
 import { HostManager, MyHosting, type MyPart, type Staff } from '@/components/groups/hosting';
 import { MessageList, type Message } from '@/components/groups/messages';
+import { AddPhoto, Photo, PhotoGrid } from '@/components/groups/photos';
 import { ReportDialog } from '@/components/groups/report-dialog';
 import { RsvpSection, type Rsvp } from '@/components/groups/rsvp';
 import { NewTopic, TopicList, type TopicCard } from '@/components/groups/topics';
@@ -55,6 +56,7 @@ interface ShowEventProps {
     } | null;
     messages: Message[];
     conversation: { topics: TopicCard[]; canPost: boolean; pausedNote: string | null } | null;
+    album: { photos: Photo[]; more: boolean; canAdd: boolean; pausedNote: string | null } | null;
     messageUrl: string | null;
     reportCategories: Record<string, string>;
 }
@@ -76,7 +78,7 @@ export default function ShowEvent(props: ShowEventProps) {
         attended,
         checkInUrl,
     } = props;
-    const { rsvp, inviteOnly, invites, series, messages, conversation, messageUrl, reportCategories, canPostpone, canSaveTemplate } = props;
+    const { rsvp, inviteOnly, invites, series, messages, conversation, album, messageUrl, reportCategories, canPostpone, canSaveTemplate } = props;
     const [asking, setAsking] = useState<'cancel' | 'delete' | 'end' | 'postpone' | null>(null);
     const [reporting, setReporting] = useState(false);
     const at = [group.slug, event.uuid];
@@ -221,6 +223,21 @@ export default function ShowEvent(props: ShowEventProps) {
                     </div>
                 )}
 
+                {album && (album.photos.length > 0 || album.canAdd) && (
+                    <section className="flex flex-col gap-2">
+                        <h2 className="text-lg font-medium">{t('photo.title')}</h2>
+                        {album.photos.length > 0 && <PhotoGrid group={group.slug} photos={album.photos} categories={reportCategories} />}
+                        {album.more && (
+                            <p className="text-sm">
+                                <Link href={route('groups.photos.index', group.slug)} className="underline underline-offset-4">
+                                    {t('photo.all')}
+                                </Link>
+                            </p>
+                        )}
+                        {album.canAdd && <AddPhoto key={event.uuid} group={group.slug} event={event.uuid} />}
+                        {album.pausedNote && <p className="text-muted-foreground text-sm">{album.pausedNote}</p>}
+                    </section>
+                )}
                 {conversation && (
                     <section className="flex flex-col gap-2">
                         <h2 className="text-lg font-medium">{t('topic.eventConversation')}</h2>

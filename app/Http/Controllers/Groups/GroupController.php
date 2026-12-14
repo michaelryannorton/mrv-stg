@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Groups;
 use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
+use App\Models\GroupPhoto;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\Report;
@@ -82,6 +83,7 @@ class GroupController extends Controller
                     ? GroupTopic::where('community_group_id', $group->id)->whereNotNull('held_at')->whereNull('removed_at')->count()
                         + GroupReply::whereNotNull('held_at')->whereNull('removed_at')
                             ->whereHas('topic', fn ($t) => $t->where('community_group_id', $group->id)->whereNull('removed_at'))->count()
+                        + GroupPhoto::where('community_group_id', $group->id)->whereNotNull('held_at')->whereNull('removed_at')->count()
                     : 0,
                 'openReports' => $manage->handlesReports()
                     ? Report::where('community_group_id', $group->id)->where('admin_only', false)->whereIn('status', Report::WAITING)->count()

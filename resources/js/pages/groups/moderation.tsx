@@ -12,11 +12,12 @@ import { FormEventHandler, useState } from 'react';
 
 interface Held {
     key: string;
-    kind: 'topic' | 'reply';
+    kind: 'topic' | 'reply' | 'photo';
     id: string | number;
-    topic: string;
+    topic: string | null;
     title: string;
-    body: string;
+    body: string | null;
+    picture: string | null;
     author: string | null;
     made: string;
     reason: string;
@@ -150,7 +151,10 @@ export default function Moderation({ group, held, paused, pausable, days, rules,
 
     const settle = (post: Held, approve: boolean) =>
         router.put(
-            route(post.kind === 'topic' ? 'groups.moderation.topics' : 'groups.moderation.replies', [group.slug, post.id]),
+            route({ topic: 'groups.moderation.topics', reply: 'groups.moderation.replies', photo: 'groups.moderation.photos' }[post.kind], [
+                group.slug,
+                post.id,
+            ]),
             { approve },
             options,
         );
@@ -178,14 +182,24 @@ export default function Moderation({ group, held, paused, pausable, days, rules,
                             {held.map((post) => (
                                 <li key={post.key} className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-3 text-sm">
                                     <p className="font-medium break-words">
-                                        <Link href={route('groups.topics.show', [group.slug, post.topic])} className="underline underline-offset-4">
-                                            {t(post.kind === 'topic' ? 'mod.newTopic' : 'mod.newReply', { title: post.title })}
-                                        </Link>
+                                        {post.topic === null ? (
+                                            t('mod.newPhoto')
+                                        ) : (
+                                            <Link
+                                                href={route('groups.topics.show', [group.slug, post.topic])}
+                                                className="underline underline-offset-4"
+                                            >
+                                                {t(post.kind === 'topic' ? 'mod.newTopic' : 'mod.newReply', { title: post.title })}
+                                            </Link>
+                                        )}
                                     </p>
                                     <p className="text-muted-foreground text-xs">
                                         {[post.author, post.made, post.reason].filter(Boolean).join(' · ')}
                                     </p>
-                                    <p className="break-words whitespace-pre-line">{post.body}</p>
+                                    {post.picture && (
+                                        <img src={post.picture} alt={post.title || t('mod.newPhoto')} className="max-h-48 self-start rounded-md" />
+                                    )}
+                                    <p className="break-words whitespace-pre-line">{post.picture ? post.title : post.body}</p>
                                     <div className="flex gap-2">
                                         <Button size="sm" onClick={() => settle(post, true)}>
                                             {t('mod.approve')}

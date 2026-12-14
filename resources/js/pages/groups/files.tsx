@@ -1,0 +1,129 @@
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { Flash } from '@/components/groups/flash';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import AppLayout from '@/layouts/app-layout';
+import { t } from '@/lib/i18n';
+import { type BreadcrumbItem } from '@/types';
+import { Head, router, useForm } from '@inertiajs/react';
+import { FormEventHandler, useRef, useState } from 'react';
+
+interface SharedFile {
+    uuid: string;
+    name: string;
+    size: string;
+    by: string | null;
+    made: string;
+    canRemove: boolean;
+}
+
+interface FilesProps {
+    group: { name: string; slug: string };
+    files: SharedFile[];
+    canAdd: boolean;
+    types: string[];
+}
+
+function AddFile({ group, types }: { group: string; types: string[] }) {
+    const form = useForm<{ file: File | null }>({ file: null });
+    const input = useRef<HTMLInputElement>(null);
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        form.post(route('groups.files.store', group), {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: () => {
+                form.reset();
+                if (input.current) {
+                    input.current.value = '';
+                }
+            },
+        });
+    };
+
+    return (
+        <form onSubmit={submit} className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-4">
+            <Label htmlFor="file">{t('file.add')}</Label>
+            <Input
+                id="file"
+                ref={input}
+                type="file"
+                accept={types.map((type) => `.${type}`).join(',')}
+                required
+                onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)}
+            />
+            <InputError message={form.errors.file} />
+            <p className="text-muted-foreground text-xs">{t('file.note')}</p>
+            <div>
+                <Button type="submit" size="sm" disabled={form.processing || !form.data.file}>
+                    {t('file.send')}
+                </Button>
+            </div>
+        </form>
+    );
+}
+
+export default function Files({ group, files, canAdd, types }: FilesProps) {
+    const [removing, setRemoving] = useState<SharedFile | null>(null);
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('nav.groups'), href: '/groups' },
+        { title: group.name, href: `/groups/${group.slug}` },
+        { title: t('file.title'), href: `/groups/${group.slug}/files` },
+    ];
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title={t('file.heading', { group: group.name })} />
+            <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
+                <Flash />
+                <h1 className="text-xl font-semibold">{t('file.heading', { group: group.name })}</h1>
+                {canAdd && <AddFile group={group.slug} types={types} />}
+                {files.length === 0 ? (
+                    <p className="text-sm">{t('file.none')}</p>
+                ) : (
+                    <ul className="flex flex-col gap-2">
+                        {files.map((file) => (
+                            <li
+                                key={file.uuid}
+                                className="border-sidebar-border/70 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
+                            >
+                                <div className="min-w-0">
+                                    <a
+                                        href={route('groups.files.download', [group.slug, file.uuid])}
+                                        className="text-sm font-medium break-all underline underline-offset-4"
+                                    >
+                                        {file.name}
+                                    </a>
+                                    <p className="text-muted-foreground text-xs">{[file.size, file.by, file.made].filter(Boolean).join(' · ')}</p>
+                                </div>
+                                {file.canRemove && (
+                                    <Button variant="ghost" size="sm" onClick={() => setRemoving(file)}>
+                                        {t('topic.remove')}
+                                        <span className="sr-only"> {file.name}</span>
+                                    </Button>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+            <ConfirmDialog
+                open={removing !== null}
+                title={t('file.removeTitle')}
+                description={t('file.removeWarning', { name: removing?.name ?? '' })}
+                confirmLabel={t('topic.remove')}
+                destructive
+                onCancel={() => setRemoving(null)}
+                onConfirm={() => {
+                    if (removing) {
+                        router.delete(route('groups.files.destroy', [group.slug, removing.uuid]), { preserveScroll: true });
+                    }
+                    setRemoving(null);
+                }}
+            />
+        </AppLayout>
+    );
+}

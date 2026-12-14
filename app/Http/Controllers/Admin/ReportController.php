@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\GroupMembership;
+use App\Models\GroupPhoto;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\ModerationLog;
@@ -13,6 +14,7 @@ use App\Support\Groups\Conversations;
 use App\Support\Groups\EventPictures;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupMessages;
+use App\Support\Groups\Photos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -73,6 +75,7 @@ class ReportController extends Controller
             'canRemove' => $membership !== null,
             'canRemoveMessage' => $report->message !== null && $report->message->removed_at === null,
             'canRemovePost' => $this->reportedPost($report) !== null,
+            'picture' => $report->photo === null || $report->group === null ? null : Photos::url($report->group, $report->photo, 'large'),
             'topicUrl' => $report->topic !== null && $report->topic->removed_at === null && $report->group !== null
                 ? route('groups.topics.show', [$report->group->slug, $report->topic->uuid])
                 : null,
@@ -112,9 +115,11 @@ class ReportController extends Controller
         } elseif ($action === 'remove_post') {
             $post = $this->reportedPost($report);
             abort_unless($post !== null, 422);
-            $post instanceof GroupReply
-                ? Conversations::removeReply($report->group, $post, $admin, $report->id)
-                : Conversations::removeTopic($report->group, $post, $admin, $report->id);
+            match (true) {
+                $post instanceof GroupPhoto => Photos::remove($report->group, $post, $admin, $report->id),
+                $post instanceof GroupReply => Conversations::removeReply($report->group, $post, $admin, $report->id),
+                default => Conversations::removeTopic($report->group, $post, $admin, $report->id),
+            };
         } elseif ($action === 'remove_picture') {
             abort_unless($report->event?->settings?->picture_key !== null, 422);
             // The same picture may be on the later dates of a repeating event.
@@ -140,11 +145,12 @@ class ReportController extends Controller
     }
 
     /** The reported reply or topic, while it is still shown. */
-    private function reportedPost(Report $report): GroupTopic|GroupReply|null
+    private function reportedPost(Report $report): GroupTopic|GroupReply|GroupPhoto|null
     {
         $post = match ($report->subject_type) {
             'reply' => $report->reply,
             'topic' => $report->topic,
+            'photo' => $report->photo,
             default => null,
         };
 

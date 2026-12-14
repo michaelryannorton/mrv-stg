@@ -68,9 +68,19 @@ audience: groups
 - A group may hold some posts until a leader or moderator approves them. Yours shows **Waiting for approval**, and only you and they can see it.
 - A leader can slow a group down, or pause posting by one person or by everyone. Where you would write, the page then says so and when you can post again. While your posting is paused you can still vote in polls, but not react.
 
+## Photos, files and guides {#help-groups-library}
+
+The links are on your group's page, under **Photos, files and guides**. Only the group's members see what is there.
+
+- **Photos**: **Add a photo** sends one picture at a time, from the group's **Photos** page or from an event's page. You tick that everyone recognizable agreed and that no child is shown without a parent's permission. Where and when it was taken is removed.
+- An event's photos are seen by those who can see the event.
+- If you are in a photo and want it gone, use **Report** under it and choose **A photo of me**. **Remove** takes down your own.
+- **Files** are documents your leaders share. Click a name to download it. Files are not checked for viruses, so open only what you expect.
+- **Guides** are how-to pages your leaders write.
+
 ## Decisions and appeals {#help-groups-appeals}
 
-- **Decisions about you**, at the foot of your **Groups** page, lists posts of yours that were removed or not approved, a pause on your posting, and a removal or ban from a group.
+- **Decisions about you**, at the foot of your **Groups** page, lists posts and photos of yours that were removed or not approved, a pause on your posting, and a removal or ban from a group.
 - **Appeal** asks for a second look. You have 30 days, and one appeal for each decision. An administrator, or a leader who did not make the decision, reads it.
 - The same page shows the answer. If the decision is undone, the post goes back up, the pause ends, or you are a member again. Answers you had given to the group's events are not put back.
 

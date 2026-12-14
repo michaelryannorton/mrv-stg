@@ -221,6 +221,19 @@ export default function ShowGroup({
                                 </Link>
                             </p>
                         </Section>
+                        <Section title={t('library.title')}>
+                            <p className="flex flex-wrap gap-4 text-sm">
+                                <Link href={route('groups.photos.index', group.slug)} className="underline underline-offset-4">
+                                    {t('photo.title')}
+                                </Link>
+                                <Link href={route('groups.files.index', group.slug)} className="underline underline-offset-4">
+                                    {t('file.title')}
+                                </Link>
+                                <Link href={route('groups.guides.index', group.slug)} className="underline underline-offset-4">
+                                    {t('guide.title')}
+                                </Link>
+                            </p>
+                        </Section>
                         {events.past.length > 0 && (
                             <Section title={t('event.past')}>
                                 <EventList group={group.slug} events={events.past} />

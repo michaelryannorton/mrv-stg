@@ -16,6 +16,7 @@ interface AppealRow {
     decided: string;
     title: string | null;
     text: string | null;
+    picture: string | null;
     body: string;
     made: string;
 }
@@ -29,6 +30,7 @@ function Row({ appeal }: { appeal: AppealRow }) {
         <li className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-4 text-sm">
             <h2 className="font-medium">{t('appeal.from', { name: appeal.name })}</h2>
             <p className="text-muted-foreground text-xs">{[appeal.group, appeal.what, appeal.decided].join(' · ')}</p>
+            {appeal.picture && <img src={appeal.picture} alt={t('photo.inQuestion')} className="max-h-48 self-start rounded-md" />}
             {appeal.title && <p className="font-medium break-words">{appeal.title}</p>}
             {appeal.text && <p className="bg-muted/30 rounded-md p-2 break-words whitespace-pre-line">{appeal.text}</p>}
             <p className="break-words whitespace-pre-line">{appeal.body}</p>

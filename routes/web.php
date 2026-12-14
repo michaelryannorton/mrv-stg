@@ -38,6 +38,7 @@ use App\Http\Controllers\Groups\EventInviteController;
 use App\Http\Controllers\Groups\EventPictureController;
 use App\Http\Controllers\Groups\EventResponseController;
 use App\Http\Controllers\Groups\EventTemplateController;
+use App\Http\Controllers\Groups\FileController;
 use App\Http\Controllers\Groups\GroupController;
 use App\Http\Controllers\Groups\GroupEventController;
 use App\Http\Controllers\Groups\GroupHelpController;
@@ -48,8 +49,10 @@ use App\Http\Controllers\Groups\GroupSafetyController;
 use App\Http\Controllers\Groups\GroupSettingsController;
 use App\Http\Controllers\Groups\GroupsHomeController;
 use App\Http\Controllers\Groups\GroupTermsController;
+use App\Http\Controllers\Groups\GuideController;
 use App\Http\Controllers\Groups\JoinController;
 use App\Http\Controllers\Groups\ModerationController;
+use App\Http\Controllers\Groups\PhotoController;
 use App\Http\Controllers\Groups\TopicController;
 use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
@@ -60,6 +63,7 @@ use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireGroupTerms;
 use App\Http\Middleware\ResolveMadePage;
+use App\Support\Groups\Photos;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
@@ -207,6 +211,33 @@ Route::middleware(['auth'])->group(function () {
                 Route::delete('members/{membership}', [ModerationController::class, 'resumeMember'])->whereNumber('membership')->name('members.resume');
                 Route::put('topics/{topic}', [ModerationController::class, 'topic'])->whereUuid('topic')->name('topics');
                 Route::put('replies/{reply}', [ModerationController::class, 'reply'])->whereNumber('reply')->name('replies');
+                Route::put('photos/{photo}', [ModerationController::class, 'photo'])->whereUuid('photo')->name('photos');
+            });
+
+            Route::prefix('photos')->name('photos.')->group(function () {
+                Route::get('/', [PhotoController::class, 'index'])->name('index');
+                Route::post('/', [PhotoController::class, 'store'])->name('store');
+                Route::get('{photo}/{size}', [PhotoController::class, 'image'])->whereUuid('photo')->whereIn('size', Photos::SIZES)->name('image');
+                Route::delete('{photo}', [PhotoController::class, 'destroy'])->whereUuid('photo')->name('destroy');
+                Route::post('{photo}/report', [GroupSafetyController::class, 'reportPhoto'])->whereUuid('photo')
+                    ->middleware('throttle:group-report')->name('report');
+            });
+
+            Route::prefix('files')->name('files.')->group(function () {
+                Route::get('/', [FileController::class, 'index'])->name('index');
+                Route::post('/', [FileController::class, 'store'])->name('store');
+                Route::get('{file}', [FileController::class, 'download'])->whereUuid('file')->name('download');
+                Route::delete('{file}', [FileController::class, 'destroy'])->whereUuid('file')->name('destroy');
+            });
+
+            Route::prefix('guides')->name('guides.')->group(function () {
+                Route::get('/', [GuideController::class, 'index'])->name('index');
+                Route::get('new', [GuideController::class, 'create'])->name('create');
+                Route::post('/', [GuideController::class, 'store'])->name('store');
+                Route::get('{guide}', [GuideController::class, 'show'])->whereUuid('guide')->name('show');
+                Route::get('{guide}/edit', [GuideController::class, 'edit'])->whereUuid('guide')->name('edit');
+                Route::put('{guide}', [GuideController::class, 'update'])->whereUuid('guide')->name('update');
+                Route::delete('{guide}', [GuideController::class, 'destroy'])->whereUuid('guide')->name('destroy');
             });
 
             Route::prefix('topics')->name('topics.')->group(function () {

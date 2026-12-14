@@ -10,6 +10,7 @@ use App\Models\EventCheckin;
 use App\Models\EventHost;
 use App\Models\EventInvite;
 use App\Models\GroupMembership;
+use App\Models\GroupPhoto;
 use App\Models\ModerationLog;
 use App\Models\Report;
 use App\Models\User;
@@ -29,6 +30,7 @@ use App\Support\Groups\GroupMessages;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\Photos;
 use App\Support\Groups\Polls;
 use App\Support\Groups\RepeatingEvents;
 use Illuminate\Http\RedirectResponse;
@@ -139,6 +141,7 @@ class GroupEventController extends Controller
                 'canPost' => Conversations::mayStart($group, $event, $user) && Conversations::pausedNote($group, $user) === null,
                 'pausedNote' => Conversations::mayStart($group, $event, $user) ? Conversations::pausedNote($group, $user) : null,
             ] : null,
+            'album' => Conversations::maySee($group, $event, $user) ? $this->album($group, $event, $user) : null,
             'messageUrl' => $rules->messagesEvent($event) && GroupMessages::takesMessages($event)
                 ? route('groups.events.messages.create', [$group->slug, $event->uuid])
                 : null,
@@ -309,6 +312,23 @@ class GroupEventController extends Controller
         ModerationLog::record($done, $group, $request->user(), null, $event->title);
 
         return $this->toEvent($group, $event, $done);
+    }
+
+    /** The event's photos, for someone who may see its conversation. */
+    private function album(CommunityGroup $group, Event $event, User $user): array
+    {
+        $may = Conversations::mayPost($group, $event, $user);
+        $paused = $may ? Conversations::pausedNote($group, $user) : null;
+
+        $photos = Photos::listFor($group, $event, $user)->limit(Photos::PER_PAGE + 1)->get();
+
+        return [
+            'photos' => $photos->take(Photos::PER_PAGE)->map(fn (GroupPhoto $photo) => Photos::card($group, $photo, $user)),
+            // The rest are in the group's album.
+            'more' => $photos->count() > Photos::PER_PAGE,
+            'canAdd' => $may && $paused === null,
+            'pausedNote' => $paused,
+        ];
     }
 
     private function find(CommunityGroup $group, string $uuid): Event

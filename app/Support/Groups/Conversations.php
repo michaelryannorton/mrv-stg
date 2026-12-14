@@ -5,6 +5,7 @@ namespace App\Support\Groups;
 use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Models\GroupMembership;
+use App\Models\GroupPhoto;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\ModerationLog;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /**
@@ -125,7 +127,29 @@ class Conversations
         return collect([
             $ask(GroupTopic::where('community_group_id', $group->id)->where('author_id', $user->id)),
             $ask(GroupReply::where('author_id', $user->id)->whereHas('topic', fn ($topic) => $topic->where('community_group_id', $group->id))),
+            $ask(GroupPhoto::where('community_group_id', $group->id)->where('author_id', $user->id)),
         ]);
+    }
+
+    /** How many posts, topics, replies and photos together, one person may write in how many seconds. */
+    private const POSTS = [20, 600];
+
+    /** Null when this person may post now, and counts the post; or else what to tell them. */
+    public static function refusal(CommunityGroup $group, User $user): ?string
+    {
+        if ($paused = self::pausedNote($group, $user)) {
+            return $paused;
+        }
+        if ($minutes = self::slowWait($group, $user)) {
+            return __('groups.refused.slow_mode', ['minutes' => $minutes]);
+        }
+        $key = "group-post:{$user->id}";
+        if (RateLimiter::tooManyAttempts($key, self::POSTS[0])) {
+            return __('groups.refused.posting_fast', ['minutes' => max(1, (int) ceil(RateLimiter::availableIn($key) / 60))]);
+        }
+        RateLimiter::hit($key, self::POSTS[1]);
+
+        return null;
     }
 
     /** A post that waits is for its author and the moderators only. */

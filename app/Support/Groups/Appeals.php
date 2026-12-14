@@ -4,6 +4,7 @@ namespace App\Support\Groups;
 
 use App\Models\GroupAppeal;
 use App\Models\GroupMembership;
+use App\Models\GroupPhoto;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\ModerationLog;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Log;
 /** Decisions about a person, the one appeal each allows, and who may settle it. */
 class Appeals
 {
-    public const DECISIONS = ['topic_removed', 'reply_removed', 'post_refused', 'posting_paused', 'removed', 'banned'];
+    public const DECISIONS = ['topic_removed', 'reply_removed', 'photo_removed', 'post_refused', 'posting_paused', 'removed', 'banned'];
 
     /** How long after a decision it may be appealed. */
     public const DAYS = 30;
@@ -60,8 +61,12 @@ class Appeals
     }
 
     /** The post a decision was about, while it exists. */
-    public static function post(ModerationLog $decision): GroupTopic|GroupReply|null
+    public static function post(ModerationLog $decision): GroupTopic|GroupReply|GroupPhoto|null
     {
+        if ($decision->group_photo_id !== null && in_array($decision->action, ['photo_removed', 'post_refused'], true)) {
+            return GroupPhoto::find($decision->group_photo_id);
+        }
+
         return match ($decision->action) {
             // A reply's row can be gone while its topic stays: then the decision has no post left.
             'reply_removed' => $decision->group_reply_id === null ? null : GroupReply::with('topic')->find($decision->group_reply_id),

@@ -7,6 +7,7 @@ use App\Models\GroupSignup;
 use App\Models\User;
 use App\Support\Groups\Conversations;
 use App\Support\Groups\EventResponses;
+use App\Support\Groups\Photos;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,6 +31,7 @@ class AccountRemoval
             // Before the row goes, so that the places they held pass to the people waiting.
             EventResponses::withdraw($user->id);
             Conversations::forget($user->id);
+            Photos::forget($user->id);
             $user->delete();
         });
     }

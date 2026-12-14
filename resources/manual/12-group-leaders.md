@@ -109,6 +109,14 @@ The owner and co-organizers also set:
 
 Leaders and moderators are not held, slowed or paused by these rules. A person whose posting is paused cannot react, but can still vote.
 
+## Photos, files and guides {#help-leaders-library}
+
+- **Photos** follow the posting rules: approval, held words in the caption, slow mode and pauses. A waiting photo appears under **Waiting for approval** on **Moderation**.
+- The owner, co-organizers and moderators can **Remove** a photo; a moderator cannot remove one the owner or a co-organizer added. The person who added it can appeal. A removed photo is kept.
+- **Files**: the owner, co-organizers and moderators add PDF, text, CSV, Word, Excel, PowerPoint or OpenDocument files up to 10 MB. The person who added one, the owner or a co-organizer can remove it, and it is then deleted for good. Nothing scans files for viruses, so add only files you know.
+- **Guides**: the owner and co-organizers **Write a guide**, using Markdown for headings and lists.
+- A group holds up to 500 photos, 200 files and 50 guides.
+
 ## Appeals {#help-leaders-appeals}
 
 - **Appeals** appears on your **Groups** page and on **Moderation** when one is waiting for you.

@@ -22,7 +22,7 @@ class Report extends Model
     public const WAITING = ['open', 'under_review'];
 
     protected $fillable = [
-        'community_group_id', 'reporter_id', 'subject_type', 'subject_user_id', 'group_message_id', 'event_id', 'group_topic_id', 'group_reply_id', 'category', 'description',
+        'community_group_id', 'reporter_id', 'subject_type', 'subject_user_id', 'group_message_id', 'event_id', 'group_topic_id', 'group_reply_id', 'group_photo_id', 'category', 'description',
         'wants_contact', 'snapshot', 'urgent', 'admin_only', 'status', 'resolved_at',
     ];
 
@@ -64,6 +64,11 @@ class Report extends Model
     public function reply(): BelongsTo
     {
         return $this->belongsTo(GroupReply::class, 'group_reply_id');
+    }
+
+    public function photo(): BelongsTo
+    {
+        return $this->belongsTo(GroupPhoto::class, 'group_photo_id');
     }
 
     /** The event reported, whoever may or may not see it now. */
@@ -109,7 +114,7 @@ class Report extends Model
     /** What the person was told and what the record shows, in one line. */
     public function about(): string
     {
-        $key = in_array($this->subject_type, ['member', 'message', 'event', 'topic', 'reply'], true) ? $this->subject_type : 'group';
+        $key = in_array($this->subject_type, ['member', 'message', 'event', 'topic', 'reply', 'photo'], true) ? $this->subject_type : 'group';
 
         return __("groups.about.{$key}",
             ['name' => $this->snapshot['name'] ?? __('groups.about.unknown')]);

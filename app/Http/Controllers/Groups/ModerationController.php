@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Groups;
 use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
+use App\Models\GroupPhoto;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\ModerationLog;
@@ -14,6 +15,7 @@ use App\Support\Groups\Conversations;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\Moderation;
+use App\Support\Groups\Photos;
 use App\Support\Groups\Polls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -131,6 +133,18 @@ class ModerationController extends Controller
         return back()->with('success', __($approve ? 'groups.done.post_approved' : 'groups.done.post_refused'));
     }
 
+    /** Approve or refuse a waiting photo. */
+    public function photo(Request $request, CommunityGroup $group, string $photo): RedirectResponse
+    {
+        $user = $this->moderator($request, $group);
+        $photo = GroupPhoto::where('community_group_id', $group->id)->where('uuid', $photo)
+            ->whereNotNull('held_at')->whereNull('removed_at')->firstOrFail();
+        $approve = $request->validate(['approve' => 'required|boolean'])['approve'];
+        $approve ? Moderation::approve($group, $photo, $user) : Moderation::refuse($group, $photo, $user);
+
+        return back()->with('success', __($approve ? 'groups.done.post_approved' : 'groups.done.post_refused'));
+    }
+
     /** @return list<array<string, mixed>> what waits, oldest first */
     private function held(CommunityGroup $group): array
     {
@@ -140,7 +154,25 @@ class ModerationController extends Controller
             ->whereHas('topic', fn ($t) => $t->where('community_group_id', $group->id)->whereNull('removed_at'))
             ->whereNotNull('held_at')->whereNull('removed_at')->get();
 
-        return $topics->toBase()->concat($replies)->sortBy('held_at')->map(function (GroupTopic|GroupReply $post) {
+        $photos = GroupPhoto::with('author:id,name')->where('community_group_id', $group->id)
+            ->whereNotNull('held_at')->whereNull('removed_at')->get();
+
+        return $topics->toBase()->concat($replies)->concat($photos)->sortBy('held_at')->map(function (GroupTopic|GroupReply|GroupPhoto $post) use ($group) {
+            if ($post instanceof GroupPhoto) {
+                return [
+                    'key' => 'p'.$post->id,
+                    'kind' => 'photo',
+                    'id' => $post->uuid,
+                    'topic' => null,
+                    'title' => (string) $post->caption,
+                    'body' => null,
+                    'picture' => Photos::url($group, $post, 'small'),
+                    'author' => $post->author?->name,
+                    'made' => Conversations::when($post->created_at),
+                    'reason' => __("groups.held.{$post->held_reason}"),
+                ];
+            }
+
             $topic = $post instanceof GroupReply ? $post->topic : $post;
 
             return [
@@ -150,6 +182,7 @@ class ModerationController extends Controller
                 'topic' => $topic->uuid,
                 'title' => $topic->title,
                 'body' => $post instanceof GroupTopic ? Polls::asText($post) : $post->body,
+                'picture' => null,
                 'author' => $post->author?->name,
                 'made' => Conversations::when($post->created_at),
                 'reason' => __("groups.held.{$post->held_reason}"),

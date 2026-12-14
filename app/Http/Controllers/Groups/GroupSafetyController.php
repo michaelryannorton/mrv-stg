@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
 use App\Models\GroupMessage;
+use App\Models\GroupPhoto;
 use App\Models\GroupTopic;
 use App\Models\Report;
 use App\Models\User;
@@ -17,6 +18,7 @@ use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupMessages;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\Photos;
 use App\Support\Groups\Reports;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -85,6 +87,19 @@ class GroupSafetyController extends Controller
         return back()->with('success', __('groups.done.report_sent'));
     }
 
+    public function reportPhoto(Request $request, CommunityGroup $group, string $photo, Reports $reports): RedirectResponse
+    {
+        $user = $this->viewer($request, $group);
+        $photo = GroupPhoto::where('community_group_id', $group->id)->where('uuid', $photo)
+            ->whereNull('removed_at')->whereNull('held_at')->firstOrFail();
+        abort_unless(Photos::maySee($group, $photo, $user), 404);
+        abort_if($photo->author_id === $user->id, 403);
+
+        $reports->aboutPhoto($group, $photo, $user, $this->validated($request));
+
+        return back()->with('success', __('groups.done.report_sent'));
+    }
+
     /** A topic this person can read now; only what can be seen can be reported. */
     private function post(CommunityGroup $group, string $uuid, User $user): GroupTopic
     {
@@ -147,7 +162,7 @@ class GroupSafetyController extends Controller
         return Inertia::render('groups/reports', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'statuses' => Report::statusLabels(),
-            'reports' => Report::with('topic:id,uuid,removed_at')->where('community_group_id', $group->id)->where('admin_only', false)->latest('id')->limit(100)->get()
+            'reports' => Report::with(['topic:id,uuid,removed_at', 'photo'])->where('community_group_id', $group->id)->where('admin_only', false)->latest('id')->limit(100)->get()
                 ->map(fn (Report $r) => [
                     'id' => $r->id,
                     'about' => $r->about(),
@@ -159,6 +174,7 @@ class GroupSafetyController extends Controller
                     'url' => $r->topic !== null && $r->topic->removed_at === null
                         ? route('groups.topics.show', [$group->slug, $r->topic->uuid])
                         : null,
+                    'picture' => $r->photo === null ? null : Photos::url($group, $r->photo, 'small'),
                 ]),
         ]);
     }

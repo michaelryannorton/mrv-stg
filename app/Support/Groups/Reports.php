@@ -6,6 +6,7 @@ use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Models\GroupMembership;
 use App\Models\GroupMessage;
+use App\Models\GroupPhoto;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\Report;
@@ -77,6 +78,16 @@ class Reports
             'group_topic_id' => $reply->group_topic_id,
             'group_reply_id' => $reply->id,
             'snapshot' => ['title' => $reply->topic->title, 'text' => $reply->body],
+        ]);
+    }
+
+    /** The photo stays on disk while a report holds it, so no copy is made. */
+    public function aboutPhoto(CommunityGroup $group, GroupPhoto $photo, User $reporter, array $data): Report
+    {
+        return $this->aboutPost($group, $reporter, $data, $photo->author, [
+            'subject_type' => 'photo',
+            'group_photo_id' => $photo->id,
+            'snapshot' => ['caption' => $photo->caption],
         ]);
     }
 

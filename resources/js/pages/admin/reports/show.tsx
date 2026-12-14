@@ -30,6 +30,7 @@ interface ShowProps {
     canRemoveMessage: boolean;
     canRemovePost: boolean;
     topicUrl: string | null;
+    picture: string | null;
     eventUrl: string | null;
     canRemovePicture: boolean;
     canArchive: boolean;
@@ -45,6 +46,7 @@ export default function ShowReport({
     canRemoveMessage,
     canRemovePost,
     topicUrl,
+    picture,
     eventUrl,
     canRemovePicture,
     canClearProfile,
@@ -131,6 +133,7 @@ export default function ShowReport({
 
                 <section className="flex flex-col gap-2">
                     <h2 className="text-base font-medium">As it was when reported</h2>
+                    {picture && <img src={picture} alt="The reported photo" className="max-h-96 self-start rounded-md" />}
                     <dl className="border-sidebar-border/70 bg-muted/30 grid gap-x-4 gap-y-2 rounded-md border p-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
                         {report.snapshot.map((row) => (
                             <div key={row.label} className="contents">
@@ -176,7 +179,7 @@ export default function ShowReport({
                                     {canRemove && <SelectItem value="remove">Remove from the group</SelectItem>}
                                     {canRemove && <SelectItem value="ban">Ban from the group</SelectItem>}
                                     {canRemoveMessage && <SelectItem value="remove_message">Remove the message</SelectItem>}
-                                    {canRemovePost && <SelectItem value="remove_post">Remove the post</SelectItem>}
+                                    {canRemovePost && <SelectItem value="remove_post">Remove the post or photo</SelectItem>}
                                     {canRemovePicture && <SelectItem value="remove_picture">Remove the event’s picture</SelectItem>}
                                     {canClearProfile && <SelectItem value="clear_profile">Remove their picture and description</SelectItem>}
                                     {canArchive && <SelectItem value="archive">Archive the group</SelectItem>}

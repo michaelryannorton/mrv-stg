@@ -36,6 +36,7 @@ return [
     'decision' => [
         'topic_removed' => 'Your topic was removed',
         'reply_removed' => 'Your reply was removed',
+        'photo_removed' => 'Your photo was removed',
         'post_refused' => 'Your post was not approved',
         'posting_paused' => 'Your posting was paused',
         'removed' => 'You were removed from the group',
@@ -48,6 +49,7 @@ return [
     'decision_about' => [
         'topic_removed' => 'Their topic was removed',
         'reply_removed' => 'Their reply was removed',
+        'photo_removed' => 'Their photo was removed',
         'post_refused' => 'Their post was not approved',
         'posting_paused' => 'Their posting was paused',
         'removed' => 'They were removed from the group',
@@ -67,6 +69,7 @@ return [
         'message' => 'A message from :name',
         'topic' => 'A topic from :name',
         'reply' => 'A reply from :name',
+        'photo' => 'A photo added by :name',
         'unknown' => 'unknown',
     ],
 
@@ -95,6 +98,12 @@ return [
         'topic_started' => 'Your topic is posted.',
         'topic_removed' => 'The topic was removed.',
         'reply_removed' => 'The reply was removed.',
+        'photo_added' => 'Your photo was added.',
+        'photo_removed' => 'The photo was removed.',
+        'file_added' => 'The file was added.',
+        'file_removed' => 'The file was removed.',
+        'guide_saved' => 'The guide was saved.',
+        'guide_removed' => 'The guide was removed.',
         'joined' => 'You joined :group.',
         'welcome' => 'Welcome. You joined :group.',
         'invitation_sent' => 'Invitation sent to :email.',
@@ -154,6 +163,10 @@ return [
     'refused' => [
         'group_posting_paused' => 'Posting is paused in this group for now.',
         'posting_paused' => 'A leader paused your posting in this group until :date.',
+        'album_full' => 'This group’s album is full. Remove some photos to add more.',
+        'files_full' => 'This group’s file library is full. Remove some files to add more.',
+        'guides_full' => 'This group cannot hold more guides. Remove one to add another.',
+        'file_type' => 'That kind of file cannot be added. Use PDF, text, CSV, Word, Excel, PowerPoint or OpenDocument.',
         'poll_same' => 'Each choice has to be different.',
         'poll_past' => 'Choose today or a later day.',
         'slow_mode' => 'This group has slow mode on. You can post again in :minutes min.',

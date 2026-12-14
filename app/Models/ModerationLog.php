@@ -53,6 +53,9 @@ class ModerationLog extends Model
         'poll_reopened' => 'Reopened a poll',
         'topic_removed' => 'Removed a topic',
         'reply_removed' => 'Removed a reply',
+        'photo_removed' => 'Removed a photo',
+        'file_removed' => 'Removed a file',
+        'guide_removed' => 'Removed a guide',
         'post_approved' => 'Approved a post',
         'post_refused' => 'Did not approve a post',
         'posting_paused' => 'Paused a person’s posting',
@@ -66,9 +69,9 @@ class ModerationLog extends Model
         'appeal_overturned' => 'Undid a decision after an appeal',
     ];
 
-    protected $fillable = ['community_group_id', 'actor_id', 'target_user_id', 'report_id', 'action', 'note', 'group_topic_id', 'group_reply_id'];
+    protected $fillable = ['community_group_id', 'actor_id', 'target_user_id', 'report_id', 'action', 'note', 'group_topic_id', 'group_reply_id', 'group_photo_id'];
 
-    public static function record(string $action, ?CommunityGroup $group, ?User $actor, ?int $targetUserId = null, ?string $note = null, ?int $reportId = null, ?int $topicId = null, ?int $replyId = null): void
+    public static function record(string $action, ?CommunityGroup $group, ?User $actor, ?int $targetUserId = null, ?string $note = null, ?int $reportId = null, ?int $topicId = null, ?int $replyId = null, ?int $photoId = null): void
     {
         self::create([
             'action' => $action,
@@ -79,6 +82,7 @@ class ModerationLog extends Model
             'report_id' => $reportId,
             'group_topic_id' => $topicId,
             'group_reply_id' => $replyId,
+            'group_photo_id' => $photoId,
         ]);
     }
 

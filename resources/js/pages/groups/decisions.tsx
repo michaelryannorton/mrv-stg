@@ -17,6 +17,7 @@ interface Decision {
     when: string;
     title: string | null;
     text: string | null;
+    picture: string | null;
     status: string | null;
     note: string | null;
     canAppeal: boolean;
@@ -90,6 +91,9 @@ export default function Decisions({ decisions }: { decisions: Decision[] }) {
                                     {decision.status && <Badge variant="outline">{decision.status}</Badge>}
                                 </div>
                                 <p className="text-muted-foreground text-xs">{[decision.group, decision.when].filter(Boolean).join(' · ')}</p>
+                                {decision.picture && (
+                                    <img src={decision.picture} alt={t('photo.inQuestion')} className="max-h-48 self-start rounded-md" />
+                                )}
                                 {decision.title && <p className="font-medium break-words">{decision.title}</p>}
                                 {decision.text && <p className="break-words whitespace-pre-line">{decision.text}</p>}
                                 {decision.note && <p className="whitespace-pre-line">{t('decisions.note', { note: decision.note })}</p>}

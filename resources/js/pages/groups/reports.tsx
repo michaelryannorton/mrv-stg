@@ -14,6 +14,7 @@ interface GroupReport {
     status: string;
     made: string;
     url: string | null;
+    picture: string | null;
 }
 
 interface ReportsProps {
@@ -67,6 +68,9 @@ export default function GroupReports({ group, statuses, reports }: ReportsProps)
                                     </Select>
                                 </div>
                                 {report.description && <p className="whitespace-pre-line">{report.description}</p>}
+                                {report.picture && (
+                                    <img src={report.picture} alt={t('photo.inQuestion')} className="max-h-48 self-start rounded-md" />
+                                )}
                                 {report.url && (
                                     <p>
                                         <Link href={report.url} className="underline underline-offset-4">

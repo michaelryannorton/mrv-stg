@@ -16,7 +16,6 @@ use App\Support\Groups\Polls;
 use App\Support\Groups\Reactions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -25,9 +24,6 @@ use Inertia\Response;
 /** Conversations in a group and about its events. */
 class TopicController extends Controller
 {
-    /** How many posts, topics and replies together, one person may write in how many seconds. */
-    private const POSTS = [20, 600];
-
     public function index(Request $request, CommunityGroup $group): Response
     {
         $user = $request->user();
@@ -53,7 +49,7 @@ class TopicController extends Controller
         $this->authorizePost($group, $event, $user);
         abort_unless(Conversations::mayStart($group, $event, $user), 403);
         $data = $this->topicData($request, $event);
-        if ($refusal = $this->refusal($group, $user)) {
+        if ($refusal = Conversations::refusal($group, $user)) {
             return back()->with('error', $refusal);
         }
         $topic = Conversations::start($group, $event, $user, $data);
@@ -120,7 +116,7 @@ class TopicController extends Controller
         $this->authorizePost($group, $event, $user);
         abort_if($topic->closed_at !== null || $topic->held_at !== null, 403);
         $data = $request->validate(['body' => 'required|string|max:4000']);
-        if ($refusal = $this->refusal($group, $user)) {
+        if ($refusal = Conversations::refusal($group, $user)) {
             return back()->with('error', $refusal);
         }
         $reply = Conversations::reply($topic, $user, $data['body']);
@@ -298,23 +294,5 @@ class TopicController extends Controller
         $paused = $may ? Conversations::pausedNote($group, $user) : null;
 
         return ['canPost' => $may && $paused === null, 'pausedNote' => $paused];
-    }
-
-    /** Null when this person may post now, and counts the post; or else what to tell them. */
-    private function refusal(CommunityGroup $group, User $user): ?string
-    {
-        if ($paused = Conversations::pausedNote($group, $user)) {
-            return $paused;
-        }
-        if ($minutes = Conversations::slowWait($group, $user)) {
-            return __('groups.refused.slow_mode', ['minutes' => $minutes]);
-        }
-        $key = "group-post:{$user->id}";
-        if (RateLimiter::tooManyAttempts($key, self::POSTS[0])) {
-            return __('groups.refused.posting_fast', ['minutes' => max(1, (int) ceil(RateLimiter::availableIn($key) / 60))]);
-        }
-        RateLimiter::hit($key, self::POSTS[1]);
-
-        return null;
     }
 }

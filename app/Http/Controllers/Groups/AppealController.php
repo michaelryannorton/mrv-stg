@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Groups;
 use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\GroupAppeal;
+use App\Models\GroupPhoto;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\ModerationLog;
 use App\Support\Groups\Appeals;
 use App\Support\Groups\Conversations;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\Photos;
 use App\Support\Groups\Polls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -88,16 +90,20 @@ class AppealController extends Controller
         return back()->with('success', __('groups.done.appeal_decided'));
     }
 
-    /** @return array{title: string|null, text: string|null} the post a decision was about, or a pause's length */
+    /** @return array{title: string|null, text: string|null, picture: string|null} the post a decision was about, or a pause's length */
     private function text(ModerationLog $decision): array
     {
         // A pause has no post: its length, as recorded with the decision, is what there is to show.
         if ($decision->action === 'posting_paused' && $decision->note !== null) {
-            return ['title' => null, 'text' => __('groups.paused_for', ['length' => $decision->note])];
+            return ['title' => null, 'text' => __('groups.paused_for', ['length' => $decision->note]), 'picture' => null];
         }
         $post = Appeals::post($decision);
+        if ($post instanceof GroupPhoto) {
+            return ['title' => null, 'text' => $post->caption, 'picture' => Photos::url($post->group, $post, 'small')];
+        }
 
         return [
+            'picture' => null,
             'title' => $post instanceof GroupReply ? $post->topic->title : $post?->title,
             'text' => $post instanceof GroupTopic ? Polls::asText($post) : $post?->body,
         ];

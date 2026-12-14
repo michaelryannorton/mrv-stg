@@ -4,6 +4,7 @@ namespace App\Support\Groups;
 
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
+use App\Models\GroupPhoto;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\ModerationLog;
@@ -21,8 +22,16 @@ class Moderation
     public const EVENT_TOPICS = ['members', 'hosts'];
 
     /** Puts a waiting post up, or, after an appeal, a removed one back. */
-    public static function approve(CommunityGroup $group, GroupTopic|GroupReply $post, User $actor, string $action = 'post_approved'): void
+    public static function approve(CommunityGroup $group, GroupTopic|GroupReply|GroupPhoto $post, User $actor, string $action = 'post_approved'): void
     {
+        if ($post instanceof GroupPhoto) {
+            $post->update(['held_at' => null, 'held_reason' => null, 'removed_at' => null]);
+            if ($action === 'post_approved') {
+                ModerationLog::record($action, $group, $actor, $post->author_id, $post->caption, photoId: $post->id);
+            }
+
+            return;
+        }
         $topic = $post instanceof GroupReply ? $post->topic : $post;
         $post->update(['held_at' => null, 'held_reason' => null, 'removed_at' => null]);
         $topic->update(['last_post_at' => now()]);
@@ -32,8 +41,14 @@ class Moderation
     }
 
     /** A refused post keeps its mark of having waited, so it never counts as one the group accepted. */
-    public static function refuse(CommunityGroup $group, GroupTopic|GroupReply $post, User $actor): void
+    public static function refuse(CommunityGroup $group, GroupTopic|GroupReply|GroupPhoto $post, User $actor): void
     {
+        if ($post instanceof GroupPhoto) {
+            $post->update(['removed_at' => now()]);
+            ModerationLog::record('post_refused', $group, $actor, $post->author_id, $post->caption, photoId: $post->id);
+
+            return;
+        }
         $topic = $post instanceof GroupReply ? $post->topic : $post;
         $post->update(['removed_at' => now()]);
         ModerationLog::record('post_refused', $group, $actor, $post->author_id, $topic->title, null, $topic->id, $post instanceof GroupReply ? $post->id : null);
