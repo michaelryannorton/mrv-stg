@@ -146,14 +146,10 @@ export default function EditUser({ user, roles, assignments, available_channels,
 
             <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">
                 {flash?.success && (
-                    <div className="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-2 text-sm text-green-700 dark:text-green-400">
-                        {flash.success}
-                    </div>
+                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
                 {flash?.error && (
-                    <div className="rounded-md border border-red-600/30 bg-red-600/10 px-4 py-2 text-sm text-red-700 dark:text-red-400">
-                        {flash.error}
-                    </div>
+                    <div className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-2 text-sm">{flash.error}</div>
                 )}
 
                 <div>
@@ -285,7 +281,7 @@ export default function EditUser({ user, roles, assignments, available_channels,
                         </div>
                     </div>
                 ) : (
-                    <div className="flex flex-col gap-3 rounded-md border border-red-600/30 p-4">
+                    <div className="border-destructive/40 flex flex-col gap-3 rounded-md border p-4">
                         <h2 className="text-sm font-semibold">Remove account</h2>
                         <p className="text-muted-foreground text-sm">
                             Deletes the account and logs the person out everywhere. Their assignments end with it. Picks they made stay in the

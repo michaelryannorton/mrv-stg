@@ -13,11 +13,7 @@ export function Flash() {
         <>
             <div
                 role="status"
-                className={
-                    flash?.success
-                        ? 'rounded-md border border-green-600/30 bg-green-600/10 px-4 py-2 text-sm text-green-700 dark:text-green-400'
-                        : 'sr-only'
-                }
+                className={flash?.success ? 'border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm' : 'sr-only'}
             >
                 {flash?.success}
             </div>

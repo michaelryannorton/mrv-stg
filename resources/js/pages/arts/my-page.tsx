@@ -121,7 +121,7 @@ export default function MyArtistPage({ artist, values, waiting, declined, works,
             </p>
             {waiting && <Badge className="w-fit">Changes waiting for approval</Badge>}
             {declined !== null && (
-                <div role="alert" className="rounded-md border border-amber-600/30 bg-amber-600/10 px-4 py-2 text-sm">
+                <div role="alert" className="border-warning/40 bg-warning/10 rounded-md border px-4 py-2 text-sm">
                     Your last changes were not published.{declined ? ` Note: ${declined}` : ''}
                 </div>
             )}

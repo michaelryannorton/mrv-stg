@@ -74,7 +74,7 @@ function ShowItem({ show }: { show: MyShow }) {
                 {show.changeWaiting && <Badge>Change waiting for approval</Badge>}
             </div>
             {show.note !== null && (
-                <p role="alert" className="rounded-md border border-amber-600/30 bg-amber-600/10 px-3 py-1">
+                <p role="alert" className="border-warning/40 bg-warning/10 rounded-md border px-3 py-1">
                     What you last sent was not published.{show.note ? ` Note: ${show.note}` : ''}
                 </p>
             )}

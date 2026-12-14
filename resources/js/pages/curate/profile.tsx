@@ -47,9 +47,7 @@ export default function CuratorProfile({ profile, blurb_limit }: ProfileProps) {
                 </div>
 
                 {flash?.success && (
-                    <div className="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-2 text-sm text-green-700 dark:text-green-400">
-                        {flash.success}
-                    </div>
+                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
 
                 <div className="grid gap-2">
@@ -67,7 +65,7 @@ export default function CuratorProfile({ profile, blurb_limit }: ProfileProps) {
                 <div className="grid gap-2">
                     <Label htmlFor="blurb">About you</Label>
                     <Textarea id="blurb" rows={5} value={data.blurb} onChange={(e) => setData('blurb', e.target.value)} />
-                    <div className={`text-xs ${over ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}>
+                    <div className={`text-xs ${over ? 'text-destructive' : 'text-muted-foreground'}`}>
                         {used} of {blurb_limit} characters
                     </div>
                     <InputError message={errors.blurb} />

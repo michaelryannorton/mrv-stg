@@ -61,6 +61,8 @@
     --color-control-border: var(--control-border);
     --color-brand: var(--brand);
     --color-brand-foreground: var(--brand-foreground);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
     --color-tools: var(--tools);
     --color-attention: var(--attention);
     --color-attention-border: var(--attention-border);
@@ -130,6 +132,8 @@
     --ring: #9c441f;
     --brand: #9c441f;
     --brand-foreground: #fff8f4;
+    --success: #1a6b34;
+    --warning: #8a4a08;
     --tools: #ede7db;
     --attention: #fcede3;
     --attention-border: #eabfa4;
@@ -176,6 +180,8 @@
     --ring: #ea9a72;
     --brand: #ea9a72;
     --brand-foreground: #241006;
+    --success: #7fd095;
+    --warning: #f2b661;
     --tools: #2a241c;
     --attention: #35231a;
     --attention-border: #6e4530;
@@ -222,6 +228,8 @@
     --input: hsl(0, 0%, 89.8%);
     --ring: hsl(0, 0%, 3.9%);
     --control-border: hsl(0, 0%, 89.8%);
+    --success: #008236;
+    --warning: #bb4d00;
 
     /* Tailwind's color variables (see @theme above) are substituted where they are declared, on <html>, so they
        are re-declared here to pick up the light values above. */
@@ -245,6 +253,8 @@
     --color-input: var(--input);
     --color-ring: var(--ring);
     --color-control-border: var(--control-border);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
 }
 
 @layer base {

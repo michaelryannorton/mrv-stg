@@ -112,7 +112,7 @@ function FieldBadge({ field, event }: { field: string; event: EditableEvent }) {
 
     if (event.stale_fields?.includes(field)) {
         return (
-            <Badge variant="outline" className="gap-1 border-amber-600/40 text-xs text-amber-700 dark:text-amber-400">
+            <Badge variant="outline" className="border-warning/40 text-warning gap-1 text-xs">
                 <AlertTriangle className="size-3" />
                 source has changed
             </Badge>
@@ -143,7 +143,7 @@ function StaleFieldNotice({
     if (!event.stale_fields?.includes(field)) return null;
 
     return (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-amber-600/30 bg-amber-600/10 px-3 py-2 text-sm">
+        <div className="border-warning/40 bg-warning/10 flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
             <span>
                 Source now says: <span className="font-medium">{formatSourceValue(field, sourceValues[field], event.timezone, organizations)}</span>
             </span>

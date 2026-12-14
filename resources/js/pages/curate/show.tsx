@@ -65,7 +65,7 @@ function EventCell({ event }: { event: CurateEvent }) {
     return (
         <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-                {event.state === 'featured' && <Star className="size-4 fill-amber-500 text-amber-500" aria-label="Featured" />}
+                {event.state === 'featured' && <Star className="text-warning size-4 fill-amber-500" aria-label="Featured" />}
                 {href ? (
                     <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline">
                         {event.title}
@@ -104,9 +104,7 @@ export default function CurateShow({ channel, tab, events, excluded_count, find,
 
             <div className="flex flex-col gap-4 p-4">
                 {flash?.success && (
-                    <div className="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-2 text-sm text-green-700 dark:text-green-400">
-                        {flash.success}
-                    </div>
+                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
 
                 <div>

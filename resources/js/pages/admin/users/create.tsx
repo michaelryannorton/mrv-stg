@@ -43,9 +43,7 @@ export default function InviteUser({ roles, artists }: { roles: string[]; artist
                 </div>
 
                 {flash?.error && (
-                    <div className="rounded-md border border-red-600/30 bg-red-600/10 px-4 py-2 text-sm text-red-700 dark:text-red-400">
-                        {flash.error}
-                    </div>
+                    <div className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-2 text-sm">{flash.error}</div>
                 )}
 
                 <div className="grid gap-2">

@@ -98,7 +98,7 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                 <Flash />
                 {market?.saved && <p className="text-muted-foreground text-sm">{market.saved}</p>}
                 {Object.keys(errors).length > 0 && (
-                    <p role="alert" className="text-sm text-red-600">
+                    <p role="alert" className="text-destructive text-sm">
                         Not saved. Correct the answers marked below.
                     </p>
                 )}
@@ -131,7 +131,7 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
 
                 <Section title="Days, hours and seasons">
                     {market?.warnings.map((warning) => (
-                        <p key={warning} className="text-sm text-amber-700 dark:text-amber-400">
+                        <p key={warning} className="text-warning text-sm">
                             {warning}
                         </p>
                     ))}

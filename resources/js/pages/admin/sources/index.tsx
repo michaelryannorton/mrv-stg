@@ -45,9 +45,7 @@ function FeedRow({ feed }: { feed: Feed }) {
                     {feed.schedule ? `collected ${feed.schedule}` : 'not collected automatically'}
                 </p>
                 {!feed.web_page_works_as_link && (
-                    <p className="text-sm text-amber-700 dark:text-amber-400">
-                        No web page: this feed's events show no link unless they carry their own address.
-                    </p>
+                    <p className="text-warning text-sm">No web page: this feed's events show no link unless they carry their own address.</p>
                 )}
             </div>
             <form onSubmit={save} className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -66,7 +64,7 @@ function FeedRow({ feed }: { feed: Feed }) {
                 <Button type="submit" size="sm" disabled={processing || !isDirty}>
                     Save
                 </Button>
-                <span role="status" className="text-sm text-green-700 dark:text-green-400">
+                <span role="status" className="text-success text-sm">
                     {recentlySuccessful && 'Saved'}
                 </span>
                 {feed.web_page_works_as_link && (
@@ -95,9 +93,7 @@ export default function SourcesIndex({ feeds }: { feeds: Feed[] }) {
                 </p>
 
                 {flash?.success && (
-                    <div className="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-2 text-sm text-green-700 dark:text-green-400">
-                        {flash.success}
-                    </div>
+                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
 
                 {feeds.length === 0 ? (

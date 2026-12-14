@@ -48,9 +48,7 @@ export default function DraftsIndex({ drafts }: DraftsIndexProps) {
                 </div>
 
                 {flash?.success && (
-                    <div className="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-2 text-sm text-green-700 dark:text-green-400">
-                        {flash.success}
-                    </div>
+                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
 
                 {drafts.length === 0 ? (

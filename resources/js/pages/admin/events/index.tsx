@@ -201,9 +201,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
 
             <div className="flex min-w-0 flex-col gap-4 p-4">
                 {flash?.success && (
-                    <div className="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-2 text-sm text-green-700 dark:text-green-400">
-                        {flash.success}
-                    </div>
+                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
 
                 <div className="flex flex-wrap gap-2">
@@ -375,10 +373,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                                     </button>
                                                     <div className="mt-1 flex flex-wrap items-center gap-1">
                                                         {row.approved_before && (
-                                                            <Badge
-                                                                variant="outline"
-                                                                className="border-green-600/40 text-green-700 dark:text-green-400"
-                                                            >
+                                                            <Badge variant="outline" className="border-success/40 text-success">
                                                                 Approved before
                                                             </Badge>
                                                         )}
@@ -393,7 +388,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                                         ))}
                                                         {row.dates.some((d) => d.stale) && (
                                                             <AlertTriangle
-                                                                className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                                                                className="text-warning size-3.5 shrink-0"
                                                                 aria-label="Source has changed since a manual edit was locked"
                                                             />
                                                         )}
@@ -510,7 +505,7 @@ function RowDetail({ row, actions }: { row: QueueRow; actions: (id: number) => R
                                     {date.link.kind === 'event' ? 'More info' : 'Source calendar'}
                                 </a>
                             ) : (
-                                <span className="text-amber-700 dark:text-amber-400">No link</span>
+                                <span className="text-warning">No link</span>
                             )}
                             <span className="ml-auto flex gap-1.5">
                                 <Button size="sm" variant="outline" asChild>
