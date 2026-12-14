@@ -15,7 +15,7 @@ export interface Staff {
     members: { id: number; name: string }[];
 }
 
-const SELECT = 'border-input bg-background h-9 rounded-md border px-3 text-sm';
+const SELECT = 'border-input bg-card h-9 rounded-md border px-3 text-sm';
 
 /** A request to host, or the person's own part with a way out of it. */
 export function MyHosting({ group, uuid, part }: { group: string; uuid: string; part: MyPart }) {

@@ -35,7 +35,7 @@ interface Saved {
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Site settings', href: '/content/settings' }];
 
-const selectClass = 'border-input bg-background h-9 rounded-md border px-3 text-sm';
+const selectClass = 'border-input bg-card h-9 rounded-md border px-3 text-sm';
 
 const builtInSettings = (name: string): SettingsForm => ({
     name,

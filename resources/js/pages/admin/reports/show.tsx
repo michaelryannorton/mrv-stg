@@ -202,7 +202,7 @@ export default function ShowReport({
                             id="report-note"
                             rows={3}
                             maxLength={1000}
-                            className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                            className="border-input bg-card rounded-md border px-3 py-2 text-sm"
                             value={form.data.note}
                             onChange={(e) => form.setData('note', e.target.value)}
                         />

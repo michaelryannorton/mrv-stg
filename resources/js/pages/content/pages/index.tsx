@@ -91,7 +91,7 @@ function NewPage({ copyable }: { copyable: { key: string; name: string }[] }) {
                     id="new-copy"
                     value={data.copy}
                     onChange={(event) => setData('copy', event.target.value)}
-                    className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                    className="border-input bg-card h-9 rounded-md border px-3 text-sm"
                 >
                     <option value="">A blank page</option>
                     {copyable.map((page) => (

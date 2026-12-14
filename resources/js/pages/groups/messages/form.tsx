@@ -63,7 +63,7 @@ export default function MessageForm({ group, event, recipients }: MessageFormPro
                             rows={8}
                             maxLength={2000}
                             aria-describedby="message-body-help"
-                            className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                            className="border-input bg-card rounded-md border px-3 py-2 text-sm"
                             value={form.data.body}
                             onChange={(e) => form.setData('body', e.target.value)}
                         />

@@ -22,7 +22,7 @@ export function TemplatePicker({ group, templates }: { group: string; templates:
                 onChange={(change) =>
                     change.target.value !== '' && router.get(route('groups.events.create', { group, template: change.target.value }))
                 }
-                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                className="border-input bg-card h-9 rounded-md border px-3 text-sm"
             >
                 <option value="">{t('template.choose')}</option>
                 {templates.map((template) => (

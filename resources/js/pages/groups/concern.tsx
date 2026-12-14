@@ -15,7 +15,7 @@ interface ConcernProps {
     formToken: string;
 }
 
-const FIELD = 'border-input bg-background rounded-md border px-3 py-2 text-sm';
+const FIELD = 'border-input bg-card rounded-md border px-3 py-2 text-sm';
 
 /** Reporting a public group or event page. */
 export default function Concern({ group, event, categories, signedIn, formToken }: ConcernProps) {

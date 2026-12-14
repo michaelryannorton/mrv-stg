@@ -193,7 +193,7 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                                 id="bio"
                                 rows={3}
                                 maxLength={300}
-                                className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                                className="border-input bg-card rounded-md border px-3 py-2 text-sm"
                                 value={about.data.bio}
                                 onChange={(e) => about.setData('bio', e.target.value)}
                             />

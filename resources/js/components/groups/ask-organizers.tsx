@@ -48,7 +48,7 @@ export function AskOrganizers({ group, event, contact }: { group: string; event?
                             required
                             value={form.data.body}
                             onChange={(typed) => form.setData('body', typed.target.value)}
-                            className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                            className="border-input bg-card rounded-md border px-3 py-2 text-sm"
                         />
                         <InputError message={form.errors.body} />
                         <p className="card-note">{t('ask.note')}</p>

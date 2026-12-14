@@ -217,7 +217,7 @@ export default function EventForm(props: FormProps) {
                             id="event-days"
                             value={form.data.days}
                             onChange={(change) => form.setData('days', change.target.value)}
-                            className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                            className="border-input bg-card h-9 rounded-md border px-3 text-sm"
                         >
                             <option value="">1</option>
                             {Array.from({ length: 13 }, (_, index) => String(index + 2)).map((count) => (
@@ -237,7 +237,7 @@ export default function EventForm(props: FormProps) {
                                 id="event-repeat"
                                 value={form.data.repeat}
                                 onChange={(change) => form.setData('repeat', change.target.value)}
-                                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                                className="border-input bg-card h-9 rounded-md border px-3 text-sm"
                             >
                                 <option value="">{t('series.never')}</option>
                                 <option value="weekly">{t('series.weekly')}</option>
@@ -293,7 +293,7 @@ export default function EventForm(props: FormProps) {
                             id="event-guest-limit"
                             value={form.data.guest_limit}
                             onChange={(change) => form.setData('guest_limit', change.target.value)}
-                            className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                            className="border-input bg-card h-9 rounded-md border px-3 text-sm"
                         >
                             <option value="">{t('event.guestNone')}</option>
                             {[1, 2, 3, 4, 5].map((count) => (
@@ -356,7 +356,7 @@ export default function EventForm(props: FormProps) {
                                         id="event-town"
                                         value={form.data.weather_city_id}
                                         onChange={(change) => form.setData('weather_city_id', change.target.value)}
-                                        className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                                        className="border-input bg-card h-9 rounded-md border px-3 text-sm"
                                     >
                                         <option value="">{t('access.unsaid')}</option>
                                         {towns.map((town) => (
@@ -377,7 +377,7 @@ export default function EventForm(props: FormProps) {
                             id="event-ages"
                             value={form.data.ages}
                             onChange={(change) => form.setData('ages', change.target.value)}
-                            className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                            className="border-input bg-card h-9 rounded-md border px-3 text-sm"
                         >
                             <option value="">{t('access.unsaid')}</option>
                             <option value="adults">{t('event.agesAdults')}</option>

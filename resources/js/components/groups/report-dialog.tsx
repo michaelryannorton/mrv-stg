@@ -57,7 +57,7 @@ export function ReportDialog({ title, action, categories, offerBlock = false, on
                             id="report-description"
                             rows={4}
                             maxLength={2000}
-                            className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                            className="border-input bg-card rounded-md border px-3 py-2 text-sm"
                             value={form.data.description}
                             onChange={(e) => form.setData('description', e.target.value)}
                         />

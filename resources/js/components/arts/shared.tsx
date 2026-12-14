@@ -21,7 +21,7 @@ export interface PictureRow {
     in_review: boolean;
 }
 
-export const selectClass = 'border-input bg-background h-9 w-full min-w-0 rounded-md border px-3 text-sm';
+export const selectClass = 'border-input bg-card h-9 w-full min-w-0 rounded-md border px-3 text-sm';
 
 const TABS = [
     ['Artworks', 'arts.artworks.index'],

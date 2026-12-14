@@ -15,7 +15,7 @@ export interface MadePage {
     live: boolean;
 }
 
-const selectClass = 'border-input bg-background h-9 rounded-md border px-3 text-sm';
+const selectClass = 'border-input bg-card h-9 rounded-md border px-3 text-sm';
 
 /** The rows of a menu, a group's own rows beneath it. */
 export function MenuRows({ menu, madePages, onChange, label }: { menu: Menu; madePages: MadePage[]; onChange: (menu: Menu) => void; label: string }) {

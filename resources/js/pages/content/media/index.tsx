@@ -108,7 +108,7 @@ function DetailsForm({ picture, licenses, onDone }: { picture: Picture; licenses
                 <select
                     value={form.data.license}
                     onChange={(e) => form.setData('license', e.target.value)}
-                    className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                    className="border-input bg-card h-9 rounded-md border px-3 text-sm"
                 >
                     <option value="">Choose a license</option>
                     {Object.entries(licenses).map(([value, label]) => (

@@ -201,7 +201,7 @@ export function RsvpSection({
                                                 id={`answer-${id}`}
                                                 value={value}
                                                 onChange={(picked) => set(picked.target.value)}
-                                                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                                                className="border-input bg-card h-9 rounded-md border px-3 text-sm"
                                             >
                                                 <option value="">{t('rsvp.choose')}</option>
                                                 {question.options.map((option) => (

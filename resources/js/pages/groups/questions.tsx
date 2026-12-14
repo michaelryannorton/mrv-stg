@@ -85,7 +85,7 @@ export default function Questions({ group, questions, reportCategories }: Questi
                                         required
                                         value={replies[question.id] ?? ''}
                                         onChange={(typed) => setReplies({ ...replies, [question.id]: typed.target.value })}
-                                        className="border-input bg-background rounded-md border px-3 py-2"
+                                        className="border-input bg-card rounded-md border px-3 py-2"
                                     />
                                     <div>
                                         <Button type="submit" size="sm">

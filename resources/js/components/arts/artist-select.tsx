@@ -18,7 +18,7 @@ export function ArtistSelect({
             <Label htmlFor="artist_id">Their artist page</Label>
             <select
                 id="artist_id"
-                className="border-input bg-background h-9 w-full min-w-0 rounded-md border px-3 text-sm"
+                className="border-input bg-card h-9 w-full min-w-0 rounded-md border px-3 text-sm"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
             >

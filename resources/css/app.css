@@ -58,6 +58,16 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    --color-control-border: var(--control-border);
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-tools: var(--tools);
+    --color-attention: var(--attention);
+    --color-attention-border: var(--attention-border);
+    --color-caution: var(--caution);
+    --color-caution-border: var(--caution-border);
+    --color-danger: var(--danger);
+    --color-danger-border: var(--danger-border);
 
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
@@ -93,75 +103,99 @@
     }
 }
 
+/* The signed-in screens: warm neutrals and a terracotta accent, close to the public site's sand and terracotta
+   (decisions/2026-12-14-signed-in-screen-layout.md). Each surface has one meaning: tools = settings that act on a
+   page, attention = waiting for this person, caution = a pause in force, danger = restricting or removing.
+   lib/theme-contrast.test.ts checks the contrast of these values, which it reads from here as hex. */
 :root {
-    --background: hsl(0, 0%, 100%);
-    --foreground: hsl(0, 0%, 3.9%);
-    --card: hsl(0, 0%, 100%);
-    --card-foreground: hsl(0, 0%, 3.9%);
-    --popover: hsl(0, 0%, 100%);
-    --popover-foreground: hsl(0, 0%, 3.9%);
-    --primary: hsl(0, 0%, 9%);
-    --primary-foreground: hsl(0, 0%, 98%);
-    --secondary: hsl(0, 0%, 96.1%);
-    --secondary-foreground: hsl(0, 0%, 9%);
-    --muted: hsl(0, 0%, 96.1%);
-    --muted-foreground: hsl(0, 0%, 45.1%);
-    --accent: hsl(0, 0%, 96.1%);
-    --accent-foreground: hsl(0, 0%, 9%);
-    --destructive: hsl(0, 72%, 48%);
-    --destructive-foreground: hsl(0, 0%, 98%);
-    --border: hsl(0, 0%, 92.8%);
-    --input: hsl(0, 0%, 89.8%);
-    --ring: hsl(0, 0%, 3.9%);
+    --background: #f6f2ea;
+    --foreground: #1f1b17;
+    --card: #fffefb;
+    --card-foreground: #1f1b17;
+    --popover: #fffefb;
+    --popover-foreground: #1f1b17;
+    --primary: #26211c;
+    --primary-foreground: #fdfaf4;
+    --secondary: #efe9de;
+    --secondary-foreground: #1f1b17;
+    --muted: #f2ede3;
+    --muted-foreground: #5f584e;
+    --accent: #eee7da;
+    --accent-foreground: #1f1b17;
+    --destructive: #b42318;
+    --destructive-foreground: #fff8f6;
+    --border: #e2dacd;
+    --input: #8d8374;
+    --control-border: #cfc5b4;
+    --ring: #9c441f;
+    --brand: #9c441f;
+    --brand-foreground: #fff8f4;
+    --tools: #ede7db;
+    --attention: #fcede3;
+    --attention-border: #eabfa4;
+    --caution: #fbf1d8;
+    --caution-border: #e3cd8c;
+    --danger: #fcebe9;
+    --danger-border: #eab3ac;
     --chart-1: hsl(12, 76%, 61%);
     --chart-2: hsl(173, 58%, 39%);
     --chart-3: hsl(197, 37%, 24%);
     --chart-4: hsl(43, 74%, 66%);
     --chart-5: hsl(27, 87%, 67%);
     --radius: 0.5rem;
-    --sidebar-background: hsl(0, 0%, 98%);
-    --sidebar-foreground: hsl(240, 5.3%, 30%);
-    --sidebar-primary: hsl(0, 0%, 10%);
-    --sidebar-primary-foreground: hsl(0, 0%, 98%);
-    --sidebar-accent: hsl(0, 0%, 94%);
-    --sidebar-accent-foreground: hsl(0, 0%, 30%);
-    --sidebar-border: hsl(0, 0%, 91%);
-    --sidebar-ring: hsl(217.2, 91.2%, 59.8%);
+    --sidebar-background: #fbf8f2;
+    --sidebar-foreground: #4a443c;
+    --sidebar-primary: #26211c;
+    --sidebar-primary-foreground: #fdfaf4;
+    --sidebar-accent: #ede6d9;
+    --sidebar-accent-foreground: #1f1b17;
+    --sidebar-border: #e2dacd;
+    --sidebar-ring: #9c441f;
 }
 
 .dark {
-    --background: hsl(0, 0%, 3.9%);
-    --foreground: hsl(0, 0%, 98%);
-    --card: hsl(0, 0%, 3.9%);
-    --card-foreground: hsl(0, 0%, 98%);
-    --popover: hsl(0, 0%, 3.9%);
-    --popover-foreground: hsl(0, 0%, 98%);
-    --primary: hsl(0, 0%, 98%);
-    --primary-foreground: hsl(0, 0%, 9%);
-    --secondary: hsl(0, 0%, 14.9%);
-    --secondary-foreground: hsl(0, 0%, 98%);
-    --muted: hsl(0, 0%, 6.9%);
-    --muted-foreground: hsl(0, 0%, 63.9%);
-    --accent: hsl(0, 0%, 14.9%);
-    --accent-foreground: hsl(0, 0%, 98%);
-    --destructive: hsl(0, 84%, 60%);
-    --destructive-foreground: hsl(0, 0%, 4%);
-    --border: hsl(0, 0%, 14.9%);
-    --input: hsl(0, 0%, 14.9%);
-    --ring: hsl(0, 0%, 83.1%);
+    --background: #16130f;
+    --foreground: #f2ede4;
+    --card: #201c17;
+    --card-foreground: #f2ede4;
+    --popover: #262119;
+    --popover-foreground: #f2ede4;
+    --primary: #f2ede4;
+    --primary-foreground: #1f1b17;
+    --secondary: #2f2921;
+    --secondary-foreground: #f2ede4;
+    --muted: #29241d;
+    --muted-foreground: #b3aa9c;
+    --accent: #332d24;
+    --accent-foreground: #f2ede4;
+    --destructive: #f97066;
+    --destructive-foreground: #240b08;
+    --border: #383127;
+    --input: #7d7364;
+    --control-border: #4f473a;
+    --ring: #ea9a72;
+    --brand: #ea9a72;
+    --brand-foreground: #241006;
+    --tools: #2a241c;
+    --attention: #35231a;
+    --attention-border: #6e4530;
+    --caution: #322a14;
+    --caution-border: #695726;
+    --danger: #381c1a;
+    --danger-border: #7a3a35;
     --chart-1: hsl(220, 70%, 50%);
     --chart-2: hsl(160, 60%, 45%);
     --chart-3: hsl(30, 80%, 55%);
     --chart-4: hsl(280, 65%, 60%);
     --chart-5: hsl(340, 75%, 55%);
-    --sidebar-background: hsl(0, 0%, 7%);
-    --sidebar-foreground: hsl(0, 0%, 80%);
-    --sidebar-primary: hsl(360, 100%, 100%);
-    --sidebar-primary-foreground: hsl(0, 0%, 100%);
-    --sidebar-accent: hsl(0, 0%, 15.9%);
-    --sidebar-accent-foreground: hsl(240, 4.8%, 95.9%);
-    --sidebar-border: hsl(0, 0%, 15.9%);
-    --sidebar-ring: hsl(217.2, 91.2%, 59.8%);
+    --sidebar-background: #1b1813;
+    --sidebar-foreground: #cfc8bc;
+    --sidebar-primary: #f2ede4;
+    --sidebar-primary-foreground: #1f1b17;
+    --sidebar-accent: #2f2921;
+    --sidebar-accent-foreground: #f2ede4;
+    --sidebar-border: #2f2921;
+    --sidebar-ring: #ea9a72;
 }
 
 /* The same rule for the shadcn tokens: inside the public layout they keep their light values under `.dark`
@@ -187,6 +221,7 @@
     --border: hsl(0, 0%, 92.8%);
     --input: hsl(0, 0%, 89.8%);
     --ring: hsl(0, 0%, 3.9%);
+    --control-border: hsl(0, 0%, 89.8%);
 
     /* Tailwind's color variables (see @theme above) are substituted where they are declared, on <html>, so they
        are re-declared here to pick up the light values above. */
@@ -209,6 +244,7 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    --color-control-border: var(--control-border);
 }
 
 @layer base {
@@ -218,6 +254,17 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* The body behind a public page, seen when it is scrolled past its ends. */
+    body:has(.mrv-site) {
+        background-color: hsl(0, 0%, 100%);
+        color: hsl(0, 0%, 3.9%);
+    }
+
+    /* A focused field is not scrolled to underneath a form's save bar. */
+    html:has([data-save-bar]) {
+        scroll-padding-bottom: 6rem;
     }
 }
 

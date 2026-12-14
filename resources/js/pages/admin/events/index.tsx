@@ -229,7 +229,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder={'Search… try coffee OR mixer, -cancelled, "open coffee" (typos ok)'}
                         aria-label="Search the queue"
-                        className="border-input bg-background placeholder:text-muted-foreground focus:ring-ring h-10 min-w-0 flex-1 basis-80 rounded-md border px-3 py-2 text-sm focus:ring-2 focus:ring-offset-2 focus:outline-hidden"
+                        className="border-input bg-card placeholder:text-muted-foreground focus:ring-ring h-10 min-w-0 flex-1 basis-80 rounded-md border px-3 py-2 text-sm focus:ring-2 focus:ring-offset-2 focus:outline-hidden"
                     />
 
                     <Select value={categoryFilter} onValueChange={setCategoryFilter}>
@@ -558,7 +558,7 @@ function DetailsBody({
             </DialogHeader>
             <label className="flex items-center gap-2 text-sm">
                 Cost
-                <select value={free} onChange={(e) => setFree(e.target.value)} className="border-input bg-background rounded-md border px-2 py-1">
+                <select value={free} onChange={(e) => setFree(e.target.value)} className="border-input bg-card rounded-md border px-2 py-1">
                     <option value="leave">Leave as is</option>
                     <option value="yes">Free</option>
                     <option value="no">Not free</option>

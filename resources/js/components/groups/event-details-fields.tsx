@@ -12,7 +12,7 @@ export const NO_ACCESS: Access = { step_free: '', restroom: '', parking: '', sea
 
 export const accessLabel = (key: keyof Access) => t(`accessItem.${key}` as MessageKey);
 
-const SELECT = 'border-input bg-background h-9 rounded-md border px-3 text-sm';
+const SELECT = 'border-input bg-card h-9 rounded-md border px-3 text-sm';
 
 export interface Places {
     own: { name: string; address: string; venue_id: number | null; access: Access }[];

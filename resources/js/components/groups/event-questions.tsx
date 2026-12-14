@@ -46,7 +46,7 @@ export function QuestionFields({ value, onChange, errors }: QuestionFieldsProps)
                         id={`question-${index}-kind`}
                         value={question.kind}
                         onChange={(chosen) => change(index, { kind: chosen.target.value as Question['kind'] })}
-                        className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                        className="border-input bg-card h-9 rounded-md border px-3 text-sm"
                     >
                         <option value="text">{t('question.text')}</option>
                         <option value="choice">{t('question.choice')}</option>
