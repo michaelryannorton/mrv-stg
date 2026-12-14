@@ -83,9 +83,17 @@ The owner and co-organizers use **Schedule an event** on the group's page. Times
 - Under each message you see how many were emailed and how many are waiting. It does not say who turned email off.
 - There is a limit on how often a group, or one event, can be written to. When you reach it, the form says when you can send again.
 
+## Conversations {#help-leaders-conversations}
+
+- Every member of an active group can start a topic, in the group or on an event, and reply. No post waits for approval.
+- The owner, co-organizers and moderators can **Pin to the top**, **Close to replies** and **Remove**. A moderator cannot remove what the owner or a co-organizer wrote.
+- A removed post is no longer shown to anyone. It cannot be put back from a screen. Removals, pins and closings are recorded.
+- Posts are not emailed, so look at the group's page to see what is new.
+
 ## Handling reports {#help-leaders-reports}
 
 - **Reports** on the group's page lists reports about your members. It does not say who sent them. Set each one's status as you deal with it.
 - Reports about leaders and about safety go to the site's administrators, and you do not see them.
+- A report about a member's post has **Read it in the conversation**, where you can remove it.
 - Talk with people about the problem, not about who might have reported it.
 - If someone is in danger, call 911 first.

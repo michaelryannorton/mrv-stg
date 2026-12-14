@@ -9,6 +9,7 @@ use App\Models\Report;
 use App\Support\Content\MarkdownTree;
 use App\Support\ExternalUrl;
 use App\Support\Groups\Blocks;
+use App\Support\Groups\Conversations;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupMessages;
 use App\Support\Groups\GroupPictures;
@@ -82,6 +83,7 @@ class GroupController extends Controller
             'emailLevel' => $mine?->event_email,
             'announcementEmail' => (bool) $mine?->announcement_email,
             'messages' => GroupMessages::view($group, null, $user),
+            'topics' => Conversations::topics($group, null, $user)->limit(5)->get()->map(Conversations::card(...)),
             'announceUrl' => $manage->sendsMessages() ? route('groups.messages.create', $group->slug) : null,
             'offeredToYou' => $mine !== null && $group->ownership_offered_to === $user->id,
             'reportCategories' => Report::categoryLabels(),

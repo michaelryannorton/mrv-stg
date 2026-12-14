@@ -45,6 +45,12 @@ class ModerationLog extends Model
         'picture_removed' => 'Removed an event picture',
         'message_sent' => 'Sent a message',
         'message_removed' => 'Removed a message',
+        'topic_pinned' => 'Pinned a topic',
+        'topic_unpinned' => 'Unpinned a topic',
+        'topic_closed' => 'Closed a topic',
+        'topic_reopened' => 'Reopened a topic',
+        'topic_removed' => 'Removed a topic',
+        'reply_removed' => 'Removed a reply',
     ];
 
     protected $fillable = ['community_group_id', 'actor_id', 'target_user_id', 'report_id', 'action', 'note'];

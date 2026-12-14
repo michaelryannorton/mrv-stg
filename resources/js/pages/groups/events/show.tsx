@@ -8,6 +8,7 @@ import { HostManager, MyHosting, type MyPart, type Staff } from '@/components/gr
 import { MessageList, type Message } from '@/components/groups/messages';
 import { ReportDialog } from '@/components/groups/report-dialog';
 import { RsvpSection, type Rsvp } from '@/components/groups/rsvp';
+import { NewTopic, TopicList, type TopicCard } from '@/components/groups/topics';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -53,6 +54,7 @@ interface ShowEventProps {
         others: { uuid: string; when: string; cancelled: boolean }[];
     } | null;
     messages: Message[];
+    conversation: { topics: TopicCard[]; canPost: boolean } | null;
     messageUrl: string | null;
     reportCategories: Record<string, string>;
 }
@@ -74,7 +76,7 @@ export default function ShowEvent(props: ShowEventProps) {
         attended,
         checkInUrl,
     } = props;
-    const { rsvp, inviteOnly, invites, series, messages, messageUrl, reportCategories, canPostpone, canSaveTemplate } = props;
+    const { rsvp, inviteOnly, invites, series, messages, conversation, messageUrl, reportCategories, canPostpone, canSaveTemplate } = props;
     const [asking, setAsking] = useState<'cancel' | 'delete' | 'end' | 'postpone' | null>(null);
     const [reporting, setReporting] = useState(false);
     const at = [group.slug, event.uuid];
@@ -217,6 +219,18 @@ export default function ShowEvent(props: ShowEventProps) {
                             <Link href={messageUrl}>{t('message.writeEvent')}</Link>
                         </Button>
                     </div>
+                )}
+
+                {conversation && (
+                    <section className="flex flex-col gap-2">
+                        <h2 className="text-lg font-medium">{t('topic.eventConversation')}</h2>
+                        {conversation.topics.length > 0 ? (
+                            <TopicList group={group.slug} topics={conversation.topics} />
+                        ) : (
+                            <p className="text-muted-foreground text-sm">{t('topic.none')}</p>
+                        )}
+                        {conversation.canPost && <NewTopic key={event.uuid} group={group.slug} event={event.uuid} />}
+                    </section>
                 )}
 
                 {invites && <EventInvites group={group.slug} uuid={event.uuid} invites={invites} inviteOnly={inviteOnly} />}

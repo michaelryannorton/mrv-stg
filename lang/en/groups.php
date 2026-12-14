@@ -30,6 +30,8 @@ return [
         'member' => 'A member: :name',
         'group' => 'The group: :name',
         'message' => 'A message from :name',
+        'topic' => 'A topic from :name',
+        'reply' => 'A reply from :name',
         'unknown' => 'unknown',
     ],
 
@@ -46,6 +48,9 @@ return [
         'page' => 'Event page: :url',
     ],
     'done' => [
+        'topic_started' => 'Your topic is posted.',
+        'topic_removed' => 'The topic was removed.',
+        'reply_removed' => 'The reply was removed.',
         'joined' => 'You joined :group.',
         'welcome' => 'Welcome. You joined :group.',
         'invitation_sent' => 'Invitation sent to :email.',
@@ -103,6 +108,7 @@ return [
     'postponed_was' => 'Postponed, new date to come (was :when)',
 
     'refused' => [
+        'posting_fast' => 'You have posted many times in a short while. Try again in :minutes min.',
         'picture_agreement' => 'Say that the people in the picture agreed to it being shown.',
         'bad_code' => 'That code cannot be used. Check it, or ask the person who gave it to you for a new one.',
         'invitation_unusable' => 'This invitation cannot be used.',

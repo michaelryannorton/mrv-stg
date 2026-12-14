@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AppLayout from '@/layouts/app-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 
 interface GroupReport {
     id: number;
@@ -13,6 +13,7 @@ interface GroupReport {
     description: string | null;
     status: string;
     made: string;
+    url: string | null;
 }
 
 interface ReportsProps {
@@ -66,6 +67,13 @@ export default function GroupReports({ group, statuses, reports }: ReportsProps)
                                     </Select>
                                 </div>
                                 {report.description && <p className="whitespace-pre-line">{report.description}</p>}
+                                {report.url && (
+                                    <p>
+                                        <Link href={report.url} className="underline underline-offset-4">
+                                            {t('reports.openPost')}
+                                        </Link>
+                                    </p>
+                                )}
                             </li>
                         ))}
                     </ul>

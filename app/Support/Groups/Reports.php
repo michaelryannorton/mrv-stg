@@ -6,6 +6,8 @@ use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Models\GroupMembership;
 use App\Models\GroupMessage;
+use App\Models\GroupReply;
+use App\Models\GroupTopic;
 use App\Models\Report;
 use App\Models\User;
 use App\Notifications\ReportReceived;
@@ -56,6 +58,38 @@ class Reports
                 'subject' => $message->subject,
                 'message' => $message->body,
             ]),
+        ]);
+    }
+
+    public function aboutTopic(CommunityGroup $group, GroupTopic $topic, User $reporter, array $data): Report
+    {
+        return $this->aboutPost($group, $reporter, $data, $topic->author, [
+            'subject_type' => 'topic',
+            'group_topic_id' => $topic->id,
+            'snapshot' => ['title' => $topic->title, 'text' => $topic->body],
+        ]);
+    }
+
+    public function aboutReply(CommunityGroup $group, GroupReply $reply, User $reporter, array $data): Report
+    {
+        return $this->aboutPost($group, $reporter, $data, $reply->author, [
+            'subject_type' => 'reply',
+            'group_topic_id' => $reply->group_topic_id,
+            'group_reply_id' => $reply->id,
+            'snapshot' => ['title' => $reply->topic->title, 'text' => $reply->body],
+        ]);
+    }
+
+    /** A post by a leader, or by someone no longer in the group, goes to administrators; a member's also to the leaders. */
+    private function aboutPost(CommunityGroup $group, User $reporter, array $data, ?User $author, array $subject): Report
+    {
+        $membership = $author === null ? null : $group->membershipFor($author);
+
+        return $this->file($group, $reporter, $data, [
+            ...$subject,
+            'subject_user_id' => $author?->id,
+            'admin_only' => $membership === null || $membership->role !== 'member',
+            'snapshot' => array_filter(['name' => $author?->name, 'group' => $group->name, ...$subject['snapshot']]),
         ]);
     }
 

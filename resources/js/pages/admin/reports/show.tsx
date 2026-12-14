@@ -28,6 +28,8 @@ interface ShowProps {
     canRemove: boolean;
     canClearProfile: boolean;
     canRemoveMessage: boolean;
+    canRemovePost: boolean;
+    topicUrl: string | null;
     eventUrl: string | null;
     canRemovePicture: boolean;
     canArchive: boolean;
@@ -41,6 +43,8 @@ export default function ShowReport({
     report,
     canRemove,
     canRemoveMessage,
+    canRemovePost,
+    topicUrl,
     eventUrl,
     canRemovePicture,
     canClearProfile,
@@ -111,6 +115,16 @@ export default function ShowReport({
                             </dd>
                         </>
                     )}
+                    {topicUrl && (
+                        <>
+                            <dt className="text-muted-foreground">Conversation</dt>
+                            <dd>
+                                <Link href={topicUrl} className="underline underline-offset-4">
+                                    Open the topic
+                                </Link>
+                            </dd>
+                        </>
+                    )}
                     <dt className="text-muted-foreground">What they wrote</dt>
                     <dd className="whitespace-pre-line">{report.description ?? 'Nothing'}</dd>
                 </dl>
@@ -162,6 +176,7 @@ export default function ShowReport({
                                     {canRemove && <SelectItem value="remove">Remove from the group</SelectItem>}
                                     {canRemove && <SelectItem value="ban">Ban from the group</SelectItem>}
                                     {canRemoveMessage && <SelectItem value="remove_message">Remove the message</SelectItem>}
+                                    {canRemovePost && <SelectItem value="remove_post">Remove the post</SelectItem>}
                                     {canRemovePicture && <SelectItem value="remove_picture">Remove the event’s picture</SelectItem>}
                                     {canClearProfile && <SelectItem value="clear_profile">Remove their picture and description</SelectItem>}
                                     {canArchive && <SelectItem value="archive">Archive the group</SelectItem>}

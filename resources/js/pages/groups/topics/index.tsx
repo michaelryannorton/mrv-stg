@@ -1,0 +1,49 @@
+import { Flash } from '@/components/groups/flash';
+import { NewTopic, TopicList, type TopicCard } from '@/components/groups/topics';
+import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/app-layout';
+import { t } from '@/lib/i18n';
+import { type BreadcrumbItem } from '@/types';
+import { Head, Link } from '@inertiajs/react';
+
+interface TopicsProps {
+    group: { name: string; slug: string };
+    topics: TopicCard[];
+    newer: string | null;
+    older: string | null;
+    canPost: boolean;
+}
+
+export default function GroupTopics({ group, topics, newer, older, canPost }: TopicsProps) {
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('nav.groups'), href: '/groups' },
+        { title: group.name, href: `/groups/${group.slug}` },
+        { title: t('topic.conversations'), href: `/groups/${group.slug}/topics` },
+    ];
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title={t('topic.pageTitle', { group: group.name })} />
+            <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
+                <Flash />
+                <h1 className="text-xl font-semibold">{t('topic.pageTitle', { group: group.name })}</h1>
+                {canPost && <NewTopic group={group.slug} />}
+                {topics.length === 0 ? <p className="text-sm">{t('topic.none')}</p> : <TopicList group={group.slug} topics={topics} />}
+                {(newer || older) && (
+                    <div className="flex gap-2">
+                        {newer && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={newer}>{t('topic.newer')}</Link>
+                            </Button>
+                        )}
+                        {older && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={older}>{t('topic.older')}</Link>
+                            </Button>
+                        )}
+                    </div>
+                )}
+            </div>
+        </AppLayout>
+    );
+}

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** Something a person reported: a group, a member of one, an event, or a message a leader sent. */
+/** Something a person reported: a group, a member of one, an event, a message a leader sent, or a post in a conversation. */
 class Report extends Model
 {
     public const CATEGORIES = [
@@ -22,7 +22,7 @@ class Report extends Model
     public const WAITING = ['open', 'under_review'];
 
     protected $fillable = [
-        'community_group_id', 'reporter_id', 'subject_type', 'subject_user_id', 'group_message_id', 'event_id', 'category', 'description',
+        'community_group_id', 'reporter_id', 'subject_type', 'subject_user_id', 'group_message_id', 'event_id', 'group_topic_id', 'group_reply_id', 'category', 'description',
         'wants_contact', 'snapshot', 'urgent', 'admin_only', 'status', 'resolved_at',
     ];
 
@@ -54,6 +54,16 @@ class Report extends Model
     public function message(): BelongsTo
     {
         return $this->belongsTo(GroupMessage::class, 'group_message_id');
+    }
+
+    public function topic(): BelongsTo
+    {
+        return $this->belongsTo(GroupTopic::class, 'group_topic_id');
+    }
+
+    public function reply(): BelongsTo
+    {
+        return $this->belongsTo(GroupReply::class, 'group_reply_id');
     }
 
     /** The event reported, whoever may or may not see it now. */
@@ -99,7 +109,7 @@ class Report extends Model
     /** What the person was told and what the record shows, in one line. */
     public function about(): string
     {
-        $key = in_array($this->subject_type, ['member', 'message', 'event'], true) ? $this->subject_type : 'group';
+        $key = in_array($this->subject_type, ['member', 'message', 'event', 'topic', 'reply'], true) ? $this->subject_type : 'group';
 
         return __("groups.about.{$key}",
             ['name' => $this->snapshot['name'] ?? __('groups.about.unknown')]);

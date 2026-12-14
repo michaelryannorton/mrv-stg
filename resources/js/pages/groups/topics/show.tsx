@@ -1,0 +1,198 @@
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { Flash } from '@/components/groups/flash';
+import { ReportDialog } from '@/components/groups/report-dialog';
+import InputError from '@/components/input-error';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/app-layout';
+import { plural, t } from '@/lib/i18n';
+import { type BreadcrumbItem } from '@/types';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { FormEventHandler, useState } from 'react';
+
+interface Post {
+    author: string | null;
+    made: string;
+    canRemove: boolean;
+    canReport: boolean;
+}
+
+interface Topic extends Post {
+    uuid: string;
+    title: string;
+    body: string | null;
+    pinned: boolean;
+    closed: boolean;
+}
+
+interface Reply extends Post {
+    id: number;
+    body: string;
+}
+
+interface TopicProps {
+    group: { name: string; slug: string };
+    event: { uuid: string; title: string } | null;
+    topic: Topic;
+    replies: Reply[];
+    canReply: boolean;
+    moderates: boolean;
+    reportCategories: Record<string, string>;
+}
+
+/** The post a dialog is about: the topic itself, or one reply. */
+type Target = 'topic' | Reply;
+
+export default function ShowTopic({ group, event, topic, replies, canReply, moderates, reportCategories }: TopicProps) {
+    const [reporting, setReporting] = useState<Target | null>(null);
+    const [removing, setRemoving] = useState<Target | null>(null);
+    const form = useForm({ body: '' });
+    const options = { preserveScroll: true };
+    const here = [group.slug, topic.uuid];
+    const name = (target: Target) => (target === 'topic' ? topic.author : target.author) ?? t('topic.someone');
+
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('nav.groups'), href: '/groups' },
+        { title: group.name, href: `/groups/${group.slug}` },
+        event
+            ? { title: event.title, href: `/groups/${group.slug}/events/${event.uuid}` }
+            : { title: t('topic.conversations'), href: `/groups/${group.slug}/topics` },
+        { title: topic.title, href: `/groups/${group.slug}/topics/${topic.uuid}` },
+    ];
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        form.post(route('groups.topics.replies.store', here), { ...options, onSuccess: () => form.reset() });
+    };
+
+    const actions = (target: Target, post: Post) =>
+        (post.canReport || post.canRemove) && (
+            <div className="text-muted-foreground flex gap-3 text-xs">
+                {post.canReport && (
+                    <button type="button" className="underline underline-offset-4" onClick={() => setReporting(target)}>
+                        {t('group.report')}
+                        <span className="sr-only"> {name(target)}</span>
+                    </button>
+                )}
+                {post.canRemove && (
+                    <button type="button" className="underline underline-offset-4" onClick={() => setRemoving(target)}>
+                        {t('topic.remove')}
+                        <span className="sr-only"> {name(target)}</span>
+                    </button>
+                )}
+            </div>
+        );
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title={topic.title} />
+            <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
+                <Flash />
+                {event && (
+                    <p className="text-sm">
+                        <Link href={route('groups.events.show', [group.slug, event.uuid])} className="underline underline-offset-4">
+                            {t('topic.about', { title: event.title })}
+                        </Link>
+                    </p>
+                )}
+                <article className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h1 className="text-xl font-semibold break-words">{topic.title}</h1>
+                        {topic.pinned && <Badge variant="secondary">{t('topic.pinned')}</Badge>}
+                        {topic.closed && <Badge variant="outline">{t('topic.closed')}</Badge>}
+                    </div>
+                    <p className="text-muted-foreground text-xs">{[topic.author, topic.made].filter(Boolean).join(' · ')}</p>
+                    {topic.body === null ? (
+                        <p className="text-muted-foreground text-sm">{t('topic.textGone')}</p>
+                    ) : (
+                        <p className="text-sm break-words whitespace-pre-line">{topic.body}</p>
+                    )}
+                    {actions('topic', topic)}
+                </article>
+
+                {moderates && (
+                    <div className="flex flex-wrap gap-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => router.put(route('groups.topics.update', here), { pinned: !topic.pinned }, options)}
+                        >
+                            {t(topic.pinned ? 'topic.unpin' : 'topic.pin')}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => router.put(route('groups.topics.update', here), { closed: !topic.closed }, options)}
+                        >
+                            {t(topic.closed ? 'topic.reopen' : 'topic.close')}
+                        </Button>
+                    </div>
+                )}
+
+                <section className="flex flex-col gap-3">
+                    <h2 className="text-lg font-medium">{plural('topic.replies', replies.length)}</h2>
+                    <ul className="flex flex-col gap-3">
+                        {replies.map((reply) => (
+                            <li key={reply.id} className="border-sidebar-border/70 flex flex-col gap-1 rounded-lg border p-3">
+                                <p className="text-muted-foreground text-xs">{[reply.author, reply.made].filter(Boolean).join(' · ')}</p>
+                                <p className="text-sm break-words whitespace-pre-line">{reply.body}</p>
+                                {actions(reply, reply)}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                {canReply ? (
+                    <form onSubmit={submit} className="flex flex-col gap-2">
+                        <Label htmlFor="reply-body">{t('topic.yourReply')}</Label>
+                        <Textarea
+                            id="reply-body"
+                            rows={4}
+                            maxLength={4000}
+                            required
+                            value={form.data.body}
+                            onChange={(e) => form.setData('body', e.target.value)}
+                        />
+                        <InputError message={form.errors.body} />
+                        <div>
+                            <Button type="submit" size="sm" disabled={form.processing}>
+                                {t('topic.reply')}
+                            </Button>
+                        </div>
+                    </form>
+                ) : (
+                    topic.closed && <p className="text-muted-foreground text-sm">{t('topic.noMoreReplies')}</p>
+                )}
+            </div>
+
+            {reporting !== null && (
+                <ReportDialog
+                    title={t('group.reportPerson', { name: name(reporting) })}
+                    action={
+                        reporting === 'topic' ? route('groups.topics.report', here) : route('groups.topics.replies.report', [...here, reporting.id])
+                    }
+                    categories={reportCategories}
+                    onClose={() => setReporting(null)}
+                />
+            )}
+            <ConfirmDialog
+                open={removing !== null}
+                title={t(removing === 'topic' ? 'topic.removeTopicTitle' : 'topic.removeReplyTitle')}
+                description={t(removing === 'topic' ? 'topic.removeTopicWarning' : 'topic.removeReplyWarning')}
+                confirmLabel={t('topic.remove')}
+                destructive
+                onCancel={() => setRemoving(null)}
+                onConfirm={() => {
+                    if (removing === 'topic') {
+                        router.delete(route('groups.topics.destroy', here));
+                    } else if (removing) {
+                        router.delete(route('groups.topics.replies.destroy', [...here, removing.id]), options);
+                    }
+                    setRemoving(null);
+                }}
+            />
+        </AppLayout>
+    );
+}

@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
 use App\Models\GroupMessage;
+use App\Models\GroupTopic;
 use App\Models\Report;
 use App\Models\User;
 use App\Support\Groups\Blocks;
+use App\Support\Groups\Conversations;
 use App\Support\Groups\EventHosts;
 use App\Support\Groups\EventInvites;
 use App\Support\Groups\GroupEvents;
@@ -59,6 +61,38 @@ class GroupSafetyController extends Controller
         $reports->aboutMessage($message, $user, $this->validated($request));
 
         return back()->with('success', __('groups.done.report_sent'));
+    }
+
+    public function reportTopic(Request $request, CommunityGroup $group, string $topic, Reports $reports): RedirectResponse
+    {
+        $user = $this->viewer($request, $group);
+        $topic = $this->post($group, $topic, $user);
+        abort_if($topic->author_id === $user->id, 403);
+
+        $reports->aboutTopic($group, $topic, $user, $this->validated($request));
+
+        return back()->with('success', __('groups.done.report_sent'));
+    }
+
+    public function reportReply(Request $request, CommunityGroup $group, string $topic, int $reply, Reports $reports): RedirectResponse
+    {
+        $user = $this->viewer($request, $group);
+        $reply = Conversations::shown($this->post($group, $topic, $user)->replies(), Blocks::hiddenFrom($user))->findOrFail($reply);
+        abort_if($reply->author_id === $user->id, 403);
+
+        $reports->aboutReply($group, $reply, $user, $this->validated($request));
+
+        return back()->with('success', __('groups.done.report_sent'));
+    }
+
+    /** A topic this person can read now; only what can be seen can be reported. */
+    private function post(CommunityGroup $group, string $uuid, User $user): GroupTopic
+    {
+        $topic = GroupTopic::where('community_group_id', $group->id)->where('uuid', $uuid)->whereNull('removed_at')->firstOrFail();
+        $event = $topic->event_id === null ? null : $group->events()->with('settings')->findOrFail($topic->event_id);
+        abort_unless(Conversations::maySee($group, $event, $user) && ! in_array($topic->author_id, Blocks::hiddenFrom($user), true), 404);
+
+        return $topic;
     }
 
     public function reportEvent(Request $request, CommunityGroup $group, string $uuid, Reports $reports): RedirectResponse
@@ -112,7 +146,7 @@ class GroupSafetyController extends Controller
         return Inertia::render('groups/reports', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'statuses' => Report::statusLabels(),
-            'reports' => Report::where('community_group_id', $group->id)->where('admin_only', false)->latest('id')->limit(100)->get()
+            'reports' => Report::with('topic:id,uuid,removed_at')->where('community_group_id', $group->id)->where('admin_only', false)->latest('id')->limit(100)->get()
                 ->map(fn (Report $r) => [
                     'id' => $r->id,
                     'about' => $r->about(),
@@ -120,6 +154,10 @@ class GroupSafetyController extends Controller
                     'description' => $r->description,
                     'status' => $r->status,
                     'made' => $r->created_at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('ll'),
+                    // Where a reported post can be read, while it is still there.
+                    'url' => $r->topic !== null && $r->topic->removed_at === null
+                        ? route('groups.topics.show', [$group->slug, $r->topic->uuid])
+                        : null,
                 ]),
         ]);
     }

@@ -54,6 +54,16 @@ audience: groups
 - **Report** under a message sends it, with a copy of its text, to the site's administrators.
 - Replies to these emails do not reach the group.
 
+## Conversations {#help-groups-conversations}
+
+- **Conversations** on a group's page lists the latest topics. **All conversations** opens the rest, where **Start a topic** posts a new one.
+- An event's page has its own conversation. It is read by the members who can see the event, so for an invitation-only event, by those invited. A draft has none.
+- Open a topic to read it and to **Reply**. The page does not update by itself: reload it to see new replies.
+- Nothing posted in a conversation is emailed.
+- What you post is plain text. It cannot be edited: **Remove** takes your own topic or reply down, and you can post again. Removing a topic takes its replies with it.
+- A leader can pin a topic to the top, close it to new replies, or remove a post.
+- In an archived group you can read but not post.
+
 ## Email from your groups {#help-groups-email}
 
 - **About events, Everything:** you are emailed when you are going to an event, the day before it, when its time, place, address or online link changes, when it is cancelled or put back on, when a place opens for you, and when a leader writes about it.
@@ -70,11 +80,12 @@ Select your name at the foot of the menu, then **Settings**.
 - **Name and email.** To change your email address, type the new one and your password. You keep signing in with the old one until you open the message sent to the new one and confirm it. The old address is told that a change was asked for.
 - **What your groups see.** Add a picture, a short description and your city, or leave them empty. The location and camera details in a photo are removed.
 - **Password.** Change it under **Password**. If you have forgotten it, use the link on the [sign-in page](/login).
-- **Delete your account.** Ask for it at the foot of your profile settings. An administrator deletes the account after you ask; until then you can change your mind.
+- **Delete your account.** Ask for it at the foot of your profile settings. An administrator deletes the account after you ask; until then you can change your mind. Your replies in conversations are removed. A topic you started is removed too, unless others replied: then its title stays, without your name or your text.
 
 ## Reporting and blocking {#help-groups-safety}
 
 - **Report** beside a person's name, or **Report this group** at the foot of its page, sends what is wrong to the people who handle it. **Report this event** is on an event's page. A copy of what you reported is kept as it was at that moment.
 - A report about a group's leader or moderator, about an event a leader made or hosts, about the group's page, or about a threat or a child goes to the site's administrators only. Other reports about a member are also shown to the group's leaders and moderators, without your name.
-- **Block** beside a person's name hides you from each other in member lists. They are not told. **People you have blocked**, at the foot of a group's page, undoes it.
+- **Report** under a topic or reply sends it, with a copy of its text, to the people who handle it. A post by a leader or moderator goes to the site's administrators only.
+- **Block** beside a person's name hides you from each other in member lists and in conversations. They are not told. **People you have blocked**, at the foot of a group's page, undoes it.
 - If someone is in danger, call 911 first.

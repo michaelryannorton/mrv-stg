@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\GroupMembership;
+use App\Models\GroupReply;
+use App\Models\GroupTopic;
 use App\Models\ModerationLog;
 use App\Models\Report;
 use App\Support\Account\ProfilePictures;
+use App\Support\Groups\Conversations;
 use App\Support\Groups\EventPictures;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupMessages;
@@ -69,6 +72,10 @@ class ReportController extends Controller
             'canRemovePicture' => $report->event?->settings?->picture_key !== null,
             'canRemove' => $membership !== null,
             'canRemoveMessage' => $report->message !== null && $report->message->removed_at === null,
+            'canRemovePost' => $this->reportedPost($report) !== null,
+            'topicUrl' => $report->topic !== null && $report->topic->removed_at === null && $report->group !== null
+                ? route('groups.topics.show', [$report->group->slug, $report->topic->uuid])
+                : null,
             'canClearProfile' => $report->subject?->profile !== null
                 && ($report->subject->profile->picture_key !== null || $report->subject->profile->bio !== null),
             'canArchive' => $report->group !== null && $report->group->status !== 'archived',
@@ -89,7 +96,7 @@ class ReportController extends Controller
         $data = $request->validate([
             'status' => ['required', Rule::in(Report::STATUSES)],
             'note' => 'nullable|string|max:1000',
-            'action' => ['nullable', Rule::in(['remove', 'ban', 'archive', 'clear_profile', 'remove_message', 'remove_picture'])],
+            'action' => ['nullable', Rule::in(['remove', 'ban', 'archive', 'clear_profile', 'remove_message', 'remove_picture', 'remove_post'])],
         ]);
         $action = $data['action'] ?? null;
         $admin = $request->user();
@@ -102,6 +109,12 @@ class ReportController extends Controller
             abort_unless($report->message !== null && $report->message->removed_at === null, 422);
             GroupMessages::remove($report->message);
             ModerationLog::record('message_removed', $report->group, $admin, $report->subject_user_id, $report->message->subject, $report->id);
+        } elseif ($action === 'remove_post') {
+            $post = $this->reportedPost($report);
+            abort_unless($post !== null, 422);
+            $post instanceof GroupReply
+                ? Conversations::removeReply($report->group, $post, $admin, $report->id)
+                : Conversations::removeTopic($report->group, $post, $admin, $report->id);
         } elseif ($action === 'remove_picture') {
             abort_unless($report->event?->settings?->picture_key !== null, 422);
             // The same picture may be on the later dates of a repeating event.
@@ -124,6 +137,18 @@ class ReportController extends Controller
         $report->moveTo($action ? 'actioned' : $data['status'], $admin, $data['note'] ?? null);
 
         return back()->with('success', 'Report updated.');
+    }
+
+    /** The reported reply or topic, while it is still shown. */
+    private function reportedPost(Report $report): GroupTopic|GroupReply|null
+    {
+        $post = match ($report->subject_type) {
+            'reply' => $report->reply,
+            'topic' => $report->topic,
+            default => null,
+        };
+
+        return $post !== null && $post->removed_at === null && $report->group !== null ? $post : null;
     }
 
     /** The reported person's place in the reported group, while they still hold one. */

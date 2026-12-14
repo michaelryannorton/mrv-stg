@@ -7,6 +7,7 @@ import { GroupPicture } from '@/components/groups/group-picture';
 import { GroupText } from '@/components/groups/group-text';
 import { MessageList, type Message } from '@/components/groups/messages';
 import { ReportDialog } from '@/components/groups/report-dialog';
+import { TopicList, type TopicCard } from '@/components/groups/topics';
 import { memberCount, type Picture } from '@/components/groups/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -56,6 +57,7 @@ interface ShowProps {
     emailLevel: string | null;
     announcementEmail: boolean;
     messages: Message[];
+    topics: TopicCard[];
     announceUrl: string | null;
 }
 
@@ -84,6 +86,7 @@ export default function ShowGroup({
     emailLevel,
     announcementEmail,
     messages,
+    topics,
     announceUrl,
 }: ShowProps) {
     const [reporting, setReporting] = useState<Member | 'group' | null>(null);
@@ -198,6 +201,18 @@ export default function ShowGroup({
                             ) : (
                                 <p className="text-muted-foreground text-sm">{t('event.noneUpcoming')}</p>
                             )}
+                        </Section>
+                        <Section title={t('topic.conversations')}>
+                            {topics.length > 0 ? (
+                                <TopicList group={group.slug} topics={topics} />
+                            ) : (
+                                <p className="text-muted-foreground text-sm">{t('topic.none')}</p>
+                            )}
+                            <p className="text-sm">
+                                <Link href={route('groups.topics.index', group.slug)} className="underline underline-offset-4">
+                                    {t('topic.all')}
+                                </Link>
+                            </p>
                         </Section>
                         {events.past.length > 0 && (
                             <Section title={t('event.past')}>

@@ -48,6 +48,7 @@ use App\Http\Controllers\Groups\GroupSettingsController;
 use App\Http\Controllers\Groups\GroupsHomeController;
 use App\Http\Controllers\Groups\GroupTermsController;
 use App\Http\Controllers\Groups\JoinController;
+use App\Http\Controllers\Groups\TopicController;
 use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
 use App\Http\Controllers\ManualController;
@@ -191,6 +192,21 @@ Route::middleware(['auth'])->group(function () {
             Route::post('report', [GroupSafetyController::class, 'reportGroup'])->middleware('throttle:group-report')->name('report');
             Route::get('reports', [GroupSafetyController::class, 'reports'])->name('reports.index');
             Route::put('reports/{report}', [GroupSafetyController::class, 'updateReport'])->whereNumber('report')->name('reports.update');
+
+            Route::prefix('topics')->name('topics.')->group(function () {
+                Route::get('/', [TopicController::class, 'index'])->name('index');
+                Route::post('/', [TopicController::class, 'store'])->name('store');
+                Route::prefix('{topic}')->whereUuid('topic')->group(function () {
+                    Route::get('/', [TopicController::class, 'show'])->name('show');
+                    Route::put('/', [TopicController::class, 'update'])->name('update');
+                    Route::delete('/', [TopicController::class, 'destroy'])->name('destroy');
+                    Route::post('report', [GroupSafetyController::class, 'reportTopic'])->middleware('throttle:group-report')->name('report');
+                    Route::post('replies', [TopicController::class, 'reply'])->name('replies.store');
+                    Route::delete('replies/{reply}', [TopicController::class, 'destroyReply'])->whereNumber('reply')->name('replies.destroy');
+                    Route::post('replies/{reply}/report', [GroupSafetyController::class, 'reportReply'])->whereNumber('reply')
+                        ->middleware('throttle:group-report')->name('replies.report');
+                });
+            });
 
             Route::get('announce', [GroupMessageController::class, 'create'])->name('messages.create');
             Route::post('announce', [GroupMessageController::class, 'store'])->name('messages.store');

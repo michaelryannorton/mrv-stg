@@ -5,6 +5,7 @@ namespace App\Support\Account;
 use App\Models\GroupInvitation;
 use App\Models\GroupSignup;
 use App\Models\User;
+use App\Support\Groups\Conversations;
 use App\Support\Groups\EventResponses;
 use Illuminate\Support\Facades\DB;
 
@@ -28,6 +29,7 @@ class AccountRemoval
             GroupInvitation::where('email', $user->email)->delete();
             // Before the row goes, so that the places they held pass to the people waiting.
             EventResponses::withdraw($user->id);
+            Conversations::forget($user->id);
             $user->delete();
         });
     }

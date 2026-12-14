@@ -17,6 +17,7 @@ use App\Models\Venue;
 use App\Support\ExternalUrl;
 use App\Support\Groups\Blocks;
 use App\Support\Groups\CheckIns;
+use App\Support\Groups\Conversations;
 use App\Support\Groups\EventDetails;
 use App\Support\Groups\EventHosts;
 use App\Support\Groups\EventInvites;
@@ -131,6 +132,11 @@ class GroupEventController extends Controller
             'inviteOnly' => (bool) $event->settings?->invite_only,
             'invites' => $this->invites($group, $event, $rules, $user, $hidden),
             'messages' => GroupMessages::view($group, $event, $user),
+            // Null where there is no conversation: a draft has none.
+            'conversation' => Conversations::maySee($group, $event, $user) ? [
+                'topics' => Conversations::topics($group, $event, $user)->limit(50)->get()->map(Conversations::card(...)),
+                'canPost' => Conversations::mayPost($group, $event, $user),
+            ] : null,
             'messageUrl' => $rules->messagesEvent($event) && GroupMessages::takesMessages($event)
                 ? route('groups.events.messages.create', [$group->slug, $event->uuid])
                 : null,
