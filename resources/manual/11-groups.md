@@ -42,6 +42,13 @@ audience: groups
 
 - An event's page may show a picture, who it is for, whether photos will be taken, and access details such as step-free entry and parking. Anything the host did not say is left out. For an event in person it also has short advice on meeting people you do not know.
 
+## After an event {#help-groups-feedback}
+
+- If you said you were going, or were checked in, the event's page asks for **Feedback** for 30 days after it ends.
+- Only those who run the event see what you write. Tick **Leave my name off** and they are not shown who wrote it, though in a small group they may guess. A site administrator can see it if the feedback is reported.
+- You can change or withdraw it.
+- An outdoor event may show the usual temperatures for the date and, close to the day, the latest reading. It is not a forecast.
+
 ## Calendars {#help-groups-calendar}
 
 - **Add to calendar** on an event's page downloads that one date as a calendar file. It does not change afterwards.

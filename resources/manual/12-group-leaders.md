@@ -71,6 +71,15 @@ The owner and co-organizers use **Schedule an event** on the group's page. Times
 - A waiver does not replace insurance. Have the wording checked by someone qualified. Guests are not asked to accept it, and it is not a signature.
 - A repeating event, a saved template and a copied event carry the questions and waiver.
 
+## Weather, feedback, printing and downloads {#help-leaders-after}
+
+- **This event is outdoors** on the event form, with a town, adds a weather box to the event's page: the usual high and low for the date and, from the day before, the latest reading and air quality. It is not a forecast.
+- **Feedback** appears on an event's page once it has ended, for 30 days. Members who said they were going, or were checked in, can rate it or write. Only those who run the event see it. A writer may leave their name off.
+- You can **Remove** a feedback entry; its writer cannot send another. **Report** sends it to the site administrators, who can see who wrote it.
+- **Flyer** and **Sign-in sheet** are pages to print. A flyer leaves out an address that is shown only to those going, and never shows the online link. The sheet lists the people going and their guests, with blank lines.
+- **Download the list (CSV)** on an event holds replies, guests, check-ins, waivers and answers. **Download the member list (CSV)** is on the members page, for the owner and co-organizers; it has no email addresses.
+- A downloaded file or printed sheet has people's details. Keep it private and destroy it when you are done. Each download is recorded and the last ten are listed on the members page.
+
 ## Hosts, helpers and check-in {#help-leaders-hosts}
 
 - On an event's page, the owner and co-organizers add a member under **Hosts and helpers**. For a repeating event, tick **Every date** to cover the whole series.

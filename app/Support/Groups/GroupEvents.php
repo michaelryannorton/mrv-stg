@@ -45,6 +45,9 @@ class GroupEvents
         return [
             ...EventDetails::rules(),
             ...EventQuestions::rules(),
+            'outdoors' => ['boolean'],
+            // Not checked against the list while the weather database is away, so an event can still be saved.
+            'weather_city_id' => ['nullable', 'integer', ...($towns = OutdoorWeather::towns()) === [] ? [] : [Rule::in(array_keys($towns))]],
             'title' => 'required|string|max:200',
             'description' => 'nullable|string|max:5000',
             'date' => $date,
@@ -189,6 +192,8 @@ class GroupEvents
             'signup_url' => $data['signup_url'] ?? null,
             'questions' => EventQuestions::clean($data['questions'] ?? null),
             'waiver' => trim((string) ($data['waiver'] ?? '')) ?: null,
+            'outdoors' => (bool) ($data['outdoors'] ?? false),
+            'weather_city_id' => ($data['outdoors'] ?? false) ? $number('weather_city_id') : null,
             ...EventDetails::settings($data),
         ]);
         $event->unsetRelation('settings');
@@ -242,6 +247,8 @@ class GroupEvents
             'signup_url' => $event->settings?->signup_url ?? '',
             'questions' => $event->settings?->questions ?? [],
             'waiver' => $event->settings?->waiver ?? '',
+            'outdoors' => (bool) $event->settings?->outdoors,
+            'weather_city_id' => (string) $event->settings?->weather_city_id,
             'venue_id' => $event->settings?->venue_id,
             'access' => EventDetails::accessForm($event->settings?->access),
             'ages' => $event->settings?->ages ?? '',

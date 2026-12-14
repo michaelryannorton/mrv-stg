@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Groups;
 
 use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
+use App\Models\GroupExportLog;
 use App\Models\GroupMembership;
 use App\Models\ModerationLog;
 use App\Models\User;
@@ -32,6 +33,17 @@ class GroupMemberController extends Controller
             'assignsRoles' => $rules->assignsRoles(),
             'offeredTo' => $group->ownership_offered_to,
             'roles' => GroupMembership::roleLabels(),
+            // The list to take away, and who has taken one: for those who run the group.
+            'exportUrl' => $rules->editsSettings() ? route('groups.members.export', $group->slug) : null,
+            'downloads' => $rules->editsSettings()
+                ? GroupExportLog::with('user:id,name')->where('community_group_id', $group->id)->latest('id')->limit(10)->get()
+                    ->map(fn (GroupExportLog $row) => [
+                        'id' => $row->id,
+                        'name' => $row->user?->name,
+                        'kind' => $row->kind,
+                        'when' => $row->created_at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('lll'),
+                    ])
+                : [],
             'members' => $group->activeMemberships()->with('user:id,name')->get()
                 ->sortBy(fn (GroupMembership $m) => [$order[$m->role] ?? 9, mb_strtolower($m->user->name)])
                 ->map(fn (GroupMembership $m) => [

@@ -70,6 +70,8 @@ return [
         'topic' => 'A topic from :name',
         'reply' => 'A reply from :name',
         'photo' => 'A photo added by :name',
+        // No name: the writer may have left it off.
+        'feedback' => 'Feedback about an event',
         'unknown' => 'unknown',
     ],
 
@@ -85,7 +87,27 @@ return [
         'signup' => 'Sign up: :url',
         'page' => 'Event page: :url',
     ],
+    // The headings and words of a downloaded list.
+    'export' => [
+        'name' => 'Name',
+        'role' => 'Role',
+        'joined' => 'Joined',
+        'reply' => 'Reply',
+        'guests' => 'Guests',
+        'came' => 'Checked in',
+        'waiver' => 'Waiver accepted',
+        'yes' => 'Yes',
+        'no' => 'No',
+        'answer' => [
+            'going' => 'Going', 'interested' => 'Interested', 'declined' => 'Cannot go', 'waitlisted' => 'On the waiting list',
+            'requested' => 'Waiting for approval', 'not_approved' => 'Not approved',
+        ],
+    ],
+
     'done' => [
+        'feedback_saved' => 'Thank you. Your feedback was saved.',
+        'feedback_withdrawn' => 'Your feedback was withdrawn.',
+        'feedback_removed' => 'The feedback was removed.',
         'voted' => 'Your vote was saved.',
         'vote_withdrawn' => 'Your vote was withdrawn.',
         'post_waiting' => 'Your post is waiting for a leader to approve it.',
@@ -161,6 +183,8 @@ return [
     'postponed_was' => 'Postponed, new date to come (was :when)',
 
     'refused' => [
+        'feedback_empty' => 'Choose a rating or write something.',
+        'feedback_removed' => 'A leader removed what you wrote about this event, so it cannot be written again.',
         'group_posting_paused' => 'Posting is paused in this group for now.',
         'posting_paused' => 'A leader paused your posting in this group until :date.',
         'album_full' => 'This group’s album is full. Remove some photos to add more.',

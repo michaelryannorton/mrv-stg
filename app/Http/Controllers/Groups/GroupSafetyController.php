@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Groups;
 
 use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
+use App\Models\EventFeedback;
 use App\Models\GroupMembership;
 use App\Models\GroupMessage;
 use App\Models\GroupPhoto;
@@ -96,6 +97,20 @@ class GroupSafetyController extends Controller
         abort_if($photo->author_id === $user->id, 403);
 
         $reports->aboutPhoto($group, $photo, $user, $this->validated($request));
+
+        return back()->with('success', __('groups.done.report_sent'));
+    }
+
+    /** Only those who run the event read feedback, so only they can report it. */
+    public function reportFeedback(Request $request, CommunityGroup $group, string $uuid, string $feedback, Reports $reports): RedirectResponse
+    {
+        $user = $this->viewer($request, $group);
+        $event = $group->events()->with('settings')->where('events.uuid', $uuid)->firstOrFail();
+        abort_unless(GroupRules::for($group, $user)->managesEvent($event), 403);
+        $row = EventFeedback::with('user:id,name')->where('event_id', $event->id)->where('uuid', $feedback)->whereNull('removed_at')->firstOrFail();
+        abort_if($row->user_id === $user->id, 403);
+
+        $reports->aboutFeedback($group, $event, $row, $user, $this->validated($request));
 
         return back()->with('success', __('groups.done.report_sent'));
     }

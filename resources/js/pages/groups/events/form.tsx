@@ -44,6 +44,8 @@ type Values = {
     category_ids: number[];
     questions: Question[];
     waiver: string;
+    outdoors: boolean;
+    weather_city_id: string;
 };
 
 interface FormProps {
@@ -62,6 +64,8 @@ interface FormProps {
     postponed: boolean;
     /** A waiver speaks for the group, so only its leaders write one. */
     canSetWaiver: boolean;
+    towns: { id: number; name: string }[];
+    groupCity: string | null;
 }
 
 const BLANK: Values = {
@@ -95,10 +99,12 @@ const BLANK: Values = {
     category_ids: [],
     questions: [],
     waiver: '',
+    outdoors: false,
+    weather_city_id: '',
 };
 
 export default function EventForm(props: FormProps) {
-    const { group, event, copy, series, canBePublic, places, categories, groupTopics, templates, postponed, canSetWaiver } = props;
+    const { group, event, copy, series, canBePublic, places, categories, groupTopics, templates, postponed, canSetWaiver, towns, groupCity } = props;
     const form = useForm<Values>({ ...BLANK, category_ids: groupTopics, ...(event ?? copy ?? {}) });
     const heading = event ? t('event.editTitle', { title: event.title }) : t('event.newTitle', { group: group.name });
     const back = event ? route('groups.events.show', [group.slug, event.uuid]) : route('groups.show', group.slug);
@@ -108,6 +114,12 @@ export default function EventForm(props: FormProps) {
         { title: group.name, href: `/groups/${group.slug}` },
         { title: event ? t('event.edit') : t('event.schedule'), href: '' },
     ];
+
+    // Ticking "outdoors" offers the group's own town, where the weather database has it.
+    const setOutdoors = (on: boolean) => {
+        const own = towns.find((town) => town.name.toLowerCase() === (groupCity ?? '').trim().toLowerCase());
+        form.setData((data) => ({ ...data, outdoors: on, weather_city_id: data.weather_city_id || (own ? String(own.id) : '') }));
+    };
 
     const submit = (submitted: React.FormEvent) => {
         submitted.preventDefault();
@@ -331,6 +343,33 @@ export default function EventForm(props: FormProps) {
                         <Checkbox checked={form.data.hide_location} onCheckedChange={(on) => form.setData('hide_location', on === true)} />
                         {t('event.hideLocation')}
                     </label>
+                    {towns.length > 0 && (
+                        <div className="flex flex-col gap-2">
+                            <label className="flex items-center gap-2 text-sm">
+                                <Checkbox checked={form.data.outdoors} onCheckedChange={(on) => setOutdoors(on === true)} />
+                                {t('event.outdoors')}
+                            </label>
+                            {form.data.outdoors && (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="event-town">{t('event.weatherTown')}</Label>
+                                    <select
+                                        id="event-town"
+                                        value={form.data.weather_city_id}
+                                        onChange={(change) => form.setData('weather_city_id', change.target.value)}
+                                        className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                                    >
+                                        <option value="">{t('access.unsaid')}</option>
+                                        {towns.map((town) => (
+                                            <option key={town.id} value={town.id}>
+                                                {town.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <InputError message={form.errors.weather_city_id} />
+                                </div>
+                            )}
+                        </div>
+                    )}
                     <AccessFields value={form.data.access} onChange={(access) => form.setData('access', access)} />
                     <div className="grid gap-2">
                         <Label htmlFor="event-ages">{t('event.ages')}</Label>

@@ -33,14 +33,17 @@ use App\Http\Controllers\Groups\AppealController;
 use App\Http\Controllers\Groups\CalendarController;
 use App\Http\Controllers\Groups\EventAttendanceController;
 use App\Http\Controllers\Groups\EventEmailController;
+use App\Http\Controllers\Groups\EventFeedbackController;
 use App\Http\Controllers\Groups\EventHostController;
 use App\Http\Controllers\Groups\EventInviteController;
 use App\Http\Controllers\Groups\EventPictureController;
+use App\Http\Controllers\Groups\EventPrintController;
 use App\Http\Controllers\Groups\EventResponseController;
 use App\Http\Controllers\Groups\EventTemplateController;
 use App\Http\Controllers\Groups\FileController;
 use App\Http\Controllers\Groups\GroupController;
 use App\Http\Controllers\Groups\GroupEventController;
+use App\Http\Controllers\Groups\GroupExportController;
 use App\Http\Controllers\Groups\GroupHelpController;
 use App\Http\Controllers\Groups\GroupInvitationController;
 use App\Http\Controllers\Groups\GroupMemberController;
@@ -195,6 +198,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('groups/{group:slug}/settings', [GroupSettingsController::class, 'update'])->name('groups.settings.update');
         Route::prefix('groups/{group:slug}')->name('groups.')->group(function () {
             Route::get('members', [GroupMemberController::class, 'index'])->name('members.index');
+            Route::get('members/export', [GroupExportController::class, 'members'])->name('members.export');
             Route::post('leave', [GroupMemberController::class, 'leave'])->name('leave');
             Route::put('email', [EventEmailController::class, 'update'])->name('email.update');
             Route::post('ownership', [GroupMemberController::class, 'respondToOffer'])->name('ownership.respond');
@@ -294,6 +298,14 @@ Route::middleware(['auth'])->group(function () {
                 Route::delete('responses/{response}', [EventResponseController::class, 'destroy'])->whereNumber('response')->name('responses.destroy');
                 Route::post('invites', [EventInviteController::class, 'store'])->name('invites.store');
                 Route::delete('invites/{invite}', [EventInviteController::class, 'destroy'])->whereNumber('invite')->name('invites.destroy');
+                Route::post('feedback', [EventFeedbackController::class, 'store'])->name('feedback.store');
+                Route::delete('feedback', [EventFeedbackController::class, 'destroy'])->name('feedback.destroy');
+                Route::delete('feedback/{feedback}', [EventFeedbackController::class, 'remove'])->whereUuid('feedback')->name('feedback.remove');
+                Route::post('feedback/{feedback}/report', [GroupSafetyController::class, 'reportFeedback'])->whereUuid('feedback')
+                    ->middleware('throttle:group-report')->name('feedback.report');
+                Route::get('flyer', [EventPrintController::class, 'flyer'])->name('flyer');
+                Route::get('sign-in-sheet', [EventPrintController::class, 'sheet'])->name('sheet');
+                Route::get('export', [GroupExportController::class, 'event'])->name('export');
             });
 
             Route::prefix('members/{membership}')->name('members.')->whereNumber('membership')->group(function () {

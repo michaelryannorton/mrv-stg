@@ -25,11 +25,13 @@ use App\Support\Groups\EventInvites;
 use App\Support\Groups\EventPictures;
 use App\Support\Groups\EventResponses;
 use App\Support\Groups\EventTemplates;
+use App\Support\Groups\Feedback;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupMessages;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\OutdoorWeather;
 use App\Support\Groups\Photos;
 use App\Support\Groups\Polls;
 use App\Support\Groups\RepeatingEvents;
@@ -142,6 +144,13 @@ class GroupEventController extends Controller
                 'pausedNote' => Conversations::mayStart($group, $event, $user) ? Conversations::pausedNote($group, $user) : null,
             ] : null,
             'album' => Conversations::maySee($group, $event, $user) ? $this->album($group, $event, $user) : null,
+            'weather' => OutdoorWeather::forEvent($event),
+            'feedback' => Feedback::view($group, $event, $user),
+            'printUrls' => [
+                'flyer' => $manages && $event->status === 'scheduled' ? route('groups.events.flyer', [$group->slug, $event->uuid]) : null,
+                'sheet' => $rules->checksIn($event) && $event->status === 'scheduled' ? route('groups.events.sheet', [$group->slug, $event->uuid]) : null,
+                'export' => $manages ? route('groups.events.export', [$group->slug, $event->uuid]) : null,
+            ],
             'messageUrl' => $rules->messagesEvent($event) && GroupMessages::takesMessages($event)
                 ? route('groups.events.messages.create', [$group->slug, $event->uuid])
                 : null,
@@ -368,6 +377,9 @@ class GroupEventController extends Controller
             'groupTopics' => $group->categories()->pluck('categories.id'),
             'canBePublic' => $canBePublic,
             'canSetWaiver' => $rules->schedulesEvents(),
+            'towns' => collect(OutdoorWeather::towns())->map(fn (string $name, int $id) => ['id' => $id, 'name' => $name])->values(),
+            // Offered first when a leader ticks "outdoors".
+            'groupCity' => $group->city,
         ]);
     }
 

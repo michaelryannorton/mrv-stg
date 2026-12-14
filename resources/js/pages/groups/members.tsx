@@ -26,11 +26,13 @@ interface MembersProps {
     roles: Record<string, string>;
     members: Member[];
     banned: { id: number; name: string; when: string | null }[];
+    exportUrl: string | null;
+    downloads: { id: number; name: string | null; kind: 'members' | 'event'; when: string }[];
 }
 
 type Pending = { kind: 'remove' | 'ban' | 'offer'; member: Member };
 
-export default function Members({ group, assignsRoles, offeredTo, roles, members, banned }: MembersProps) {
+export default function Members({ group, assignsRoles, offeredTo, roles, members, banned, exportUrl, downloads }: MembersProps) {
     const [pending, setPending] = useState<Pending | null>(null);
     const options = { preserveScroll: true };
     const youOwnIt = members.some((m) => m.you && m.role === 'owner');
@@ -121,6 +123,34 @@ export default function Members({ group, assignsRoles, offeredTo, roles, members
                             {t('manage.withdrawOffer')}
                         </Button>
                     </div>
+                )}
+
+                {exportUrl && (
+                    <section className="flex flex-col gap-2">
+                        <div>
+                            {/* A file to download, so a plain link rather than a visit within the site. */}
+                            <Button variant="outline" size="sm" asChild>
+                                <a href={exportUrl}>{t('export.members')}</a>
+                            </Button>
+                        </div>
+                        <p className="text-muted-foreground text-xs">{t('export.care')}</p>
+                        {downloads.length > 0 && (
+                            <details className="text-sm">
+                                <summary>{t('export.recent')}</summary>
+                                <ul className="text-muted-foreground mt-1 flex flex-col gap-1 text-xs">
+                                    {downloads.map((row) => (
+                                        <li key={row.id}>
+                                            {t('export.who', {
+                                                name: row.name ?? t('topic.someone'),
+                                                what: t(row.kind === 'members' ? 'export.kindMembers' : 'export.kindEvent'),
+                                                when: row.when,
+                                            })}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </details>
+                        )}
+                    </section>
                 )}
 
                 {banned.length > 0 && (

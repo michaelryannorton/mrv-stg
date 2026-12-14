@@ -4,6 +4,7 @@ namespace App\Support\Groups;
 
 use App\Models\CommunityGroup;
 use App\Models\Event;
+use App\Models\EventFeedback;
 use App\Models\GroupMembership;
 use App\Models\GroupMessage;
 use App\Models\GroupPhoto;
@@ -88,6 +89,26 @@ class Reports
             'subject_type' => 'photo',
             'group_photo_id' => $photo->id,
             'snapshot' => ['caption' => $photo->caption],
+        ]);
+    }
+
+    /**
+     * Feedback is read by those who run the event, and may have no name on it, so a report about it goes to
+     * administrators, who are shown who wrote it.
+     */
+    public function aboutFeedback(CommunityGroup $group, Event $event, EventFeedback $feedback, User $reporter, array $data): Report
+    {
+        return $this->file($group, $reporter, $data, [
+            'subject_type' => 'feedback',
+            'subject_user_id' => $feedback->user_id,
+            'event_id' => $event->id,
+            'admin_only' => true,
+            'snapshot' => array_filter([
+                'name' => $feedback->user?->name,
+                'group' => $group->name,
+                'title' => $event->title,
+                'text' => trim(($feedback->rating === null ? '' : "{$feedback->rating}/5 ").$feedback->comment),
+            ]),
         ]);
     }
 

@@ -250,6 +250,8 @@ class RepeatingEvents
             'closes_hours' => $data['closes_hours'] ?? null,
             'questions' => $data['questions'] ?? [],
             'waiver' => $data['waiver'] ?? null,
+            'outdoors' => (bool) ($data['outdoors'] ?? false),
+            'weather_city_id' => $data['weather_city_id'] ?? null,
         ];
     }
 }

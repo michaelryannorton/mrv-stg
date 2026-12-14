@@ -1,8 +1,10 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EventCover, GoodToKnow, PictureManager, type Details, type Picture } from '@/components/groups/event-details';
+import { EventFeedback, type FeedbackData } from '@/components/groups/event-feedback';
 import { EventInvites, type Invites } from '@/components/groups/event-invites';
 import { EventBadges, type EventCard } from '@/components/groups/event-list';
 import { SaveTemplate } from '@/components/groups/event-templates';
+import { EventWeather, type Weather } from '@/components/groups/event-weather';
 import { Flash } from '@/components/groups/flash';
 import { HostManager, MyHosting, type MyPart, type Staff } from '@/components/groups/hosting';
 import { MessageList, type Message } from '@/components/groups/messages';
@@ -59,6 +61,9 @@ interface ShowEventProps {
     album: { photos: Photo[]; maxBytes: number; more: boolean; canAdd: boolean; pausedNote: string | null } | null;
     messageUrl: string | null;
     reportCategories: Record<string, string>;
+    weather: Weather | null;
+    feedback: FeedbackData | null;
+    printUrls: { flyer: string | null; sheet: string | null; export: string | null };
 }
 
 export default function ShowEvent(props: ShowEventProps) {
@@ -79,6 +84,7 @@ export default function ShowEvent(props: ShowEventProps) {
         checkInUrl,
     } = props;
     const { rsvp, inviteOnly, invites, series, messages, conversation, album, messageUrl, reportCategories, canPostpone, canSaveTemplate } = props;
+    const { weather, feedback, printUrls } = props;
     const [asking, setAsking] = useState<'cancel' | 'delete' | 'end' | 'postpone' | null>(null);
     const [reporting, setReporting] = useState(false);
     const at = [group.slug, event.uuid];
@@ -175,6 +181,7 @@ export default function ShowEvent(props: ShowEventProps) {
                 )}
 
                 <GoodToKnow details={details} />
+                {weather && <EventWeather weather={weather} />}
 
                 {/* Keyed on the guests so that what was saved is what the boxes show. */}
                 <RsvpSection key={rsvp.guests.join('|')} group={group.slug} uuid={event.uuid} rsvp={rsvp} adultsOnly={details.ages === 'adults'} />
@@ -190,6 +197,34 @@ export default function ShowEvent(props: ShowEventProps) {
                                 ))}
                             </ul>
                         )}
+                    </section>
+                )}
+
+                {/* Keyed on the event so that one date's words are not shown under another. */}
+                {feedback && <EventFeedback key={event.uuid} at={at} feedback={feedback} categories={reportCategories} />}
+
+                {(printUrls.flyer || printUrls.sheet || printUrls.export) && (
+                    <section className="flex flex-col gap-2">
+                        <h2 className="text-lg font-medium">{t('print.heading')}</h2>
+                        <div className="flex flex-wrap gap-2">
+                            {printUrls.flyer && (
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={printUrls.flyer}>{t('print.flyer')}</Link>
+                                </Button>
+                            )}
+                            {printUrls.sheet && (
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={printUrls.sheet}>{t('print.sheet')}</Link>
+                                </Button>
+                            )}
+                            {printUrls.export && (
+                                // A file to download, so a plain link rather than a visit within the site.
+                                <Button variant="outline" size="sm" asChild>
+                                    <a href={printUrls.export}>{t('export.event')}</a>
+                                </Button>
+                            )}
+                        </div>
+                        {printUrls.export && <p className="text-muted-foreground text-xs">{t('export.care')}</p>}
                     </section>
                 )}
 
