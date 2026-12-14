@@ -60,6 +60,7 @@ class PublicGroup
             'events' => $public ? self::events($group, past: false) : null,
             'pastEvents' => $public ? self::events($group, past: true) : null,
             'hosts' => $public ? PublicHosts::ofGroup($group) : [],
+            'photos' => $public ? PublicPhotos::of($group) : [],
             'members' => $public && $group->show_member_count ? $group->activeMemberships()->count() : null,
             'about' => $public ? array_filter([
                 'who_for' => $group->who_for,

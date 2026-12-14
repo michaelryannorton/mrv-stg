@@ -105,6 +105,7 @@ The links are on your group's page, under **Photos, files and guides**. Only the
 
 - **Photos**: **Add a photo** sends one picture at a time, from the group's **Photos** page or from an event's page. You tick that everyone recognizable agreed and that no child is shown without a parent's permission. Where and when it was taken is removed.
 - An event's photos are seen by those who can see the event.
+- A second, optional box lets the group show the photo on its public page, which anyone can see. Leave it unticked and only members see the photo. Press **Take off the public page** under your photo to change your mind.
 - If you are in a photo and want it gone, use **Report** under it and choose **A photo of me**. **Remove** takes down your own.
 - **Files** are documents your leaders share. Click a name to download it. Files are not checked for viruses, so open only what you expect.
 - **Guides** are how-to pages your leaders write.

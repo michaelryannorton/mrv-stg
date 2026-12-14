@@ -45,7 +45,7 @@ class Photos
         return (int) min(self::MAX_KILOBYTES * 1024, UploadedFile::getMaxFilesize());
     }
 
-    public function add(CommunityGroup $group, ?Event $event, User $author, UploadedFile $file, ?string $caption): GroupPhoto
+    public function add(CommunityGroup $group, ?Event $event, User $author, UploadedFile $file, ?string $caption, bool $public = false): GroupPhoto
     {
         ['width' => $width, 'height' => $height, 'files' => $files] = $this->media->redraw($file->getRealPath());
 
@@ -65,6 +65,7 @@ class Photos
             'caption' => $caption,
             'held_at' => $reason === null ? null : now(),
             'held_reason' => $reason,
+            'public_consent_at' => $public ? now() : null,
         ]);
     }
 
@@ -149,6 +150,13 @@ class Photos
             'waiting' => $photo->held_at !== null,
             'canRemove' => Conversations::mayRemove($group, $viewer, $photo->author_id),
             'canReport' => $open && $photo->author_id !== $viewer->id,
+            'onPublicPage' => $photo->public_at !== null,
+            'publicNote' => $photo->public_note,
+            'canShowPublicly' => $photo->public_at === null && GroupRules::for($group, $viewer)->editsSettings()
+                && PublicPhotos::mayBeShown($group, $photo),
+            // The person who added it can take their agreement back.
+            'canTakeOff' => $photo->public_at !== null
+                && ($photo->author_id === $viewer->id || GroupRules::for($group, $viewer)->editsSettings()),
         ];
     }
 

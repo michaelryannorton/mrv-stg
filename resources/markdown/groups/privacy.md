@@ -21,6 +21,7 @@ This is what the Groups part of Mojave River Valley keeps about you, who can see
 - **If you answer a public event of a group you are not in**, those who run it see your name. Members can see it unless you hide it.
 - **If you send organizers a question**, the group’s owner and co-organizers see your name. Neither side is given the other’s email address.
 - **Public pages** never name members. An owner, co-organizer or host is named, with their picture, only after agreeing.
+- **A photo** appears on a group’s public page only if the person who added it allowed that and a leader picked it. Its author can take it off again.
 - **Reports** are read by the site’s administrators. Some are also read by the group’s leaders, who are not told who sent them.
 - **Site administrators** can see what is held on the site, including your email address.
 - **Leaders can download lists** of members or of who answered an event. The lists have no email addresses. Each download is recorded.

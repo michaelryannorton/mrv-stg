@@ -22,6 +22,7 @@ interface PublicGroupProps {
         events: PublicEventLine[] | null;
         pastEvents: PublicEventLine[] | null;
         hosts: PublicHost[];
+        photos: { src: string; large: string; width: number; height: number; description: string | null }[];
         members: number | null;
         about: Partial<Record<'who_for' | 'cost' | 'experience' | 'access' | 'languages', string>>;
     };
@@ -103,6 +104,51 @@ export default function PublicGroupPage({ group, preview, calendarUrl }: PublicG
                                     </div>
                                 ))}
                             </dl>
+                        </>
+                    )}
+
+                    {group.photos.length > 0 && (
+                        <>
+                            <div className="section-heading" style={{ marginTop: '28px' }}>
+                                <h2>{t('public.photos')}</h2>
+                            </div>
+                            <ul
+                                style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                                    gap: '12px',
+                                    maxWidth: '720px',
+                                    listStyle: 'none',
+                                    padding: 0,
+                                }}
+                            >
+                                {group.photos.map((photo, i) => (
+                                    <li key={photo.src}>
+                                        <a href={photo.large} target="_blank" rel="noreferrer">
+                                            <img
+                                                src={photo.src}
+                                                alt={photo.description ?? t('public.photoAlt', { number: i + 1, group: group.name })}
+                                                width={photo.width}
+                                                height={photo.height}
+                                                loading="lazy"
+                                                style={{
+                                                    width: '100%',
+                                                    height: 'auto',
+                                                    aspectRatio: '1',
+                                                    objectFit: 'cover',
+                                                    borderRadius: 'var(--radius)',
+                                                }}
+                                            />
+                                        </a>
+                                        {/* The picture already carries these words. */}
+                                        {photo.description && (
+                                            <p className="card-note" aria-hidden="true">
+                                                {photo.description}
+                                            </p>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
                         </>
                     )}
 

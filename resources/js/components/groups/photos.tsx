@@ -4,8 +4,10 @@ import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 import { t } from '@/lib/i18n';
 import { Link, router, useForm } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
@@ -23,12 +25,17 @@ export interface Photo {
     waiting: boolean;
     canRemove: boolean;
     canReport: boolean;
+    onPublicPage: boolean;
+    publicNote: string | null;
+    canShowPublicly: boolean;
+    canTakeOff: boolean;
 }
 
 /** Thumbnails that open the larger picture, each with who added it and what may be done with it. */
 export function PhotoGrid({ group, photos, categories }: { group: string; photos: Photo[]; categories: Record<string, string> }) {
     const [reporting, setReporting] = useState<Photo | null>(null);
     const [removing, setRemoving] = useState<Photo | null>(null);
+    const [showing, setShowing] = useState<Photo | null>(null);
     const who = (photo: Photo) => photo.author ?? t('topic.someone');
 
     return (
@@ -61,7 +68,30 @@ export function PhotoGrid({ group, photos, categories }: { group: string; photos
                                 <Badge variant="outline">{t('topic.waiting')}</Badge>
                             </div>
                         )}
-                        <div className="text-muted-foreground flex gap-3 text-xs">
+                        {photo.onPublicPage && (
+                            <div>
+                                <Badge variant="secondary">{t('photo.onPublicPage')}</Badge>
+                            </div>
+                        )}
+                        <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                            {photo.canShowPublicly && (
+                                <button type="button" className="underline underline-offset-4" onClick={() => setShowing(photo)}>
+                                    {t('photo.showPublicly')}
+                                    <span className="sr-only"> {photo.caption ?? who(photo)}</span>
+                                </button>
+                            )}
+                            {photo.canTakeOff && (
+                                <button
+                                    type="button"
+                                    className="underline underline-offset-4"
+                                    onClick={() =>
+                                        router.delete(route('groups.photos.public.destroy', [group, photo.uuid]), { preserveScroll: true })
+                                    }
+                                >
+                                    {t('photo.takeOff')}
+                                    <span className="sr-only"> {photo.caption ?? who(photo)}</span>
+                                </button>
+                            )}
                             {photo.canReport && (
                                 <button type="button" className="underline underline-offset-4" onClick={() => setReporting(photo)}>
                                     {t('group.report')}
@@ -86,6 +116,7 @@ export function PhotoGrid({ group, photos, categories }: { group: string; photos
                     onClose={() => setReporting(null)}
                 />
             )}
+            {showing && <ShowPubliclyDialog group={group} photo={showing} onClose={() => setShowing(null)} />}
             <ConfirmDialog
                 open={removing !== null}
                 title={t('photo.removeTitle')}
@@ -104,13 +135,58 @@ export function PhotoGrid({ group, photos, categories }: { group: string; photos
     );
 }
 
+/** Confirms putting a photo where anyone can see it, with the words a visitor reads for it. */
+function ShowPubliclyDialog({ group, photo, onClose }: { group: string; photo: Photo; onClose: () => void }) {
+    const returnFocus = useReturnFocus();
+    const form = useForm({ description: '' });
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        form.post(route('groups.photos.public', [group, photo.uuid]), { preserveScroll: true, onSuccess: onClose });
+    };
+
+    return (
+        <Dialog open onOpenChange={(next) => !next && onClose()}>
+            <DialogContent {...returnFocus}>
+                <DialogHeader>
+                    <DialogTitle>{t('photo.publicTitle')}</DialogTitle>
+                    <DialogDescription>{t('photo.publicWarning')}</DialogDescription>
+                </DialogHeader>
+                <form onSubmit={submit} className="flex flex-col gap-3">
+                    <img src={photo.small} alt={photo.caption ?? ''} className="bg-muted max-h-48 self-start rounded-md object-contain" />
+                    <div className="grid gap-2">
+                        <Label htmlFor="photo-public-note">{t('photo.publicNote')}</Label>
+                        <Input
+                            id="photo-public-note"
+                            maxLength={150}
+                            value={form.data.description}
+                            onChange={(e) => form.setData('description', e.target.value)}
+                        />
+                        <p className="text-muted-foreground text-xs">{t('photo.publicNoteHelp')}</p>
+                        <InputError message={form.errors.description} />
+                    </div>
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onClick={onClose}>
+                            {t('common.cancel')}
+                        </Button>
+                        <Button type="submit" disabled={form.processing}>
+                            {t('photo.showPublicly')}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 /** A button that opens the form for one photo, for the group or for one event. */
 export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: number; event?: string }) {
     const [open, setOpen] = useState(false);
-    const form = useForm<{ picture: File | null; caption: string; consent: boolean; event: string | null }>({
+    const form = useForm<{ picture: File | null; caption: string; consent: boolean; public: boolean; event: string | null }>({
         picture: null,
         caption: '',
         consent: false,
+        public: false,
         event: event ?? null,
     });
 
@@ -166,6 +242,12 @@ export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: 
                 </Label>
             </div>
             <InputError message={form.errors.consent} />
+            <div className="flex items-start gap-2">
+                <Checkbox id="photo-public" checked={form.data.public} onCheckedChange={(checked) => form.setData('public', checked === true)} />
+                <Label htmlFor="photo-public" className="leading-snug">
+                    {t('photo.publicConsent')}
+                </Label>
+            </div>
             <p className="text-muted-foreground text-xs">{event ? t('photo.whoSeesEvent') : t('photo.whoSees')}</p>
             <div className="flex gap-2">
                 <Button type="submit" size="sm" disabled={form.processing || !form.data.consent || !form.data.picture || tooLarge}>

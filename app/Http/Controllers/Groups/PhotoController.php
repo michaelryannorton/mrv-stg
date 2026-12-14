@@ -8,7 +8,10 @@ use App\Models\GroupPhoto;
 use App\Models\Report;
 use App\Support\Content\ContentException;
 use App\Support\Groups\Conversations;
+use App\Support\Groups\GroupRules;
 use App\Support\Groups\Photos;
+use App\Support\Groups\PublicGroup;
+use App\Support\Groups\PublicPhotos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -55,6 +58,8 @@ class PhotoController extends Controller
             'caption' => 'nullable|string|max:200',
             // That everyone who can be recognized agreed.
             'consent' => 'accepted',
+            // That it may be shown to anyone, which is not required.
+            'public' => 'nullable|boolean',
         ]);
         if (GroupPhoto::where('community_group_id', $group->id)->whereNull('removed_at')->count() >= Photos::MOST) {
             return back()->with('error', __('groups.refused.album_full'));
@@ -63,7 +68,7 @@ class PhotoController extends Controller
             return back()->with('error', $refusal);
         }
         try {
-            $photo = $photos->add($group, $event, $user, $request->file('picture'), $data['caption'] ?? null);
+            $photo = $photos->add($group, $event, $user, $request->file('picture'), $data['caption'] ?? null, (bool) ($data['public'] ?? false));
         } catch (ContentException $e) {
             throw ValidationException::withMessages(['picture' => $e->getMessage()]);
         }
@@ -80,6 +85,53 @@ class PhotoController extends Controller
         abort_unless(is_file($path), 404);
 
         // Kept by this browser for an hour, so a photo that is taken down stops showing soon after.
+        return response()->file($path, [
+            'Content-Type' => 'image/webp',
+            'Cache-Control' => 'private, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /** A leader puts a photo on the group's public page. */
+    public function showPublicly(Request $request, CommunityGroup $group, string $photo): RedirectResponse
+    {
+        $user = $request->user();
+        $photo = $this->find($group, $photo);
+        abort_unless(Photos::maySee($group, $photo, $user), 404);
+        abort_unless(GroupRules::for($group, $user)->editsSettings() && PublicPhotos::mayBeShown($group, $photo), 403);
+        $data = $request->validate(['description' => 'nullable|string|max:150']);
+        if ($photo->public_at === null && PublicPhotos::isFull($group)) {
+            return back()->with('error', __('groups.refused.public_photos_full'));
+        }
+        PublicPhotos::show($photo, $user, $data['description'] ?? null);
+
+        return back()->with('success', __('groups.done.photo_public'));
+    }
+
+    public function takeOffPublicPage(Request $request, CommunityGroup $group, string $photo): RedirectResponse
+    {
+        $user = $request->user();
+        $photo = $this->find($group, $photo);
+        abort_unless(Photos::maySee($group, $photo, $user), 404);
+        abort_unless($photo->author_id === $user->id || GroupRules::for($group, $user)->editsSettings(), 403);
+        PublicPhotos::takeOff($photo);
+
+        return back()->with('success', __('groups.done.photo_not_public'));
+    }
+
+    /**
+     * A picked photo, to anyone. It answers only while the group is Public, except to those who edit the page, who see
+     * it in the preview. The group is looked up here so that a hidden one cannot be told from none.
+     */
+    public function publicImage(Request $request, string $group, string $photo, string $size): BinaryFileResponse
+    {
+        $group = CommunityGroup::where('slug', $group)->firstOrFail();
+        $editor = $request->user() !== null && GroupRules::for($group, $request->user())->editsSettings();
+        abort_unless($editor || (PublicGroup::isListed($group) && $group->visibility === 'public'), 404);
+        $photo = PublicPhotos::shown($group)->where('uuid', $photo)->firstOrFail();
+        $path = Storage::disk('local')->path(Photos::path($group->id, $photo->key, $size));
+        abort_unless(is_file($path), 404);
+
         return response()->file($path, [
             'Content-Type' => 'image/webp',
             'Cache-Control' => 'private, max-age=3600',

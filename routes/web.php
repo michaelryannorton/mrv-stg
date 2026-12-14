@@ -181,6 +181,10 @@ Route::prefix('email/answers/{user}')->name('groups.unsubscribe.answers.')->wher
     Route::post('/', [EventEmailController::class, 'saveAccount'])->name('update');
 });
 
+// A photo picked for a group's public page. The controller decides who is sent it.
+Route::get('groups/{group}/public-photos/{photo}/{size}', [PhotoController::class, 'publicImage'])
+    ->whereUuid('photo')->whereIn('size', Photos::SIZES)->middleware('throttle:120,1')->name('groups.public-photo');
+
 // Reporting a public group or event page, signed in or not.
 Route::get('groups/{group:slug}/concern', [GroupConcernController::class, 'create'])->name('groups.concern.create');
 Route::post('groups/{group:slug}/concern', [GroupConcernController::class, 'store'])->middleware('throttle:group-concern')->name('groups.concern.store');
@@ -241,6 +245,8 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('/', [PhotoController::class, 'store'])->name('store');
                 Route::get('{photo}/{size}', [PhotoController::class, 'image'])->whereUuid('photo')->whereIn('size', Photos::SIZES)->name('image');
                 Route::delete('{photo}', [PhotoController::class, 'destroy'])->whereUuid('photo')->name('destroy');
+                Route::post('{photo}/public', [PhotoController::class, 'showPublicly'])->whereUuid('photo')->name('public');
+                Route::delete('{photo}/public', [PhotoController::class, 'takeOffPublicPage'])->whereUuid('photo')->name('public.destroy');
                 Route::post('{photo}/report', [GroupSafetyController::class, 'reportPhoto'])->whereUuid('photo')
                     ->middleware('throttle:group-report')->name('report');
             });
