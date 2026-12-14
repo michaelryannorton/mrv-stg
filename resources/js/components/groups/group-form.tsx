@@ -20,6 +20,7 @@ export type GroupValues = {
     status: string;
     show_member_list: boolean;
     show_member_count: boolean;
+    outsiders_can_answer: boolean;
     who_for: string;
     cost_note: string;
     experience_note: string;
@@ -220,6 +221,10 @@ export default function GroupForm({ initial, categories, statuses = [], submitLa
                 <label className="flex items-center gap-2 text-sm">
                     <Checkbox checked={data.show_member_count} onCheckedChange={(on) => setData('show_member_count', on === true)} />
                     {t('form.showMemberCount')}
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                    <Checkbox checked={data.outsiders_can_answer} onCheckedChange={(on) => setData('outsiders_can_answer', on === true)} />
+                    {t('form.outsidersAnswer')}
                 </label>
             </fieldset>
 

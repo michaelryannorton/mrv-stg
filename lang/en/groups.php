@@ -41,6 +41,7 @@ return [
         'posting_paused' => 'Your posting was paused',
         'removed' => 'You were removed from the group',
         'banned' => 'You were banned from the group',
+        'blocked' => 'You were blocked from the group',
     ],
 
     'paused_for' => 'Length of the pause: :length',
@@ -54,6 +55,7 @@ return [
         'posting_paused' => 'Their posting was paused',
         'removed' => 'They were removed from the group',
         'banned' => 'They were banned from the group',
+        'blocked' => 'They were blocked from the group',
     ],
 
     'appeal_status' => [
@@ -72,6 +74,7 @@ return [
         'photo' => 'A photo added by :name',
         // No name: the writer may have left it off.
         'feedback' => 'Feedback about an event',
+        'question' => 'A question sent by :name',
         'unknown' => 'unknown',
     ],
 
@@ -147,6 +150,10 @@ return [
         'event_scheduled' => 'The event is scheduled.',
         'event_draft_saved' => 'Saved as a draft. Members cannot see it yet.',
         'named' => 'Public pages will show your name and picture.',
+        'rsvp_blocked' => 'Removed, and blocked from the group.',
+        'sender_blocked' => ':name was blocked from the group.',
+        'question_sent' => 'Sent to the organizers. Their answer will come by email.',
+        'question_answered' => 'Your answer was sent.',
         'unnamed' => 'Public pages will not name you.',
         'event_cancelled' => 'The event is cancelled.',
         'event_postponed' => 'The event is postponed. Change its date under Edit to put it back on.',
@@ -185,6 +192,7 @@ return [
     'postponed_was' => 'Postponed, new date to come (was :when)',
 
     'refused' => [
+        'too_many_questions' => 'You have sent this group several questions today. Try again tomorrow.',
         'feedback_empty' => 'Choose a rating or write something.',
         'feedback_removed' => 'A leader removed what you wrote about this event, so it cannot be written again.',
         'group_posting_paused' => 'Posting is paused in this group for now.',
@@ -250,10 +258,12 @@ return [
             'asks_to_come' => ['subject' => 'Waiting for approval: :title', 'intro' => 'Someone has asked to come to this event of :group. Open it to approve them or not.'],
             'approved_waiting' => ['subject' => 'Approved, on the waitlist: :title', 'intro' => 'Your request for this event of :group was approved. It is full, so you are on the waitlist.'],
             'not_approved' => ['subject' => 'Not approved: :title', 'intro' => 'Your request to come to this event of :group was not approved.'],
+            'members_only' => ['subject' => 'Now for members only: :title', 'intro' => ':group has made this event one for its members only, so your answer to it has been removed.'],
             'when' => 'When: :when (Pacific time)',
             'where' => 'Where: :place',
             'action' => 'See the event',
             'choose' => '[Choose which emails you get from :group](:link)',
+            'choose_outsider' => '[Stop email from groups](:link)',
         ],
         'message' => [
             'subject' => ':group: :subject',
@@ -262,6 +272,17 @@ return [
             'see' => 'See it on the site',
             'no_reply' => 'Replies to this email do not reach the group.',
             'choose' => 'Choose which emails you get from :group',
+            'choose_outsider' => 'Stop email from groups',
+        ],
+        'question' => [
+            'subject' => 'A question for :group',
+            'intro' => 'Someone who is not a member has sent :group a question. Read it and answer it on the site.',
+            'action' => 'See the question',
+        ],
+        'answer' => [
+            'subject' => ':group has answered your question',
+            'intro' => 'The organizers of :group wrote:',
+            'asked' => 'You asked: :question',
         ],
         'invitation' => [
             'subject' => 'You are invited to :group',

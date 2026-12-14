@@ -19,6 +19,7 @@ interface SettingsProps {
         status: string;
         show_member_list: boolean;
         show_member_count: boolean;
+        outsiders_can_answer: boolean;
         who_for: string | null;
         cost_note: string | null;
         experience_note: string | null;
@@ -53,6 +54,7 @@ export default function GroupSettings({ group, categories }: SettingsProps) {
         status: group.status,
         show_member_list: group.show_member_list,
         show_member_count: group.show_member_count,
+        outsiders_can_answer: group.outsiders_can_answer,
         who_for: group.who_for ?? '',
         cost_note: group.cost_note ?? '',
         experience_note: group.experience_note ?? '',

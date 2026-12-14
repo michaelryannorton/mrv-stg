@@ -12,20 +12,34 @@ use App\Support\Groups\EventQuestions;
 use App\Support\Groups\EventResponses;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\Outsiders;
+use App\Support\Groups\PublicGroupEvent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-/** Members answering a group event, and its leaders and hosts approving people or taking them off the list. */
+/**
+ * Answering a group event, by members and, for a public one, by people outside the group; and its leaders and hosts
+ * approving people or taking them off the list.
+ */
 class EventResponseController extends Controller
 {
     public function store(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
     {
         $user = $request->user();
-        $event = $this->find($request, $group, $uuid);
-        // Members answer. An administrator looking in from outside the group does not take up a place.
-        abort_unless($group->membershipFor($user) !== null, 403);
+        abort_unless(MemberAccess::maySeeGroups($user), 404);
+        if (Outsiders::is($group, $user)) {
+            // From a public event's page, on the event's own terms.
+            $event = PublicGroupEvent::find($group, $uuid);
+            abort_if($event === null, 404);
+            $leaving = $request->input('answer') === 'declined' && $event->responses()->where('user_id', $user->id)->exists();
+            abort_unless($leaving || Outsiders::mayAnswer($group, $event, $user) || ! EventResponses::isOpen($group, $event), 403);
+        } else {
+            $event = $this->find($request, $group, $uuid);
+            // An administrator looking in from outside the group does not take up a place.
+            abort_unless($group->membershipFor($user) !== null, 403);
+        }
         if (! EventResponses::isOpen($group, $event)) {
             return back()->with('error', __('groups.refused.rsvp_closed'));
         }
@@ -108,10 +122,17 @@ class EventResponseController extends Controller
         $event = $this->find($request, $group, $uuid);
         abort_unless(GroupRules::for($group, $request->user())->managesEvent($event), 403);
         $row = $event->responses()->whereKey($response)->firstOrFail();
+        // Stopping someone outside the group from answering again is for those who run the group.
+        $block = $request->boolean('block');
+        abort_if($block && (! GroupRules::for($group, $request->user())->editsSettings() || $group->membershipFor($row->user) !== null), 403);
         EventResponses::remove($event, $row);
         ModerationLog::record('rsvp_removed', $group, $request->user(), $row->user_id, $event->title);
+        if ($block) {
+            $group->block($row->user);
+            ModerationLog::record('blocked', $group, $request->user(), $row->user_id);
+        }
 
-        return back()->with('success', __('groups.done.rsvp_removed'));
+        return back()->with('success', __($block ? 'groups.done.rsvp_blocked' : 'groups.done.rsvp_removed'));
     }
 
     private function find(Request $request, CommunityGroup $group, string $uuid): Event

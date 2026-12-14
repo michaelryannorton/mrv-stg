@@ -8,6 +8,6 @@
 
 {{ __('groups.mail.message.no_reply') }}
 
-{!! __('groups.mail.message.choose', ['group' => $group]) !!}: {!! $settingsUrl !!}
+{!! $settingsLabel !!}: {!! $settingsUrl !!}
 
 {{ __('groups.mail.sign_off') }}

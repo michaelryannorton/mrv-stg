@@ -55,6 +55,8 @@ interface ShowProps {
     offeredToYou: boolean;
     /** Set for a leader or a host: what they chose about being named on public pages. */
     naming: { answer: boolean | null } | null;
+    /** For the owner and co-organizers: questions from outside the group not yet answered. */
+    questionsWaiting: number | null;
     reportCategories: Record<string, string>;
     events: { upcoming: EventCard[]; past: EventCard[] };
     scheduleUrl: string | null;
@@ -112,6 +114,7 @@ export default function ShowGroup({
     canLeave,
     offeredToYou,
     naming,
+    questionsWaiting,
     reportCategories,
     events,
     scheduleUrl,
@@ -193,6 +196,13 @@ export default function ShowGroup({
                         {manage.members && (
                             <Button variant="outline" size="sm" asChild>
                                 <Link href={route('groups.members.index', group.slug)}>{t('group.members')}</Link>
+                            </Button>
+                        )}
+                        {questionsWaiting !== null && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={route('groups.questions.index', group.slug)}>
+                                    {questionsWaiting > 0 ? t('questions.waiting', { count: questionsWaiting }) : t('questions.breadcrumb')}
+                                </Link>
                             </Button>
                         )}
                         {manage.settings && (

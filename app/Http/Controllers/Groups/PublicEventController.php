@@ -7,10 +7,14 @@ use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Support\EventCalendarFile;
 use App\Support\Groups\CalendarFile;
+use App\Support\Groups\EventResponses;
+use App\Support\Groups\Invitations;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\Outsiders;
 use App\Support\Groups\PublicGroup;
 use App\Support\Groups\PublicGroupEvent;
 use App\Support\Groups\PublicHosts;
+use App\Support\Groups\Questions;
 use App\Support\Groups\SharePicture;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -24,15 +28,39 @@ class PublicEventController extends Controller
     /** How far back the calendar subscription goes. */
     private const PAST_DAYS = 90;
 
-    public function page(CommunityGroup $group, Event $event, bool $preview): Page
+    public function page(Request $request, CommunityGroup $group, Event $event, bool $preview): Page
     {
         $page = PublicGroupEvent::page($event);
+        $user = $preview ? null : $request->user();
+        $outsider = $user !== null && Outsiders::is($group, $user);
+        $answered = $outsider && $event->responses()->where('user_id', $user->id)->exists();
+        $mayAnswer = $outsider && Outsiders::mayAnswer($group, $event, $user);
+        $needsTerms = $mayAnswer && ! $user->hasRole('administrator') && ! Invitations::hasAcceptedTerms($user);
+        if ($needsTerms) {
+            // Where the terms screen sends them afterwards.
+            redirect()->setIntendedUrl(route('groups.events.show', [$group->slug, $event->uuid]));
+        }
+        $rsvp = ($mayAnswer && ! $needsTerms) || $answered ? EventResponses::view($group, $event, $user) : null;
         // A listed group's page gives no events, but a public event of it still has its own.
         $named = $preview || PublicGroup::isListed($group);
 
         return Inertia::render('groups/events/public', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'event' => $page,
+            'takesAnswers' => $group->outsiders_can_answer && ! $event->settings?->invite_only,
+            // Null for a visitor, a member looking, or a preview.
+            'answering' => $outsider ? [
+                'rsvp' => $rsvp,
+                'needsTerms' => $needsTerms,
+                // The group takes answers from members only.
+                'membersOnly' => ! $group->outsiders_can_answer,
+            ] : null,
+            'signedIn' => $request->user() !== null,
+            // For those going: what the public page leaves out (V8).
+            'forThoseGoing' => $rsvp !== null && $rsvp['mine'] === 'going' ? PublicGroupEvent::forThoseGoing($event) : null,
+            'contact' => $outsider && Questions::mayAsk($group, $user, $event)
+                ? ['sent' => Questions::mine($group, $user), 'needsTerms' => ! Invitations::hasAcceptedTerms($user)]
+                : null,
             'hosts' => PublicHosts::ofEvent($group, $event),
             'preview' => $preview ? ['shown' => PublicGroupEvent::find($group, $event->uuid) !== null] : null,
             'groupLinked' => $named,

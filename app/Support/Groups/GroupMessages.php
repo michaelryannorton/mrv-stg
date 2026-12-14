@@ -34,12 +34,12 @@ class GroupMessages
      */
     public static function recipients(CommunityGroup $group, ?Event $event, User $author): array
     {
-        $members = $group->activeMemberships()->where('user_id', '!=', $author->id)->pluck('user_id');
-        if ($event !== null) {
-            $members = $members->intersect($event->responses()->whereIn('answer', GroupNotices::COMING)->pluck('user_id'));
-        }
+        // An event's message reaches everyone coming, members or not. An announcement is for members.
+        $people = $event !== null
+            ? $event->responses()->whereIn('answer', GroupNotices::COMING)->where('user_id', '!=', $author->id)->pluck('user_id')
+            : $group->activeMemberships()->where('user_id', '!=', $author->id)->pluck('user_id');
 
-        return $members->values()->all();
+        return $people->values()->all();
     }
 
     /** Null when another may be sent now, or else when it may. */

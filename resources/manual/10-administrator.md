@@ -4,7 +4,7 @@ audience: administrator
 ---
 ## Accounts and roles {#help-admin-accounts}
 
-Under **Users**, invite an editor, curator or artist; the link is valid for 7 days and you never see their password. An artist account is tied to an artist page, so add the artist under **Art** first. You can resend or revoke an invitation, change a role, assign channels, and remove an account.
+Under **Users**, invite an editor, curator, artist or community member (a person who uses the community groups only and is in no group); the link is valid for 7 days and you never see their password. An artist account is tied to an artist page, so add the artist under **Art** first. You can resend or revoke an invitation, change a role, assign channels, and remove an account.
 
 | Role | Can use |
 |---|---|

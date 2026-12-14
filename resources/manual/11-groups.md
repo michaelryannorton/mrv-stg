@@ -10,6 +10,17 @@ audience: groups
 - These pages never name a group's members. Leaders and hosts are named, with their profile picture, only if they agree. Membership is by invitation.
 - Once the site is open, a Public group's page offers a calendar subscription to its public events.
 
+## If you are not a member {#help-groups-outside}
+
+- With an account you can answer a group's **public event** on its page, unless the group takes answers from members only. Accounts are by invitation and are for people 18 or older. You accept the terms for groups the first time.
+- Answering does not make you a member. Those who run the event see your name; members can see it unless you tick the box to hide it. You do not see who else is coming by name.
+- When you are **Going**, the event's page also gives you the street address and online link that the public page leaves out.
+- You are emailed about that event as a member would be: your answer confirmed, a place opening, a reminder, changes, cancellation and messages to the people coming. The link at the foot of an email stops all email from groups.
+- If the group later makes the event one for members only, or hides itself, your answer is removed and you are told.
+- **Events you answered in other groups**, on the Groups page, lists them.
+- **Contact the organizers**, on a Public group's page or a public event's page, sends the group's owner and co-organizers a question. Their answer is shown there and emailed to you. Neither side is given the other's email address. You can send a group three a day.
+- A group can block a person from answering its events, sending questions and joining. A block can be appealed under **Decisions about you**.
+
 ## Joining a group {#help-groups-join}
 
 - You join by invitation: an email sent to you, or a code or link that a leader of the group gives you.

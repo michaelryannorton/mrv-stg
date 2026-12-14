@@ -5,11 +5,16 @@ namespace App\Http\Controllers\Groups;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\RequireGroupTerms;
 use App\Models\CommunityGroup;
+use App\Models\Event;
+use App\Models\EventResponse;
 use App\Models\GroupMembership;
+use App\Models\User;
 use App\Support\Groups\Appeals;
 use App\Support\Groups\GroupCard;
+use App\Support\Groups\GroupEvents;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\PublicGroup;
+use App\Support\Groups\PublicGroupEvent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -57,7 +62,28 @@ class GroupsHomeController extends Controller
             'others' => $others->map(fn (CommunityGroup $g) => GroupCard::for($g))->values(),
             'appeals' => $viewer ? Appeals::waitingFor($viewer)->count() : 0,
             'member' => $viewer !== null,
+            // Coming events a person answered in groups they are not in, so that they can find them again.
+            'answered' => $viewer ? self::answered($viewer, $roles->keys()->all()) : [],
             'preview' => $preview,
         ]);
+    }
+
+    /** @param  list<int>  $mine  the person's own groups */
+    private static function answered(User $user, array $mine): array
+    {
+        return Event::withoutGlobalScope(Event::PUBLIC_ONLY)->with('group')
+            ->whereNotNull('community_group_id')->whereNotIn('community_group_id', $mine)
+            ->where('events.group_audience', 'public')
+            ->upcoming()
+            ->whereIn('id', EventResponse::where('user_id', $user->id)->where('answer', '!=', 'declined')->select('event_id'))
+            ->orderBy('start_at')->limit(20)->get()
+            ->filter(fn (Event $event) => PublicGroupEvent::find($event->group, $event->uuid) !== null)
+            ->map(fn (Event $event) => [
+                'uuid' => $event->uuid,
+                'title' => $event->title,
+                'when' => GroupEvents::when($event),
+                'group' => $event->group->name,
+                'slug' => $event->group->slug,
+            ])->values()->all();
     }
 }

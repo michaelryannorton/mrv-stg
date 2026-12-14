@@ -22,6 +22,7 @@ class GroupDetails
             'city' => 'nullable|string|max:80',
             'show_member_list' => 'boolean',
             'show_member_count' => 'boolean',
+            'outsiders_can_answer' => 'boolean',
             'who_for' => 'nullable|string|max:300',
             'cost_note' => 'nullable|string|max:200',
             'experience_note' => 'nullable|string|max:200',
@@ -47,6 +48,9 @@ class GroupDetails
     /** Stores the topics and, when one was sent, the picture. */
     public static function saveExtras(Request $request, CommunityGroup $group, GroupPictures $pictures): void
     {
+        if ($group->visibility === 'hidden') {
+            Outsiders::withdraw($group);
+        }
         $group->categories()->sync($request->input('category_ids', []));
 
         if (! $request->hasFile('picture')) {
@@ -74,6 +78,7 @@ class GroupDetails
             'status' => $group->status,
             'show_member_list' => $group->show_member_list,
             'show_member_count' => $group->show_member_count,
+            'outsiders_can_answer' => $group->outsiders_can_answer,
             'who_for' => $group->who_for,
             'cost_note' => $group->cost_note,
             'experience_note' => $group->experience_note,

@@ -31,6 +31,7 @@ export default function CreateGroup({ categories, statuses }: CreateProps) {
                         status: 'draft',
                         show_member_list: true,
                         show_member_count: true,
+                        outsiders_can_answer: true,
                         who_for: '',
                         cost_note: '',
                         experience_note: '',

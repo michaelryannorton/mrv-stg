@@ -40,7 +40,7 @@ interface EditUserProps {
     artist_id: number | null;
 }
 
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+const capitalize = (value: string) => (value === 'resident' ? 'Community member' : value.charAt(0).toUpperCase() + value.slice(1));
 
 function formatDate(iso: string | null): string {
     return iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';

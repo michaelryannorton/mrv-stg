@@ -257,6 +257,9 @@ class GroupNotices
         if ($notice->kind === 'invited') {
             return self::invitedMail($notice, $event, $group);
         }
+        if ($notice->kind === 'members_only') {
+            return self::membersOnlyMail($notice, $event, $group);
+        }
         $should = match ($notice->kind) {
             'cancelled', 'cancelled_series' => 'cancelled',
             'postponed' => 'postponed',
@@ -267,7 +270,10 @@ class GroupNotices
         }
 
         $membership = $group->membershipFor($notice->user);
-        if ($membership === null || ! self::wants($notice->user, $membership, $notice->kind)) {
+        if ($membership === null) {
+            return self::outsiderMail($notice, $event, $group);
+        }
+        if (! self::wants($notice->user, $membership, $notice->kind)) {
             return null;
         }
 
@@ -277,6 +283,13 @@ class GroupNotices
                 ? self::eventMail('asks_to_come', $event, $group, $membership)
                 : null;
         }
+
+        return self::stillApplies($notice, $event) ? self::eventMail($notice->kind, $event, $group, $membership) : null;
+    }
+
+    /** Does the person's own answer still make this news theirs? */
+    private static function stillApplies(GroupNotice $notice, Event $event): bool
+    {
         $answer = $event->responses()->where('user_id', $notice->user_id)->value('answer');
         $applies = match ($notice->kind) {
             'confirmed', 'moved_up', 'reminder' => $answer === 'going',
@@ -284,15 +297,50 @@ class GroupNotices
             'not_approved' => $answer === 'not_approved',
             default => in_array($answer, self::TOLD_OF_CHANGES, true),
         };
-        if (! $applies || ($notice->kind === 'reminder' && ! $notice->about_start->equalTo($event->start_at))) {
+
+        return $applies && ($notice->kind !== 'reminder' || $notice->about_start->equalTo($event->start_at));
+    }
+
+    /**
+     * To someone outside the group about an event they answered: only while it is still public, and not after they
+     * turned email off.
+     */
+    private static function outsiderMail(GroupNotice $notice, Event $event, CommunityGroup $group): ?GroupEventMail
+    {
+        if (! self::reaches($notice->user, $group) || $notice->kind === 'asks_to_come'
+            || PublicGroupEvent::find($group, $event->uuid) === null || ! self::stillApplies($notice, $event)) {
             return null;
         }
 
-        return self::eventMail($notice->kind, $event, $group, $membership);
+        return self::eventMail($notice->kind, $event, $group, null, $notice->user);
+    }
+
+    /** The one message that goes after an event stops being public: that the person's answer was taken back. */
+    private static function membersOnlyMail(GroupNotice $notice, Event $event, CommunityGroup $group): ?GroupEventMail
+    {
+        if (! self::reaches($notice->user, $group)) {
+            return null;
+        }
+
+        return new GroupEventMail(
+            'members_only',
+            $group->name,
+            $event->title,
+            GroupEvents::when($event),
+            null,
+            route('groups.index'),
+            Outsiders::settingsLink($notice->user),
+            outsider: true,
+        );
+    }
+
+    private static function reaches(User $user, CommunityGroup $group): bool
+    {
+        return $user->profile?->event_email !== false && ! Outsiders::banned($group, $user);
     }
 
     /** No street address or online link: those stay on the page, which asks who is looking. */
-    private static function eventMail(string $kind, Event $event, CommunityGroup $group, GroupMembership $membership): GroupEventMail
+    private static function eventMail(string $kind, Event $event, CommunityGroup $group, ?GroupMembership $membership, ?User $outsider = null): GroupEventMail
     {
         return new GroupEventMail(
             $kind,
@@ -301,7 +349,8 @@ class GroupNotices
             GroupEvents::when($event),
             $event->location_name_override,
             route('groups.events.show', [$group->slug, $event->uuid]),
-            self::settingsLink($membership),
+            $membership ? self::settingsLink($membership) : Outsiders::settingsLink($outsider),
+            outsider: $membership === null,
         );
     }
 
@@ -337,7 +386,8 @@ class GroupNotices
             return null;
         }
         $membership = $group->membershipFor($notice->user);
-        if ($membership === null || ! self::wants($notice->user, $membership, $notice->kind)) {
+        $outside = $membership === null;
+        if ($outside ? $message->event_id === null || ! self::reaches($notice->user, $group) : ! self::wants($notice->user, $membership, $notice->kind)) {
             return null;
         }
 
@@ -345,6 +395,7 @@ class GroupNotices
         if ($message->event_id !== null) {
             $event = Event::withoutGlobalScope(Event::PUBLIC_ONLY)->find($message->event_id);
             if ($event === null || ! GroupMessages::takesMessages($event)
+                || ($outside && PublicGroupEvent::find($group, $event->uuid) === null)
                 || ! $event->responses()->where('user_id', $notice->user_id)->whereIn('answer', self::COMING)->exists()) {
                 return null;
             }
@@ -358,7 +409,8 @@ class GroupNotices
             $message->body,
             $event?->title,
             $event ? route('groups.events.show', [$group->slug, $event->uuid]) : route('groups.show', $group->slug),
-            self::settingsLink($membership),
+            $outside ? Outsiders::settingsLink($notice->user) : self::settingsLink($membership),
+            outsider: $outside,
         );
     }
 

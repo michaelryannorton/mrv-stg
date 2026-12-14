@@ -64,7 +64,7 @@ class GroupEventController extends Controller
             $event = PublicGroupEvent::find($group, $uuid, $preview);
             abort_if($event === null, 404);
 
-            return app(PublicEventController::class)->page($group, $event, $preview);
+            return app(PublicEventController::class)->page($request, $group, $event, $preview);
         }
 
         if ($away = RequireGroupTerms::turnAway($request)) {

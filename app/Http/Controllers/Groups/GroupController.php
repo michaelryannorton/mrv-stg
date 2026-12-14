@@ -7,6 +7,7 @@ use App\Http\Middleware\RequireGroupTerms;
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
 use App\Models\GroupPhoto;
+use App\Models\GroupQuestion;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\Report;
@@ -19,9 +20,11 @@ use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupMessages;
 use App\Support\Groups\GroupPictures;
 use App\Support\Groups\GroupRules;
+use App\Support\Groups\Invitations;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\PublicGroup;
 use App\Support\Groups\PublicHosts;
+use App\Support\Groups\Questions;
 use App\Support\Groups\SharePicture;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,6 +83,7 @@ class GroupController extends Controller
             ],
             'publicUrl' => route('groups.show', [$group->slug, 'view' => 'public']),
             // Asked of leaders and hosts: whether public pages may name them.
+            'questionsWaiting' => $manage->editsSettings() ? GroupQuestion::where('community_group_id', $group->id)->whereNull('replied_at')->count() : null,
             'naming' => $mine && PublicHosts::mayBeNamed($group, $user) ? ['answer' => $mine->named_publicly] : null,
             'visibility' => $group->visibility,
             'role' => $mine ? GroupMembership::roleLabel($mine->role) : null,
@@ -138,6 +142,10 @@ class GroupController extends Controller
 
         return Inertia::render('groups/public', [
             'group' => $page,
+            // For someone signed in who is not a member: asking the organizers.
+            'contact' => ! $preview && ($asker = request()->user()) !== null && Questions::mayAsk($group, $asker)
+                ? ['sent' => Questions::mine($group, $asker), 'needsTerms' => ! Invitations::hasAcceptedTerms($asker)]
+                : null,
             // A calendar app cannot pass the invite-only gate, so no subscription is offered while it is on.
             'calendarUrl' => $as === 'public' && ! $preview && ! config('app.invite_only') && $group->visibility === 'public'
                 ? route('groups.public-calendar', $group->slug)

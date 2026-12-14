@@ -19,6 +19,8 @@ class GroupMessageMail extends Notification
         public ?string $event,
         public string $pageUrl,
         public string $settingsUrl,
+        /** To a person who is not a member: the link stops all email from groups, and says so. */
+        public bool $outsider = false,
     ) {}
 
     public function via(object $notifiable): array
@@ -40,6 +42,7 @@ class GroupMessageMail extends Notification
                 'body' => $this->body,
                 'pageUrl' => $this->pageUrl,
                 'settingsUrl' => $this->settingsUrl,
+                'settingsLabel' => __($this->outsider ? 'groups.mail.message.choose_outsider' : 'groups.mail.message.choose', ['group' => $group]),
                 'group' => $group,
             ])
             ->withSymfonyMessage(fn ($message) => $message->getHeaders()->addTextHeader('List-Unsubscribe', "<{$this->settingsUrl}>"));

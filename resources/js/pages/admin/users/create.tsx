@@ -13,6 +13,7 @@ const ROLE_HELP: Record<string, string> = {
     curator: 'Picks events for the channels they are assigned to. Cannot approve or edit events.',
     editor: 'Curates like a curator, edits pages, pictures and the art section (including approving what artists send), and reviews Holiday Lights signups.',
     artist: 'Looks after one artist page. What they send shows only after it is approved.',
+    resident: 'Uses the community groups only: sees them, answers public events and asks organizers questions. Not added to any group.',
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -68,7 +69,7 @@ export default function InviteUser({ roles, artists }: { roles: string[]; artist
                         <SelectContent>
                             {roles.map((role) => (
                                 <SelectItem key={role} value={role}>
-                                    {role.charAt(0).toUpperCase() + role.slice(1)}
+                                    {role === 'resident' ? 'Community member' : role.charAt(0).toUpperCase() + role.slice(1)}
                                 </SelectItem>
                             ))}
                         </SelectContent>

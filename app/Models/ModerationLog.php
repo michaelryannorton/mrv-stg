@@ -16,6 +16,7 @@ class ModerationLog extends Model
         'role' => 'Changed a role',
         'removed' => 'Removed from the group',
         'banned' => 'Banned from the group',
+        'blocked' => 'Blocked a person outside the group',
         'unbanned' => 'Lifted a ban',
         'left' => 'Left the group',
         'offered' => 'Offered ownership',

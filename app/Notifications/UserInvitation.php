@@ -34,6 +34,7 @@ class UserInvitation extends Notification
             ->line(match ($this->role) {
                 'artist' => "{$this->inviterName} has invited you to look after your artist page on Mojave River Valley.",
                 'editor' => "{$this->inviterName} has invited you to Mojave River Valley as an editor. You can edit pages, pictures and the art section, review Holiday Lights signups, and curate events for the channels assigned to you.",
+                'resident' => "{$this->inviterName} has invited you to Mojave River Valley. With an account you can see the community groups, answer their public events and ask their organizers a question. You need to be 18 or older.",
                 default => "{$this->inviterName} has invited you to help curate community events as a {$this->role}.",
             })
             ->action('Set your password', $url)

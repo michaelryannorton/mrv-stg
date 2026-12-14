@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Log;
 /** Decisions about a person, the one appeal each allows, and who may settle it. */
 class Appeals
 {
-    public const DECISIONS = ['topic_removed', 'reply_removed', 'photo_removed', 'post_refused', 'posting_paused', 'removed', 'banned'];
+    public const DECISIONS = ['topic_removed', 'reply_removed', 'photo_removed', 'post_refused', 'posting_paused', 'removed', 'banned', 'blocked'];
 
     /** How long after a decision it may be appealed. */
     public const DAYS = 30;
@@ -55,6 +55,7 @@ class Appeals
 
         return match ($decision->action) {
             'removed', 'banned' => $membership()->where('status', $decision->action)->exists(),
+            'blocked' => $membership()->where('status', 'banned')->exists(),
             'posting_paused' => $membership()->where('posting_paused_until', '>', now())->exists(),
             default => self::post($decision)?->removed_at !== null,
         };
@@ -167,6 +168,11 @@ class Appeals
             // Back as a member; the answers to events that leaving took out are not put back.
             if ($membership !== null && $membership->status !== 'active') {
                 $group->appoint($appeal->user, 'member');
+            }
+        } elseif ($decision->action === 'blocked') {
+            // The block is lifted; the person was never a member and is not made one.
+            if ($membership?->status === 'banned') {
+                $membership->update(['status' => 'removed']);
             }
         } elseif ($decision->action === 'posting_paused') {
             $membership?->update(['posting_paused_until' => null]);

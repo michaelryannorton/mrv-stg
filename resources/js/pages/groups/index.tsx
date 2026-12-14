@@ -16,6 +16,8 @@ interface GroupsProps {
     /** A signed-in person's own view of the page. */
     member: boolean;
     preview: boolean;
+    /** Coming events answered in groups the person is not in. */
+    answered: { uuid: string; title: string; when: string; group: string; slug: string }[];
 }
 
 function Heading({ title, note }: { title: string; note?: string }) {
@@ -37,7 +39,7 @@ function Own({ groups }: { groups: GroupCardData[] }) {
     );
 }
 
-export default function GroupsDirectory({ groups, directory, others, appeals, member, preview }: GroupsProps) {
+export default function GroupsDirectory({ groups, directory, others, appeals, member, preview, answered }: GroupsProps) {
     const { flash } = usePage<SharedData>().props;
 
     return (
@@ -69,6 +71,25 @@ export default function GroupsDirectory({ groups, directory, others, appeals, me
                         <>
                             <Heading title={t('home.yours')} />
                             {groups.length === 0 ? <p>{t('home.none')}</p> : <Own groups={groups} />}
+                        </>
+                    )}
+
+                    {answered.length > 0 && (
+                        <>
+                            <Heading title={t('home.answered')} />
+                            <ul className="card" style={{ maxWidth: '720px' }}>
+                                {answered.map((event) => (
+                                    <li key={event.uuid}>
+                                        <Link href={route('groups.events.show', [event.slug, event.uuid])}>{event.title}</Link>
+                                        <span className="card-note">
+                                            {' · '}
+                                            {event.when}
+                                            {' · '}
+                                            {event.group}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
                         </>
                     )}
 

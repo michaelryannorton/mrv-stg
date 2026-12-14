@@ -209,6 +209,9 @@ class GroupEvents
         }
         // A higher limit, or none, lets the people waiting in.
         EventResponses::moveUp($event);
+        if (! $isNew && $event->group_audience !== 'public') {
+            Outsiders::withdraw($group, $event);
+        }
         if ($newDate && $event->status === 'scheduled') {
             GroupNotices::rescheduled($event, $actor);
         } elseif ($tell && $moved && $event->status === 'scheduled') {

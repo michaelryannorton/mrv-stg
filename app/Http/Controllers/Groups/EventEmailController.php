@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Groups;
 use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
+use App\Models\User;
 use App\Models\UserProfile;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\MemberAccess;
@@ -58,6 +59,23 @@ class EventEmailController extends Controller
         ]);
         $membership->update(['event_email' => $data['level'], 'announcement_email' => $data['announcements']]);
         UserProfile::updateOrCreate(['user_id' => $membership->user_id], ['event_email' => ! ($data['every_group_off'] ?? false)]);
+
+        return back()->with('success', __('groups.done.email_saved'));
+    }
+
+    /** For a person who is not a member of the group that wrote: one choice, for all groups. */
+    public function showAccount(User $user): Response
+    {
+        return Inertia::render('groups/email-all', [
+            'off' => $user->profile?->event_email === false,
+            'action' => URL::signedRoute('groups.unsubscribe.answers.update', ['user' => $user->id], absolute: false),
+        ]);
+    }
+
+    public function saveAccount(Request $request, User $user): RedirectResponse
+    {
+        $data = $request->validate(['off' => 'required|boolean']);
+        UserProfile::updateOrCreate(['user_id' => $user->id], ['event_email' => ! $data['off']]);
 
         return back()->with('success', __('groups.done.email_saved'));
     }

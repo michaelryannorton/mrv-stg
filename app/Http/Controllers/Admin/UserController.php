@@ -25,13 +25,13 @@ use Throwable;
 
 /**
  * Administrator-only user invitations (Phase 2 slice 1c-i; the whole /admin group requires the
- * administrator role). Only the editor, curator and artist roles can be invited, so no one but the
+ * administrator role). Only the editor, curator, artist and community member roles can be invited, so no one but the
  * existing administrator(s) can ever send an invitation. Administrator accounts are not managed
  * here: the page lists them read-only.
  */
 class UserController extends Controller
 {
-    public const INVITABLE_ROLES = ['editor', 'curator', 'artist'];
+    public const INVITABLE_ROLES = ['editor', 'curator', 'artist', 'resident'];
 
     /** Minimum seconds between two invitation emails to the same person. */
     private const RESEND_THROTTLE = 60;
@@ -140,9 +140,10 @@ class UserController extends Controller
             $this->tieArtist($user, $data);
         });
 
-        $article = preg_match('/^[aeiou]/', $data['role']) ? 'an' : 'a';
+        $role = $data['role'] === 'resident' ? 'community member' : $data['role'];
+        $article = preg_match('/^[aeiou]/', $role) ? 'an' : 'a';
 
-        return redirect()->route('admin.users.index')->with('success', "{$user->name} is now {$article} {$data['role']}.");
+        return redirect()->route('admin.users.index')->with('success', "{$user->name} is now {$article} {$role}.");
     }
 
     public function resend(Request $request, User $user): RedirectResponse

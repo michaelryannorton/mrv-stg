@@ -18,6 +18,8 @@ class GroupEventMail extends Notification
         public ?string $place,
         public string $eventUrl,
         public string $settingsUrl,
+        /** To a person who is not a member: the link stops all email from groups, and says so. */
+        public bool $outsider = false,
     ) {}
 
     public function via(object $notifiable): array
@@ -43,7 +45,7 @@ class GroupEventMail extends Notification
 
         return $mail
             ->action(__('groups.mail.event.action'), $this->eventUrl)
-            ->line(__('groups.mail.event.choose', ['group' => $group, 'link' => $this->settingsUrl]))
+            ->line(__($this->outsider ? 'groups.mail.event.choose_outsider' : 'groups.mail.event.choose', ['group' => $group, 'link' => $this->settingsUrl]))
             ->salutation(__('groups.mail.sign_off'))
             ->withSymfonyMessage(fn ($message) => $message->getHeaders()->addTextHeader('List-Unsubscribe', "<{$this->settingsUrl}>"));
     }

@@ -8,6 +8,7 @@ use App\Models\EventFeedback;
 use App\Models\GroupMembership;
 use App\Models\GroupMessage;
 use App\Models\GroupPhoto;
+use App\Models\GroupQuestion;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\Report;
@@ -69,6 +70,17 @@ class Reports
             'subject_type' => 'topic',
             'group_topic_id' => $topic->id,
             'snapshot' => ['title' => $topic->title, 'text' => Polls::asText($topic)],
+        ]);
+    }
+
+    /** A question from outside the group. Its sender is not a member, so administrators handle it. */
+    public function aboutQuestion(GroupQuestion $question, User $reporter, array $data): Report
+    {
+        return $this->file($question->group, $reporter, $data, [
+            'subject_type' => 'question',
+            'subject_user_id' => $question->user_id,
+            'admin_only' => true,
+            'snapshot' => array_filter(['name' => $question->user->name, 'group' => $question->group->name, 'text' => $question->body]),
         ]);
     }
 

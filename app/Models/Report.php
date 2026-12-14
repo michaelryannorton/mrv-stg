@@ -114,7 +114,7 @@ class Report extends Model
     /** What the person was told and what the record shows, in one line. */
     public function about(): string
     {
-        $key = in_array($this->subject_type, ['member', 'message', 'event', 'topic', 'reply', 'photo', 'feedback'], true) ? $this->subject_type : 'group';
+        $key = in_array($this->subject_type, ['member', 'message', 'event', 'topic', 'reply', 'photo', 'feedback', 'question'], true) ? $this->subject_type : 'group';
 
         return __("groups.about.{$key}",
             ['name' => $this->snapshot['name'] ?? __('groups.about.unknown')]);

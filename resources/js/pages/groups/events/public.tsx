@@ -1,6 +1,9 @@
 import EventDescription from '@/components/event-description';
+import { AskOrganizers, type Contact } from '@/components/groups/ask-organizers';
 import { accessLabel, WORDS, YES_NO, type Access } from '@/components/groups/event-details-fields';
+import { Flash } from '@/components/groups/flash';
 import { PublicHosts, type PublicHost } from '@/components/groups/public-hosts';
+import { RsvpSection, type Rsvp } from '@/components/groups/rsvp';
 import { DirectoryHero } from '@/components/mrv/directory-hero';
 import PublicLayout from '@/layouts/public-layout';
 import { formatWhen } from '@/lib/event-formatting';
@@ -31,6 +34,14 @@ interface PublicEventProps {
         picture: { src: string; srcSet: string; alt: string } | null;
     };
     hosts: PublicHost[];
+    /** Whether this group takes answers to this event from people outside it. */
+    takesAnswers: boolean;
+    signedIn: boolean;
+    /** Null unless the person looking is signed in and not in the group. */
+    answering: { rsvp: Rsvp | null; needsTerms: boolean } | null;
+    /** What only a person who answered going is given. */
+    forThoseGoing: { address: string | null; venueAddress: string | null; joinUrl: string | null } | null;
+    contact: Contact | null;
     /** Set when a member is looking at what a person outside sees. */
     preview: { shown: boolean } | null;
     /** False for a group with no page of its own to link to. */
@@ -38,7 +49,19 @@ interface PublicEventProps {
     calendarUrl: string | null;
 }
 
-export default function PublicEventPage({ group, event, hosts, preview, groupLinked, calendarUrl }: PublicEventProps) {
+export default function PublicEventPage({
+    group,
+    event,
+    hosts,
+    takesAnswers,
+    signedIn,
+    answering,
+    forThoseGoing,
+    contact,
+    preview,
+    groupLinked,
+    calendarUrl,
+}: PublicEventProps) {
     const said = [...YES_NO, ...WORDS].filter((key) => event.access[key]);
     const answer = (value: string) => (value === 'yes' ? t('access.yes') : value === 'no' ? t('access.no') : value);
     const status = event.cancelled ? 'publicEvent.cancelled' : event.postponed ? 'publicEvent.postponed' : event.over ? 'publicEvent.over' : null;
@@ -60,6 +83,7 @@ export default function PublicEventPage({ group, event, hosts, preview, groupLin
                         </p>
                     )}
                     {status && <p className="draft-note">{t(status)}</p>}
+                    <Flash />
                     {event.picture && (
                         <img
                             src={event.picture.src}
@@ -84,7 +108,21 @@ export default function PublicEventPage({ group, event, hosts, preview, groupLin
                                 )}
                             </p>
                         )}
-                        {event.online && <p>{t('publicEvent.online')}</p>}
+                        {forThoseGoing ? (
+                            <>
+                                {forThoseGoing.venueAddress && <p>{forThoseGoing.venueAddress}</p>}
+                                {forThoseGoing.address && <p>{forThoseGoing.address}</p>}
+                                {forThoseGoing.joinUrl && (
+                                    <p>
+                                        <a href={forThoseGoing.joinUrl} target="_blank" rel="noopener noreferrer nofollow">
+                                            {t('publicEvent.join')}
+                                        </a>
+                                    </p>
+                                )}
+                            </>
+                        ) : (
+                            event.online && <p>{t('publicEvent.online')}</p>
+                        )}
                         {event.description && <EventDescription text={event.description} />}
                         {event.topics.length > 0 && <p className="card-note">{event.topics.join(' · ')}</p>}
                         {calendarUrl && (
@@ -96,12 +134,33 @@ export default function PublicEventPage({ group, event, hosts, preview, groupLin
                     </div>
 
                     {!event.cancelled && !event.over && (
-                        <p style={{ marginTop: '18px' }}>
+                        <div style={{ marginTop: '18px', maxWidth: '720px' }}>
                             {event.going !== null && event.going > 0 && (
-                                <strong>{event.going === 1 ? t('publicEvent.goingOne') : t('publicEvent.going', { count: event.going })} </strong>
+                                <p>
+                                    <strong>{event.going === 1 ? t('publicEvent.goingOne') : t('publicEvent.going', { count: event.going })}</strong>
+                                </p>
                             )}
-                            {t('publicEvent.membersAnswer')}
-                        </p>
+                            {answering?.rsvp ? null : answering?.needsTerms ? (
+                                <p>
+                                    <Link href={route('groups.accept')}>{t('publicEvent.terms')}</Link>
+                                </p>
+                            ) : !takesAnswers ? (
+                                <p>{t('publicEvent.membersAnswer')}</p>
+                            ) : preview ? (
+                                <p>{t('publicEvent.previewAnswer')}</p>
+                            ) : (
+                                !signedIn && (
+                                    <p>
+                                        {t('publicEvent.signInToAnswer')} <Link href={route('login')}>{t('publicEvent.signIn')}</Link>
+                                    </p>
+                                )
+                            )}
+                        </div>
+                    )}
+                    {answering?.rsvp && (
+                        <div className="flex flex-col gap-4" style={{ marginTop: '18px', maxWidth: '720px' }}>
+                            <RsvpSection group={group.slug} uuid={event.uuid} rsvp={answering.rsvp} adultsOnly={event.ages === 'adults'} outsider />
+                        </div>
                     )}
 
                     {(event.ages || event.photos || said.length > 0) && (
@@ -123,6 +182,7 @@ export default function PublicEventPage({ group, event, hosts, preview, groupLin
                     )}
 
                     <PublicHosts title={t('publicEvent.hosts')} hosts={hosts} />
+                    {contact && <AskOrganizers group={group.slug} event={event.uuid} contact={contact} />}
 
                     <p className="card-note" style={{ marginTop: '28px' }}>
                         {groupLinked && (

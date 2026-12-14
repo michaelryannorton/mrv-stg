@@ -16,10 +16,15 @@ interface Row {
     answers: { question: string; answer: string }[];
     /** Null where the event has no waiver. */
     waiver: boolean | null;
+    /** False for a person who answered without being in the group. */
+    member: boolean;
 }
 
 export interface Rsvp {
     canAnswer: boolean;
+    /** For a person outside the group whom it no longer takes answers from: they can give theirs up. */
+    onlyDecline: boolean;
+    canBlock: boolean;
     mine: 'going' | 'waitlisted' | 'requested' | 'not_approved' | 'interested' | 'declined' | null;
     hideName: boolean;
     waitlistPlace: number | null;
@@ -49,10 +54,24 @@ export function guestText(guests: string[]): string {
 }
 
 /** The person's own answer, and as much of who else is coming as they are told. */
-export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; uuid: string; rsvp: Rsvp; adultsOnly: boolean }) {
+export function RsvpSection({
+    group,
+    uuid,
+    rsvp,
+    adultsOnly,
+    outsider = false,
+}: {
+    group: string;
+    uuid: string;
+    rsvp: Rsvp;
+    adultsOnly: boolean;
+    /** The person answering is not a member of the group. */
+    outsider?: boolean;
+}) {
     const [hide, setHide] = useState(rsvp.hideName);
     const [guests, setGuests] = useState(rsvp.guests);
     const [removing, setRemoving] = useState<Row | null>(null);
+    const [blocking, setBlocking] = useState<Row | null>(null);
     const [answers, setAnswers] = useState(rsvp.answers);
     const [accepts, setAccepts] = useState(false);
     const errors = usePage().props.errors as Record<string, string | undefined>;
@@ -81,9 +100,9 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
 
     // Someone on the waitlist, or waiting to be approved, has asked to go, so that is the button shown as chosen.
     const chosen = rsvp.mine === 'waitlisted' || rsvp.mine === 'requested' ? 'going' : rsvp.mine === 'not_approved' ? null : rsvp.mine;
-    const asks = rsvp.window === 'open' || holds;
+    const asks = (rsvp.window === 'open' || holds) && !rsvp.onlyDecline;
     const choices =
-        rsvp.window === 'after'
+        rsvp.window === 'after' || rsvp.onlyDecline
             ? rsvp.mine !== null
                 ? [{ value: 'declined', label: t('rsvp.declined') }]
                 : []
@@ -125,7 +144,7 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
                     {rsvp.window === 'after' && <p className="text-sm">{t('rsvp.closed', { when: rsvp.closes ?? '' })}</p>}
                     {rsvp.window === 'open' && rsvp.closes !== null && <p className="text-sm">{t('rsvp.closes', { when: rsvp.closes })}</p>}
                     {rsvp.approval && !holds && rsvp.mine !== 'not_approved' && <p className="text-sm">{t('rsvp.approvalNote')}</p>}
-                    {rsvp.window !== 'before' && (rsvp.guestLimit > 0 || guests.length > 0) && (rsvp.window === 'open' || holds) && (
+                    {rsvp.window !== 'before' && (rsvp.guestLimit > 0 || guests.length > 0) && asks && (
                         <fieldset className="grid gap-2">
                             <legend className="mb-1 text-sm font-medium">{t('rsvp.guests')}</legend>
                             {guests.map((name, index) => (
@@ -258,7 +277,8 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
                     {rsvp.mine === 'not_approved' && <p className="text-sm">{t('rsvp.notApproved')}</p>}
                     {rsvp.waitlistPlace !== null && <p className="text-sm">{t('rsvp.waiting', { place: rsvp.waitlistPlace })}</p>}
                     {rsvp.full && rsvp.mine !== 'going' && rsvp.mine !== 'waitlisted' && <p className="text-sm">{t('rsvp.full')}</p>}
-                    <label className="flex items-center gap-2 text-sm">
+                    {outsider && <p className="text-muted-foreground text-sm">{t('rsvp.outsiderSeen')}</p>}
+                    <label className={rsvp.onlyDecline ? 'hidden' : 'flex items-center gap-2 text-sm'}>
                         <Checkbox
                             checked={hide}
                             onCheckedChange={(on) => {
@@ -269,7 +289,7 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
                                 }
                             }}
                         />
-                        {t('rsvp.hideName')}
+                        {t(outsider ? 'rsvp.hideNameOutsider' : 'rsvp.hideName')}
                     </label>
                 </section>
             )}
@@ -297,6 +317,7 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
                                     <li key={row.id} className="flex items-center justify-between gap-3">
                                         <span>
                                             {row.name}
+                                            {!row.member && <span className="text-muted-foreground"> ({t('rsvp.notMember')})</span>}
                                             {row.nameHidden && <span className="text-muted-foreground"> ({t('rsvp.nameHidden')})</span>}
                                             {row.guests.length > 0 && <span className="text-muted-foreground block">{guestText(row.guests)}</span>}
                                             {row.answers.map((given) => (
@@ -322,6 +343,16 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
                                                         {t('rsvp.refuse')}
                                                         <span className="sr-only"> {row.name}</span>
                                                     </Button>
+                                                )}
+                                                {rsvp.canBlock && !row.member && (
+                                                    <button
+                                                        type="button"
+                                                        className="text-muted-foreground text-xs underline underline-offset-4"
+                                                        onClick={() => setBlocking(row)}
+                                                    >
+                                                        {t('rsvp.block')}
+                                                        <span className="sr-only"> {row.name}</span>
+                                                    </button>
                                                 )}
                                                 <button
                                                     type="button"
@@ -353,6 +384,20 @@ export function RsvpSection({ group, uuid, rsvp, adultsOnly }: { group: string; 
                         router.delete(route('groups.events.responses.destroy', [group, uuid, removing.id]), options);
                     }
                     setRemoving(null);
+                }}
+            />
+            <ConfirmDialog
+                open={blocking !== null}
+                title={t('rsvp.blockTitle')}
+                description={blocking ? t('rsvp.blockWarning', { name: blocking.name }) : ''}
+                confirmLabel={t('rsvp.block')}
+                destructive
+                onCancel={() => setBlocking(null)}
+                onConfirm={() => {
+                    if (blocking) {
+                        router.delete(route('groups.events.responses.destroy', [group, uuid, blocking.id]), { ...options, data: { block: true } });
+                    }
+                    setBlocking(null);
                 }}
             />
         </>

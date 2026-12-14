@@ -198,11 +198,17 @@ class EventResponses
         $going = $of('going');
         $waiting = $of('waitlisted')->sortBy([['waitlisted_at', 'asc'], ['id', 'asc']])->values();
         $mine = $all->firstWhere('user_id', $user->id);
+        $members = $leads ? $group->activeMemberships()->pluck('user_id')->flip() : collect();
+        $outsider = ! $member && Outsiders::is($group, $user);
+        $joins = $outsider && Outsiders::mayAnswer($group, $event, $user);
+        // Someone outside who already answered can still give it up, whatever the group has changed since.
+        $leaves = $outsider && ! $joins && $mine !== null && $mine->answer !== 'declined';
         $shown = fn (Collection $responses) => $responses->reject(fn (EventResponse $r) => in_array($r->user_id, $blocked, true))->values();
         // Guests' names and answers go to those who run the event, and back to the person who gave them.
         $rows = fn (Collection $responses) => $shown($responses)
             ->map(fn (EventResponse $r) => [
                 'id' => $r->id, 'name' => $r->user->name, 'nameHidden' => $r->hide_name, 'guests' => $r->guests ?? [],
+                'member' => isset($members[$r->user_id]),
                 'answers' => array_map(fn (array $a) => ['question' => $a['question'], 'answer' => $a['answer']], $r->answers ?? []),
                 'waiver' => $signed === null ? null : in_array($r->user_id, $signed, true),
             ])->all();
@@ -216,7 +222,8 @@ class EventResponses
             : null;
 
         return [
-            'canAnswer' => $member && self::isOpen($group, $event),
+            'canAnswer' => ($member && self::isOpen($group, $event)) || $joins || ($leaves && self::isOpen($group, $event)),
+            'onlyDecline' => $leaves,
             'mine' => $mine?->answer,
             'hideName' => (bool) $mine?->hide_name,
             'waitlistPlace' => $waitingAt === false ? null : $waitingAt + 1,
@@ -246,6 +253,7 @@ class EventResponses
                 'declined' => $rows($of('declined')),
             ] : null,
             'canRemove' => $rules->managesEvent($event),
+            'canBlock' => $rules->editsSettings(),
         ];
     }
 

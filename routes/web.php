@@ -48,6 +48,7 @@ use App\Http\Controllers\Groups\GroupHelpController;
 use App\Http\Controllers\Groups\GroupInvitationController;
 use App\Http\Controllers\Groups\GroupMemberController;
 use App\Http\Controllers\Groups\GroupMessageController;
+use App\Http\Controllers\Groups\GroupQuestionController;
 use App\Http\Controllers\Groups\GroupSafetyController;
 use App\Http\Controllers\Groups\GroupSettingsController;
 use App\Http\Controllers\Groups\GroupsHomeController;
@@ -173,6 +174,12 @@ Route::prefix('email/events/{membership}')->name('groups.unsubscribe.')->whereNu
     Route::post('/', [EventEmailController::class, 'save'])->name('update');
 });
 
+// The same for a person who answered an event of a group they are not in: all email from groups, on or off.
+Route::prefix('email/answers/{user}')->name('groups.unsubscribe.answers.')->whereNumber('user')->middleware(['signed:relative', 'throttle:group-email-link'])->group(function () {
+    Route::get('/', [EventEmailController::class, 'showAccount'])->name('show');
+    Route::post('/', [EventEmailController::class, 'saveAccount'])->name('update');
+});
+
 Route::middleware(['auth'])->group(function () {
     // Groups. Every route here is named groups.*, which is what an account that came in through a group can reach.
     // Before the group's own address, which would otherwise take these words for a group.
@@ -202,6 +209,12 @@ Route::middleware(['auth'])->group(function () {
             Route::put('email', [EventEmailController::class, 'update'])->name('email.update');
             Route::post('ownership', [GroupMemberController::class, 'respondToOffer'])->name('ownership.respond');
             Route::put('naming', [GroupMemberController::class, 'naming'])->name('naming');
+            Route::post('questions', [GroupQuestionController::class, 'store'])->middleware('throttle:group-report')->name('questions.store');
+            Route::get('questions', [GroupQuestionController::class, 'index'])->name('questions.index');
+            Route::put('questions/{question}', [GroupQuestionController::class, 'update'])->whereNumber('question')->name('questions.update');
+            Route::post('questions/{question}/block', [GroupQuestionController::class, 'block'])->whereNumber('question')->name('questions.block');
+            Route::post('questions/{question}/report', [GroupQuestionController::class, 'report'])->whereNumber('question')
+                ->middleware('throttle:group-report')->name('questions.report');
             Route::delete('ownership', [GroupMemberController::class, 'withdrawOffer'])->name('ownership.withdraw');
             Route::post('report', [GroupSafetyController::class, 'reportGroup'])->middleware('throttle:group-report')->name('report');
             Route::get('reports', [GroupSafetyController::class, 'reports'])->name('reports.index');

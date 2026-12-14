@@ -55,6 +55,27 @@ class PublicGroupEvent
         return Arr::only(PublicEventCard::make($event), ['uuid', 'title', 'start_at', 'end_at', 'timezone', 'all_day', 'place', 'excerpt']);
     }
 
+    /** The typed address, the online link and a venue kept back: for a person who answered going. */
+    public static function forThoseGoing(Event $event): array
+    {
+        $venue = $event->settings?->venue_id ? Venue::find($event->settings->venue_id) : null;
+
+        return [
+            'address' => $event->address_override,
+            'venueAddress' => $event->settings?->hide_location && $venue !== null && $venue->venue_type !== 'online'
+                ? self::address($venue)
+                : null,
+            'joinUrl' => $event->status === 'scheduled' ? ExternalUrl::web($event->join_url) : null,
+        ];
+    }
+
+    private static function address(Venue $venue): string
+    {
+        return implode(', ', array_filter(array_map(PlainText::line(...), [
+            $venue->address_line_1, $venue->address_line_2, $venue->city, trim($venue->state.' '.$venue->postal_code),
+        ])));
+    }
+
     public static function page(Event $event): array
     {
         $settings = $event->settings;
@@ -69,9 +90,7 @@ class PublicGroupEvent
             'online' => filled($event->join_url),
             // A venue record's address is public already; one a leader typed is not sent.
             'venue' => $venue === null ? null : [
-                'address' => implode(', ', array_filter(array_map(PlainText::line(...), [
-                    $venue->address_line_1, $venue->address_line_2, $venue->city, trim($venue->state.' '.$venue->postal_code),
-                ]))),
+                'address' => self::address($venue),
                 'website' => ExternalUrl::web($venue->website_url),
                 'phone' => $venue->phone,
             ],

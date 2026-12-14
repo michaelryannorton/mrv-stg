@@ -34,7 +34,7 @@ class GroupSafetyController extends Controller
     public function reportGroup(Request $request, CommunityGroup $group, Reports $reports): RedirectResponse
     {
         $user = $this->viewer($request, $group);
-        $reports->aboutGroup($group, $user, $this->validated($request));
+        $reports->aboutGroup($group, $user, self::reportData($request));
 
         return back()->with('success', __('groups.done.report_sent'));
     }
@@ -44,7 +44,7 @@ class GroupSafetyController extends Controller
         $user = $this->viewer($request, $group);
         $this->otherMember($membership, $group, $user);
 
-        $data = $this->validated($request);
+        $data = self::reportData($request);
         $reports->aboutMember($membership, $user, $data);
         if ($request->boolean('block')) {
             Blocks::add($user, $membership->user_id);
@@ -61,7 +61,7 @@ class GroupSafetyController extends Controller
         abort_unless($message->community_group_id === $group->id && $message->removed_at === null && GroupMessages::mayRead($group, $event, $user), 404);
         abort_if($message->author_id === $user->id, 403);
 
-        $reports->aboutMessage($message, $user, $this->validated($request));
+        $reports->aboutMessage($message, $user, self::reportData($request));
 
         return back()->with('success', __('groups.done.report_sent'));
     }
@@ -72,7 +72,7 @@ class GroupSafetyController extends Controller
         $topic = $this->post($group, $topic, $user);
         abort_if($topic->author_id === $user->id, 403);
 
-        $reports->aboutTopic($group, $topic, $user, $this->validated($request));
+        $reports->aboutTopic($group, $topic, $user, self::reportData($request));
 
         return back()->with('success', __('groups.done.report_sent'));
     }
@@ -83,7 +83,7 @@ class GroupSafetyController extends Controller
         $reply = Conversations::shown($this->post($group, $topic, $user)->replies(), Blocks::hiddenFrom($user))->findOrFail($reply);
         abort_if($reply->author_id === $user->id, 403);
 
-        $reports->aboutReply($group, $reply, $user, $this->validated($request));
+        $reports->aboutReply($group, $reply, $user, self::reportData($request));
 
         return back()->with('success', __('groups.done.report_sent'));
     }
@@ -96,7 +96,7 @@ class GroupSafetyController extends Controller
         abort_unless(Photos::maySee($group, $photo, $user), 404);
         abort_if($photo->author_id === $user->id, 403);
 
-        $reports->aboutPhoto($group, $photo, $user, $this->validated($request));
+        $reports->aboutPhoto($group, $photo, $user, self::reportData($request));
 
         return back()->with('success', __('groups.done.report_sent'));
     }
@@ -110,7 +110,7 @@ class GroupSafetyController extends Controller
         $row = EventFeedback::with('user:id,name')->where('event_id', $event->id)->where('uuid', $feedback)->whereNull('removed_at')->firstOrFail();
         abort_if($row->user_id === $user->id, 403);
 
-        $reports->aboutFeedback($group, $event, $row, $user, $this->validated($request));
+        $reports->aboutFeedback($group, $event, $row, $user, self::reportData($request));
 
         return back()->with('success', __('groups.done.report_sent'));
     }
@@ -135,7 +135,7 @@ class GroupSafetyController extends Controller
         abort_if($event->status === 'draft' && ! $rules->managesEvent($event) && EventHosts::invitation($event, $user) === null, 404);
         abort_if($event->created_by_user_id === $user->id, 403);
 
-        $reports->aboutEvent($group, $event, $user, $this->validated($request));
+        $reports->aboutEvent($group, $event, $user, self::reportData($request));
 
         return back()->with('success', __('groups.done.report_sent'));
     }
@@ -221,7 +221,8 @@ class GroupSafetyController extends Controller
         abort_if($membership->user_id === $user->id, 403);
     }
 
-    private function validated(Request $request): array
+    /** What every report form sends. */
+    public static function reportData(Request $request): array
     {
         return $request->validate([
             'category' => ['required', Rule::in(Report::CATEGORIES)],
