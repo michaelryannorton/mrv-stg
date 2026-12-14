@@ -8,6 +8,13 @@
     AddHandler application/x-httpd-alt-php84 .php .php8 .phtml
 </IfModule>
 
+# PHP's limits for this site. The app allows 15 MB for a picture and 10 MB for a file; post_max_size leaves room for
+# the rest of the form. The web server is LiteSpeed, which takes them from here.
+<IfModule LiteSpeed>
+    php_value upload_max_filesize 16M
+    php_value post_max_size 20M
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

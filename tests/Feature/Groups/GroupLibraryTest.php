@@ -99,7 +99,8 @@ class GroupLibraryTest extends TestCase
 
     public function test_the_sites_upload_settings_cover_what_the_app_allows(): void
     {
-        $settings = parse_ini_file(public_path('.user.ini'));
+        preg_match_all('/php_value (\w+) (\S+)/', (string) file_get_contents(public_path('.htaccess')), $found);
+        $settings = array_combine($found[1], $found[2]);
         $upload = ini_parse_quantity($settings['upload_max_filesize']);
 
         $this->assertGreaterThanOrEqual(Photos::MAX_KILOBYTES * 1024, $upload);
