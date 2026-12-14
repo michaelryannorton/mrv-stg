@@ -11,7 +11,7 @@ interface UserRow {
     email: string;
     roles: string[];
     channels: string[];
-    status: 'active' | 'invited';
+    status: 'active' | 'invited' | 'suspended';
     invited_at: string | null;
     editable: boolean;
     asked_to_delete: boolean;
@@ -86,6 +86,8 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                                                 <Badge variant="secondary">Invited</Badge>
                                                 <span className="text-muted-foreground text-xs">sent {formatDate(user.invited_at)}</span>
                                             </span>
+                                        ) : user.status === 'suspended' ? (
+                                            <Badge variant="destructive">Suspended</Badge>
                                         ) : (
                                             <Badge>Active</Badge>
                                         )}

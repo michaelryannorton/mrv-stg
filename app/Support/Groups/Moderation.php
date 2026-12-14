@@ -4,6 +4,8 @@ namespace App\Support\Groups;
 
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
+use App\Models\GroupMessage;
+use App\Models\GroupNotice;
 use App\Models\GroupPhoto;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
@@ -87,6 +89,11 @@ class Moderation
             return;
         }
         $group->update([$column => $on ? now() : null]);
+        // Pausing announcements also stops the email of those not yet sent.
+        if ($what === 'messages' && $on) {
+            GroupNotice::whereIn('group_message_id', GroupMessage::where('community_group_id', $group->id)->select('id'))
+                ->whereNull('outcome')->update(['outcome' => 'skipped', 'done_at' => now()]);
+        }
         ModerationLog::record("group_{$what}_".($on ? 'paused' : 'resumed'), $group, $actor);
     }
 }

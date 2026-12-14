@@ -202,6 +202,7 @@ return [
         'feedback_removed' => 'A leader removed what you wrote about this event, so it cannot be written again.',
         'group_posting_paused' => 'Posting is paused in this group for now.',
         'posting_paused' => 'A leader paused your posting in this group until :date.',
+        'messages_paused' => 'Announcements and event messages are paused in this group for now.',
         'album_full' => 'This group’s album is full. Remove some photos to add more.',
         'public_photos_full' => 'The public page already has as many photos as it shows. Take one off first.',
         'files_full' => 'This group’s file library is full. Remove some files to add more.',

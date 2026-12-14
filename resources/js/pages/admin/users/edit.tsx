@@ -3,6 +3,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
@@ -15,9 +16,10 @@ interface ManagedUser {
     name: string;
     email: string;
     role: string | null;
-    status: 'active' | 'invited';
+    status: 'active' | 'invited' | 'suspended';
     invited_at: string | null;
     invited_by: string | null;
+    suspension: { since: string; by: string | null; reason: string | null } | null;
 }
 
 interface Assignment {
@@ -91,7 +93,10 @@ export default function EditUser({ user, roles, assignments, available_channels,
     }
 
     // The three destructive actions share one in-page confirmation (no native dialog).
-    const [pending, setPending] = useState<{ kind: 'end'; assignment: Assignment } | { kind: 'revoke' } | { kind: 'remove' } | null>(null);
+    const [pending, setPending] = useState<
+        { kind: 'end'; assignment: Assignment } | { kind: 'revoke' } | { kind: 'remove' } | { kind: 'suspend' } | null
+    >(null);
+    const suspendForm = useForm({ reason: '' });
 
     function runPending() {
         if (!pending) return;
@@ -101,6 +106,8 @@ export default function EditUser({ user, roles, assignments, available_channels,
             router.delete(route('admin.users.assignments.destroy', [user.id, action.assignment.channel_id]), { preserveScroll: true });
         } else if (action.kind === 'revoke') {
             router.delete(route('admin.users.destroy', user.id));
+        } else if (action.kind === 'suspend') {
+            suspendForm.post(route('admin.users.suspend', user.id), { preserveScroll: true, onSuccess: () => suspendForm.reset() });
         } else {
             router.post(route('admin.users.remove', user.id));
         }
@@ -116,6 +123,11 @@ export default function EditUser({ user, roles, assignments, available_channels,
             title: 'Revoke this invitation?',
             description: `The invitation link for ${user.email} stops working and the pending account is removed.`,
             confirmLabel: 'Revoke invitation',
+        }),
+        suspend: () => ({
+            title: `Suspend ${user.name}'s account?`,
+            description: 'They are signed out and cannot sign in until you lift it. Nothing of theirs is deleted.',
+            confirmLabel: 'Suspend account',
         }),
         remove: () => ({
             title: `Remove ${user.name}'s account?`,
@@ -148,8 +160,8 @@ export default function EditUser({ user, roles, assignments, available_channels,
                     <h1 className="text-xl font-semibold">{user.name}</h1>
                     <p className="text-muted-foreground text-sm">{user.email}</p>
                     <div className="mt-2 flex items-center gap-2">
-                        <Badge variant={user.status === 'invited' ? 'secondary' : 'default'}>
-                            {user.status === 'invited' ? 'Invited' : 'Active'}
+                        <Badge variant={user.status === 'invited' ? 'secondary' : user.status === 'suspended' ? 'destructive' : 'default'}>
+                            {user.status === 'invited' ? 'Invited' : user.status === 'suspended' ? 'Suspended' : 'Active'}
                         </Badge>
                         {user.invited_by && <span className="text-muted-foreground text-xs">invited by {user.invited_by}</span>}
                     </div>
@@ -285,6 +297,52 @@ export default function EditUser({ user, roles, assignments, available_channels,
                             </Button>
                         </div>
                     </div>
+                )}
+
+                {user.status !== 'invited' && (
+                    <section className="border-sidebar-border/70 flex flex-col gap-3 rounded-md border p-4">
+                        <h2 className="text-sm font-semibold">{user.suspension ? 'Suspended' : 'Suspend account'}</h2>
+                        {user.suspension ? (
+                            <>
+                                <p className="text-sm">
+                                    Since {user.suspension.since}
+                                    {user.suspension.by ? ` by ${user.suspension.by}` : ''}.
+                                    {user.suspension.reason ? ` Reason: ${user.suspension.reason}` : ''}
+                                </p>
+                                <div>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => router.delete(route('admin.users.unsuspend', user.id), { preserveScroll: true })}
+                                    >
+                                        Lift the suspension
+                                    </Button>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <p className="text-muted-foreground text-sm">
+                                    The person cannot sign in, gets no group email and is not named on public pages. Their memberships, answers and
+                                    posts stay: remove those separately.
+                                </p>
+                                <div className="grid gap-1">
+                                    <Label htmlFor="suspend-reason">Reason (only administrators see it)</Label>
+                                    <Input
+                                        id="suspend-reason"
+                                        maxLength={200}
+                                        value={suspendForm.data.reason}
+                                        onChange={(e) => suspendForm.setData('reason', e.target.value)}
+                                    />
+                                    <InputError message={suspendForm.errors.reason} />
+                                </div>
+                                <div>
+                                    <Button type="button" variant="destructive" onClick={() => setPending({ kind: 'suspend' })}>
+                                        Suspend account
+                                    </Button>
+                                </div>
+                            </>
+                        )}
+                    </section>
                 )}
 
                 <div>

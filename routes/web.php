@@ -518,6 +518,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('users/{user}/resend', [UserController::class, 'resend'])->name('users.resend');
         Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::post('users/{user}/remove', [UserController::class, 'remove'])->name('users.remove');
+        Route::post('users/{user}/suspend', [UserController::class, 'suspend'])->name('users.suspend');
+        Route::delete('users/{user}/suspend', [UserController::class, 'unsuspend'])->name('users.unsuspend');
         Route::post('users/{user}/assignments', [UserAssignmentController::class, 'store'])->name('users.assignments.store');
         Route::put('users/{user}/assignments/{channel}', [UserAssignmentController::class, 'update'])->name('users.assignments.update');
         Route::delete('users/{user}/assignments/{channel}', [UserAssignmentController::class, 'destroy'])->name('users.assignments.destroy');

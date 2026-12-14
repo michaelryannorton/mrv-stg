@@ -75,7 +75,7 @@ class CalendarController extends Controller
         $profile = UserProfile::where('user_id', $user)->first();
         abort_unless($profile?->calendar_on && $profile->calendar_version === $request->integer('v'), 404);
         $person = User::findOrFail($user);
-        abort_unless(MemberAccess::maySeeGroups($person), 404);
+        abort_unless(MemberAccess::maySeeGroups($person) && ! $person->isSuspended(), 404);
 
         $slug = $request->string('group')->toString();
         $only = null;

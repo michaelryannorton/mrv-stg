@@ -9,7 +9,9 @@ use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\ModerationLog;
 use App\Models\Report;
+use App\Models\User;
 use App\Support\Account\ProfilePictures;
+use App\Support\Account\Suspension;
 use App\Support\Groups\Conversations;
 use App\Support\Groups\EventPictures;
 use App\Support\Groups\GroupEvents;
@@ -17,6 +19,7 @@ use App\Support\Groups\GroupMessages;
 use App\Support\Groups\Photos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -75,6 +78,7 @@ class ReportController extends Controller
                 : null,
             'canRemovePicture' => $report->event?->settings?->picture_key !== null,
             'canRemove' => $membership !== null,
+            'canSuspend' => $this->suspendable($report) !== null,
             'canRemoveMessage' => $report->message !== null && $report->message->removed_at === null,
             'canRemovePost' => $this->reportedPost($report) !== null,
             'picture' => $report->photo === null || $report->group === null ? null : Photos::url($report->group, $report->photo, 'large'),
@@ -101,7 +105,7 @@ class ReportController extends Controller
         $data = $request->validate([
             'status' => ['required', Rule::in(Report::STATUSES)],
             'note' => 'nullable|string|max:1000',
-            'action' => ['nullable', Rule::in(['remove', 'ban', 'archive', 'clear_profile', 'remove_message', 'remove_picture', 'remove_post'])],
+            'action' => ['nullable', Rule::in(['remove', 'ban', 'archive', 'clear_profile', 'remove_message', 'remove_picture', 'remove_post', 'suspend'])],
         ]);
         $action = $data['action'] ?? null;
         $admin = $request->user();
@@ -133,6 +137,11 @@ class ReportController extends Controller
             app(ProfilePictures::class)->remove($profile);
             $profile->update(['bio' => null]);
             ModerationLog::record('profile_cleared', $report->group, $admin, $report->subject_user_id, null, $report->id);
+        } elseif ($action === 'suspend') {
+            $person = $this->suspendable($report);
+            abort_unless($person !== null, 422);
+            // The note is the reason, kept with the account.
+            Suspension::suspend($person, $admin, isset($data['note']) ? Str::limit($data['note'], 197) : null, $report->id);
         } elseif ($action !== null) {
             $membership = $this->membership($report);
             abort_unless($membership !== null, 422);
@@ -157,6 +166,14 @@ class ReportController extends Controller
         };
 
         return $post !== null && $post->removed_at === null && $report->group !== null ? $post : null;
+    }
+
+    /** The person the report is about, while their account can be suspended and is not already. */
+    private function suspendable(Report $report): ?User
+    {
+        $person = $report->subject_user_id ? User::find($report->subject_user_id) : null;
+
+        return $person !== null && ! $person->isSuspended() && Suspension::allows($person) ? $person : null;
     }
 
     /** The reported person's place in the reported group, while they still hold one. */

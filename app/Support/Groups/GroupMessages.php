@@ -56,8 +56,8 @@ class GroupMessages
     public static function send(CommunityGroup $group, User $author, ?Event $event, array $data): ?GroupMessage
     {
         return DB::transaction(function () use ($group, $author, $event, $data) {
-            CommunityGroup::whereKey($group->id)->lockForUpdate()->first();
-            if (self::nextAllowed($group, $event) !== null) {
+            $locked = CommunityGroup::whereKey($group->id)->lockForUpdate()->first();
+            if ($locked->messages_paused_at !== null || self::nextAllowed($group, $event) !== null) {
                 return null;
             }
 

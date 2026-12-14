@@ -241,6 +241,9 @@ class GroupNotices
     /** The message as it stands now, or null when it no longer applies or is not wanted. */
     private static function mailFor(GroupNotice $notice): GroupEventMail|GroupMessageMail|null
     {
+        if ($notice->user->isSuspended()) {
+            return null;
+        }
         if ($notice->group_message_id !== null) {
             return self::writtenMail($notice);
         }

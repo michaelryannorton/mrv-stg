@@ -53,7 +53,7 @@ class ModerationController extends Controller
                 'held_words' => (string) $group->held_words,
             ] : null,
             'slowChoices' => Moderation::SLOW_MINUTES,
-            'groupPause' => $runs ? ['joins' => $group->joins_paused_at !== null, 'posting' => $group->posting_paused_at !== null] : null,
+            'groupPause' => $runs ? ['joins' => $group->joins_paused_at !== null, 'posting' => $group->posting_paused_at !== null, 'messages' => $group->messages_paused_at !== null] : null,
             'appeals' => Appeals::waitingFor($user)->where('community_group_id', $group->id)->count(),
         ]);
     }
@@ -79,7 +79,7 @@ class ModerationController extends Controller
     public function pauseGroup(Request $request, CommunityGroup $group): RedirectResponse
     {
         $user = $this->runner($request, $group);
-        $data = $request->validate(['what' => 'required|in:joins,posting', 'on' => 'required|boolean']);
+        $data = $request->validate(['what' => 'required|in:joins,posting,messages', 'on' => 'required|boolean']);
         Moderation::pauseGroup($group, $user, $data['what'], (bool) $data['on']);
 
         return back();

@@ -21,9 +21,12 @@ use Inertia\Response;
 /** Writing and taking down the messages a group's leaders send. */
 class GroupMessageController extends Controller
 {
-    public function create(Request $request, CommunityGroup $group, ?string $uuid = null): Response
+    public function create(Request $request, CommunityGroup $group, ?string $uuid = null): Response|RedirectResponse
     {
         $event = $this->authorizeSender($request, $group, $uuid);
+        if ($group->messages_paused_at !== null) {
+            return redirect()->route('groups.show', $group->slug)->with('error', __('groups.refused.messages_paused'));
+        }
 
         return Inertia::render('groups/messages/form', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
@@ -36,6 +39,9 @@ class GroupMessageController extends Controller
     {
         $event = $this->authorizeSender($request, $group, $uuid);
         $data = $request->validate(GroupMessages::rules());
+        if ($group->messages_paused_at !== null) {
+            throw ValidationException::withMessages(['body' => __('groups.refused.messages_paused')]);
+        }
 
         if (GroupMessages::send($group, $request->user(), $event, $data) === null) {
             $when = GroupMessages::nextAllowed($group, $event)?->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('MMMM D, h:mm A');

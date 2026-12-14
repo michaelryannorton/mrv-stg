@@ -52,6 +52,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'invited_at' => 'datetime',
+            'suspended_at' => 'datetime',
             'invitation_accepted_at' => 'datetime',
             'deletion_requested_at' => 'datetime',
             'password' => 'hashed',
@@ -59,6 +60,11 @@ class User extends Authenticatable
     }
 
     /** Invited and has not yet set a password. Accounts that were never invited (the owner) are not pending. */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
     public function isPending(): bool
     {
         return $this->invited_at !== null && $this->invitation_accepted_at === null;

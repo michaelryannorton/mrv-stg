@@ -21,7 +21,7 @@ class PublicHosts
         $order = array_flip(GroupMembership::LEADERS);
 
         return self::cards(
-            $group->activeMemberships()->whereIn('role', GroupMembership::LEADERS)->where('named_publicly', true)->with('user:id,name', 'user.profile')->get()
+            $group->activeMemberships()->whereIn('role', GroupMembership::LEADERS)->where('named_publicly', true)->whereRelation('user', 'suspended_at', null)->with('user:id,name', 'user.profile')->get()
                 ->sortBy(fn (GroupMembership $m) => [$order[$m->role], mb_strtolower($m->user->name)]),
             true,
         );
@@ -33,7 +33,7 @@ class PublicHosts
         $hosts = EventHosts::for($event)->where('role', 'host')->where('status', 'accepted')->pluck('user_id');
 
         return self::cards(
-            $group->activeMemberships()->whereIn('user_id', $hosts)->where('named_publicly', true)->with('user:id,name', 'user.profile')->get()
+            $group->activeMemberships()->whereIn('user_id', $hosts)->where('named_publicly', true)->whereRelation('user', 'suspended_at', null)->with('user:id,name', 'user.profile')->get()
                 ->sortBy(fn (GroupMembership $m) => mb_strtolower($m->user->name)),
             false,
         );

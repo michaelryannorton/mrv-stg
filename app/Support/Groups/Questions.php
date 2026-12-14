@@ -70,6 +70,9 @@ class Questions
     /** A mail service that is down does not lose the question or the answer, which are on the site. */
     private static function send(User $to, object $message): void
     {
+        if ($to->isSuspended()) {
+            return;
+        }
         try {
             $to->notify($message);
         } catch (\Throwable $e) {

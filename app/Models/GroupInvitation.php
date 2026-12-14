@@ -34,7 +34,8 @@ class GroupInvitation extends Model
 
     public function isUsable(): bool
     {
-        return $this->state() === 'open' && $this->group->status !== 'archived';
+        // A suspended person's links and codes stop working until the suspension is lifted.
+        return $this->state() === 'open' && $this->group->status !== 'archived' && ! $this->issuer?->isSuspended();
     }
 
     /** revoked, used, expired or open. */

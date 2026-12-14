@@ -39,7 +39,7 @@ interface ModerationProps {
     days: number[];
     rules: Rules | null;
     slowChoices: number[];
-    groupPause: { joins: boolean; posting: boolean } | null;
+    groupPause: { joins: boolean; posting: boolean; messages: boolean } | null;
     appeals: number;
 }
 
@@ -74,6 +74,13 @@ function Choice({
         </div>
     );
 }
+
+/** What can be paused for a whole group, with the words for each state and each button. */
+const PAUSES = [
+    ['joins', 'mod.joinsOpen', 'mod.joinsPaused', 'mod.pauseJoins', 'mod.resumeJoins'],
+    ['posting', 'mod.postingOpen', 'mod.postingPaused', 'mod.pausePosting', 'mod.resumePosting'],
+    ['messages', 'mod.messagesOpen', 'mod.messagesPaused', 'mod.pauseMessages', 'mod.resumeMessages'],
+] as const;
 
 function PostingRules({ group, rules, slowChoices }: { group: string; rules: Rules; slowChoices: number[] }) {
     const form = useForm(rules);
@@ -273,21 +280,15 @@ export default function Moderation({ group, held, paused, pausable, days, rules,
                     <section className="flex flex-col gap-3">
                         <h2 className="text-lg font-medium">{t('mod.groupPause')}</h2>
                         <p className="text-muted-foreground text-sm">{t('mod.groupPauseNote')}</p>
-                        {(['joins', 'posting'] as const).map((what) => (
+                        {PAUSES.map(([what, open, paused, pause, resume]) => (
                             <div key={what} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                                <span>
-                                    {what === 'joins'
-                                        ? t(groupPause.joins ? 'mod.joinsPaused' : 'mod.joinsOpen')
-                                        : t(groupPause.posting ? 'mod.postingPaused' : 'mod.postingOpen')}
-                                </span>
+                                <span>{t(groupPause[what] ? paused : open)}</span>
                                 <Button
                                     variant="outline"
                                     size="sm"
                                     onClick={() => router.put(route('groups.moderation.pause', group.slug), { what, on: !groupPause[what] }, options)}
                                 >
-                                    {what === 'joins'
-                                        ? t(groupPause.joins ? 'mod.resumeJoins' : 'mod.pauseJoins')
-                                        : t(groupPause.posting ? 'mod.resumePosting' : 'mod.pausePosting')}
+                                    {t(groupPause[what] ? resume : pause)}
                                 </Button>
                             </div>
                         ))}

@@ -10,6 +10,7 @@ use App\Models\CuratorAssignment;
 use App\Models\User;
 use App\Notifications\UserInvitation;
 use App\Support\Account\AccountRemoval;
+use App\Support\Account\Suspension;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -108,7 +109,16 @@ class UserController extends Controller
         $activeChannelIds = $assignments->where('status', 'active')->pluck('channel_id');
 
         return Inertia::render('admin/users/edit', [
-            'user' => [...$this->row($user), 'role' => $user->roles->first()?->name, 'invited_by' => $user->invitedBy?->name],
+            'user' => [
+                ...$this->row($user),
+                'role' => $user->roles->first()?->name,
+                'invited_by' => $user->invitedBy?->name,
+                'suspension' => $user->isSuspended() ? [
+                    'since' => $user->suspended_at->copy()->setTimezone('America/Los_Angeles')->format('M j, Y g:i A').' Pacific',
+                    'by' => User::find($user->suspended_by)?->name,
+                    'reason' => $user->suspended_reason,
+                ] : null,
+            ],
             'roles' => self::INVITABLE_ROLES,
             'artists' => $this->artistChoices($user),
             'artist_id' => Artist::where('user_id', $user->id)->value('id'),
@@ -200,6 +210,24 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', "{$user->name} was removed.{$note}");
     }
 
+    /** Stops an account from being used, keeping everything of it. */
+    public function suspend(Request $request, User $user): RedirectResponse
+    {
+        abort_unless(Suspension::allows($user), 404);
+        $data = $request->validate(['reason' => 'nullable|string|max:200']);
+        Suspension::suspend($user, $request->user(), $data['reason'] ?? null);
+
+        return back()->with('success', "{$user->name} is suspended and signed out.");
+    }
+
+    public function unsuspend(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($user->isSuspended(), 404);
+        Suspension::lift($user, $request->user());
+
+        return back()->with('success', "{$user->name} can sign in again.");
+    }
+
     /** An artist account is tied to one artist page that has no other account. */
     private function artistRule(Request $request, ?User $user = null): array
     {
@@ -248,7 +276,7 @@ class UserController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'roles' => $user->roles->pluck('name')->values(),
-            'status' => $user->isPending() ? 'invited' : 'active',
+            'status' => $user->isPending() ? 'invited' : ($user->isSuspended() ? 'suspended' : 'active'),
             'channels' => $user->relationLoaded('curatedChannels') ? $user->curatedChannels->pluck('name')->values() : [],
             'invited_at' => $user->invited_at?->toIso8601String(),
             'editable' => ! $this->isAdministrator($user),

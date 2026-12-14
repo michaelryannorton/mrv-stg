@@ -15,7 +15,7 @@ class PersonalData
 {
     /** heading => [table, the column that holds this person, the columns they are given] */
     private const SECTIONS = [
-        'account' => ['users', 'id', ['name', 'email', 'email_verified_at', 'pending_email', 'invited_at', 'invitation_accepted_at', 'deletion_requested_at', 'created_at']],
+        'account' => ['users', 'id', ['name', 'email', 'email_verified_at', 'pending_email', 'invited_at', 'invitation_accepted_at', 'deletion_requested_at', 'suspended_at', 'created_at']],
         'profile' => ['user_profiles', 'user_id', ['bio', 'city', 'event_email', 'calendar_on', 'created_at', 'updated_at']],
         'terms_accepted' => ['terms_acceptances', 'user_id', ['version', 'adult_confirmed_at', 'accepted_at']],
         'group_memberships' => ['group_memberships', 'user_id', ['community_group_id', 'role', 'status', 'joined_at', 'ended_at', 'event_email', 'announcement_email', 'posting_paused_until', 'named_publicly']],
@@ -88,6 +88,7 @@ class PersonalData
         'reports.subject_user_id' => 'a report about a person could show who sent it',
         'site_settings.updated_by' => 'the site’s own content',
         'users.invited_by_user_id' => 'names another person',
+        'users.suspended_by' => 'names another person',
     ];
 
     /** Columns that hold JSON. */

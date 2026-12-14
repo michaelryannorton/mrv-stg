@@ -28,6 +28,7 @@ interface ShowProps {
         snapshot: { label: string; value: string }[];
     };
     canRemove: boolean;
+    canSuspend: boolean;
     canClearProfile: boolean;
     canRemoveMessage: boolean;
     canRemovePost: boolean;
@@ -45,6 +46,7 @@ const person = (p: Person) => (p ? `${p.name} (${p.email})` : 'Account no longer
 export default function ShowReport({
     report,
     canRemove,
+    canSuspend,
     canRemoveMessage,
     canRemovePost,
     topicUrl,
@@ -184,6 +186,7 @@ export default function ShowReport({
                                     <SelectItem value="none">None</SelectItem>
                                     {canRemove && <SelectItem value="remove">Remove from the group</SelectItem>}
                                     {canRemove && <SelectItem value="ban">Ban from the group</SelectItem>}
+                                    {canSuspend && <SelectItem value="suspend">Suspend their account</SelectItem>}
                                     {canRemoveMessage && <SelectItem value="remove_message">Remove the message</SelectItem>}
                                     {canRemovePost && <SelectItem value="remove_post">Remove the post or photo</SelectItem>}
                                     {canRemovePicture && <SelectItem value="remove_picture">Remove the event’s picture</SelectItem>}

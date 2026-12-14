@@ -33,7 +33,7 @@
 
 - You can report a group, a page, a person or a post.
 - A group’s leaders and the site’s administrators can remove what was posted, or remove or block a person. You may appeal a decision about you once.
-- The site may remove an account that breaks these terms.
+- The site may suspend or remove an account that breaks these terms.
 
 ## Changes
 

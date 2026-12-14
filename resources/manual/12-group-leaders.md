@@ -130,7 +130,7 @@ The owner and co-organizers also set:
 - **Slow mode**: one post for each member every 1, 5, 15 or 60 minutes.
 - **Who may start a topic about an event**: any member who can see it, or hosts and leaders only. Anyone who can see it may reply.
 - **Words that hold a post for approval**, one on each line. A poll's choices are checked too. A new member's post with more than two links is held as well.
-- **Pause new members** and **Pause posting**, for when something has gone wrong. Invitations are not used up while joining is paused.
+- **Pause new members**, **Pause posting** and **Pause announcements**, for when something has gone wrong. Invitations are not used up while joining is paused. Pausing announcements stops everyone, leaders included, from sending an announcement or an event message, and drops the email of any not yet sent. Reminders and change notices still go.
 
 Leaders and moderators are not held, slowed or paused by these rules. A person whose posting is paused cannot react, but can still vote.
 

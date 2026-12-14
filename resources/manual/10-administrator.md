@@ -33,12 +33,12 @@ This is a draft of the steps for a threat, an assault, a child at risk, or anyth
 1. **If someone is in danger now, call 911.** For a child being exploited, also report to the CyberTipline of the National Center for Missing & Exploited Children, at report.cybertip.org or 1-800-843-5678.
 2. Open the report under **Reports** (urgent ones are at the top) and set it to **Under review**.
 3. **Keep what was reported.** The report holds a copy. Do not remove the account yet: removing it deletes that person’s replies and photos, except a photo a report is holding. Never download, copy or forward an image of child abuse.
-4. **Stop it going on:** remove or ban the person from the group, from the report. For a group, a leader or you can **Pause new members** and **Pause posting** under **Moderation**, set **Who outside the group can see it** to **Hidden**, or archive it.
+4. **Stop it going on.** To stop the person using the site at all, **suspend their account**, from the report or under **Users**. To act in one group, remove or ban them, from the report. A leader or you can also **Pause new members**, **Pause posting** and **Pause announcements** under **Moderation**, set **Who outside the group can see it** to **Hidden**, or archive it.
 5. **Ask before acting further** where police or a lawyer are involved: what to keep, what to take down, and what you must report.
 6. Tell the person who reported it that you have it, if they asked to be contacted. Do not promise secrecy you cannot keep.
 7. Write what happened and what you did, with times, in the report’s notes.
 
-There is no way yet to stop one account from signing in without removing it.
+**Suspending** signs the person out and keeps them out until you lift it. Their calendar feed and group email stop, email of messages they wrote that had not gone is dropped, their invitation links and codes stop working, and they are not named on public pages. Nothing of theirs is deleted: their memberships, event answers, posts and photos stay, so remove the ones that should not stay. A report's note becomes the reason kept with the account. An administrator account cannot be suspended.
 
 ## Sign-in {#help-admin-sign-in}
 
