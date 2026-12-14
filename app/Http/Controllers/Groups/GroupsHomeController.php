@@ -15,6 +15,7 @@ use App\Support\Groups\GroupEvents;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\PublicGroup;
 use App\Support\Groups\PublicGroupEvent;
+use App\Support\Groups\TopicReads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -57,7 +58,7 @@ class GroupsHomeController extends Controller
             : collect();
 
         return Inertia::render('groups/index', [
-            'groups' => $mine->map(fn (CommunityGroup $g) => GroupCard::for($g, $roles->get($g->id)))->values(),
+            'groups' => $mine->map(fn (CommunityGroup $g) => [...GroupCard::for($g, $roles->get($g->id)), 'unread' => TopicReads::count($g, $viewer)])->values(),
             'directory' => $directory->map(PublicGroup::card(...))->values(),
             'others' => $others->map(fn (CommunityGroup $g) => GroupCard::for($g))->values(),
             'appeals' => $viewer ? Appeals::waitingFor($viewer)->count() : 0,

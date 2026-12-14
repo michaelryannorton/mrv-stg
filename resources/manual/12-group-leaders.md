@@ -45,6 +45,7 @@ The owner and co-organizers use **Schedule an event** on the group's page. Times
 - **Sign-up opens** and **closes** are counted back from the start, so they apply to each date of a repeating event.
 - **Only for people invited** hides the event from other members; it cannot then be public. Invite members under **Invitations** on the event's page; they are emailed. Hosts can invite where the group lets them see its member list. Removing someone removes their answer. Turning this on for an event people have answered keeps them invited.
 - When a place opens, the person who has waited longest and whose party fits moves up.
+- Members are emailed when an event is published: when you schedule it, or when you take the draft box off. Not for an invitation-only event, and once for a repeating one.
 - **Draft** keeps an event from members until you save it without the draft box ticked. Only a draft can be deleted.
 - **Cancel event** leaves it on the group's page, marked as cancelled, and takes it out of the public list. **Put back on** reverses that. People who answered Going or Interested, or are on the waitlist, are emailed both times, unless they turned that off.
 - Changing the date, time, place, address or online link emails the same people. A change to the title or details alone does not.

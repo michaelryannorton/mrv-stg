@@ -38,6 +38,10 @@ class Moderation
         $post->update(['held_at' => null, 'held_reason' => null, 'removed_at' => null]);
         $topic->update(['last_post_at' => now()]);
         if ($action === 'post_approved') {
+            // A reply that waited is news to the others only now; whoever approved it has read it.
+            if ($post instanceof GroupReply) {
+                GroupNotices::queueReply($topic, $post->author_id, hasSeen: $actor->id);
+            }
             ModerationLog::record($action, $group, $actor, $post->author_id, $topic->title, null, $topic->id, $post instanceof GroupReply ? $post->id : null);
         }
     }

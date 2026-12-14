@@ -2,7 +2,7 @@ import { marksFor, PublicGroupCard, type PublicCardData } from '@/components/gro
 import { memberCount, type GroupCardData } from '@/components/groups/types';
 import { DirectoryHero } from '@/components/mrv/directory-hero';
 import PublicLayout from '@/layouts/public-layout';
-import { t } from '@/lib/i18n';
+import { plural, t } from '@/lib/i18n';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 
@@ -33,7 +33,12 @@ function Own({ groups }: { groups: GroupCardData[] }) {
     return (
         <div className="grid-markets grid">
             {groups.map((group) => (
-                <PublicGroupCard key={group.slug} group={group} note={memberCount(group.members)} marks={marksFor(group.role, group.status)} />
+                <PublicGroupCard
+                    key={group.slug}
+                    group={group}
+                    note={memberCount(group.members)}
+                    marks={[...marksFor(group.role, group.status), ...(group.unread ? [plural('topic.unreadCount', group.unread)] : [])]}
+                />
             ))}
         </div>
     );

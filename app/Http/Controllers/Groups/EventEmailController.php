@@ -29,10 +29,17 @@ class EventEmailController extends Controller
         $membership = $group->membershipFor($user);
         abort_if($membership === null, 403);
 
-        $data = $request->validate(['level' => ['sometimes', Rule::in(GroupNotices::LEVELS)], 'announcements' => 'sometimes|boolean']);
+        $data = $request->validate([
+            'level' => ['sometimes', Rule::in(GroupNotices::LEVELS)],
+            'announcements' => 'sometimes|boolean',
+            'new_events' => 'sometimes|boolean',
+            'replies' => 'sometimes|boolean',
+        ]);
         $membership->update(array_filter([
             'event_email' => $data['level'] ?? null,
             'announcement_email' => $data['announcements'] ?? null,
+            'new_event_email' => $data['new_events'] ?? null,
+            'reply_email' => $data['replies'] ?? null,
         ], fn ($value) => $value !== null));
 
         return back()->with('success', __('groups.done.email_saved'));
@@ -45,6 +52,8 @@ class EventEmailController extends Controller
             'group' => $membership->group->name,
             'level' => $membership->event_email,
             'announcements' => $membership->announcement_email,
+            'newEvents' => $membership->new_event_email,
+            'replies' => $membership->reply_email,
             'everyGroupOff' => $membership->user->profile?->event_email === false,
             'action' => URL::signedRoute('groups.unsubscribe.update', ['membership' => $membership->id], absolute: false),
         ]);
@@ -55,9 +64,16 @@ class EventEmailController extends Controller
         $data = $request->validate([
             'level' => ['required', Rule::in(GroupNotices::LEVELS)],
             'announcements' => 'required|boolean',
+            'new_events' => 'sometimes|boolean',
+            'replies' => 'sometimes|boolean',
             'every_group_off' => 'boolean',
         ]);
-        $membership->update(['event_email' => $data['level'], 'announcement_email' => $data['announcements']]);
+        $membership->update([
+            'event_email' => $data['level'],
+            'announcement_email' => $data['announcements'],
+            ...isset($data['new_events']) ? ['new_event_email' => $data['new_events']] : [],
+            ...isset($data['replies']) ? ['reply_email' => $data['replies']] : [],
+        ]);
         UserProfile::updateOrCreate(['user_id' => $membership->user_id], ['event_email' => ! ($data['every_group_off'] ?? false)]);
 
         return back()->with('success', __('groups.done.email_saved'));

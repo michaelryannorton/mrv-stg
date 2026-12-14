@@ -14,6 +14,7 @@ use App\Support\Groups\Conversations;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\Polls;
 use App\Support\Groups\Reactions;
+use App\Support\Groups\TopicReads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -32,7 +33,7 @@ class TopicController extends Controller
 
         return Inertia::render('groups/topics/index', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
-            'topics' => collect($topics->items())->map(Conversations::card(...)),
+            'topics' => Conversations::cards($group, $topics->items(), $user),
             'newer' => $topics->previousPageUrl(),
             'older' => $topics->nextPageUrl(),
             ...$this->postingProps($group, null, $user),
@@ -68,6 +69,8 @@ class TopicController extends Controller
         $open = $topic->closed_at === null && $topic->held_at === null;
         $mayPost = Conversations::mayPost($group, $event, $user);
         $paused = $mayPost ? Conversations::pausedNote($group, $user) : null;
+
+        TopicReads::mark($topic, $user);
 
         $replies = Conversations::visible($topic->replies()->with('author:id,name'), $group, $user, $hidden)->orderBy('id')->limit(500)->get();
         $reactions = Reactions::on('group_reply_id', $replies->pluck('id'), $user);

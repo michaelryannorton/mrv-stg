@@ -96,6 +96,7 @@ describe('screen text', () => {
             'message.recipients.',
             'accessItem.',
             'topic.replies.',
+            'topic.unreadCount.',
             'mod.days.',
             'mod.slowEvery.',
             'react.kind.',

@@ -4,19 +4,23 @@ namespace App\Support\Groups;
 
 use App\Models\CommunityGroup;
 use App\Models\Event;
+use App\Models\EventResponse;
 use App\Models\GroupMembership;
 use App\Models\GroupMessage;
 use App\Models\GroupNotice;
+use App\Models\GroupTopic;
+use App\Models\GroupTopicRead;
 use App\Models\User;
 use App\Notifications\GroupEventMail;
 use App\Notifications\GroupMessageMail;
+use App\Notifications\GroupReplyMail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 
 /**
- * Email from groups, about events and from their leaders: what is queued, who still wants it when it is due, and how much goes out. Nothing is sent
+ * Email from groups, about events, replies and from their leaders: what is queued, who still wants it when it is due, and how much goes out. Nothing is sent
  * from a web request. A scheduled command sends a few at a time, within a daily limit.
  */
 class GroupNotices
@@ -61,6 +65,52 @@ class GroupNotices
         $kind = $message->event_id === null ? 'announcement' : 'message';
         foreach ($userIds as $userId) {
             GroupNotice::create(['event_id' => $message->event_id, 'group_message_id' => $message->id, 'user_id' => $userId, 'kind' => $kind]);
+        }
+    }
+
+    /**
+     * Tells a group's members of an event when it is first published: once for a repeating one, and not of one that
+     * only those invited may know of, who are invited instead.
+     */
+    public static function announceNew(CommunityGroup $group, Event $event, User $by): void
+    {
+        if ($group->status !== 'active' || $event->status !== 'scheduled' || $event->editorial_status === 'rejected'
+            || ! $event->stillAhead() || $event->settings?->invite_only) {
+            return;
+        }
+
+        $dates = $event->group_series_id === null ? [$event->id]
+            : Event::withoutGlobalScope(Event::PUBLIC_ONLY)->where('group_series_id', $event->group_series_id)->pluck('id')->all();
+        $told = GroupNotice::where('kind', 'new_event')->whereIn('event_id', $dates)->pluck('user_id');
+        $members = $group->activeMemberships()->where('new_event_email', true)->where('user_id', '!=', $by->id)
+            ->whereNotIn('user_id', $told)->pluck('user_id');
+        foreach ($members as $userId) {
+            GroupNotice::create(['event_id' => $event->id, 'user_id' => $userId, 'kind' => 'new_event']);
+        }
+    }
+
+    /**
+     * Tells whoever started a conversation, and whoever replied in it, that someone else has replied. One email stands
+     * for all the replies until the person opens the conversation again.
+     */
+    public static function queueReply(GroupTopic $topic, ?int $replierId, ?int $hasSeen = null): void
+    {
+        $replier = $replierId === null ? null : User::find($replierId);
+        $skip = $replier === null ? [] : Blocks::hiddenFrom($replier);
+        $people = Conversations::shown($topic->replies(), [])->whereNotNull('author_id')->pluck('author_id')
+            ->push($topic->author_id)->filter()->unique()->reject(fn (int $id) => $id === $replierId || $id === $hasSeen || in_array($id, $skip, true));
+
+        foreach ($people as $userId) {
+            $earlier = GroupNotice::where('kind', 'reply')->where('group_topic_id', $topic->id)->where('user_id', $userId);
+            if ((clone $earlier)->whereNull('outcome')->exists()) {
+                continue;
+            }
+            $sent = (clone $earlier)->where('outcome', 'sent')->latest('done_at')->first();
+            $opened = GroupTopicRead::where('user_id', $userId)->where('group_topic_id', $topic->id)->first()?->read_at;
+            if ($sent !== null && ($opened === null || $opened->lt($sent->done_at))) {
+                continue;
+            }
+            GroupNotice::create(['group_topic_id' => $topic->id, 'user_id' => $userId, 'kind' => 'reply']);
         }
     }
 
@@ -201,7 +251,7 @@ class GroupNotices
 
         // What changes a person's plans goes first, so that a limit holds back confirmations and reminders before it.
         $waiting = self::due()
-            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'confirmed' then 4 when 'reminder' then 5 else 6 end")
+            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'new_event' then 7 when 'reply' then 8 else 9 end")
             ->orderBy('id')
             ->limit($limit * 5)
             ->get();
@@ -239,10 +289,13 @@ class GroupNotices
     }
 
     /** The message as it stands now, or null when it no longer applies or is not wanted. */
-    private static function mailFor(GroupNotice $notice): GroupEventMail|GroupMessageMail|null
+    private static function mailFor(GroupNotice $notice): GroupEventMail|GroupMessageMail|GroupReplyMail|null
     {
         if ($notice->user->isSuspended()) {
             return null;
+        }
+        if ($notice->group_topic_id !== null) {
+            return self::replyMail($notice);
         }
         if ($notice->group_message_id !== null) {
             return self::writtenMail($notice);
@@ -262,6 +315,9 @@ class GroupNotices
         }
         if ($notice->kind === 'members_only') {
             return self::membersOnlyMail($notice, $event, $group);
+        }
+        if ($notice->kind === 'new_event') {
+            return self::newEventMail($notice, $event, $group);
         }
         $should = match ($notice->kind) {
             'cancelled', 'cancelled_series' => 'cancelled',
@@ -379,6 +435,64 @@ class GroupNotices
         }
 
         return self::eventMail('invited', $event, $group, $membership);
+    }
+
+    /** Not to someone who has answered it, or another date of it, already, or who may no longer know of it. */
+    private static function newEventMail(GroupNotice $notice, Event $event, CommunityGroup $group): ?GroupEventMail
+    {
+        $membership = $group->membershipFor($notice->user);
+        if ($membership === null || ! $membership->new_event_email || $notice->user->profile?->event_email === false
+            || $event->status !== 'scheduled' || $event->editorial_status === 'rejected'
+            || ! EventInvites::sees($group, $event, $notice->user)
+            || self::answeredAnyDate($event, $notice->user_id)) {
+            return null;
+        }
+        $mail = self::eventMail('new_event', $event, $group, $membership);
+        // A place that is told only to those going is not in an email to someone who has not answered.
+        if ($event->settings?->hide_location) {
+            $mail->place = null;
+        }
+
+        return $mail;
+    }
+
+    private static function answeredAnyDate(Event $event, int $userId): bool
+    {
+        $dates = $event->group_series_id === null ? [$event->id]
+            : Event::withoutGlobalScope(Event::PUBLIC_ONLY)->where('group_series_id', $event->group_series_id)->pluck('id');
+
+        return EventResponse::whereIn('event_id', $dates)->where('user_id', $userId)->exists();
+    }
+
+    /** Only while there is a reply from someone else that the person has not read. */
+    private static function replyMail(GroupNotice $notice): ?GroupReplyMail
+    {
+        $topic = GroupTopic::with('group')->find($notice->group_topic_id);
+        $group = $topic?->group;
+        if ($group === null || $group->status !== 'active' || $topic->removed_at !== null || $topic->held_at !== null) {
+            return null;
+        }
+        $membership = $group->membershipFor($notice->user);
+        if ($membership === null || ! $membership->reply_email || $notice->user->profile?->event_email === false) {
+            return null;
+        }
+        $event = $topic->event_id === null ? null
+            : Event::withoutGlobalScope(Event::PUBLIC_ONLY)->with('settings')->find($topic->event_id);
+        $hidden = Blocks::hiddenFrom($notice->user);
+        if (($topic->event_id !== null && $event === null) || ! Conversations::maySee($group, $event, $notice->user)
+            || in_array($topic->author_id, $hidden, true)) {
+            return null;
+        }
+        $opened = TopicReads::readAt($topic, $notice->user);
+        $unread = Conversations::shown($topic->replies(), $hidden)->where('author_id', '!=', $notice->user_id)
+            ->when($opened, fn ($query) => $query->where('updated_at', '>', $opened))->exists();
+
+        return $unread ? new GroupReplyMail(
+            $group->name,
+            $topic->title,
+            route('groups.topics.show', [$group->slug, $topic->uuid]),
+            self::settingsLink($membership),
+        ) : null;
     }
 
     private static function writtenMail(GroupNotice $notice): ?GroupMessageMail

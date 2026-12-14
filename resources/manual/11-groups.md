@@ -92,7 +92,8 @@ audience: groups
 - Open a topic to read it and to **Reply**. The page does not update by itself: reload it to see new replies.
 - **React** under a topic or reply adds one of five reactions. Press it again to take it back. Others see the totals, not who reacted.
 - When you start a topic, **Add a poll** puts 2 to 10 choices under it: answers, or dates for something not yet scheduled (dates are offered in the group's conversations, not on an event). **Save my vote** records your choice, and you can change or withdraw it until voting ends. Others see the totals, not who chose what.
-- Nothing posted in a conversation is emailed.
+- A conversation with something you have not seen is marked **New**, and your group’s card counts them. The count is of the group’s own conversations; those about one event are marked on the event’s page.
+- If you started a conversation or replied in it, you are emailed when someone else replies: once, until you open it again. The email has its title and a link, not the reply.
 - What you post is plain text. It cannot be edited: **Remove** takes your own topic or reply down, and you can post again. Removing a topic takes its replies with it.
 - A leader can pin a topic to the top, close it to new replies, or remove a post.
 - In an archived group you can read but not post.
@@ -118,9 +119,10 @@ The links are on your group's page, under **Photos, files and guides**. Only the
 
 ## Email from your groups {#help-groups-email}
 
-- **About events, Everything:** you are emailed when you are going to an event, the day before it, when its time, place, address or online link changes, when it is cancelled or put back on, when a place opens for you, and when a leader writes about it.
+- **New events:** you are emailed when an event is added to your group, once for a repeating one. Events that only invited people may see send an invitation instead.
+- **About events you answered, Everything:** you are emailed when you are going to an event, the day before it, when its time, place, address or online link changes, when it is cancelled or put back on, when a place opens for you, and when a leader writes about it.
 - **Changes only** leaves out the confirmation and the reminder. **Nothing** stops all of it, cancellations included.
-- **Announcements** have their own tick box.
+- **Announcements**, **new events** and **replies** each have their own tick box.
 - Choose under **Email from this group** on a group's page, or with the link at the foot of any of these messages, which needs no sign-in.
 - To stop email from all your groups, untick **Email me from my groups** in your settings.
 - A message about an event gives its title, time and place name. The street address and online link are on the event's page.

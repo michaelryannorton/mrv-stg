@@ -19,6 +19,7 @@ export interface TopicCard {
     closed: boolean;
     waiting: boolean;
     poll: boolean;
+    unread: boolean;
 }
 
 export function TopicList({ group, topics }: { group: string; topics: TopicCard[] }) {
@@ -33,6 +34,7 @@ export function TopicList({ group, topics }: { group: string; topics: TopicCard[
                         >
                             {topic.title}
                         </Link>
+                        {topic.unread && <Badge>{t('topic.unread')}</Badge>}
                         {topic.poll && <Badge variant="secondary">{t('poll.badge')}</Badge>}
                         {topic.pinned && <Badge variant="secondary">{t('topic.pinned')}</Badge>}
                         {topic.closed && <Badge variant="outline">{t('topic.closed')}</Badge>}

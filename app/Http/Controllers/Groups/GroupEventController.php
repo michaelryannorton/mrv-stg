@@ -160,7 +160,7 @@ class GroupEventController extends Controller
             'messages' => GroupMessages::view($group, $event, $user),
             // Null where there is no conversation: a draft has none.
             'conversation' => Conversations::maySee($group, $event, $user) ? [
-                'topics' => Conversations::topics($group, $event, $user)->limit(50)->get()->map(Conversations::card(...)),
+                'topics' => Conversations::cards($group, Conversations::topics($group, $event, $user)->limit(50)->get(), $user),
                 'canPost' => Conversations::mayStart($group, $event, $user) && Conversations::pausedNote($group, $user) === null,
                 'pausedNote' => Conversations::mayStart($group, $event, $user) ? Conversations::pausedNote($group, $user) : null,
             ] : null,
@@ -249,6 +249,7 @@ class GroupEventController extends Controller
         if (! $rules->schedulesEvents()) {
             EventHosts::ask($event, $request->user(), $request->user(), 'host', wholeSeries: true);
         }
+        GroupNotices::announceNew($group, $event, $request->user());
         ModerationLog::record('event_scheduled', $group, $request->user(), null, $event->title);
 
         return $this->toEvent($group, $event, $event->status === 'draft' ? 'event_draft_saved' : 'event_scheduled');
@@ -268,6 +269,7 @@ class GroupEventController extends Controller
         if (! $rules->schedulesEvents()) {
             $data['waiver'] = $event->settings?->waiver;
         }
+        $wasDraft = $event->status === 'draft';
         if ($event->group_series_id !== null && ($data['scope'] ?? 'one') === 'following') {
             abort_unless($event->start_at->isFuture() && $rules->changesSeries($event), 403);
             RepeatingEvents::changeFollowing($group, $request->user(), $event, $data);
@@ -278,6 +280,10 @@ class GroupEventController extends Controller
             if ($event->group_series_id !== null && GroupEvents::formValues($event->refresh()) != $before) {
                 $event->forceFill(['series_exception' => true])->save();
             }
+        }
+        // Publishing a draft is the first the members hear of it.
+        if ($wasDraft) {
+            GroupNotices::announceNew($group, $event->refresh(), $request->user());
         }
         ModerationLog::record('event_changed', $group, $request->user(), null, $event->title);
 

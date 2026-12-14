@@ -5,13 +5,21 @@ import { t } from '@/lib/i18n';
 export function EmailChoice({
     value,
     announcements,
+    newEvents,
+    replies,
     onChange,
     onAnnouncements,
+    onNewEvents,
+    onReplies,
 }: {
     value: string;
     announcements: boolean;
+    newEvents: boolean;
+    replies: boolean;
     onChange: (level: string) => void;
     onAnnouncements: (on: boolean) => void;
+    onNewEvents: (on: boolean) => void;
+    onReplies: (on: boolean) => void;
 }) {
     const choices = [
         { level: 'all', label: t('email.all'), help: t('email.allHelp') },
@@ -40,6 +48,14 @@ export function EmailChoice({
                     </label>
                 ))}
             </fieldset>
+            <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={newEvents} onCheckedChange={(on) => onNewEvents(on === true)} />
+                {t('email.newEvents')}
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={replies} onCheckedChange={(on) => onReplies(on === true)} />
+                {t('email.replies')}
+            </label>
             <label className="flex items-center gap-2 text-sm">
                 <Checkbox checked={announcements} onCheckedChange={(on) => onAnnouncements(on === true)} />
                 {t('email.announcements')}

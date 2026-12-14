@@ -195,10 +195,24 @@ class Conversations
             ->where(fn ($any) => $any->whereNull('author_id')->orWhereNotIn('author_id', $hidden));
     }
 
+    /**
+     * Topics as lines in a list, each marked if it has something new for the viewer.
+     *
+     * @param  iterable<GroupTopic>  $topics
+     */
+    public static function cards(CommunityGroup $group, iterable $topics, User $viewer): Collection
+    {
+        $topics = collect($topics)->values();
+        $unread = TopicReads::unread($group, $topics, $viewer);
+
+        return $topics->map(fn (GroupTopic $topic) => self::card($topic, in_array($topic->id, $unread, true)));
+    }
+
     /** One topic as a line in a list. */
-    public static function card(GroupTopic $topic): array
+    private static function card(GroupTopic $topic, bool $unread): array
     {
         return [
+            'unread' => $unread,
             'uuid' => $topic->uuid,
             'title' => $topic->title,
             'author' => $topic->author?->name,
@@ -253,6 +267,7 @@ class Conversations
             // A reply that waits does not move the topic up.
             if ($reason === null) {
                 $topic->update(['last_post_at' => now()]);
+                GroupNotices::queueReply($topic, $author->id);
             }
 
             return $reply;

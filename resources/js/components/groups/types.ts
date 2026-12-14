@@ -15,6 +15,8 @@ export interface GroupCardData {
     picture: Picture | null;
     status: string;
     role: string | null;
+    /** On a person's own groups: how many conversations have something new for them. */
+    unread?: number;
 }
 
 export const memberCount = (n: number) => plural('members.count', n);

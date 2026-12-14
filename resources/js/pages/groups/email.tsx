@@ -10,14 +10,16 @@ interface EmailProps {
     group: string;
     level: string;
     announcements: boolean;
+    newEvents: boolean;
+    replies: boolean;
     everyGroupOff: boolean;
     action: string;
 }
 
 /** Reached from the link in a message, without signing in. */
-export default function EventEmail({ group, level, announcements, everyGroupOff, action }: EmailProps) {
+export default function EventEmail({ group, level, announcements, newEvents, replies, everyGroupOff, action }: EmailProps) {
     const { flash } = usePage<SharedData>().props;
-    const form = useForm({ level, announcements, every_group_off: everyGroupOff });
+    const form = useForm({ level, announcements, new_events: newEvents, replies, every_group_off: everyGroupOff });
 
     return (
         <JoinLayout title={t('email.pageTitle')} description={t('email.pageIntro', { group })}>
@@ -36,6 +38,10 @@ export default function EventEmail({ group, level, announcements, everyGroupOff,
                     announcements={form.data.announcements}
                     onChange={(chosen) => form.setData('level', chosen)}
                     onAnnouncements={(on) => form.setData('announcements', on)}
+                    newEvents={form.data.new_events}
+                    replies={form.data.replies}
+                    onNewEvents={(on) => form.setData('new_events', on)}
+                    onReplies={(on) => form.setData('replies', on)}
                 />
                 <label className="flex items-center gap-2 text-sm">
                     <Checkbox checked={form.data.every_group_off} onCheckedChange={(on) => form.setData('every_group_off', on === true)} />

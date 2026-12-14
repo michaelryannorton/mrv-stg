@@ -250,6 +250,7 @@ return [
         'greeting' => 'Hello,',
         'sign_off' => 'Mojave River Valley',
         'event' => [
+            'new_event' => ['subject' => 'New event: :title', 'intro' => ':group has added an event.'],
             'confirmed' => ['subject' => 'You are going: :title', 'intro' => 'You are on the list for this event of :group.'],
             'moved_up' => ['subject' => 'A place opened: :title', 'intro' => 'A place opened at this event of :group. You have moved off the waitlist and are now going.'],
             'changed' => ['subject' => 'Changed: :title', 'intro' => ':group has changed the time or place of an event you answered. These are the details now.'],
@@ -271,6 +272,11 @@ return [
             'action' => 'See the event',
             'choose' => '[Choose which emails you get from :group](:link)',
             'choose_outsider' => '[Stop email from groups](:link)',
+        ],
+        'reply' => [
+            'subject' => 'New reply: :title',
+            'intro' => 'Someone replied in a conversation of :group that you are part of.',
+            'action' => 'Read it',
         ],
         'message' => [
             'subject' => ':group: :subject',

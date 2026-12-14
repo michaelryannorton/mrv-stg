@@ -9,6 +9,7 @@ This is what the Groups part of Mojave River Valley keeps about you, who can see
 - **Your groups:** which you belong to, your role, the dates, and who invited you.
 - **Events:** your answers, the first names of guests you bring, your replies to a host’s questions, waivers you accepted, and check-ins. Opening an event’s online link through the site is recorded.
 - **What you write and add:** messages, conversations, photos, files, feedback, questions to organizers, reports and appeals.
+- **What you have opened:** when you last opened each conversation, so that new posts can be marked for you. Other people are not shown this.
 - **Decisions about you** made by a group’s leaders or an administrator.
 - **Your devices:** while you are signed in, the internet address and browser you use.
 - **If you report a page without an account:** what you write, and your email address if you give it.

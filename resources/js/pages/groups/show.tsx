@@ -62,6 +62,8 @@ interface ShowProps {
     scheduleUrl: string | null;
     emailLevel: string | null;
     announcementEmail: boolean;
+    newEventEmail: boolean;
+    replyEmail: boolean;
     messages: Message[];
     topics: TopicCard[];
     announceUrl: string | null;
@@ -120,6 +122,8 @@ export default function ShowGroup({
     scheduleUrl,
     emailLevel,
     announcementEmail,
+    newEventEmail,
+    replyEmail,
     messages,
     topics,
     announceUrl,
@@ -374,6 +378,10 @@ export default function ShowGroup({
                                     announcements={announcementEmail}
                                     onChange={(level) => router.put(route('groups.email.update', group.slug), { level }, options)}
                                     onAnnouncements={(on) => router.put(route('groups.email.update', group.slug), { announcements: on }, options)}
+                                    newEvents={newEventEmail}
+                                    replies={replyEmail}
+                                    onNewEvents={(on) => router.put(route('groups.email.update', group.slug), { new_events: on }, options)}
+                                    onReplies={(on) => router.put(route('groups.email.update', group.slug), { replies: on }, options)}
                                 />
                             </Section>
                         )}
