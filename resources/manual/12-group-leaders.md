@@ -1,0 +1,91 @@
+---
+title: Leading a group
+audience: leaders
+---
+## What each role does {#help-leaders-roles}
+
+- **Owner.** Everything below, and gives or takes away the roles of co-organizer and moderator. A group has one owner.
+- **Co-organizer.** Invites people, edits the group's page, removes and bans moderators and members, and handles reports.
+- **Moderator.** Handles reports, and removes or bans members where the group has that setting on.
+
+## Inviting people {#help-leaders-invite}
+
+The owner and co-organizers use **Invite people** on the group's page.
+
+- **Make a code** to text or hand to someone you know. Choose how many people may use it and how long it works. It is shown once, so copy it then.
+- **Send an email** invites one address, once, for 7 days.
+- **Withdraw** stops an invitation that has not been used up. People who already joined stay.
+- Invite people you know. The list of invitations shows who joined with each one.
+
+## Running the group {#help-leaders-run}
+
+- **Members** lists who belongs. **Remove** ends a membership, and a new invitation can bring the person back. **Ban** ends it and stops new invitations from working for them until you lift it. A lifted ban does not put them back.
+- **Edit page** changes the description, welcome message, rules, links, picture, the member list setting, and whether moderators can remove and ban. The group's name and web address are changed by an administrator.
+- To hand on the group, the owner offers ownership to a member under **Members**. It changes when that person accepts.
+
+## Scheduling events {#help-leaders-events}
+
+The owner and co-organizers use **Schedule an event** on the group's page. Times are Pacific time.
+
+- **Who can see it.** *Group members* is the default: nobody outside the group sees that the event exists. *Everyone* also puts it in the site's public events list with its title, time, place name and details. The street address and the online link are shown to members only, in both cases.
+- Do not type a home address as the place name of a public event.
+- **Places** sets a limit. When it is reached, people join a waitlist in order and move up when someone drops out or you raise the limit. Lowering it removes nobody.
+- **Who sees the guest list:** members see names, members see the number only, or leaders only. You always see the names, and can take a person off the list. A group that hides its member list hides its guest lists too.
+- **Show the address and online link only to people who are going** keeps them from members who have not said they are coming. Anyone in the group can still say they are going, so to vet people turn on approval as well.
+- **Guests each person may bring** is off by default, up to five. Guests count toward the places. Lowering it removes nobody.
+- **Leaders or hosts approve who comes** turns **Going** into a request. **Approve** or **Do not approve** it under **Who is going**. The event's hosts are emailed when someone asks, or whoever scheduled it if it has no host. Turning approval off lets the waiting people in.
+- **Sign-up opens** and **closes** are counted back from the start, so they apply to each date of a repeating event.
+- **Only for people invited** hides the event from other members; it cannot then be public. Invite members under **Invitations** on the event's page; they are emailed. Hosts can invite where the group lets them see its member list. Removing someone removes their answer. Turning this on for an event people have answered keeps them invited.
+- When a place opens, the person who has waited longest and whose party fits moves up.
+- **Draft** keeps an event from members until you save it without the draft box ticked. Only a draft can be deleted.
+- **Cancel event** leaves it on the group's page, marked as cancelled, and takes it out of the public list. **Put back on** reverses that. People who answered Going or Interested, or are on the waitlist, are emailed both times, unless they turned that off.
+- Changing the date, time, place, address or online link emails the same people. A change to the title or details alone does not.
+- An event that people have answered cannot go back to a draft. Cancel it instead.
+- A site editor can take a public event out of the public list. Members still see it.
+- **Days it runs** is for an event over several days, up to fourteen (six if it repeats). The end time is on the last day. One sign-up covers all of them, and check-in stays open until a week after the last day.
+- **Postpone** puts an event off without a new date. It leaves the public list, takes no new answers and keeps the old ones, and those people are emailed. To put it back on, change its date or start time under **Edit event**; they are emailed again. For a new date you already know, just edit the date.
+- **Save as a template** on an event's page keeps everything but its date. Choose it under **Start from a template** when you schedule the next one. Templates are for the owner and co-organizers.
+- **Sign-up link on another site** is for an event that also needs a sign-up elsewhere, such as a race entry. Members see it; the public list does not. Answers on this site do not sign anyone up there.
+
+- **Use a place** fills the place from one your group has used before, or from the site's venue list. Choosing from the list keeps the venue's phone and website with the event; renaming the place drops them. Members who schedule events are not offered places whose address was kept for those going.
+- **Access and facilities:** step-free entry, restrooms, parking, seating and shade take Yes, No or Not said; noise, languages and other notes are free text. Say what you know.
+- **Ages** can be Adults only or Families welcome, which shows the rules for children. Tick **Photos will be taken** if they will.
+- **Topics** start as the group's and can be changed for one event.
+- **Add a picture** is on the event's page. Say that the people in it agreed, and do not show a child without a parent's permission. For a repeating event you can use it for later dates too.
+
+## Repeating events {#help-leaders-repeating}
+
+- When you schedule an event, **Repeats** offers every week, every two weeks, or every month on the same date or the same weekday. A **Last date** is optional; without one, dates keep being added a few months ahead.
+- Each date is its own event, with its own answers, places and waitlist.
+- To change one, open it and choose **This date only** or **This and later dates**. A date you changed on its own is left alone by later changes to the rest.
+- **Cancel this date** cancels one. **Cancel this and later dates** stops the repeat: dates people answered are marked cancelled and those people get one email; dates nobody answered are removed.
+- How often an event repeats cannot be changed. Stop it and schedule a new one.
+- The group's page shows the next two dates of each repeating event; an event's page lists more.
+- **Duplicate** on an event starts a new one with the same details. You choose the date.
+
+## Hosts, helpers and check-in {#help-leaders-hosts}
+
+- On an event's page, the owner and co-organizers add a member under **Hosts and helpers**. For a repeating event, tick **Every date** to cover the whole series.
+- A **host** is asked, gets an email, and accepts or declines. A host can edit and cancel that event, see who answered, message them and check people in. A host cannot make an event public.
+- A **check-in helper** only checks people in, and sees names without answers.
+- **Members can schedule events** is a group setting, off unless you turn it on. A member who schedules an event hosts it, and it is for the group only.
+- **Check people in** appears on the event's page from two hours before the start until seven days after. It works on a phone. Who recorded each arrival, and when, is kept.
+- The owner and co-organizers see every member on the check-in list, so someone who did not answer can still be checked in. Hosts and helpers see the people who answered. A visitor who is not a member cannot be recorded yet.
+- After an event starts, its page shows **Who came** to leaders and hosts.
+
+## Writing to members {#help-leaders-messages}
+
+- **Write an announcement** on the group's page puts it on the page and emails it to members who have not turned announcements off.
+- **Message the people coming** on an event's page reaches those who answered Going or Interested, or are on the waitlist, until the event starts. It works for a cancelled event too.
+- The owner and co-organizers can send both. Moderators can where **Edit page** has **Moderators can send announcements and event messages** ticked. The group has to be active.
+- Type plain text. A web address arrives as typed.
+- Email cannot be taken back. **Remove** takes a message off the page and stops what has not been sent yet.
+- Under each message you see how many were emailed and how many are waiting. It does not say who turned email off.
+- There is a limit on how often a group, or one event, can be written to. When you reach it, the form says when you can send again.
+
+## Handling reports {#help-leaders-reports}
+
+- **Reports** on the group's page lists reports about your members. It does not say who sent them. Set each one's status as you deal with it.
+- Reports about leaders and about safety go to the site's administrators, and you do not see them.
+- Talk with people about the problem, not about who might have reported it.
+- If someone is in danger, call 911 first.

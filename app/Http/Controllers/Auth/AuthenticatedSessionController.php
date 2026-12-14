@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Support\Groups\MemberAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +37,10 @@ class AuthenticatedSessionController extends Controller
         // Editors and curators work in the curator workspace; everyone else lands on the dashboard.
         $user = $request->user();
         $home = $user->can('channels.curate') && ! $user->hasRole('administrator') ? 'curate.index' : 'dashboard';
+        // An account that came in through a group starts in Groups.
+        if (MemberAccess::isLimited($user) && ($user->hasRole('resident') || config('app.invite_only'))) {
+            $home = 'groups.index';
+        }
 
         // A full page load (Inertia::location), not a client-side visit: the route list in the page
         // is different for a signed-in user, and only a fresh load replaces it. Other requests get

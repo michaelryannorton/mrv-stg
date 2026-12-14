@@ -2,10 +2,8 @@
 
 namespace App\Http\Requests\Settings;
 
-use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -19,14 +17,10 @@ class ProfileUpdateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
 
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
-            ],
+            // Whether another account uses the address is not said here: see App\Support\Account\EmailChange.
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
+
+            'current_password' => $this->input('email') === $this->user()->email ? ['exclude'] : ['required', 'current_password'],
         ];
     }
 }

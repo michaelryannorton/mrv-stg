@@ -10,6 +10,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configurePublicSubmissionLimits();
+        $this->configureGroupLimits();
     }
 
     /**
@@ -42,6 +44,37 @@ class AppServiceProvider extends ServiceProvider
      * address once the proxy is trusted (not configured; see the Slice 1 plan, section 13), otherwise
      * every visitor would share the proxy's allowance.
      */
+    /** Guessing codes and sending email through the join and invite forms. */
+    private function configureGroupLimits(): void
+    {
+        $tooMany = fn (Request $request, array $headers) => back()
+            ->with('error', __('groups.refused.too_many', ['wait' => WaitPhrase::for((int) ($headers['Retry-After'] ?? 60))]))
+            ->withHeaders($headers);
+
+        RateLimiter::for('group-join', fn (Request $request) => [
+            Limit::perMinute(20)->by('group-join:'.$request->ip())->response($tooMany),
+            Limit::perHour(100)->by('group-join-hour:'.$request->ip())->response($tooMany),
+        ]);
+        RateLimiter::for('group-signup', fn (Request $request) => [
+            Limit::perHour(10)->by('group-signup:'.$request->ip())->response($tooMany),
+            Limit::perHour(5)->by('group-signup-email:'.sha1(Str::lower((string) $request->input('email', $request->ip()))))->response($tooMany),
+        ]);
+        RateLimiter::for('group-email-link', fn (Request $request) => [
+            Limit::perMinute(30)->by('group-email-link:'.$request->ip())->response($tooMany),
+        ]);
+        // Counted for each person's link: calendar services fetch many people's from the same addresses.
+        RateLimiter::for('group-calendar', fn (Request $request) => [
+            Limit::perMinute(30)->by('group-calendar:'.$request->route('user'))->response($tooMany),
+        ]);
+        RateLimiter::for('group-report', fn (Request $request) => [
+            Limit::perHour(20)->by('group-report:'.$request->user()?->id)->response($tooMany),
+        ]);
+        RateLimiter::for('group-invite', fn (Request $request) => [
+            Limit::perHour(30)->by('group-invite:'.$request->user()?->id)->response($tooMany),
+            Limit::perDay(100)->by('group-invite-day:'.$request->user()?->id)->response($tooMany),
+        ]);
+    }
+
     private function configurePublicSubmissionLimits(): void
     {
         // The message says what happened and when to come back, but not the numbers behind the limit.

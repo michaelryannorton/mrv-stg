@@ -38,6 +38,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'pending_email',
+        'deletion_requested_at',
     ];
 
     /**
@@ -51,6 +53,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'invited_at' => 'datetime',
             'invitation_accepted_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -64,6 +67,11 @@ class User extends Authenticatable
     public function scopePending(Builder $query): Builder
     {
         return $query->whereNotNull('invited_at')->whereNull('invitation_accepted_at');
+    }
+
+    public function profile(): HasOne
+    {
+        return $this->hasOne(UserProfile::class);
     }
 
     public function curatorProfile(): HasOne

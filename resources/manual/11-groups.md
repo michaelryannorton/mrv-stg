@@ -1,0 +1,80 @@
+---
+title: Groups
+audience: groups
+---
+## Joining a group {#help-groups-join}
+
+- You join by invitation: an email sent to you, or a code or link that a leader of the group gives you.
+- With a code, open the link, or type the code at [the join page](/join). You give your name, email address and a password, state that you are 18 or older, and accept the terms. Unless the invitation was emailed to you, you then confirm your address from a message sent to it.
+- If you already have an account, sign in and then open the invitation again.
+- A code has a time limit and a number of uses. If it no longer works, ask the person who gave it to you for a new one.
+- If you have not accepted the current terms, you are asked to the next time you open Groups.
+
+## Your groups {#help-groups-pages}
+
+- **Groups** lists the groups you belong to. A group's page has what it is about, its rules, links, and, where the group shows it, its member list.
+- The member list never shows an email address. It shows each person's name, role, and whatever they added to their profile.
+- **Leave this group** is at the foot of the group's page. To come back you need a new invitation. The owner of a group hands it to someone else before leaving.
+
+## Events {#help-groups-events}
+
+- A group's page lists its upcoming and recent events. Open one for its time, place, any online link and details.
+- The page says whether an event is for the group only or also in the site's public list.
+- A cancelled event stays on the page, marked as cancelled.
+- A postponed event is marked as postponed and keeps your answer. You are emailed when it has a new date.
+- An event over several days takes one answer for all of them.
+- A repeating event is answered one date at a time. Its page lists the other dates.
+- Answer with **Going**, **Interested** or **Can’t go**. You can change your answer until the event starts.
+- If the event is full, **Going** puts you on a waitlist. You move up when a place opens, and are emailed.
+- Where the event shows who is going, tick **Hide my name from other members** to be left off that list. The group’s leaders still see it.
+- A leader may choose to show the street address and online link only to people who are going.
+- If you leave the group, your answers to events still to come are removed.
+- Where an event takes guests, **Add a guest** before you choose **Going**, or add one later and **Save guests**. A first name is optional, and only the people who run the event see it. Each guest takes a place.
+- Where a leader or host approves who comes, **Going** sends a request. You are emailed if it is not approved, or when you are on the list.
+- Some events open sign-up a set number of days ahead, or close it before they start. After it closes you can still give up your place or bring fewer people.
+- Some events are only for people invited. If you are not invited, you do not see them.
+- A leader may ask you to host an event. Open it to **Accept** or **Decline**; you can **Step down** later.
+- An online event's link goes through the site, which records that you opened it. The event's leaders and hosts can see that.
+- **Your attendance**, at the foot of the Groups page, lists the events you were checked in to. Other members do not see your list. A group's leaders and an event's hosts see who attended their own events.
+
+- An event's page may show a picture, who it is for, whether photos will be taken, and access details such as step-free entry and parking. Anything the host did not say is left out. For an event in person it also has short advice on meeting people you do not know.
+
+## Calendars {#help-groups-calendar}
+
+- **Add to calendar** on an event's page downloads that one date as a calendar file. It does not change afterwards.
+- **Calendar links**, at the foot of the Groups page, gives you private links a calendar app can subscribe to: one for events you answered or are hosting, and one for each of your groups. A subscribed calendar picks up changes and cancellations by itself, usually within a day. How often is up to the calendar app.
+- Anyone who has a link can see what is in it. **Get new links** stops the old ones; **Turn off calendar links** stops them all.
+- Where a leader shows the address only to people who are going, a calendar entry has it only once you are going.
+- An online event's entry links to the site's join page, where you sign in.
+- An event with no end time shows as one hour long.
+
+## Announcements and messages {#help-groups-messages}
+
+- A group's page shows its latest announcements. An event's page shows messages about it to the people who answered Going or Interested, or are on the waitlist.
+- **Report** under a message sends it, with a copy of its text, to the site's administrators.
+- Replies to these emails do not reach the group.
+
+## Email from your groups {#help-groups-email}
+
+- **About events, Everything:** you are emailed when you are going to an event, the day before it, when its time, place, address or online link changes, when it is cancelled or put back on, when a place opens for you, and when a leader writes about it.
+- **Changes only** leaves out the confirmation and the reminder. **Nothing** stops all of it, cancellations included.
+- **Announcements** have their own tick box.
+- Choose under **Email from this group** on a group's page, or with the link at the foot of any of these messages, which needs no sign-in.
+- To stop email from all your groups, untick **Email me from my groups** in your settings.
+- A message about an event gives its title, time and place name. The street address and online link are on the event's page.
+
+## Your account {#help-groups-account}
+
+Select your name at the foot of the menu, then **Settings**.
+
+- **Name and email.** To change your email address, type the new one and your password. You keep signing in with the old one until you open the message sent to the new one and confirm it. The old address is told that a change was asked for.
+- **What your groups see.** Add a picture, a short description and your city, or leave them empty. The location and camera details in a photo are removed.
+- **Password.** Change it under **Password**. If you have forgotten it, use the link on the [sign-in page](/login).
+- **Delete your account.** Ask for it at the foot of your profile settings. An administrator deletes the account after you ask; until then you can change your mind.
+
+## Reporting and blocking {#help-groups-safety}
+
+- **Report** beside a person's name, or **Report this group** at the foot of its page, sends what is wrong to the people who handle it. **Report this event** is on an event's page. A copy of what you reported is kept as it was at that moment.
+- A report about a group's leader or moderator, about an event a leader made or hosts, about the group's page, or about a threat or a child goes to the site's administrators only. Other reports about a member are also shown to the group's leaders and moderators, without your name.
+- **Block** beside a person's name hides you from each other in member lists. They are not told. **People you have blocked**, at the foot of a group's page, undoes it.
+- If someone is in danger, call 911 first.

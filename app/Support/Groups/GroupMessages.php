@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Support\Groups;
+
+use App\Models\CommunityGroup;
+use App\Models\Event;
+use App\Models\GroupMessage;
+use App\Models\GroupNotice;
+use App\Models\User;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
+
+/** What a group's leaders write: who it reaches, how often it may be sent, and how it is shown. */
+class GroupMessages
+{
+    /** How many may be sent in how long: announcements for a group, and messages for one event. */
+    private const LIMITS = ['announcement' => [3, 7 * 24], 'event' => [3, 24]];
+
+    public static function rules(): array
+    {
+        return ['subject' => 'required|string|max:150', 'body' => 'required|string|max:2000'];
+    }
+
+    /** An event takes messages until it starts; a cancelled one too, so that its people can be told why. */
+    public static function takesMessages(Event $event): bool
+    {
+        return $event->status !== 'draft' && $event->stillAhead();
+    }
+
+    /**
+     * The people a message would go to, before their own choices about email are asked.
+     *
+     * @return list<int>
+     */
+    public static function recipients(CommunityGroup $group, ?Event $event, User $author): array
+    {
+        $members = $group->activeMemberships()->where('user_id', '!=', $author->id)->pluck('user_id');
+        if ($event !== null) {
+            $members = $members->intersect($event->responses()->whereIn('answer', GroupNotices::COMING)->pluck('user_id'));
+        }
+
+        return $members->values()->all();
+    }
+
+    /** Null when another may be sent now, or else when it may. */
+    public static function nextAllowed(CommunityGroup $group, ?Event $event): ?CarbonInterface
+    {
+        [$limit, $hours] = self::LIMITS[$event === null ? 'announcement' : 'event'];
+        $recent = GroupMessage::where('community_group_id', $group->id)->where('event_id', $event?->id)
+            ->where('created_at', '>', now()->subHours($hours))->latest('created_at')->limit($limit)->pluck('created_at');
+
+        return $recent->count() < $limit ? null : $recent->last()->copy()->addHours($hours);
+    }
+
+    /** Null when the limit has been reached; the caller has already asked whether this person may send. */
+    public static function send(CommunityGroup $group, User $author, ?Event $event, array $data): ?GroupMessage
+    {
+        return DB::transaction(function () use ($group, $author, $event, $data) {
+            CommunityGroup::whereKey($group->id)->lockForUpdate()->first();
+            if (self::nextAllowed($group, $event) !== null) {
+                return null;
+            }
+
+            $message = GroupMessage::create([
+                'community_group_id' => $group->id,
+                'event_id' => $event?->id,
+                'author_id' => $author->id,
+                'subject' => $data['subject'],
+                'body' => $data['body'],
+            ]);
+            GroupNotices::queueMessage($message, self::recipients($group, $event, $author));
+
+            return $message;
+        });
+    }
+
+    public static function remove(GroupMessage $message): void
+    {
+        $message->update(['removed_at' => now()]);
+        GroupNotice::where('group_message_id', $message->id)->whereNull('outcome')->update(['outcome' => 'skipped', 'done_at' => now()]);
+    }
+
+    /** May this person read what was written? Announcements are for members; event messages for those who answered. */
+    public static function mayRead(CommunityGroup $group, ?Event $event, User $user): bool
+    {
+        if (self::sends($group, $event, $user) || $user->hasRole('administrator')) {
+            return true;
+        }
+        if ($group->membershipFor($user) === null) {
+            return false;
+        }
+
+        return $event === null || $event->responses()->where('user_id', $user->id)->whereIn('answer', GroupNotices::COMING)->exists();
+    }
+
+    private static function sends(CommunityGroup $group, ?Event $event, User $user): bool
+    {
+        $rules = GroupRules::for($group, $user);
+
+        return $event === null ? $rules->sendsMessages() : $rules->messagesEvent($event);
+    }
+
+    /** The messages shown on the group's page, or on one event's, newest first. */
+    public static function view(CommunityGroup $group, ?Event $event, User $viewer): array
+    {
+        if (! self::mayRead($group, $event, $viewer)) {
+            return [];
+        }
+
+        $sends = self::sends($group, $event, $viewer);
+        $hidden = Blocks::hiddenFrom($viewer);
+        $messages = GroupMessage::with('author:id,name')->where('community_group_id', $group->id)->where('event_id', $event?->id)
+            ->whereNull('removed_at')->latest('created_at')->latest('id')->limit($event === null ? 5 : 20)->get();
+        // How the email went, for those who send; counts only, so nobody's choice is shown.
+        $delivery = $sends
+            ? GroupNotice::whereIn('group_message_id', $messages->pluck('id'))
+                ->selectRaw('group_message_id, outcome, count(*) as total')->groupBy('group_message_id', 'outcome')->get()
+            : collect();
+
+        return $messages->map(function (GroupMessage $message) use ($viewer, $hidden, $sends, $delivery) {
+            $mine = $delivery->where('group_message_id', $message->id);
+
+            return [
+                'id' => $message->id,
+                'subject' => $message->subject,
+                'body' => $message->body,
+                'author' => in_array($message->author_id, $hidden, true) ? null : $message->author?->name,
+                'made' => $message->created_at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('ll'),
+                'delivery' => $sends ? [
+                    'sent' => (int) $mine->where('outcome', 'sent')->sum('total'),
+                    'waiting' => (int) $mine->whereNull('outcome')->sum('total'),
+                ] : null,
+                'canRemove' => $sends,
+                'canReport' => $message->author_id !== $viewer->id,
+            ];
+        })->all();
+    }
+}

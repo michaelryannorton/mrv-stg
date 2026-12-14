@@ -402,7 +402,7 @@ class WeatherEndpointsTest extends TestCase
         $this->get('/data/v1/query.php?table=cities')->assertRedirect('/login');
         $this->get('/data/v1/groundwater_summary.php')->assertRedirect('/login');
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create()->assignRole('organization_manager'));
         $this->get('/data/v1/query.php?table=cities')->assertOk();
     }
 }

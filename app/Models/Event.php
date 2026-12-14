@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\HasUuid;
 use App\Support\ExternalUrl;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
@@ -47,6 +49,12 @@ class Event extends Model
         'canonical_url' => 'url',
     ];
 
+    /** The global scope below, by name, for the few places that are allowed past it. */
+    public const PUBLIC_ONLY = 'public-only';
+
+    /** Online links are for a group's members, so they never travel with a serialized event. */
+    protected $hidden = ['join_url'];
+
     /**
      * Serialized with every event so public pages never have to decide whether canonical_url is
      * safe to put in an href.
@@ -61,6 +69,7 @@ class Event extends Model
         'age_restriction', 'accessibility_notes', 'primary_image_path',
         'status', 'editorial_status', 'verification_status', 'access_scope', 'overridden_fields', 'stale_fields',
         'created_by_user_id', 'published_at', 'last_verified_at',
+        'community_group_id', 'group_audience', 'join_url',
     ];
 
     protected function casts(): array
@@ -79,6 +88,27 @@ class Event extends Model
             'published_at' => 'datetime',
             'last_verified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * An event that belongs to a group is private unless everything says otherwise, so that a page, feed or count
+     * written without groups in mind leaves it out. It is public only when its leader chose that, it is neither a
+     * draft nor cancelled (the public cards do not show a cancellation), and its group is active. A group's own screens
+     * reach their events through CommunityGroup::events().
+     */
+    protected static function booted(): void
+    {
+        static::addGlobalScope(self::PUBLIC_ONLY, function (Builder $query) {
+            $query->where(fn (Builder $either) => $either
+                ->whereNull('events.community_group_id')
+                ->orWhere(fn (Builder $public) => $public
+                    ->where('events.group_audience', 'public')
+                    ->where('events.status', 'scheduled')
+                    ->whereExists(fn ($group) => $group->selectRaw('1')
+                        ->from('community_groups')
+                        ->whereColumn('community_groups.id', 'events.community_group_id')
+                        ->where('community_groups.status', 'active'))));
+        });
     }
 
     /**
@@ -172,6 +202,46 @@ class Event extends Model
     public function eventSeries(): BelongsTo
     {
         return $this->belongsTo(EventSeries::class);
+    }
+
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(CommunityGroup::class, 'community_group_id');
+    }
+
+    public function series(): BelongsTo
+    {
+        return $this->belongsTo(GroupEventSeries::class, 'group_series_id');
+    }
+
+    /**
+     * The moment after which a group event is behind us: its start, or its end where it runs into a later day, so that
+     * the second day of a weekend can still be changed or called off.
+     */
+    public function lastMoment(): CarbonInterface
+    {
+        $zone = 'America/Los_Angeles';
+
+        return $this->end_at !== null && ! $this->end_at->copy()->setTimezone($zone)->isSameDay($this->start_at->copy()->setTimezone($zone))
+            ? $this->end_at
+            : $this->start_at;
+    }
+
+    /** Is there still something to tell people about? A postponed event is waiting for its date, whenever the old one was. */
+    public function stillAhead(): bool
+    {
+        return $this->lastMoment()->isFuture() || $this->settings?->postponed_at !== null;
+    }
+
+    /** Answers to a group event, and what its leader chose about sign-up. */
+    public function responses(): HasMany
+    {
+        return $this->hasMany(EventResponse::class);
+    }
+
+    public function settings(): HasOne
+    {
+        return $this->hasOne(EventSetting::class);
     }
 
     public function venue(): BelongsTo

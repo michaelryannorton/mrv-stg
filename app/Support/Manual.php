@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\GroupMembership;
 use App\Models\User;
+use App\Support\Groups\MemberAccess;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -39,12 +41,20 @@ class Manual
         return match ($audience) {
             'everyone' => true,
             'member' => $viewer !== null,
+            'groups' => $viewer !== null && MemberAccess::maySeeGroups($viewer),
+            'leaders' => $viewer !== null && MemberAccess::maySeeGroups($viewer) && self::leadsAGroup($viewer),
             'artist' => (bool) $viewer?->hasAnyRole(['artist', 'administrator']),
             'curator' => (bool) $viewer?->can('channels.curate'),
             'editor' => (bool) $viewer?->hasAnyRole(['editor', 'administrator']),
             'administrator' => (bool) $viewer?->hasRole('administrator'),
             default => false,
         };
+    }
+
+    private static function leadsAGroup(User $viewer): bool
+    {
+        return $viewer->hasRole('administrator') || GroupMembership::where('user_id', $viewer->id)
+            ->where('status', 'active')->whereIn('role', ['owner', 'co_organizer', 'moderator'])->exists();
     }
 
     /** @return array{title: string, audience: string, sections: list<array{id: string, title: string, level: int, html: string, text: string}>} */

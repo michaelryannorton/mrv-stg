@@ -1,0 +1,350 @@
+import { type TextNode } from '@/blocks/rich-text';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { EmailChoice } from '@/components/groups/email-choice';
+import { EventList, type EventCard } from '@/components/groups/event-list';
+import { Flash } from '@/components/groups/flash';
+import { GroupPicture } from '@/components/groups/group-picture';
+import { GroupText } from '@/components/groups/group-text';
+import { MessageList, type Message } from '@/components/groups/messages';
+import { ReportDialog } from '@/components/groups/report-dialog';
+import { memberCount, type Picture } from '@/components/groups/types';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/app-layout';
+import { t } from '@/lib/i18n';
+import { type BreadcrumbItem } from '@/types';
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
+
+interface Group {
+    name: string;
+    slug: string;
+    summary: string | null;
+    description: TextNode[];
+    welcome: TextNode[];
+    rules: TextNode[];
+    city: string | null;
+    status: string;
+    categories: string[];
+    links: { label: string; url: string }[];
+    picture: Picture | null;
+}
+
+interface Member {
+    id: number;
+    name: string;
+    role: string | null;
+    you: boolean;
+    picture: string | null;
+    bio: string | null;
+    city: string | null;
+}
+
+interface ShowProps {
+    group: Group;
+    role: string | null;
+    memberCount: number;
+    members: Member[] | null;
+    editUrl: string | null;
+    inviteUrl: string | null;
+    manage: { members: boolean; settings: boolean; reports: boolean; openReports: number };
+    canLeave: boolean;
+    offeredToYou: boolean;
+    reportCategories: Record<string, string>;
+    events: { upcoming: EventCard[]; past: EventCard[] };
+    scheduleUrl: string | null;
+    emailLevel: string | null;
+    announcementEmail: boolean;
+    messages: Message[];
+    announceUrl: string | null;
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+        <section className="flex flex-col gap-2">
+            <h2 className="text-lg font-medium">{title}</h2>
+            {children}
+        </section>
+    );
+}
+
+export default function ShowGroup({
+    group,
+    role,
+    memberCount: count,
+    members,
+    editUrl,
+    inviteUrl,
+    manage,
+    canLeave,
+    offeredToYou,
+    reportCategories,
+    events,
+    scheduleUrl,
+    emailLevel,
+    announcementEmail,
+    messages,
+    announceUrl,
+}: ShowProps) {
+    const [reporting, setReporting] = useState<Member | 'group' | null>(null);
+    const [blocking, setBlocking] = useState<Member | null>(null);
+    const [leaving, setLeaving] = useState(false);
+    const options = { preserveScroll: true };
+
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('nav.groups'), href: '/groups' },
+        { title: group.name, href: `/groups/${group.slug}` },
+    ];
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title={group.name} />
+            <article className="flex w-full max-w-5xl flex-col gap-6 p-4">
+                <Flash />
+                {offeredToYou && (
+                    <div className="border-sidebar-border/70 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+                        <p className="text-sm">{t('group.offer')}</p>
+                        <div className="flex gap-2">
+                            <Button size="sm" onClick={() => router.post(route('groups.ownership.respond', group.slug), { accept: true }, options)}>
+                                {t('group.accept')}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => router.post(route('groups.ownership.respond', group.slug), { accept: false }, options)}
+                            >
+                                {t('group.decline')}
+                            </Button>
+                        </div>
+                    </div>
+                )}
+                <GroupPicture picture={group.picture} sizes="(min-width: 1024px) 990px, 95vw" className="max-h-80 rounded-lg" />
+
+                <header className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-col gap-1">
+                        <h1 className="text-2xl font-semibold">{group.name}</h1>
+                        <p className="text-muted-foreground text-sm">
+                            {[group.city, ...group.categories, memberCount(count)].filter(Boolean).join(' · ')}
+                        </p>
+                        {group.summary && <p className="text-sm">{group.summary}</p>}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {group.status !== 'active' && (
+                            <Badge variant="outline">{t(group.status === 'draft' ? 'status.draft' : 'status.archived')}</Badge>
+                        )}
+                        {role && <Badge variant="secondary">{role}</Badge>}
+                        {inviteUrl && (
+                            <Button size="sm" asChild>
+                                <Link href={inviteUrl}>{t('group.invite')}</Link>
+                            </Button>
+                        )}
+                        {announceUrl && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={announceUrl}>{t('message.write')}</Link>
+                            </Button>
+                        )}
+                        {scheduleUrl && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={scheduleUrl}>{t('event.schedule')}</Link>
+                            </Button>
+                        )}
+                        {manage.members && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={route('groups.members.index', group.slug)}>{t('group.members')}</Link>
+                            </Button>
+                        )}
+                        {manage.settings && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={route('groups.settings.edit', group.slug)}>{t('group.edit')}</Link>
+                            </Button>
+                        )}
+                        {manage.reports && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={route('groups.reports.index', group.slug)}>
+                                    {manage.openReports > 0 ? t('group.reportsWaiting', { count: manage.openReports }) : t('group.reports')}
+                                </Link>
+                            </Button>
+                        )}
+                        {editUrl && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={editUrl}>{t('group.administer')}</Link>
+                            </Button>
+                        )}
+                    </div>
+                </header>
+
+                <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
+                    <div className="flex flex-col gap-6">
+                        {group.welcome.length > 0 && (
+                            <div className="bg-muted/50 border-sidebar-border/70 rounded-lg border p-4">
+                                <GroupText nodes={group.welcome} />
+                            </div>
+                        )}
+                        {messages.length > 0 && (
+                            <Section title={t('message.announcements')}>
+                                <MessageList group={group.slug} messages={messages} categories={reportCategories} />
+                            </Section>
+                        )}
+                        <Section title={t('event.upcoming')}>
+                            {role && (
+                                <p className="text-sm">
+                                    <Link href={route('groups.calendar.index')} className="underline underline-offset-4">
+                                        {t('calendar.title')}
+                                    </Link>
+                                </p>
+                            )}
+                            {events.upcoming.length > 0 ? (
+                                <EventList group={group.slug} events={events.upcoming} />
+                            ) : (
+                                <p className="text-muted-foreground text-sm">{t('event.noneUpcoming')}</p>
+                            )}
+                        </Section>
+                        {events.past.length > 0 && (
+                            <Section title={t('event.past')}>
+                                <EventList group={group.slug} events={events.past} />
+                            </Section>
+                        )}
+                        {group.description.length > 0 && (
+                            <Section title={t('group.about')}>
+                                <GroupText nodes={group.description} />
+                            </Section>
+                        )}
+                        {group.rules.length > 0 && (
+                            <Section title={t('group.rules')}>
+                                <GroupText nodes={group.rules} />
+                            </Section>
+                        )}
+                    </div>
+
+                    <aside className="flex flex-col gap-6">
+                        {group.links.length > 0 && (
+                            <Section title={t('group.links')}>
+                                <ul className="flex flex-col gap-1 text-sm">
+                                    {group.links.map((link) => (
+                                        <li key={link.url}>
+                                            <a
+                                                href={link.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer nofollow"
+                                                className="underline underline-offset-4"
+                                            >
+                                                {link.label}
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </Section>
+                        )}
+                        <Section title={t('group.members')}>
+                            {members === null ? (
+                                <p className="text-muted-foreground text-sm">{t('group.listHidden', { count: memberCount(count) })}</p>
+                            ) : members.length === 0 ? (
+                                <p className="text-muted-foreground text-sm">{t('group.noMembers')}</p>
+                            ) : (
+                                <ul className="flex flex-col gap-2 text-sm">
+                                    {members.map((member) => (
+                                        <li key={member.id} className="flex flex-col gap-1">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="flex min-w-0 items-center gap-2">
+                                                    {member.picture && (
+                                                        <img src={member.picture} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+                                                    )}
+                                                    <span>{member.name}</span>
+                                                </span>
+                                                {member.role && <span className="text-muted-foreground text-xs">{member.role}</span>}
+                                            </div>
+                                            {(member.city || member.bio) && (
+                                                <p className="text-muted-foreground text-xs break-words">
+                                                    {[member.city, member.bio].filter(Boolean).join(' · ')}
+                                                </p>
+                                            )}
+                                            {!member.you && (
+                                                <div className="text-muted-foreground flex gap-3 text-xs">
+                                                    <button
+                                                        type="button"
+                                                        className="underline underline-offset-4"
+                                                        onClick={() => setReporting(member)}
+                                                    >
+                                                        {t('group.report')}
+                                                        <span className="sr-only"> {member.name}</span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="underline underline-offset-4"
+                                                        onClick={() => setBlocking(member)}
+                                                    >
+                                                        {t('group.block')}
+                                                        <span className="sr-only"> {member.name}</span>
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </Section>
+                        {emailLevel !== null && (
+                            <Section title={t('email.title')}>
+                                <EmailChoice
+                                    value={emailLevel}
+                                    announcements={announcementEmail}
+                                    onChange={(level) => router.put(route('groups.email.update', group.slug), { level }, options)}
+                                    onAnnouncements={(on) => router.put(route('groups.email.update', group.slug), { announcements: on }, options)}
+                                />
+                            </Section>
+                        )}
+                    </aside>
+                </div>
+
+                <footer className="text-muted-foreground flex flex-wrap gap-4 border-t pt-4 text-sm">
+                    <button type="button" className="underline underline-offset-4" onClick={() => setReporting('group')}>
+                        {t('group.reportThis')}
+                    </button>
+                    <Link href={route('groups.blocked.index')} className="underline underline-offset-4">
+                        {t('group.blockedLink')}
+                    </Link>
+                    {canLeave && (
+                        <button type="button" className="underline underline-offset-4" onClick={() => setLeaving(true)}>
+                            {t('group.leave')}
+                        </button>
+                    )}
+                </footer>
+            </article>
+
+            {reporting !== null && (
+                <ReportDialog
+                    title={t('group.reportPerson', { name: reporting === 'group' ? group.name : reporting.name })}
+                    action={reporting === 'group' ? route('groups.report', group.slug) : route('groups.members.report', [group.slug, reporting.id])}
+                    categories={reportCategories}
+                    offerBlock={reporting !== 'group'}
+                    onClose={() => setReporting(null)}
+                />
+            )}
+            <ConfirmDialog
+                open={blocking !== null}
+                title={t('group.blockTitle')}
+                description={blocking ? t('group.blockWarning', { name: blocking.name }) : ''}
+                confirmLabel={t('group.block')}
+                onCancel={() => setBlocking(null)}
+                onConfirm={() => {
+                    if (blocking) {
+                        router.post(route('groups.members.block', [group.slug, blocking.id]), {}, options);
+                    }
+                    setBlocking(null);
+                }}
+            />
+            <ConfirmDialog
+                open={leaving}
+                title={t('group.leaveTitle')}
+                description={t('group.leaveWarning')}
+                confirmLabel={t('group.leaveConfirm')}
+                destructive
+                onCancel={() => setLeaving(false)}
+                onConfirm={() => {
+                    setLeaving(false);
+                    router.post(route('groups.leave', group.slug));
+                }}
+            />
+        </AppLayout>
+    );
+}

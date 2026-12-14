@@ -1,0 +1,49 @@
+import { Checkbox } from '@/components/ui/checkbox';
+import { t } from '@/lib/i18n';
+
+/** What to email about a group's events. The same choices on the group's page and on the page a message links to. */
+export function EmailChoice({
+    value,
+    announcements,
+    onChange,
+    onAnnouncements,
+}: {
+    value: string;
+    announcements: boolean;
+    onChange: (level: string) => void;
+    onAnnouncements: (on: boolean) => void;
+}) {
+    const choices = [
+        { level: 'all', label: t('email.all'), help: t('email.allHelp') },
+        { level: 'changes', label: t('email.changes'), help: t('email.changesHelp') },
+        { level: 'none', label: t('email.none'), help: t('email.noneHelp') },
+    ];
+
+    return (
+        <div className="flex flex-col gap-3">
+            <fieldset className="grid gap-2">
+                <legend className="mb-2 text-sm font-medium">{t('email.events')}</legend>
+                {choices.map((choice) => (
+                    <label key={choice.level} className="flex items-start gap-2 text-sm">
+                        <input
+                            type="radio"
+                            name="event-email"
+                            value={choice.level}
+                            checked={value === choice.level}
+                            onChange={() => onChange(choice.level)}
+                            className="mt-1"
+                        />
+                        <span>
+                            <span className="font-medium">{choice.label}</span>
+                            <span className="text-muted-foreground block">{choice.help}</span>
+                        </span>
+                    </label>
+                ))}
+            </fieldset>
+            <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={announcements} onCheckedChange={(on) => onAnnouncements(on === true)} />
+                {t('email.announcements')}
+            </label>
+        </div>
+    );
+}

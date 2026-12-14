@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers\Groups;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\CommunityGroup;
+use App\Support\Groups\GroupDetails;
+use App\Support\Groups\GroupPictures;
+use App\Support\Groups\GroupRules;
+use App\Support\Groups\MemberAccess;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * A group's own leaders editing what it says about itself. Its name, address and status stay with an
+ * administrator, who reviews new groups.
+ */
+class GroupSettingsController extends Controller
+{
+    public function edit(Request $request, CommunityGroup $group): Response
+    {
+        $this->authorizeLeader($request, $group);
+
+        return Inertia::render('groups/settings', [
+            'group' => GroupDetails::formValues($group),
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function update(Request $request, CommunityGroup $group, GroupPictures $pictures): RedirectResponse
+    {
+        $this->authorizeLeader($request, $group);
+
+        $data = $request->validate(GroupDetails::rules());
+        unset($data['category_ids'], $data['picture']);
+        $data['links'] = array_values($data['links'] ?? []);
+        $group->update($data);
+        GroupDetails::saveExtras($request, $group, $pictures);
+
+        return redirect()->route('groups.settings.edit', $group->slug)->with('success', __('groups.done.saved'));
+    }
+
+    private function authorizeLeader(Request $request, CommunityGroup $group): void
+    {
+        $user = $request->user();
+        abort_unless(MemberAccess::maySeeGroups($user) && $group->visibleTo($user), 404);
+        abort_unless(GroupRules::for($group, $user)->editsSettings(), 403);
+    }
+}

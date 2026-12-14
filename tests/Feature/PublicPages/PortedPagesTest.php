@@ -58,7 +58,7 @@ class PortedPagesTest extends TestCase
     public function test_a_signed_in_user_sees_the_page_when_the_gate_is_on(string $path, string $name, string $component): void
     {
         config(['app.invite_only' => true]);
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create()->assignRole('organization_manager'));
 
         $this->get($path)->assertOk()->assertInertia(fn (Assert $page) => $page->component($component));
     }

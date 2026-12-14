@@ -39,7 +39,7 @@ class RecreationPagesTest extends TestCase
 
         $this->get($path)->assertRedirect(route('login'));
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create()->assignRole('organization_manager'));
         $this->get($path)->assertOk()->assertInertia(fn (Assert $page) => $page->component($component));
     }
 

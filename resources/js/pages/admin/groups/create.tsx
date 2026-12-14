@@ -1,0 +1,48 @@
+import GroupForm from '@/components/groups/group-form';
+import AppLayout from '@/layouts/app-layout';
+import { type BreadcrumbItem } from '@/types';
+import { Head } from '@inertiajs/react';
+
+interface CreateProps {
+    categories: { id: number; name: string }[];
+    statuses: string[];
+}
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Manage groups', href: '/admin/groups' },
+    { title: 'New group', href: '/admin/groups/create' },
+];
+
+export default function CreateGroup({ categories, statuses }: CreateProps) {
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="New group" />
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
+                <h1 className="text-xl font-semibold">New group</h1>
+                <GroupForm
+                    initial={{
+                        name: '',
+                        slug: '',
+                        summary: '',
+                        description: '',
+                        welcome_message: '',
+                        rules: '',
+                        city: '',
+                        status: 'draft',
+                        show_member_list: true,
+                        moderators_can_remove: false,
+                        moderators_can_message: false,
+                        members_can_schedule: false,
+                        links: [],
+                        category_ids: [],
+                        picture: null,
+                    }}
+                    categories={categories}
+                    statuses={statuses}
+                    submitLabel="Create group"
+                    onSubmit={(form) => form.post(route('admin.groups.store'))}
+                />
+            </div>
+        </AppLayout>
+    );
+}

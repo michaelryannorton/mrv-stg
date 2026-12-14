@@ -1,0 +1,388 @@
+<?php
+
+namespace App\Support\Groups;
+
+use App\Models\CommunityGroup;
+use App\Models\Event;
+use App\Models\GroupMembership;
+use App\Models\GroupMessage;
+use App\Models\GroupNotice;
+use App\Models\User;
+use App\Notifications\GroupEventMail;
+use App\Notifications\GroupMessageMail;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
+
+/**
+ * Email from groups, about events and from their leaders: what is queued, who still wants it when it is due, and how much goes out. Nothing is sent
+ * from a web request. A scheduled command sends a few at a time, within a daily limit.
+ */
+class GroupNotices
+{
+    /** What a person can choose for one group. */
+    public const LEVELS = ['all', 'changes', 'none'];
+
+    /** What still goes to someone who chose changes only: anything that alters their plans. */
+    private const CHANGE_KINDS = ['moved_up', 'approved_waiting', 'not_approved', 'postponed', 'rescheduled', 'changed', 'changed_series', 'cancelled', 'cancelled_series', 'restored', 'message'];
+
+    /** An announcement still unsent after this long is old news and is dropped. */
+    private const ANNOUNCEMENT_DAYS = 7;
+
+    /** The answers of people who mean to come: they read and receive what is said about an event. */
+    public const COMING = ['going', 'waitlisted', 'interested'];
+
+    /** Those told that an event has changed or is off, which includes someone still waiting to be approved. */
+    public const TOLD_OF_CHANGES = [...self::COMING, 'requested'];
+
+    /** Tries before giving up, each waiting longer than the last: 5, 20, 45, 80 and 125 minutes, about four and a half hours. */
+    private const ATTEMPTS = 6;
+
+    /** This many failures in a row and the run stops: the mail service is likely down, and the rest can wait. */
+    private const FAILURES_IN_A_ROW = 3;
+
+    /** @param  iterable<int>  $userIds */
+    public static function queue(Event $event, iterable $userIds, string $kind): void
+    {
+        if ($event->status === 'draft' || ! $event->stillAhead()) {
+            return;
+        }
+
+        foreach ($userIds as $userId) {
+            // Several changes before the message goes make one message.
+            GroupNotice::firstOrCreate(['event_id' => $event->id, 'user_id' => $userId, 'kind' => $kind, 'outcome' => null]);
+        }
+    }
+
+    /** @param  iterable<int>  $userIds */
+    public static function queueMessage(GroupMessage $message, iterable $userIds): void
+    {
+        $kind = $message->event_id === null ? 'announcement' : 'message';
+        foreach ($userIds as $userId) {
+            GroupNotice::create(['event_id' => $message->event_id, 'group_message_id' => $message->id, 'user_id' => $userId, 'kind' => $kind]);
+        }
+    }
+
+    /** Tells the people who had said they might come. The person who made the change is not told of it. */
+    public static function queueForAnswered(Event $event, string $kind, ?User $by = null): void
+    {
+        self::queue($event, $event->responses()->whereIn('answer', self::TOLD_OF_CHANGES)
+            ->when($by, fn ($query) => $query->where('user_id', '!=', $by->id))
+            ->pluck('user_id'), $kind);
+    }
+
+    /** Asking someone to host. It goes even for a draft, which only they and the leaders can open. */
+    public static function queueInvitation(Event $event, int $userId): void
+    {
+        if ($event->start_at->isFuture()) {
+            GroupNotice::firstOrCreate(['event_id' => $event->id, 'user_id' => $userId, 'kind' => 'host_asked', 'outcome' => null]);
+        }
+    }
+
+    /** Tells whoever runs the event that someone is waiting to be approved: its hosts, or whoever scheduled it. */
+    public static function queueRequest(Event $event): void
+    {
+        $hosts = EventHosts::for($event)->where('role', 'host')->where('status', 'accepted')->pluck('user_id');
+        self::queue($event, $hosts->isEmpty() ? array_filter([$event->created_by_user_id]) : $hosts, 'asks_to_come');
+    }
+
+    public static function queueInvited(Event $event, int $userId): void
+    {
+        self::queue($event, [$userId], 'invited');
+    }
+
+    /**
+     * One message for a change to several dates: each person hears once, about the first of them that they answered.
+     *
+     * @param  iterable<Event>  $events  in date order
+     */
+    public static function queueForSeries(iterable $events, string $kind, ?User $by = null): void
+    {
+        $told = [];
+        foreach ($events as $event) {
+            $userIds = $event->responses()->whereIn('answer', self::TOLD_OF_CHANGES)
+                ->when($by, fn ($query) => $query->where('user_id', '!=', $by->id))
+                ->whereNotIn('user_id', $told)->pluck('user_id')->all();
+            self::queue($event, $userIds, $kind);
+            $told = [...$told, ...$userIds];
+        }
+    }
+
+    /** A postponed event has a date again. News of the postponement that has not gone is no longer wanted. */
+    public static function rescheduled(Event $event, ?User $by = null): void
+    {
+        GroupNotice::where('event_id', $event->id)->where('kind', 'postponed')->whereNull('outcome')->update(['outcome' => 'skipped', 'done_at' => now()]);
+        self::queueForAnswered($event, 'rescheduled', $by);
+    }
+
+    /** Cancelled and put back before anyone was told: there is nothing to tell them. */
+    public static function restored(Event $event, ?User $by = null): void
+    {
+        $untold = GroupNotice::where('event_id', $event->id)->where('kind', 'cancelled')->whereNull('outcome');
+        $spared = (clone $untold)->pluck('user_id');
+        $untold->update(['outcome' => 'skipped', 'done_at' => now()]);
+
+        // Nor has anyone heard of this date's cancellation whose message about the whole series is still waiting.
+        $spared = $spared->concat(self::carryOn($event));
+
+        self::queue($event, $event->responses()->whereIn('answer', self::TOLD_OF_CHANGES)
+            ->whereNotIn('user_id', $spared)
+            ->when($by, fn ($query) => $query->where('user_id', '!=', $by->id))
+            ->pluck('user_id'), 'restored');
+    }
+
+    /** A date is put back before the news that a series ended has gone: it goes with the next cancelled date instead. */
+    private static function carryOn(Event $event): Collection
+    {
+        $waiting = GroupNotice::where('event_id', $event->id)->where('kind', 'cancelled_series')->whereNull('outcome')->get();
+        foreach ($waiting as $notice) {
+            $next = Event::withoutGlobalScope(Event::PUBLIC_ONLY)
+                ->where('group_series_id', $event->group_series_id)->where('series_index', '>', $event->series_index)->where('status', 'cancelled')
+                ->whereHas('responses', fn ($query) => $query->where('user_id', $notice->user_id)->whereIn('answer', self::TOLD_OF_CHANGES))
+                ->orderBy('series_index')->first();
+            $next ? $notice->update(['event_id' => $next->id]) : $notice->update(['outcome' => 'skipped', 'done_at' => now()]);
+        }
+
+        return $waiting->pluck('user_id');
+    }
+
+    /** The day before, to the people going who said so before then; someone who has just answered is not reminded. */
+    public static function queueReminders(): void
+    {
+        $now = now()->utc();
+        $events = Event::withoutGlobalScope(Event::PUBLIC_ONLY)
+            ->whereNotNull('community_group_id')
+            ->where('status', 'scheduled')
+            ->where('start_at', '>', $now)
+            ->where('start_at', '<=', $now->copy()->addDay())
+            ->get();
+
+        foreach ($events as $event) {
+            $going = $event->responses()->where('answer', 'going')->where('updated_at', '<=', $event->start_at->copy()->subDay())->pluck('user_id');
+            foreach ($going as $userId) {
+                GroupNotice::firstOrCreate(
+                    ['event_id' => $event->id, 'user_id' => $userId, 'kind' => 'reminder', 'about_start' => $event->start_at],
+                );
+            }
+        }
+    }
+
+    public static function hasWaiting(): bool
+    {
+        return self::due()->exists();
+    }
+
+    /** Waiting, and not holding back after a failed send. */
+    private static function due(): Builder
+    {
+        return GroupNotice::whereNull('outcome')->where(fn (Builder $query) => $query->whereNull('retry_at')->orWhere('retry_at', '<=', now()));
+    }
+
+    /** @return int how many were sent */
+    public static function send(): int
+    {
+        if (! config('groups.enabled')) {
+            return 0;
+        }
+
+        $dayStart = now('America/Los_Angeles')->startOfDay()->setTimezone(config('app.timezone'));
+        $left = config('groups.mail_daily_limit') - GroupNotice::where('outcome', 'sent')->where('done_at', '>=', $dayStart)->count();
+        if ($left <= 0) {
+            if (self::hasWaiting()) {
+                Log::warning('Event email: the daily limit is reached, and messages are waiting.');
+            }
+
+            return 0;
+        }
+        $limit = min($left, config('groups.mail_per_run'));
+        $sent = 0;
+        $failures = 0;
+
+        // What changes a person's plans goes first, so that a limit holds back confirmations and reminders before it.
+        $waiting = self::due()
+            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'confirmed' then 4 when 'reminder' then 5 else 6 end")
+            ->orderBy('id')
+            ->limit($limit * 5)
+            ->get();
+
+        foreach ($waiting as $notice) {
+            if ($sent >= $limit || $failures >= self::FAILURES_IN_A_ROW) {
+                break;
+            }
+            $mail = self::mailFor($notice);
+            if ($mail === null) {
+                $notice->update(['outcome' => 'skipped', 'done_at' => now()]);
+
+                continue;
+            }
+            try {
+                $notice->user->notify($mail);
+                $notice->update(['outcome' => 'sent', 'done_at' => now()]);
+                $sent++;
+                $failures = 0;
+            } catch (\Throwable $e) {
+                $attempts = $notice->attempts + 1;
+                $gaveUp = $attempts >= self::ATTEMPTS;
+                $notice->update([
+                    'attempts' => $attempts,
+                    'retry_at' => now()->addMinutes(5 * $attempts * $attempts),
+                    'outcome' => $gaveUp ? 'failed' : null,
+                    'done_at' => $gaveUp ? now() : null,
+                ]);
+                $failures++;
+                Log::error("Event email {$notice->id} failed: {$e->getMessage()}");
+            }
+        }
+
+        return $sent;
+    }
+
+    /** The message as it stands now, or null when it no longer applies or is not wanted. */
+    private static function mailFor(GroupNotice $notice): GroupEventMail|GroupMessageMail|null
+    {
+        if ($notice->group_message_id !== null) {
+            return self::writtenMail($notice);
+        }
+
+        $event = Event::withoutGlobalScope(Event::PUBLIC_ONLY)->with('group')->find($notice->event_id);
+        $group = $event?->group;
+        // A draft group is not yet open to its members, and an archived one has stopped meeting.
+        if ($group === null || $group->status !== 'active' || ! $event->stillAhead()) {
+            return null;
+        }
+        if ($notice->kind === 'host_asked') {
+            return self::invitationMail($notice, $event, $group);
+        }
+        if ($notice->kind === 'invited') {
+            return self::invitedMail($notice, $event, $group);
+        }
+        $should = match ($notice->kind) {
+            'cancelled', 'cancelled_series' => 'cancelled',
+            'postponed' => 'postponed',
+            default => 'scheduled',
+        };
+        if ($event->status !== $should) {
+            return null;
+        }
+
+        $membership = $group->membershipFor($notice->user);
+        if ($membership === null || ! self::wants($notice->user, $membership, $notice->kind)) {
+            return null;
+        }
+
+        if ($notice->kind === 'asks_to_come') {
+            // Only while someone is still waiting, and only to someone who can still answer them.
+            return $event->responses()->where('answer', 'requested')->exists() && GroupRules::for($group, $notice->user)->managesEvent($event)
+                ? self::eventMail('asks_to_come', $event, $group, $membership)
+                : null;
+        }
+        $answer = $event->responses()->where('user_id', $notice->user_id)->value('answer');
+        $applies = match ($notice->kind) {
+            'confirmed', 'moved_up', 'reminder' => $answer === 'going',
+            'approved_waiting' => $answer === 'waitlisted',
+            'not_approved' => $answer === 'not_approved',
+            default => in_array($answer, self::TOLD_OF_CHANGES, true),
+        };
+        if (! $applies || ($notice->kind === 'reminder' && ! $notice->about_start->equalTo($event->start_at))) {
+            return null;
+        }
+
+        return self::eventMail($notice->kind, $event, $group, $membership);
+    }
+
+    /** No street address or online link: those stay on the page, which asks who is looking. */
+    private static function eventMail(string $kind, Event $event, CommunityGroup $group, GroupMembership $membership): GroupEventMail
+    {
+        return new GroupEventMail(
+            $kind,
+            $group->name,
+            $event->title,
+            GroupEvents::when($event),
+            $event->location_name_override,
+            route('groups.events.show', [$group->slug, $event->uuid]),
+            self::settingsLink($membership),
+        );
+    }
+
+    /** A request made to one person: only the switch for all groups holds it back. */
+    private static function invitationMail(GroupNotice $notice, Event $event, CommunityGroup $group): ?GroupEventMail
+    {
+        $membership = $group->membershipFor($notice->user);
+        if ($membership === null || $event->status === 'cancelled' || $notice->user->profile?->event_email === false
+            || EventHosts::invitation($event, $notice->user) === null) {
+            return null;
+        }
+
+        return self::eventMail('host_asked', $event, $group, $membership);
+    }
+
+    /** An invitation is one person asking another, so only the switches for email from groups hold it back. */
+    private static function invitedMail(GroupNotice $notice, Event $event, CommunityGroup $group): ?GroupEventMail
+    {
+        $membership = $group->membershipFor($notice->user);
+        if ($membership === null || $event->status !== 'scheduled' || $membership->event_email === 'none'
+            || $notice->user->profile?->event_email === false || ! EventInvites::for($event)->where('user_id', $notice->user_id)->exists()) {
+            return null;
+        }
+
+        return self::eventMail('invited', $event, $group, $membership);
+    }
+
+    private static function writtenMail(GroupNotice $notice): ?GroupMessageMail
+    {
+        $message = GroupMessage::with('group')->find($notice->group_message_id);
+        $group = $message?->group;
+        if ($group === null || $message->removed_at !== null || $group->status !== 'active') {
+            return null;
+        }
+        $membership = $group->membershipFor($notice->user);
+        if ($membership === null || ! self::wants($notice->user, $membership, $notice->kind)) {
+            return null;
+        }
+
+        $event = null;
+        if ($message->event_id !== null) {
+            $event = Event::withoutGlobalScope(Event::PUBLIC_ONLY)->find($message->event_id);
+            if ($event === null || ! GroupMessages::takesMessages($event)
+                || ! $event->responses()->where('user_id', $notice->user_id)->whereIn('answer', self::COMING)->exists()) {
+                return null;
+            }
+        } elseif ($message->created_at->lt(now()->subDays(self::ANNOUNCEMENT_DAYS))) {
+            return null;
+        }
+
+        return new GroupMessageMail(
+            $group->name,
+            $message->subject,
+            $message->body,
+            $event?->title,
+            $event ? route('groups.events.show', [$group->slug, $event->uuid]) : route('groups.show', $group->slug),
+            self::settingsLink($membership),
+        );
+    }
+
+    private static function wants(User $user, GroupMembership $membership, string $kind): bool
+    {
+        if ($user->profile?->event_email === false) {
+            return false;
+        }
+
+        // Announcements have their own choice; everything else is about an event.
+        if ($kind === 'announcement') {
+            return $membership->announcement_email;
+        }
+
+        return match ($membership->event_email) {
+            'none' => false,
+            'changes' => in_array($kind, self::CHANGE_KINDS, true),
+            default => true,
+        };
+    }
+
+    /** Opens the choice for one group without signing in. Signed, so it works only as sent. */
+    public static function settingsLink(GroupMembership $membership): string
+    {
+        return url(URL::signedRoute('groups.unsubscribe.show', ['membership' => $membership->id], absolute: false));
+    }
+}

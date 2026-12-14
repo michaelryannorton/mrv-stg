@@ -85,7 +85,7 @@ class LocalArtsTest extends TestCase
     public function test_the_four_pages_render_for_a_signed_in_user_while_the_site_is_private(): void
     {
         config(['app.invite_only' => true]);
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create()->assignRole('organization_manager'));
 
         $works = $this->data('artworks');
         $artists = $this->data('artists');
@@ -173,7 +173,7 @@ class LocalArtsTest extends TestCase
         $work->update(['is_hidden' => true]);
 
         config(['app.invite_only' => true]);
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create()->assignRole('organization_manager'));
 
         $this->get('/public-art/'.$work->code)->assertNotFound();
         $this->assertNotContains($work->code, array_column((new ArtDirectory)->artist($artist->code)['works'], 'code'));

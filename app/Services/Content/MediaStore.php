@@ -29,13 +29,40 @@ class MediaStore
 
     public function add(UploadedFile $file, User $user): Media
     {
-        $path = $file->getRealPath();
+        ['width' => $width, 'height' => $height, 'files' => $files] = $this->redraw($file->getRealPath());
+
+        $key = Str::lower(Str::random(24));
+        $bytes = 0;
+        foreach ($files as $target => $contents) {
+            Storage::disk('public')->put("media/{$key}/{$target}.webp", $contents);
+            $bytes += strlen($contents);
+        }
+
+        return Media::create([
+            'key' => $key,
+            'original_name' => Str::limit($file->getClientOriginalName(), 200, ''),
+            'width' => $width,
+            'height' => $height,
+            'widths' => array_keys($files),
+            'bytes' => $bytes,
+            'uploaded_by' => $user->id,
+        ]);
+    }
+
+    /**
+     * A picture drawn again as WebP at the standard widths, upright and without the file's metadata (camera,
+     * location). Refuses anything that is not a JPEG, PNG or WebP of a workable size.
+     *
+     * @return array{width: int, height: int, files: array<int, string>} the largest size, and the contents by width
+     */
+    public function redraw(string $path): array
+    {
         $size = @getimagesize($path);
         if (! $size || ! in_array($size[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
-            throw new ContentException('Upload a JPEG, PNG or WebP picture.');
+            throw new ContentException(__('pictures.type'));
         }
         if ($size[0] * $size[1] > self::MAX_PIXELS) {
-            throw new ContentException('That picture is too large. Resize it to under 30 megapixels first.');
+            throw new ContentException(__('pictures.too_many_pixels'));
         }
         $this->allowMemoryFor($size[0] * $size[1]);
         $image = match ($size[2]) {
@@ -44,7 +71,7 @@ class MediaStore
             IMAGETYPE_WEBP => @imagecreatefromwebp($path),
         };
         if (! $image) {
-            throw new ContentException('That picture could not be read. It may be damaged.');
+            throw new ContentException(__('pictures.unreadable'));
         }
         imagepalettetotruecolor($image);
         if ($size[2] === IMAGETYPE_JPEG) {
@@ -56,23 +83,12 @@ class MediaStore
         $widths = array_values(array_filter(self::WIDTHS, fn (int $w) => $w < $largest));
         $widths[] = $largest;
 
-        $key = Str::lower(Str::random(24));
-        $bytes = 0;
+        $files = [];
         foreach ($widths as $target) {
-            $contents = $this->webp($image, $target);
-            Storage::disk('public')->put("media/{$key}/{$target}.webp", $contents);
-            $bytes += strlen($contents);
+            $files[$target] = $this->webp($image, $target);
         }
 
-        return Media::create([
-            'key' => $key,
-            'original_name' => Str::limit($file->getClientOriginalName(), 200, ''),
-            'width' => $largest,
-            'height' => (int) round(imagesy($image) * $largest / $width),
-            'widths' => $widths,
-            'bytes' => $bytes,
-            'uploaded_by' => $user->id,
-        ]);
+        return ['width' => $largest, 'height' => (int) round(imagesy($image) * $largest / $width), 'files' => $files];
     }
 
     /**
@@ -153,7 +169,7 @@ class MediaStore
         $needed = memory_get_usage() + $pixels * 10 + 32 * 1024 * 1024;
         $limit = ini_parse_quantity((string) ini_get('memory_limit'));
         if ($limit > 0 && $limit < $needed && ini_set('memory_limit', (string) $needed) === false) {
-            throw new ContentException('That picture is too large for this server. Resize it and try again.');
+            throw new ContentException(__('pictures.too_large_for_server'));
         }
     }
 

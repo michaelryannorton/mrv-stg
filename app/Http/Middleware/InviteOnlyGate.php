@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Groups\MemberAccess;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,6 +19,9 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * To open another page to signed-out visitors later (the real front page, for instance), add its
  * route name to OPEN_ROUTES.
+ *
+ * An account that came in through a group is not let through to the whole site: MemberAccess lists
+ * what it can reach, and it is sent to the Groups home from anywhere else.
  */
 class InviteOnlyGate
 {
@@ -30,7 +34,16 @@ class InviteOnlyGate
         'password.store',
         'invitation.show',
         'invitation.store',
+        // Joining a group: a person who has been invited has no account yet.
+        'groups.join.*',
+        // The signed link in an email, for choosing what a group sends.
+        'groups.unsubscribe.*',
+        // The signed link a calendar app subscribes to.
+        'groups.calendar.feed',
     ];
+
+    /** Addresses a person is brought back to after signing in: those that arrive by email or in a calendar. */
+    private const RETURN_ROUTES = ['profile.email.confirm', 'groups.show', 'groups.events.show', 'groups.events.join'];
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -38,10 +51,32 @@ class InviteOnlyGate
             return $next($request);
         }
 
-        $response = $this->mayPass($request) ? $next($request) : redirect()->route('login');
+        $response = match (true) {
+            // A person following one of these comes back to it after signing in.
+            ! $this->mayPass($request) => $request->routeIs(self::RETURN_ROUTES)
+                ? redirect()->guest(route('login'))
+                : redirect()->route('login'),
+            $this->outsideMemberAccess($request) => $this->sendToGroups($request),
+            default => $next($request),
+        };
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
         return $response;
+    }
+
+    private function outsideMemberAccess(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user !== null && MemberAccess::isLimited($user) && ! MemberAccess::mayReach($request);
+    }
+
+    /** A page request goes to the Groups home; anything that would change or send data is refused. */
+    private function sendToGroups(Request $request): Response
+    {
+        abort_unless($request->isMethodSafe(), 403);
+
+        return redirect()->route('groups.index');
     }
 
     private function mayPass(Request $request): bool

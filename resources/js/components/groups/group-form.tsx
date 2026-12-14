@@ -1,0 +1,209 @@
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { t, type MessageKey } from '@/lib/i18n';
+import { Link, useForm } from '@inertiajs/react';
+import { FormEventHandler } from 'react';
+
+export type GroupValues = {
+    name: string;
+    slug: string;
+    summary: string;
+    description: string;
+    welcome_message: string;
+    rules: string;
+    city: string;
+    status: string;
+    show_member_list: boolean;
+    moderators_can_remove: boolean;
+    moderators_can_message: boolean;
+    members_can_schedule: boolean;
+    links: { label: string; url: string }[];
+    category_ids: number[];
+    picture: File | null;
+};
+
+interface GroupFormProps {
+    initial: GroupValues;
+    categories: { id: number; name: string }[];
+    statuses?: string[];
+    submitLabel: string;
+    /** A group's own leaders do not change its name, address or status. */
+    leader?: boolean;
+    cancelHref?: string;
+    onSubmit: (form: ReturnType<typeof useForm<GroupValues>>) => void;
+}
+
+export default function GroupForm({ initial, categories, statuses = [], submitLabel, leader = false, cancelHref, onSubmit }: GroupFormProps) {
+    const form = useForm<GroupValues>(initial);
+    const { data, setData, processing } = form;
+    // Errors for a list item are keyed like "links.0.url".
+    const errors = form.errors as Record<string, string | undefined>;
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        onSubmit(form);
+    };
+
+    const setLink = (index: number, key: 'label' | 'url', value: string) =>
+        setData(
+            'links',
+            data.links.map((link, i) => (i === index ? { ...link, [key]: value } : link)),
+        );
+
+    const text = (name: 'name' | 'slug' | 'summary' | 'city', label: string, max: number, help?: string) => (
+        <div className="grid gap-2">
+            <Label htmlFor={name}>{label}</Label>
+            <Input id={name} value={data[name]} maxLength={max} required={name === 'name'} onChange={(e) => setData(name, e.target.value)} />
+            {help && <p className="text-muted-foreground text-xs">{help}</p>}
+            <InputError message={errors[name]} />
+        </div>
+    );
+
+    const area = (name: 'description' | 'welcome_message' | 'rules', label: string, rows: number, help?: string) => (
+        <div className="grid gap-2">
+            <Label htmlFor={name}>{label}</Label>
+            <Textarea id={name} rows={rows} value={data[name]} onChange={(e) => setData(name, e.target.value)} />
+            {help && <p className="text-muted-foreground text-xs">{help}</p>}
+            <InputError message={errors[name]} />
+        </div>
+    );
+
+    return (
+        <form onSubmit={submit} className="flex flex-col gap-6">
+            {!leader && text('name', t('form.name'), 120)}
+            {!leader && text('slug', t('form.slug'), 140, t('form.slugHelp'))}
+            {text('summary', t('form.summary'), 200, t('form.summaryHelp'))}
+            {text('city', t('form.city'), 80)}
+            {area('description', t('form.description'), 8, t('form.descriptionHelp'))}
+            {area('welcome_message', t('form.welcome'), 3, t('form.welcomeHelp'))}
+            {area('rules', t('form.rules'), 5)}
+
+            <div className="grid gap-2">
+                <Label htmlFor="picture">{t('form.picture')}</Label>
+                <Input
+                    id="picture"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => setData('picture', e.target.files?.[0] ?? null)}
+                />
+                <p className="text-muted-foreground text-xs">{t('form.pictureHelp')}</p>
+                <InputError message={errors.picture} />
+            </div>
+
+            <div className="grid gap-2">
+                <Label>{t('form.topics')}</Label>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {categories.map((category) => (
+                        <label key={category.id} className="flex items-center gap-1.5 text-sm">
+                            <Checkbox
+                                checked={data.category_ids.includes(category.id)}
+                                onCheckedChange={() =>
+                                    setData(
+                                        'category_ids',
+                                        data.category_ids.includes(category.id)
+                                            ? data.category_ids.filter((id) => id !== category.id)
+                                            : [...data.category_ids, category.id],
+                                    )
+                                }
+                            />
+                            {category.name}
+                        </label>
+                    ))}
+                </div>
+                <InputError message={errors.category_ids} />
+            </div>
+
+            <fieldset className="grid gap-2">
+                <legend className="text-sm font-medium">{t('form.links')}</legend>
+                {data.links.map((link, index) => (
+                    <div key={index} className="grid gap-2 sm:grid-cols-[10rem_minmax(0,1fr)_auto]">
+                        <Input
+                            aria-label={t('form.linkLabel', { number: index + 1 })}
+                            placeholder={t('form.linkExample')}
+                            value={link.label}
+                            onChange={(e) => setLink(index, 'label', e.target.value)}
+                        />
+                        <Input
+                            aria-label={t('form.linkAddress', { number: index + 1 })}
+                            placeholder="https://"
+                            value={link.url}
+                            onChange={(e) => setLink(index, 'url', e.target.value)}
+                        />
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() =>
+                                setData(
+                                    'links',
+                                    data.links.filter((_, i) => i !== index),
+                                )
+                            }
+                        >
+                            {t('common.remove')}
+                        </Button>
+                        <div className="sm:col-span-3">
+                            <InputError message={errors[`links.${index}.label`] ?? errors[`links.${index}.url`]} />
+                        </div>
+                    </div>
+                ))}
+                <div>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setData('links', [...data.links, { label: '', url: '' }])}>
+                        {t('form.addLink')}
+                    </Button>
+                </div>
+            </fieldset>
+
+            <div className={leader ? 'hidden' : 'grid gap-2'}>
+                <Label htmlFor="status">{t('form.status')}</Label>
+                <Select value={data.status} onValueChange={(value) => setData('status', value)}>
+                    <SelectTrigger id="status">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {statuses.map((status) => (
+                            <SelectItem key={status} value={status}>
+                                {t(`status.${status}` as MessageKey)}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <p className="text-muted-foreground text-xs">{t(`form.statusHelp.${data.status}` as MessageKey)}</p>
+                <InputError message={errors.status} />
+            </div>
+
+            <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={data.show_member_list} onCheckedChange={(on) => setData('show_member_list', on === true)} />
+                {t('form.showMembers')}
+            </label>
+
+            <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={data.moderators_can_remove} onCheckedChange={(on) => setData('moderators_can_remove', on === true)} />
+                {t('form.moderatorsRemove')}
+            </label>
+
+            <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={data.moderators_can_message} onCheckedChange={(on) => setData('moderators_can_message', on === true)} />
+                {t('form.moderatorsMessage')}
+            </label>
+
+            <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={data.members_can_schedule} onCheckedChange={(on) => setData('members_can_schedule', on === true)} />
+                {t('form.membersSchedule')}
+            </label>
+
+            <div className="flex gap-2">
+                <Button type="submit" disabled={processing}>
+                    {submitLabel}
+                </Button>
+                <Button type="button" variant="ghost" asChild>
+                    <Link href={cancelHref ?? route('admin.groups.index')}>{t('common.cancel')}</Link>
+                </Button>
+            </div>
+        </form>
+    );
+}

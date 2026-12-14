@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Support\Groups;
+
+use App\Models\CommunityGroup;
+use App\Models\Event;
+use App\Models\GroupMembership;
+use App\Models\GroupMessage;
+use App\Models\Report;
+use App\Models\User;
+use App\Notifications\ReportReceived;
+use Illuminate\Support\Facades\Log;
+
+/** Filing a report: who it goes to, the copy kept of what was reported, and the notice to administrators. */
+class Reports
+{
+    /** A report about the group itself is about what its organizers put there, so it goes to administrators. */
+    public function aboutGroup(CommunityGroup $group, User $reporter, array $data): Report
+    {
+        return $this->file($group, $reporter, $data, [
+            'subject_type' => 'group',
+            'admin_only' => true,
+            'snapshot' => $group->only(['name', 'summary', 'description', 'welcome_message', 'rules', 'city', 'links']),
+        ]);
+    }
+
+    /** A report about a member with a leading role goes to administrators, never to the group's leaders. */
+    public function aboutMember(GroupMembership $membership, User $reporter, array $data): Report
+    {
+        return $this->file($membership->group, $reporter, $data, [
+            'subject_type' => 'member',
+            'subject_user_id' => $membership->user_id,
+            'admin_only' => $membership->role !== 'member',
+            'snapshot' => array_filter([
+                'name' => $membership->user->name,
+                'role' => GroupMembership::roleLabel($membership->role, 'en'),
+                'group' => $membership->group->name,
+                'city' => $membership->user->profile?->city,
+                'description' => $membership->user->profile?->bio,
+                'picture' => $membership->user->profile?->pictureUrl(),
+            ]),
+        ]);
+    }
+
+    /** A message is from a leader, so the report goes to administrators. The copy survives its removal. */
+    public function aboutMessage(GroupMessage $message, User $reporter, array $data): Report
+    {
+        return $this->file($message->group, $reporter, $data, [
+            'subject_type' => 'message',
+            'subject_user_id' => $message->author_id,
+            'group_message_id' => $message->id,
+            'admin_only' => true,
+            'snapshot' => array_filter([
+                'name' => $message->author?->name,
+                'group' => $message->group->name,
+                'subject' => $message->subject,
+                'message' => $message->body,
+            ]),
+        ]);
+    }
+
+    /**
+     * A report about an event a leader made or hosts goes to administrators; one about an ordinary member's event is also
+     * for the group's leaders.
+     */
+    public function aboutEvent(CommunityGroup $group, Event $event, User $reporter, array $data): Report
+    {
+        $maker = $event->created_by_user_id === null ? null : User::find($event->created_by_user_id);
+        $runners = EventHosts::for($event)->where('status', 'accepted')->where('role', 'host')->pluck('user_id')->push($maker?->id);
+        $leads = $group->activeMemberships()->whereIn('user_id', $runners->filter())->where('role', '!=', 'member')->exists();
+
+        return $this->file($group, $reporter, $data, [
+            'subject_type' => 'event',
+            'subject_user_id' => $maker?->id,
+            'event_id' => $event->id,
+            // An event with nobody left to answer for it is the administrator's too.
+            'admin_only' => $leads || $maker === null || $group->membershipFor($maker) === null,
+            'snapshot' => array_filter([
+                'name' => $event->title,
+                'group' => $group->name,
+                'when' => GroupEvents::when($event),
+                'place' => $event->location_name_override,
+                'address' => $event->address_override,
+                'link' => $event->join_url,
+                'description' => $event->description,
+                'sign_up' => $event->settings?->signup_url,
+                'made_by' => $maker?->name,
+                'picture' => EventPictures::sources($event->settings)['src'] ?? null,
+            ]),
+        ]);
+    }
+
+    private function file(CommunityGroup $group, User $reporter, array $data, array $subject): Report
+    {
+        $urgent = in_array($data['category'], Report::SAFETY, true) || ($subject['subject_type'] === 'member' && $subject['admin_only']);
+
+        $report = Report::create([
+            ...$subject,
+            'community_group_id' => $group->id,
+            'reporter_id' => $reporter->id,
+            'category' => $data['category'],
+            'description' => $data['description'] ?? null,
+            'wants_contact' => (bool) ($data['wants_contact'] ?? false),
+            'urgent' => $urgent,
+            'admin_only' => $subject['admin_only'] || $urgent,
+        ]);
+
+        // The report is stored either way; a mail failure is logged and the daily list still carries it.
+        foreach (User::role('administrator')->whereNotNull('email')->get() as $administrator) {
+            try {
+                $administrator->notify(new ReportReceived($report->id, $report->urgent, Report::categoryLabel($report->category), $group->name));
+            } catch (\Throwable $e) {
+                Log::error("Report notice failed for user {$administrator->id}: {$e->getMessage()}");
+            }
+        }
+
+        return $report;
+    }
+}

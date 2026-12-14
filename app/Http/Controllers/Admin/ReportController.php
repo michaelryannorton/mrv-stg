@@ -1,0 +1,135 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\GroupMembership;
+use App\Models\ModerationLog;
+use App\Models\Report;
+use App\Support\Account\ProfilePictures;
+use App\Support\Groups\EventPictures;
+use App\Support\Groups\GroupMessages;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/** The report queue. Administrators see every report. */
+class ReportController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $all = $request->boolean('all');
+
+        return Inertia::render('admin/reports/index', [
+            'all' => $all,
+            'reports' => Report::with('group:id,name')
+                ->when(! $all, fn ($q) => $q->whereIn('status', Report::WAITING))
+                ->orderByDesc('urgent')->latest('id')->limit(200)->get()
+                ->map(fn (Report $r) => [
+                    'id' => $r->id,
+                    'about' => $r->about(),
+                    'group' => $r->group?->name,
+                    'category' => Report::categoryLabel($r->category),
+                    'urgent' => $r->urgent,
+                    'status' => Report::statusLabel($r->status),
+                    'made' => $r->created_at->toFormattedDateString(),
+                ]),
+        ]);
+    }
+
+    public function show(Report $report): Response
+    {
+        $report->load(['group', 'reporter:id,name,email', 'subject:id,name,email', 'history.actor:id,name', 'history.target:id,name']);
+        $membership = $this->membership($report);
+
+        return Inertia::render('admin/reports/show', [
+            'report' => [
+                'id' => $report->id,
+                'about' => $report->about(),
+                'category' => Report::categoryLabel($report->category),
+                'description' => $report->description,
+                'urgent' => $report->urgent,
+                'status' => $report->status,
+                'made' => $report->created_at->setTimezone('America/Los_Angeles')->format('M j, Y g:i A').' Pacific',
+                'wantsContact' => $report->wants_contact,
+                'reporter' => $report->reporter?->only(['name', 'email']),
+                'subject' => $report->subject?->only(['name', 'email']),
+                'group' => $report->group ? ['name' => $report->group->name, 'slug' => $report->group->slug, 'status' => $report->group->status] : null,
+                'snapshot' => collect($report->snapshot)->map(fn ($value, $key) => [
+                    'label' => ucfirst(str_replace('_', ' ', $key)),
+                    'value' => is_array($value) ? collect($value)->map(fn ($link) => ($link['label'] ?? '').' '.($link['url'] ?? ''))->implode(', ') : (string) $value,
+                ])->filter(fn (array $row) => $row['value'] !== '')->values(),
+            ],
+            'eventUrl' => $report->event !== null && $report->group !== null
+                ? route('groups.events.show', [$report->group->slug, $report->event->uuid])
+                : null,
+            'canRemovePicture' => $report->event?->settings?->picture_key !== null,
+            'canRemove' => $membership !== null,
+            'canRemoveMessage' => $report->message !== null && $report->message->removed_at === null,
+            'canClearProfile' => $report->subject?->profile !== null
+                && ($report->subject->profile->picture_key !== null || $report->subject->profile->bio !== null),
+            'canArchive' => $report->group !== null && $report->group->status !== 'archived',
+            'statuses' => Report::statusLabels(),
+            'history' => $report->history->sortBy('id')->map(fn (ModerationLog $entry) => [
+                'id' => $entry->id,
+                'what' => ModerationLog::LABELS[$entry->action] ?? $entry->action,
+                'note' => $entry->note,
+                'who' => $entry->actor?->name,
+                'when' => $entry->created_at->setTimezone('America/Los_Angeles')->format('M j g:i A'),
+            ])->values(),
+        ]);
+    }
+
+    /** Changes the status, adds a note, and takes an action on the person or the group. */
+    public function update(Request $request, Report $report): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(Report::STATUSES)],
+            'note' => 'nullable|string|max:1000',
+            'action' => ['nullable', Rule::in(['remove', 'ban', 'archive', 'clear_profile', 'remove_message', 'remove_picture'])],
+        ]);
+        $action = $data['action'] ?? null;
+        $admin = $request->user();
+
+        if ($action === 'archive') {
+            abort_unless($report->group !== null, 422);
+            $report->group->update(['status' => 'archived']);
+            ModerationLog::record('group_archived', $report->group, $admin, null, null, $report->id);
+        } elseif ($action === 'remove_message') {
+            abort_unless($report->message !== null && $report->message->removed_at === null, 422);
+            GroupMessages::remove($report->message);
+            ModerationLog::record('message_removed', $report->group, $admin, $report->subject_user_id, $report->message->subject, $report->id);
+        } elseif ($action === 'remove_picture') {
+            abort_unless($report->event?->settings?->picture_key !== null, 422);
+            // The same picture may be on the later dates of a repeating event.
+            app(EventPictures::class)->remove($report->event, laterDates: true);
+            ModerationLog::record('picture_removed', $report->group, $admin, $report->subject_user_id, $report->event->title, $report->id);
+        } elseif ($action === 'clear_profile') {
+            $profile = $report->subject?->profile;
+            abort_unless($profile !== null, 422);
+            app(ProfilePictures::class)->remove($profile);
+            $profile->update(['bio' => null]);
+            ModerationLog::record('profile_cleared', $report->group, $admin, $report->subject_user_id, null, $report->id);
+        } elseif ($action !== null) {
+            $membership = $this->membership($report);
+            abort_unless($membership !== null, 422);
+            $status = $action === 'ban' ? 'banned' : 'removed';
+            $report->group->end($membership, $status);
+            ModerationLog::record($status, $report->group, $admin, $membership->user_id, null, $report->id);
+        }
+
+        $report->moveTo($action ? 'actioned' : $data['status'], $admin, $data['note'] ?? null);
+
+        return back()->with('success', 'Report updated.');
+    }
+
+    /** The reported person's place in the reported group, while they still hold one. */
+    private function membership(Report $report): ?GroupMembership
+    {
+        return $report->group && $report->subject_user_id
+            ? $report->group->activeMemberships()->where('user_id', $report->subject_user_id)->first()
+            : null;
+    }
+}

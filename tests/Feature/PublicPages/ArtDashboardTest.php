@@ -79,7 +79,7 @@ class ArtDashboardTest extends TestCase
         foreach ($routes as [$method, $path]) {
             $this->call($method, $path)->assertRedirect(route('login'));
         }
-        foreach ([null, 'curator', 'artist', 'organization_manager'] as $role) {
+        foreach (['curator', 'artist', 'organization_manager'] as $role) {
             $this->actingAs($this->user($role));
             foreach ($routes as [$method, $path]) {
                 $this->call($method, $path)->assertForbidden();

@@ -5,6 +5,10 @@ export interface Auth {
     user: User;
     roles: string[];
     permissions: string[];
+    /** Shown the Groups section only, while the site is private. */
+    limited: boolean;
+    /** May open the Groups section. */
+    groups: boolean;
 }
 
 export interface BreadcrumbItem {

@@ -12,6 +12,19 @@ Under **Users**, invite an editor, curator or artist; the link is valid for 7 da
 | Curator | [Curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Artist | [Their own artist page](#help-artist-page) |
 
+**Groups** is being built. Its pages are open to an administrator only until it is switched on.
+
+- **Groups** lists your own groups, and below them every other group.
+- **Manage groups** creates and edits a group, and **Administer** on a group's page opens the same screen: name, description, welcome message, rules, city, topics, links, cover picture and status. A draft group can be opened by its leaders and administrators only.
+- On a group's edit screen, **Members and leaders** gives a role to a person who already has an account, or removes them. A group has one owner; appointing another makes the first a co-organizer. 
+- **Invite people** on a group's page makes a code or link to pass on, or sends an emailed invitation. A code is shown once. A group's owner and co-organizers can invite members; only an administrator can invite someone as a leader. Withdraw stops an invitation that has not been used up.
+- **Members** on a group's page lists who belongs. The owner gives the roles of co-organizer and moderator, and offers ownership to a member, who must accept. The owner and co-organizers remove or ban; a moderator can too where **Moderators can remove and ban members** is ticked. Removing lets a new invitation bring the person back; a ban does not until it is lifted.
+- **Edit page** lets a group's owner and co-organizers change what the page says, its picture and its settings. The name, address and status are changed by an administrator.
+- A member can **Report** a group, an event, a message or another member, **Block** a person (neither then sees the other in member lists) and leave. An owner hands the group on before leaving.
+- **Reports** in the side menu is the queue of all reports. Each shows who sent it and what was reported as it was then. You can set its status, add a note, remove or ban the person, or archive the group; for an event you can open it or remove its picture. A report about a leader, about the group's page, or about a threat or a child goes to administrators only; the last two and reports about leaders are marked urgent. A group's leaders and moderators see other reports about their members, without the name of who sent them.
+- Administrators get an email for each new report, and one a day listing those still waiting. A report about a person with a picture or description also lets you remove them.
+- A person can ask under **Settings** for their account to be deleted. You get an email, and **Users** marks the account. Open it and remove it there. A group the person owned then has no owner until you appoint one under **Manage groups**.
+
 ## Reviewing events {#help-admin-queue}
 
 **Review queue** has Pending, Past, Published and Rejected. Dates of one series share a row.

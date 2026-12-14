@@ -104,7 +104,7 @@ class InviteOnlyGateTest extends TestCase
     {
         $this->gateOn();
 
-        $response = $this->actingAs(User::factory()->create())->get('/dashboard');
+        $response = $this->actingAs(User::factory()->create()->assignRole('administrator'))->get('/dashboard');
 
         $response->assertOk();
         $response->assertHeader('X-Robots-Tag', 'noindex, nofollow');

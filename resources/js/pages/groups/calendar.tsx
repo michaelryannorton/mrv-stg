@@ -1,0 +1,107 @@
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { Flash } from '@/components/groups/flash';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import AppLayout from '@/layouts/app-layout';
+import { t } from '@/lib/i18n';
+import { type BreadcrumbItem } from '@/types';
+import { Head, router } from '@inertiajs/react';
+import { useState } from 'react';
+
+interface CalendarProps {
+    on: boolean;
+    mine: string | null;
+    groups: { name: string; url: string }[];
+}
+
+function Feed({ id, title, help, url }: { id: string; title: string; help?: string; url: string }) {
+    const [copied, setCopied] = useState(false);
+
+    return (
+        <div className="flex flex-col gap-2">
+            <Label htmlFor={id}>{title}</Label>
+            {help && <p className="text-muted-foreground text-sm">{help}</p>}
+            <Input id={id} readOnly value={url} onFocus={(focus) => focus.target.select()} />
+            <div className="flex flex-wrap items-center gap-3">
+                <Button type="button" variant="outline" size="sm" onClick={() => navigator.clipboard?.writeText(url).then(() => setCopied(true))}>
+                    {copied ? t('calendar.copied') : t('calendar.copy')}
+                    <span className="sr-only"> {title}</span>
+                </Button>
+                {/* The webcal form opens a calendar app straight away, where the device has one. */}
+                <a href={url.replace(/^https?:/, 'webcal:')} className="text-sm underline underline-offset-4">
+                    {t('calendar.subscribe')}
+                    <span className="sr-only"> {title}</span>
+                </a>
+            </div>
+        </div>
+    );
+}
+
+export default function Calendar({ on, mine, groups }: CalendarProps) {
+    const [asking, setAsking] = useState<'renew' | 'off' | null>(null);
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('nav.groups'), href: '/groups' },
+        { title: t('calendar.title'), href: '/groups/calendar' },
+    ];
+    const make = () => router.post(route('groups.calendar.store'), {}, { preserveScroll: true });
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title={t('calendar.title')} />
+            <div className="flex w-full max-w-2xl flex-col gap-5 p-4">
+                <Flash />
+                <h1 className="text-2xl font-semibold">{t('calendar.title')}</h1>
+                <p className="text-sm">{t('calendar.about')}</p>
+                <p className="text-muted-foreground text-sm">{t('calendar.private')}</p>
+
+                {!on && (
+                    <div>
+                        <Button onClick={make}>{t('calendar.create')}</Button>
+                    </div>
+                )}
+                {on && mine && (
+                    <>
+                        <Feed id="calendar-mine" title={t('calendar.mine')} help={t('calendar.mineHelp')} url={mine} />
+                        {groups.map((group, index) => (
+                            <Feed key={group.url} id={`calendar-group-${index}`} title={t('calendar.group', { name: group.name })} url={group.url} />
+                        ))}
+                        <div className="flex flex-wrap gap-2 border-t pt-4">
+                            <Button variant="outline" size="sm" onClick={() => setAsking('renew')}>
+                                {t('calendar.renew')}
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => setAsking('off')}>
+                                {t('calendar.off')}
+                            </Button>
+                        </div>
+                    </>
+                )}
+            </div>
+
+            <ConfirmDialog
+                open={asking === 'renew'}
+                title={t('calendar.renewTitle')}
+                description={t('calendar.renewWarning')}
+                confirmLabel={t('calendar.renew')}
+                destructive
+                onCancel={() => setAsking(null)}
+                onConfirm={() => {
+                    setAsking(null);
+                    make();
+                }}
+            />
+            <ConfirmDialog
+                open={asking === 'off'}
+                title={t('calendar.offTitle')}
+                description={t('calendar.offWarning')}
+                confirmLabel={t('calendar.off')}
+                destructive
+                onCancel={() => setAsking(null)}
+                onConfirm={() => {
+                    setAsking(null);
+                    router.delete(route('groups.calendar.destroy'), { preserveScroll: true });
+                }}
+            />
+        </AppLayout>
+    );
+}

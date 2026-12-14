@@ -27,6 +27,15 @@ return [
             'password.store',
             'invitation.show',
             'invitation.store',
+            // Joining a group by invitation.
+            'groups.join.code',
+            'groups.join.lookup',
+            'groups.join.show',
+            'groups.join.store',
+            'groups.join.confirm',
+            'groups.join.confirm.store',
+            'groups.join.terms',
+            'groups.join.privacy',
         ],
         // Also shared when the site has public pages (the invite-only gate off).
         'public' => [

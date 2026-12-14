@@ -6,6 +6,8 @@ use App\Models\Channel;
 use App\Services\Content\SiteFooter;
 use App\Services\Content\SiteMenu;
 use App\Services\Content\SiteSettings;
+use App\Support\Account\ProfilePictures;
+use App\Support\Groups\MemberAccess;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -47,11 +49,17 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $request->user(),
+                // Built when the response is, with the picture beside the account's own visible fields.
+                'user' => fn () => $request->user()
+                    ? [...$request->user()->attributesToArray(), 'avatar' => ProfilePictures::url($request->user())]
+                    : null,
                 // Lazy, so the permission lookups only run for Inertia responses. The sidebar uses
                 // these to show only what the signed-in user can use; the server still enforces access.
                 'roles' => fn () => $request->user()?->getRoleNames()->values() ?? [],
                 'permissions' => fn () => $request->user()?->getAllPermissions()->pluck('name')->values() ?? [],
+                // While the site is private, an account without a staff role is shown the Groups section only.
+                'limited' => fn () => $request->user() !== null && config('app.invite_only') && MemberAccess::isLimited($request->user()),
+                'groups' => fn () => $request->user() !== null && MemberAccess::maySeeGroups($request->user()),
             ],
             // Lazy: the public header shows its Channels link only once a channel is active, so
             // there is never a link to an empty list.

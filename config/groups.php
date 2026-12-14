@@ -1,0 +1,26 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Groups
+|--------------------------------------------------------------------------
+|
+| The Groups section of the Community app. While 'enabled' is off, only an administrator can open
+| it, so the code can be deployed before anyone else sees it. It is on by default in local
+| development and off everywhere else; set GROUPS_ENABLED=true on a server copy to open it.
+|
+*/
+
+return [
+    'enabled' => (bool) env('GROUPS_ENABLED', env('APP_ENV') === 'local'),
+
+    // The version of the terms a person accepts when they join. Change it when the text in
+    // resources/markdown/groups/ changes. The text there is a placeholder: do not switch Groups on
+    // where real people can join until it is replaced.
+    'terms_version' => 'placeholder-2026-12-13',
+
+    // Email about events. A run sends at most this many, and no more than the daily limit goes out in a Pacific day,
+    // so that a mistake or a very large group cannot use up what the mail service allows.
+    'mail_per_run' => 20,
+    'mail_daily_limit' => (int) env('GROUPS_MAIL_DAILY_LIMIT', 200),
+];

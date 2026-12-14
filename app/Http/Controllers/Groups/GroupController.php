@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers\Groups;
+
+use App\Http\Controllers\Controller;
+use App\Models\CommunityGroup;
+use App\Models\GroupMembership;
+use App\Models\Report;
+use App\Support\Content\MarkdownTree;
+use App\Support\ExternalUrl;
+use App\Support\Groups\Blocks;
+use App\Support\Groups\GroupEvents;
+use App\Support\Groups\GroupMessages;
+use App\Support\Groups\GroupPictures;
+use App\Support\Groups\GroupRules;
+use App\Support\Groups\MemberAccess;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/** A group's own page. */
+class GroupController extends Controller
+{
+    public function show(Request $request, CommunityGroup $group): Response
+    {
+        $user = $request->user();
+        // Not found, not forbidden: a person outside the group is not told that it exists.
+        abort_unless(MemberAccess::maySeeGroups($user) && $group->visibleTo($user), 404);
+
+        $memberships = $group->activeMemberships()->with('user:id,name', 'user.profile')->get();
+        $mine = $memberships->firstWhere('user_id', $user->id);
+        $manage = GroupRules::for($group, $user);
+        $hidden = Blocks::hiddenFrom($user);
+        $order = array_flip(GroupMembership::ROLES);
+
+        return Inertia::render('groups/show', [
+            'group' => [
+                'name' => $group->name,
+                'slug' => $group->slug,
+                'summary' => $group->summary,
+                'description' => MarkdownTree::make((string) $group->description),
+                'welcome' => $mine ? MarkdownTree::make((string) $group->welcome_message) : [],
+                'rules' => MarkdownTree::make((string) $group->rules),
+                'city' => $group->city,
+                'status' => $group->status,
+                'categories' => $group->categories->pluck('name')->sort()->values(),
+                'links' => collect($group->links)
+                    ->map(fn (array $link) => ['label' => $link['label'], 'url' => ExternalUrl::web($link['url'])])
+                    ->filter(fn (array $link) => $link['url'] !== null)
+                    ->values(),
+                'picture' => GroupPictures::sources($group),
+            ],
+            'role' => $mine ? GroupMembership::roleLabel($mine->role) : null,
+            'memberCount' => $memberships->count(),
+            // Names, roles and what each person put in their profile; never an email address. Null when the group does not show its list to this person.
+            'members' => $group->showsMembersTo($user)
+                ? $memberships
+                    ->reject(fn (GroupMembership $m) => in_array($m->user_id, $hidden, true))
+                    ->sortBy(fn (GroupMembership $m) => [$order[$m->role] ?? 9, mb_strtolower($m->user->name)])
+                    ->map(fn (GroupMembership $m) => [
+                        'id' => $m->id,
+                        'name' => $m->user->name,
+                        'picture' => $m->user->profile?->pictureUrl(),
+                        'bio' => $m->user->profile?->bio,
+                        'city' => $m->user->profile?->city,
+                        'role' => $m->role === 'member' ? null : GroupMembership::roleLabel($m->role),
+                        'you' => $m->user_id === $user->id,
+                    ])
+                    ->values()
+                : null,
+            'editUrl' => $user->hasRole('administrator') ? route('admin.groups.edit', $group->id) : null,
+            'inviteUrl' => config('groups.enabled') && $group->mayInvite($user) ? route('groups.invitations.index', $group->slug) : null,
+            'manage' => [
+                'members' => $manage->managesMembers(),
+                'settings' => $manage->editsSettings(),
+                'reports' => $manage->handlesReports(),
+                'openReports' => $manage->handlesReports()
+                    ? Report::where('community_group_id', $group->id)->where('admin_only', false)->whereIn('status', Report::WAITING)->count()
+                    : 0,
+            ],
+            'canLeave' => $mine !== null && $mine->role !== 'owner',
+            'emailLevel' => $mine?->event_email,
+            'announcementEmail' => (bool) $mine?->announcement_email,
+            'messages' => GroupMessages::view($group, null, $user),
+            'announceUrl' => $manage->sendsMessages() ? route('groups.messages.create', $group->slug) : null,
+            'offeredToYou' => $mine !== null && $group->ownership_offered_to === $user->id,
+            'reportCategories' => Report::categoryLabels(),
+            'events' => GroupEvents::listFor($group, $user, $manage->schedulesEvents()),
+            'scheduleUrl' => $manage->createsEvents() ? route('groups.events.create', $group->slug) : null,
+        ]);
+    }
+}

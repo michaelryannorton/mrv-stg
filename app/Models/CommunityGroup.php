@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\Groups\EventHosts;
+use App\Support\Groups\EventInvites;
+use App\Support\Groups\EventResponses;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+
+/** A group inside the Community section. */
+class CommunityGroup extends Model
+{
+    public const STATUSES = ['draft', 'active', 'archived'];
+
+    /** Addresses under /groups that are, or will be, pages of their own. */
+    public const RESERVED_SLUGS = ['join', 'new', 'create', 'settings', 'blocked', 'accept', 'help', 'attendance', 'calendar'];
+
+    protected $fillable = [
+        'name', 'slug', 'summary', 'description', 'welcome_message', 'rules', 'city', 'links',
+        'picture_key', 'picture_widths', 'status', 'show_member_list', 'source_url', 'created_by', 'moderators_can_remove', 'moderators_can_message', 'members_can_schedule', 'ownership_offered_to',
+    ];
+
+    protected $casts = ['links' => 'array', 'picture_widths' => 'array', 'show_member_list' => 'boolean', 'moderators_can_remove' => 'boolean', 'moderators_can_message' => 'boolean', 'members_can_schedule' => 'boolean'];
+
+    protected $attributes = ['status' => 'draft', 'show_member_list' => true, 'moderators_can_remove' => false, 'moderators_can_message' => false, 'members_can_schedule' => false];
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'community_group_categories');
+    }
+
+    /** All of the group's events, including the ones nothing public may see. */
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class)->withoutGlobalScope(Event::PUBLIC_ONLY);
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(GroupMembership::class);
+    }
+
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(GroupInvitation::class);
+    }
+
+    public function mayInvite(User $user): bool
+    {
+        return $user->hasRole('administrator') || in_array($this->membershipFor($user)?->role, GroupMembership::LEADERS, true);
+    }
+
+    /** A person who stops leading can no longer let others in with what they already handed out. */
+    private function revokeInvitationsFrom(int $userId): void
+    {
+        $this->invitations()->where('issued_by', $userId)->whereNull('revoked_at')->update(['revoked_at' => now()]);
+    }
+
+    public function activeMemberships(): HasMany
+    {
+        return $this->memberships()->where('status', 'active');
+    }
+
+    public function eventSeries(): HasMany
+    {
+        return $this->hasMany(GroupEventSeries::class);
+    }
+
+    public function membershipFor(User $user): ?GroupMembership
+    {
+        return $this->activeMemberships()->where('user_id', $user->id)->first();
+    }
+
+    /**
+     * Who may open the group. While membership is by invitation there is no directory: an administrator, the
+     * group's leaders, and its members once it is active (or after it is archived).
+     */
+    public function visibleTo(User $user): bool
+    {
+        if ($user->hasRole('administrator')) {
+            return true;
+        }
+
+        $membership = $this->membershipFor($user);
+
+        return $membership !== null
+            && ($this->status !== 'draft' || in_array($membership->role, GroupMembership::LEADERS, true));
+    }
+
+    public function showsMembersTo(User $user): bool
+    {
+        return $this->show_member_list
+            || $user->hasRole('administrator')
+            || in_array($this->membershipFor($user)?->role, GroupMembership::LEADERS, true);
+    }
+
+    /** Gives a person a role. A group has one owner: the one before becomes a co-organizer. */
+    public function appoint(User $user, string $role): GroupMembership
+    {
+        return DB::transaction(function () use ($user, $role) {
+            if ($role === 'owner') {
+                $this->memberships()->where('role', 'owner')->where('user_id', '!=', $user->id)->update(['role' => 'co_organizer']);
+            }
+
+            $membership = $this->memberships()->firstOrNew(['user_id' => $user->id]);
+            if (! $membership->exists || $membership->status !== 'active') {
+                $membership->fill(['status' => 'active', 'joined_at' => now(), 'ended_at' => null]);
+            }
+            $membership->role = $role;
+            $membership->save();
+
+            // A new owner ends any offer that was waiting.
+            if ($role === 'owner') {
+                $this->update(['ownership_offered_to' => null]);
+            }
+
+            if (! in_array($role, GroupMembership::LEADERS, true) && ! $user->hasRole('administrator')) {
+                $this->revokeInvitationsFrom($user->id);
+            }
+
+            return $membership;
+        });
+    }
+
+    public function end(GroupMembership $membership, string $status): void
+    {
+        // An offer made by, or to, someone who is leaving no longer stands.
+        if ($membership->role === 'owner' || $this->ownership_offered_to === $membership->user_id) {
+            $this->update(['ownership_offered_to' => null]);
+        }
+        $membership->update(['status' => $status, 'ended_at' => now()]);
+        $this->revokeInvitationsFrom($membership->user_id);
+        EventResponses::withdraw($membership->user_id, $this->id);
+        EventHosts::withdraw($membership->user_id, $this);
+        EventInvites::withdraw($membership->user_id, $this);
+    }
+}

@@ -1,6 +1,7 @@
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { t } from '@/lib/i18n';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
@@ -10,6 +11,7 @@ import {
     CircleUser,
     FileText,
     Files,
+    Flag,
     Image as ImageIcon,
     Inbox,
     Layers,
@@ -25,8 +27,35 @@ import {
     Sparkles,
     Store,
     Users,
+    UsersRound,
 } from 'lucide-react';
 import AppLogo from './app-logo';
+
+const groupsNavItem: NavItem = {
+    title: 'Groups',
+    url: '/groups',
+    icon: UsersRound,
+};
+
+// For an account that came in through a group, which cannot open the whole manual.
+const groupsHelpNavItem: NavItem = {
+    title: 'Help',
+    url: '/groups/help',
+    icon: BookOpen,
+};
+
+// Creating groups and appointing leaders: administrators only.
+const manageGroupsNavItem: NavItem = {
+    title: 'Manage groups',
+    url: '/admin/groups',
+    icon: UsersRound,
+};
+
+const reportsNavItem: NavItem = {
+    title: 'Reports',
+    url: '/admin/reports',
+    icon: Flag,
+};
 
 const dashboardNavItem: NavItem = {
     title: 'Dashboard',
@@ -161,17 +190,27 @@ const adminNavItems: NavItem[] = [
 
 export function AppSidebar() {
     const { auth } = usePage<SharedData>().props;
-    const mainNavItems = [
+    const staffNavItems = [
         dashboardNavItem,
         manualNavItem,
+        ...(auth.groups ? [groupsNavItem] : []),
         ...(auth.permissions.includes('channels.curate') ? [curateNavItem] : []),
         ...(auth.permissions.includes('profile.edit') ? [profileNavItem] : []),
         ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? contentNavItems : []),
         ...(auth.permissions.includes('art.manage') ? [artsNavItem] : []),
         ...(auth.roles.includes('administrator') || auth.roles.includes('editor') ? [holidayNavItem, marketsNavItem] : []),
         ...(auth.roles.includes('artist') ? [artistPageNavItem] : []),
+        ...(auth.groups && auth.roles.includes('administrator') ? [manageGroupsNavItem, reportsNavItem] : []),
         ...(auth.roles.includes('administrator') ? adminNavItems : []),
     ];
+    const mainNavItems = auth.limited
+        ? auth.groups
+            ? [
+                  { ...groupsNavItem, title: t('nav.groups') },
+                  { ...groupsHelpNavItem, title: t('nav.help') },
+              ]
+            : []
+        : staffNavItems;
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -179,7 +218,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href="/dashboard" prefetch>
+                            <Link href={auth.limited ? '/groups' : '/dashboard'} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

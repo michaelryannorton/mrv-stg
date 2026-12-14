@@ -14,6 +14,7 @@ interface UserRow {
     status: 'active' | 'invited';
     invited_at: string | null;
     editable: boolean;
+    asked_to_delete: boolean;
 }
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Users', href: '/admin/users' }];
@@ -87,6 +88,11 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                                             </span>
                                         ) : (
                                             <Badge>Active</Badge>
+                                        )}
+                                        {user.asked_to_delete && (
+                                            <Badge variant="destructive" className="ml-2">
+                                                Asked to delete
+                                            </Badge>
                                         )}
                                     </td>
                                     <td className="px-3 py-2 text-right">

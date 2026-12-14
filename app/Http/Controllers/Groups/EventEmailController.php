@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Controllers\Groups;
+
+use App\Http\Controllers\Controller;
+use App\Models\CommunityGroup;
+use App\Models\GroupMembership;
+use App\Models\UserProfile;
+use App\Support\Groups\GroupNotices;
+use App\Support\Groups\MemberAccess;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * What a person wants emailed from a group: set on the group's page, or from the signed link in a message,
+ * which needs no sign-in.
+ */
+class EventEmailController extends Controller
+{
+    public function update(Request $request, CommunityGroup $group): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless(MemberAccess::maySeeGroups($user) && $group->visibleTo($user), 404);
+        $membership = $group->membershipFor($user);
+        abort_if($membership === null, 403);
+
+        $data = $request->validate(['level' => ['sometimes', Rule::in(GroupNotices::LEVELS)], 'announcements' => 'sometimes|boolean']);
+        $membership->update(array_filter([
+            'event_email' => $data['level'] ?? null,
+            'announcement_email' => $data['announcements'] ?? null,
+        ], fn ($value) => $value !== null));
+
+        return back()->with('success', __('groups.done.email_saved'));
+    }
+
+    /** The signed link. It names the group and the choice, and nothing about the person. */
+    public function show(GroupMembership $membership): Response
+    {
+        return Inertia::render('groups/email', [
+            'group' => $membership->group->name,
+            'level' => $membership->event_email,
+            'announcements' => $membership->announcement_email,
+            'everyGroupOff' => $membership->user->profile?->event_email === false,
+            'action' => URL::signedRoute('groups.unsubscribe.update', ['membership' => $membership->id], absolute: false),
+        ]);
+    }
+
+    public function save(Request $request, GroupMembership $membership): RedirectResponse
+    {
+        $data = $request->validate([
+            'level' => ['required', Rule::in(GroupNotices::LEVELS)],
+            'announcements' => 'required|boolean',
+            'every_group_off' => 'boolean',
+        ]);
+        $membership->update(['event_email' => $data['level'], 'announcement_email' => $data['announcements']]);
+        UserProfile::updateOrCreate(['user_id' => $membership->user_id], ['event_email' => ! ($data['every_group_off'] ?? false)]);
+
+        return back()->with('success', __('groups.done.email_saved'));
+    }
+}

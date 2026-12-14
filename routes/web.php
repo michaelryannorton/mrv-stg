@@ -4,7 +4,9 @@ use App\Http\Controllers\Admin\ChannelController;
 use App\Http\Controllers\Admin\ClipController;
 use App\Http\Controllers\Admin\EventEditController;
 use App\Http\Controllers\Admin\EventModerationController;
+use App\Http\Controllers\Admin\GroupController as AdminGroupController;
 use App\Http\Controllers\Admin\PlaceController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SourceSettingsController;
 use App\Http\Controllers\Admin\SubmissionModerationController;
 use App\Http\Controllers\Admin\UserAssignmentController;
@@ -27,6 +29,25 @@ use App\Http\Controllers\Data\QueryController;
 use App\Http\Controllers\Data\SummaryController;
 use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\Groups\CalendarController;
+use App\Http\Controllers\Groups\EventAttendanceController;
+use App\Http\Controllers\Groups\EventEmailController;
+use App\Http\Controllers\Groups\EventHostController;
+use App\Http\Controllers\Groups\EventInviteController;
+use App\Http\Controllers\Groups\EventPictureController;
+use App\Http\Controllers\Groups\EventResponseController;
+use App\Http\Controllers\Groups\EventTemplateController;
+use App\Http\Controllers\Groups\GroupController;
+use App\Http\Controllers\Groups\GroupEventController;
+use App\Http\Controllers\Groups\GroupHelpController;
+use App\Http\Controllers\Groups\GroupInvitationController;
+use App\Http\Controllers\Groups\GroupMemberController;
+use App\Http\Controllers\Groups\GroupMessageController;
+use App\Http\Controllers\Groups\GroupSafetyController;
+use App\Http\Controllers\Groups\GroupSettingsController;
+use App\Http\Controllers\Groups\GroupsHomeController;
+use App\Http\Controllers\Groups\GroupTermsController;
+use App\Http\Controllers\Groups\JoinController;
 use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
 use App\Http\Controllers\ManualController;
@@ -34,10 +55,14 @@ use App\Http\Controllers\Markets\MarketController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequireGroupTerms;
 use App\Http\Middleware\ResolveMadePage;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Inertia\Inertia;
 
 // The public pages ported from the production weather site (port phases 3 to 6). Each loads its own data in the browser.
@@ -112,7 +137,129 @@ Route::get('channels/{channel:slug}', [ChannelPageController::class, 'show'])->n
 Route::get('submit-event', [PublicSubmissionController::class, 'create'])->middleware('throttle:submission-lookups')->name('submit.create');
 Route::post('submit-event', [PublicSubmissionController::class, 'store'])->middleware('throttle:submissions')->name('submit.store');
 
+// Joining a group, with or without an account. Open while the site is private: the invitation is what lets a person in.
+Route::prefix('join')->name('groups.join.')->group(function () {
+    Route::get('/', [JoinController::class, 'code'])->name('code');
+    Route::middleware('throttle:group-join')->group(function () {
+        Route::post('/', [JoinController::class, 'lookup'])->name('lookup');
+        Route::get('policy/terms', [JoinController::class, 'terms'])->name('terms');
+        Route::get('policy/privacy', [JoinController::class, 'privacy'])->name('privacy');
+        Route::get('confirm/{token}', [JoinController::class, 'confirm'])->name('confirm');
+        Route::post('confirm/{token}', [JoinController::class, 'confirmStore'])->name('confirm.store');
+        Route::get('{code}', [JoinController::class, 'show'])->name('show');
+        Route::post('{code}', [JoinController::class, 'store'])->middleware('throttle:group-signup')->name('store');
+    });
+});
+
+// What a calendar app subscribes to. It cannot sign in, so the link is signed instead, and keeps no session.
+Route::get('calendar/{user}/events.ics', [CalendarController::class, 'feed'])->name('groups.calendar.feed')
+    ->whereNumber('user')->middleware(['signed:relative', 'throttle:group-calendar'])
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class, HandleInertiaRequests::class, AddLinkHeadersForPreloadedAssets::class]);
+
+// The choice of email from a group, from the signed link in a message. Open without signing in.
+Route::prefix('email/events/{membership}')->name('groups.unsubscribe.')->whereNumber('membership')->middleware(['signed:relative', 'throttle:group-email-link'])->group(function () {
+    Route::get('/', [EventEmailController::class, 'show'])->name('show');
+    Route::post('/', [EventEmailController::class, 'save'])->name('update');
+});
+
 Route::middleware(['auth'])->group(function () {
+    // Groups. Every route here is named groups.*, which is what an account that came in through a group can reach.
+    // Before the group's own address, which would otherwise take these words for a group.
+    Route::get('groups/accept', [GroupTermsController::class, 'show'])->name('groups.accept');
+    Route::post('groups/accept', [GroupTermsController::class, 'store'])->name('groups.accept.store');
+    Route::get('groups/help', GroupHelpController::class)->name('groups.help');
+
+    // Everything else asks for the current terms first.
+    Route::middleware(RequireGroupTerms::class)->group(function () {
+        Route::get('groups', GroupsHomeController::class)->name('groups.index');
+        // Before the group's own address, which would otherwise take "blocked" for a group.
+        Route::get('groups/blocked', [GroupSafetyController::class, 'blocked'])->name('groups.blocked.index');
+        Route::delete('groups/blocked/{block}', [GroupSafetyController::class, 'unblock'])->whereNumber('block')->name('groups.blocked.destroy');
+        Route::get('groups/attendance', [EventAttendanceController::class, 'history'])->name('groups.attendance');
+        Route::get('groups/calendar', [CalendarController::class, 'index'])->name('groups.calendar.index');
+        Route::post('groups/calendar', [CalendarController::class, 'store'])->name('groups.calendar.store');
+        Route::delete('groups/calendar', [CalendarController::class, 'destroy'])->name('groups.calendar.destroy');
+        Route::get('groups/{group:slug}', [GroupController::class, 'show'])->name('groups.show');
+        Route::get('groups/{group:slug}/settings', [GroupSettingsController::class, 'edit'])->name('groups.settings.edit');
+        Route::put('groups/{group:slug}/settings', [GroupSettingsController::class, 'update'])->name('groups.settings.update');
+        Route::prefix('groups/{group:slug}')->name('groups.')->group(function () {
+            Route::get('members', [GroupMemberController::class, 'index'])->name('members.index');
+            Route::post('leave', [GroupMemberController::class, 'leave'])->name('leave');
+            Route::put('email', [EventEmailController::class, 'update'])->name('email.update');
+            Route::post('ownership', [GroupMemberController::class, 'respondToOffer'])->name('ownership.respond');
+            Route::delete('ownership', [GroupMemberController::class, 'withdrawOffer'])->name('ownership.withdraw');
+            Route::post('report', [GroupSafetyController::class, 'reportGroup'])->middleware('throttle:group-report')->name('report');
+            Route::get('reports', [GroupSafetyController::class, 'reports'])->name('reports.index');
+            Route::put('reports/{report}', [GroupSafetyController::class, 'updateReport'])->whereNumber('report')->name('reports.update');
+
+            Route::get('announce', [GroupMessageController::class, 'create'])->name('messages.create');
+            Route::post('announce', [GroupMessageController::class, 'store'])->name('messages.store');
+            Route::delete('messages/{message}', [GroupMessageController::class, 'destroy'])->whereNumber('message')->name('messages.destroy');
+            Route::post('messages/{message}/report', [GroupSafetyController::class, 'reportMessage'])->whereNumber('message')->middleware('throttle:group-report')->name('messages.report');
+
+            Route::get('events/new', [GroupEventController::class, 'create'])->name('events.create');
+            Route::post('events', [GroupEventController::class, 'store'])->name('events.store');
+            Route::prefix('events/{uuid}')->name('events.')->whereUuid('uuid')->group(function () {
+                Route::get('/', [GroupEventController::class, 'show'])->name('show');
+                Route::get('edit', [GroupEventController::class, 'edit'])->name('edit');
+                Route::put('/', [GroupEventController::class, 'update'])->name('update');
+                Route::delete('/', [GroupEventController::class, 'destroy'])->name('destroy');
+                Route::post('hosts', [EventHostController::class, 'store'])->name('hosts.store');
+                Route::post('hosts/respond', [EventHostController::class, 'respond'])->name('hosts.respond');
+                Route::delete('hosts/{host}', [EventHostController::class, 'destroy'])->whereNumber('host')->name('hosts.destroy');
+                Route::get('check-in', [EventAttendanceController::class, 'show'])->name('check-in.show');
+                Route::post('check-in', [EventAttendanceController::class, 'store'])->name('check-in.store');
+                Route::get('join', [EventAttendanceController::class, 'join'])->name('join');
+                Route::get('calendar', [CalendarController::class, 'event'])->name('calendar');
+                Route::post('picture', [EventPictureController::class, 'store'])->name('picture.store');
+                Route::delete('picture', [EventPictureController::class, 'destroy'])->name('picture.destroy');
+                Route::post('report', [GroupSafetyController::class, 'reportEvent'])->middleware('throttle:group-report')->name('report');
+                Route::post('end-series', [GroupEventController::class, 'endSeries'])->name('end-series');
+                Route::post('postpone', [GroupEventController::class, 'postpone'])->name('postpone');
+                Route::post('template', [EventTemplateController::class, 'store'])->name('template');
+                Route::post('cancel', [GroupEventController::class, 'cancel'])->name('cancel');
+                Route::delete('cancel', [GroupEventController::class, 'restore'])->name('restore');
+                Route::get('message', [GroupMessageController::class, 'create'])->name('messages.create');
+                Route::post('message', [GroupMessageController::class, 'store'])->name('messages.store');
+                Route::post('response', [EventResponseController::class, 'store'])->name('respond');
+                Route::put('responses/{response}', [EventResponseController::class, 'update'])->whereNumber('response')->name('responses.update');
+                Route::delete('responses/{response}', [EventResponseController::class, 'destroy'])->whereNumber('response')->name('responses.destroy');
+                Route::post('invites', [EventInviteController::class, 'store'])->name('invites.store');
+                Route::delete('invites/{invite}', [EventInviteController::class, 'destroy'])->whereNumber('invite')->name('invites.destroy');
+            });
+
+            Route::prefix('members/{membership}')->name('members.')->whereNumber('membership')->group(function () {
+                Route::put('/', [GroupMemberController::class, 'update'])->name('update');
+                Route::delete('/', [GroupMemberController::class, 'remove'])->name('remove');
+                Route::post('ban', [GroupMemberController::class, 'ban'])->name('ban');
+                Route::delete('ban', [GroupMemberController::class, 'unban'])->name('unban');
+                Route::post('ownership', [GroupMemberController::class, 'offer'])->name('offer');
+                Route::post('block', [GroupSafetyController::class, 'block'])->name('block');
+                Route::post('report', [GroupSafetyController::class, 'reportMember'])->middleware('throttle:group-report')->name('report');
+            });
+        });
+        Route::delete('groups/{group:slug}/templates/{template}', [EventTemplateController::class, 'destroy'])->whereNumber('template')->name('groups.templates.destroy');
+        Route::get('groups/{group:slug}/invitations', [GroupInvitationController::class, 'index'])->name('groups.invitations.index');
+        Route::post('groups/{group:slug}/invitations', [GroupInvitationController::class, 'store'])->middleware('throttle:group-invite')->name('groups.invitations.store');
+        Route::delete('groups/{group:slug}/invitations/{invitation}', [GroupInvitationController::class, 'destroy'])->whereNumber('invitation')->name('groups.invitations.destroy');
+    });
+
+    Route::prefix('admin/reports')->name('admin.reports.')->middleware('role:administrator')->group(function () {
+        Route::get('/', [AdminReportController::class, 'index'])->name('index');
+        Route::get('{report}', [AdminReportController::class, 'show'])->whereNumber('report')->name('show');
+        Route::put('{report}', [AdminReportController::class, 'update'])->whereNumber('report')->name('update');
+    });
+
+    Route::prefix('admin/groups')->name('admin.groups.')->middleware('role:administrator')->group(function () {
+        Route::get('/', [AdminGroupController::class, 'index'])->name('index');
+        Route::get('create', [AdminGroupController::class, 'create'])->name('create');
+        Route::post('/', [AdminGroupController::class, 'store'])->name('store');
+        Route::get('{group}', [AdminGroupController::class, 'edit'])->whereNumber('group')->name('edit');
+        Route::put('{group}', [AdminGroupController::class, 'update'])->whereNumber('group')->name('update');
+        Route::post('{group}/members', [AdminGroupController::class, 'appoint'])->whereNumber('group')->name('members.store');
+        Route::delete('{group}/members/{membership}', [AdminGroupController::class, 'removeMember'])->whereNumber(['group', 'membership'])->name('members.destroy');
+    });
+
     Route::get('dashboard', function () {
         return Inertia::render('dashboard');
     })->name('dashboard');

@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Artist;
 use App\Models\Channel;
+use App\Models\CommunityGroup;
 use App\Models\CuratorAssignment;
 use App\Models\User;
 use App\Notifications\UserInvitation;
+use App\Support\Account\AccountRemoval;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -177,23 +179,24 @@ class UserController extends Controller
     }
 
     /**
-     * Removes an accepted account: its assignments go with it, its roles are cleared, its sessions
-     * are deleted so it is logged out everywhere, and the user row is deleted. What it did stays:
+     * Removes an accepted account: its assignments, group memberships and profile go with it, its roles are cleared,
+     * its sessions are deleted so it is logged out everywhere, and the user row is deleted. What it did stays:
      * its picks remain in their channels with no author recorded, and events it clipped or
      * submissions it reviewed keep their data with no author. A pending invitation is revoked
      * instead (destroy), and administrator accounts are never removed here.
      */
-    public function remove(User $user): RedirectResponse
+    public function remove(User $user, AccountRemoval $removal): RedirectResponse
     {
         abort_if($this->isAdministrator($user), 404);
         abort_if($user->isPending(), 422, 'This person has not accepted yet. Revoke the invitation instead.');
 
-        DB::transaction(function () use ($user) {
-            DB::table('sessions')->where('user_id', $user->id)->delete();
-            $user->delete();
-        });
+        $owned = CommunityGroup::whereHas('memberships', fn ($q) => $q->where('user_id', $user->id)->where('role', 'owner')->where('status', 'active'))
+            ->orderBy('name')->pluck('name');
+        $removal->remove($user);
 
-        return redirect()->route('admin.users.index')->with('success', "{$user->name} was removed.");
+        $note = $owned->isEmpty() ? '' : ' '.$owned->implode(', ').' now '.($owned->count() === 1 ? 'has' : 'have').' no owner: appoint one under Manage groups.';
+
+        return redirect()->route('admin.users.index')->with('success', "{$user->name} was removed.{$note}");
     }
 
     /** An artist account is tied to one artist page that has no other account. */
@@ -248,6 +251,7 @@ class UserController extends Controller
             'channels' => $user->relationLoaded('curatedChannels') ? $user->curatedChannels->pluck('name')->values() : [],
             'invited_at' => $user->invited_at?->toIso8601String(),
             'editable' => ! $this->isAdministrator($user),
+            'asked_to_delete' => $user->deletion_requested_at !== null,
         ];
     }
 }

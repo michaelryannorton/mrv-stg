@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\StatusHealthController;
+use App\Support\Groups\GroupNotices;
+use App\Support\Groups\RepeatingEvents;
 use App\Support\ScheduleMinutes;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -42,6 +44,21 @@ Schedule::command('holiday:sync')->cron(ScheduleMinutes::holidayCron(app()->envi
 // Once a day, at 08:07 Pacific (08:00 failed to start its process on 2026-11-22; see above) whatever the app's own time zone is, an email to the administrators if
 // public event submissions are waiting for review; nothing is sent when none are (Michael, 2026-11-20).
 Schedule::command('submissions:notify-pending')->dailyAt('08:07')->timezone('America/Los_Angeles')->withoutOverlapping();
+
+// Once a day, the reports in Groups that are still waiting; nothing is sent when there are none. Off with Groups.
+Schedule::command('groups:notify-open-reports')->dailyAt('08:12')->timezone('America/Los_Angeles')->withoutOverlapping()
+    ->when(fn () => config('groups.enabled'));
+
+// Email about group events. Reminders are queued in the scheduler's own process; the sending command is started only
+// when something is waiting, so an idle day starts no process. Each run sends a few, within the daily limit.
+Schedule::call(fn () => config('groups.enabled') && GroupNotices::queueReminders())
+    ->hourlyAt(21)->name('group-reminders')->withoutOverlapping(10);
+Schedule::command('groups:send-mail')->cron('4-59/5 * * * *')->withoutOverlapping(10)
+    ->when(fn () => config('groups.enabled') && GroupNotices::hasWaiting());
+
+// Repeating group events: once a day, the dates that have come within reach are made, in the scheduler's own process.
+Schedule::call(fn () => config('groups.enabled') && RepeatingEvents::extendAll())
+    ->dailyAt('03:26')->timezone('America/Los_Angeles')->name('group-series')->withoutOverlapping(30);
 
 // The status dashboard's scheduler marker: the health endpoint reports how long ago this last ran.
 Schedule::call(fn () => StatusHealthController::recordSchedulerRun())
