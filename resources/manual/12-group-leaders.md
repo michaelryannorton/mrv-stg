@@ -114,7 +114,7 @@ The owner and co-organizers use **Schedule an event** on the group's page. Times
 - Every member of an active group can start a topic, in the group or on an event, and reply, unless the group's posting rules say otherwise (below).
 - The owner, co-organizers and moderators can **Pin to the top**, **Close to replies** and **Remove**. A moderator cannot remove what the owner or a co-organizer wrote.
 - A removed post is no longer shown to anyone. It comes back only if an appeal is granted. Removals, pins and closings are recorded.
-- Posts are not emailed, so look at the group's page to see what is new.
+- The owner and co-organizers are emailed when someone starts a topic in the group. An event's hosts are emailed about a new topic on it, or whoever scheduled it where it has none. Whoever started or replied in a topic is emailed that there is a reply. The **conversations** tick box under **Email from this group** turns these off.
 - A topic can carry a poll. Its starter or a moderator can **End voting** and **Reopen voting**; closing the topic to replies ends it too. You see the totals, not who chose what.
 - For a poll of dates, whoever can schedule events has **Schedule this date** under each date still to come. It opens the new event form with the date, the time and the topic's title filled in: change the title to the event's name before saving.
 

@@ -41,6 +41,8 @@ class Moderation
             // A reply that waited is news to the others only now; whoever approved it has read it.
             if ($post instanceof GroupReply) {
                 GroupNotices::queueReply($topic, $post->author_id, hasSeen: $actor->id);
+            } else {
+                GroupNotices::queueNewTopic($topic, hasSeen: $actor->id);
             }
             ModerationLog::record($action, $group, $actor, $post->author_id, $topic->title, null, $topic->id, $post instanceof GroupReply ? $post->id : null);
         }

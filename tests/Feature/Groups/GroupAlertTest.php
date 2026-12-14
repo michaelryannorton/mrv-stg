@@ -119,7 +119,7 @@ class GroupAlertTest extends TestCase
     {
         GroupNotices::send();
 
-        return Notification::sent($user, GroupReplyMail::class)->count();
+        return Notification::sent($user, GroupReplyMail::class)->where('kind', 'reply')->count();
     }
 
     public function test_members_are_told_of_a_new_event_but_not_of_a_draft_until_it_is_published(): void
@@ -186,7 +186,7 @@ class GroupAlertTest extends TestCase
         $this->assertSame(1, $this->replyMails($this->owner));
         $this->assertSame(0, $this->replyMails($this->ana));
         $this->assertSame(0, $this->replyMails($this->ben), 'Ben has not written in it.');
-        $mail = Notification::sent($this->owner, GroupReplyMail::class)->first()->toMail($this->owner);
+        $mail = Notification::sent($this->owner, GroupReplyMail::class)->where('kind', 'reply')->first()->toMail($this->owner);
         $this->assertStringNotContainsString('secret', (string) $mail->render());
 
         $this->reply($this->ben, $topic);
@@ -234,5 +234,63 @@ class GroupAlertTest extends TestCase
         $this->assertNew($this->ben, true);
         $this->assertSame(0, $this->replyMails($this->ana));
         $this->assertSame(0, $this->replyMails($this->owner), 'They approved it, so they have read it.');
+    }
+
+    private function topicMail(User $user): array
+    {
+        GroupNotices::send();
+
+        return Notification::sent($user, GroupReplyMail::class)->pluck('kind')->all();
+    }
+
+    public function test_a_new_topic_is_emailed_to_those_who_run_the_group(): void
+    {
+        $second = $this->person('co_organizer');
+        $topic = $this->start($this->ana);
+
+        $this->assertSame(['new_topic'], $this->topicMail($this->owner));
+        $this->assertSame(['new_topic'], $this->topicMail($second));
+        $this->assertSame([], $this->topicMail($this->ben));
+        $this->assertSame([], $this->topicMail($this->ana));
+
+        // Not to a leader who has turned conversation email off, or who reads it before it goes.
+        $this->group->membershipFor($second)->update(['reply_email' => false]);
+        $this->start($this->ben, 'Another');
+        $this->assertSame(['new_topic'], $this->topicMail($second));
+        $this->assertSame(['new_topic', 'new_topic'], $this->topicMail($this->owner));
+        $third = $this->start($this->ana, 'A third');
+        $this->open($this->owner, $third);
+        $this->assertSame(['new_topic', 'new_topic'], $this->topicMail($this->owner));
+    }
+
+    public function test_a_new_topic_on_an_event_goes_to_whoever_runs_the_event(): void
+    {
+        $event = $this->schedule();
+        $second = $this->person('co_organizer');
+        $this->actingAs($this->ana)->post('/groups/walkers/topics', ['title' => 'Parking?', 'body' => 'Where?', 'event' => $event->uuid])->assertSessionHasNoErrors();
+
+        // The owner scheduled it and it has no host; the other leader is not told.
+        $this->assertContains('new_topic', $this->topicMail($this->owner));
+        $this->assertNotContains('new_topic', $this->topicMail($second));
+    }
+
+    public function test_a_held_topic_is_emailed_when_approved_and_not_to_whoever_approved_it(): void
+    {
+        $second = $this->person('co_organizer');
+        $this->group->update(['post_approval' => 'all']);
+        $topic = $this->start($this->ana);
+        $this->assertSame(0, GroupNotice::where('kind', 'new_topic')->count());
+
+        Moderation::approve($this->group, $topic, $this->owner);
+
+        $this->assertSame([], $this->topicMail($this->owner));
+        $this->assertSame(['new_topic'], $this->topicMail($second));
+    }
+
+    public function test_a_topic_can_be_started_from_the_groups_page(): void
+    {
+        $this->actingAs($this->ana)->get('/groups/walkers')->assertInertia(fn (Assert $page) => $page->where('canStartTopic', true));
+        $this->group->update(['posting_paused_at' => now()]);
+        $this->actingAs($this->ana)->get('/groups/walkers')->assertInertia(fn (Assert $page) => $page->where('canStartTopic', false)->whereNot('topicPausedNote', null));
     }
 }

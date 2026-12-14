@@ -129,6 +129,8 @@ class GroupController extends Controller
             'replyEmail' => (bool) $mine?->reply_email,
             'messages' => GroupMessages::view($group, null, $user),
             'topics' => Conversations::cards($group, Conversations::topics($group, null, $user)->limit(5)->get(), $user),
+            'canStartTopic' => Conversations::mayStart($group, null, $user) && Conversations::pausedNote($group, $user) === null,
+            'topicPausedNote' => Conversations::mayStart($group, null, $user) ? Conversations::pausedNote($group, $user) : null,
             'announceUrl' => $manage->sendsMessages() ? route('groups.messages.create', $group->slug) : null,
             'offeredToYou' => $mine !== null && $group->ownership_offered_to === $user->id,
             'reportCategories' => Report::categoryLabels(),

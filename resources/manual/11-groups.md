@@ -94,6 +94,7 @@ audience: groups
 - When you start a topic, **Add a poll** puts 2 to 10 choices under it: answers, or dates for something not yet scheduled (dates are offered in the group's conversations, not on an event). **Save my vote** records your choice, and you can change or withdraw it until voting ends. Others see the totals, not who chose what.
 - A conversation with something you have not seen is marked **New**, and your group’s card counts them. The count is of the group’s own conversations; those about one event are marked on the event’s page.
 - If you started a conversation or replied in it, you are emailed when someone else replies: once, until you open it again. The email has its title and a link, not the reply.
+- A new topic in a group is emailed to its owner and co-organizers; a new topic on an event, to its hosts, or to whoever scheduled it where it has none.
 - What you post is plain text. It cannot be edited: **Remove** takes your own topic or reply down, and you can post again. Removing a topic takes its replies with it.
 - A leader can pin a topic to the top, close it to new replies, or remove a post.
 - In an archived group you can read but not post.

@@ -7,7 +7,7 @@ import { GroupPicture } from '@/components/groups/group-picture';
 import { GroupText } from '@/components/groups/group-text';
 import { MessageList, type Message } from '@/components/groups/messages';
 import { ReportDialog } from '@/components/groups/report-dialog';
-import { TopicList, type TopicCard } from '@/components/groups/topics';
+import { NewTopic, TopicList, type TopicCard } from '@/components/groups/topics';
 import { memberCount, type Picture } from '@/components/groups/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -66,6 +66,8 @@ interface ShowProps {
     replyEmail: boolean;
     messages: Message[];
     topics: TopicCard[];
+    canStartTopic: boolean;
+    topicPausedNote: string | null;
     announceUrl: string | null;
 }
 
@@ -126,6 +128,8 @@ export default function ShowGroup({
     replyEmail,
     messages,
     topics,
+    canStartTopic,
+    topicPausedNote,
     announceUrl,
 }: ShowProps) {
     const [reporting, setReporting] = useState<Member | 'group' | null>(null);
@@ -263,6 +267,8 @@ export default function ShowGroup({
                             )}
                         </Section>
                         <Section title={t('topic.conversations')}>
+                            {topicPausedNote && <p className="text-sm">{topicPausedNote}</p>}
+                            {canStartTopic && <NewTopic group={group.slug} />}
                             {topics.length > 0 ? (
                                 <TopicList group={group.slug} topics={topics} />
                             ) : (

@@ -356,8 +356,10 @@ const en = {
     'topic.start': 'Start a topic',
     'topic.title': 'Title',
     'topic.body': 'What would you like to say?',
-    'topic.whoSees': 'The members of this group can read it. It is not emailed to anyone.',
-    'topic.whoSeesEvent': 'Members who can see this event can read it. It is not emailed to anyone.',
+    'topic.whoSees':
+        'The members of this group can read it. Its text is not emailed: the owner and co-organizers are told of a new topic, and those taking part are told of a reply.',
+    'topic.whoSeesEvent':
+        'Members who can see this event can read it. Its text is not emailed: the event’s hosts are told of a new topic, and those taking part are told of a reply.',
     'topic.post': 'Post',
     'topic.replies.one': '{count} reply',
     'topic.replies.other': '{count} replies',
@@ -704,7 +706,7 @@ const en = {
     'email.title': 'Email from this group',
     'email.events': 'About events you answered',
     'email.newEvents': 'Email me when an event is added',
-    'email.replies': 'Email me replies in conversations I am part of',
+    'email.replies': 'Email me about conversations: replies to mine, and new topics where I lead or host',
     'email.announcements': 'Email me this group’s announcements',
     'email.all': 'Everything',
     'email.allHelp': 'Confirmations, reminders, changes and messages about events you answered.',

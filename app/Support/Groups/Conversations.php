@@ -251,6 +251,9 @@ class Conversations
         if ($poll !== null) {
             Polls::create($topic, $poll);
         }
+        if ($reason === null) {
+            GroupNotices::queueNewTopic($topic);
+        }
 
         return $topic;
     }

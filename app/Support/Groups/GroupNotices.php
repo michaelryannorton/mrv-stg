@@ -114,6 +114,36 @@ class GroupNotices
         }
     }
 
+    /**
+     * Tells whoever runs the place a conversation was started in: the hosts of its event (or whoever scheduled it), or
+     * else the group's owner and co-organizers.
+     */
+    public static function queueNewTopic(GroupTopic $topic, ?int $hasSeen = null): void
+    {
+        $author = $topic->author_id === null ? null : User::find($topic->author_id);
+        $skip = $author === null ? [] : Blocks::hiddenFrom($author);
+        $people = self::runners($topic)->unique()->reject(fn (int $id) => $id === $topic->author_id || $id === $hasSeen || in_array($id, $skip, true));
+
+        foreach ($people as $userId) {
+            GroupNotice::firstOrCreate(['group_topic_id' => $topic->id, 'user_id' => $userId, 'kind' => 'new_topic']);
+        }
+    }
+
+    /** @return Collection<int, int> */
+    private static function runners(GroupTopic $topic): Collection
+    {
+        if ($topic->event_id === null) {
+            return $topic->group->activeMemberships()->whereIn('role', ['owner', 'co_organizer'])->pluck('user_id');
+        }
+        $event = Event::withoutGlobalScope(Event::PUBLIC_ONLY)->find($topic->event_id);
+        if ($event === null) {
+            return collect();
+        }
+        $hosts = EventHosts::for($event)->where('role', 'host')->where('status', 'accepted')->pluck('user_id');
+
+        return $hosts->isEmpty() ? collect([$event->created_by_user_id])->filter()->values() : $hosts->values();
+    }
+
     /** Tells the people who had said they might come. The person who made the change is not told of it. */
     public static function queueForAnswered(Event $event, string $kind, ?User $by = null): void
     {
@@ -251,7 +281,7 @@ class GroupNotices
 
         // What changes a person's plans goes first, so that a limit holds back confirmations and reminders before it.
         $waiting = self::due()
-            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'new_event' then 7 when 'reply' then 8 else 9 end")
+            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'new_event' then 7 when 'new_topic' then 8 when 'reply' then 8 else 9 end")
             ->orderBy('id')
             ->limit($limit * 5)
             ->get();
@@ -295,7 +325,7 @@ class GroupNotices
             return null;
         }
         if ($notice->group_topic_id !== null) {
-            return self::replyMail($notice);
+            return self::conversationMail($notice);
         }
         if ($notice->group_message_id !== null) {
             return self::writtenMail($notice);
@@ -464,8 +494,8 @@ class GroupNotices
         return EventResponse::whereIn('event_id', $dates)->where('user_id', $userId)->exists();
     }
 
-    /** Only while there is a reply from someone else that the person has not read. */
-    private static function replyMail(GroupNotice $notice): ?GroupReplyMail
+    /** Of a new conversation or of a reply in one: only while the person may see it and has not read it. */
+    private static function conversationMail(GroupNotice $notice): ?GroupReplyMail
     {
         $topic = GroupTopic::with('group')->find($notice->group_topic_id);
         $group = $topic?->group;
@@ -484,14 +514,18 @@ class GroupNotices
             return null;
         }
         $opened = TopicReads::readAt($topic, $notice->user);
-        $unread = Conversations::shown($topic->replies(), $hidden)->where('author_id', '!=', $notice->user_id)
-            ->when($opened, fn ($query) => $query->where('updated_at', '>', $opened))->exists();
+        $unread = $notice->kind === 'new_topic'
+            // Still one of those who run it, and they have not been to look.
+            ? $opened === null && self::runners($topic)->contains($notice->user_id)
+            : Conversations::shown($topic->replies(), $hidden)->where('author_id', '!=', $notice->user_id)
+                ->when($opened, fn ($query) => $query->where('updated_at', '>', $opened))->exists();
 
         return $unread ? new GroupReplyMail(
             $group->name,
             $topic->title,
             route('groups.topics.show', [$group->slug, $topic->uuid]),
             self::settingsLink($membership),
+            $notice->kind,
         ) : null;
     }
 

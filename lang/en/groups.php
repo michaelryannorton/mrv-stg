@@ -273,6 +273,11 @@ return [
             'choose' => '[Choose which emails you get from :group](:link)',
             'choose_outsider' => '[Stop email from groups](:link)',
         ],
+        'new_topic' => [
+            'subject' => 'New topic: :title',
+            'intro' => 'Someone started a conversation in :group.',
+            'action' => 'Read it',
+        ],
         'reply' => [
             'subject' => 'New reply: :title',
             'intro' => 'Someone replied in a conversation of :group that you are part of.',
