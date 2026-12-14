@@ -12,9 +12,10 @@ interface TopicsProps {
     newer: string | null;
     older: string | null;
     canPost: boolean;
+    pausedNote: string | null;
 }
 
-export default function GroupTopics({ group, topics, newer, older, canPost }: TopicsProps) {
+export default function GroupTopics({ group, topics, newer, older, canPost, pausedNote }: TopicsProps) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('nav.groups'), href: '/groups' },
         { title: group.name, href: `/groups/${group.slug}` },
@@ -28,6 +29,7 @@ export default function GroupTopics({ group, topics, newer, older, canPost }: To
                 <Flash />
                 <h1 className="text-xl font-semibold">{t('topic.pageTitle', { group: group.name })}</h1>
                 {canPost && <NewTopic group={group.slug} />}
+                {pausedNote && <p className="text-muted-foreground text-sm">{pausedNote}</p>}
                 {topics.length === 0 ? <p className="text-sm">{t('topic.none')}</p> : <TopicList group={group.slug} topics={topics} />}
                 {(newer || older) && (
                     <div className="flex gap-2">

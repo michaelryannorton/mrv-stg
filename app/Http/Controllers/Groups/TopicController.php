@@ -34,7 +34,7 @@ class TopicController extends Controller
             'topics' => collect($topics->items())->map(Conversations::card(...)),
             'newer' => $topics->previousPageUrl(),
             'older' => $topics->nextPageUrl(),
-            'canPost' => Conversations::mayPost($group, null, $user),
+            ...$this->postingProps($group, null, $user),
         ]);
     }
 
@@ -46,13 +46,15 @@ class TopicController extends Controller
         $event = $uuid === null ? null : $group->events()->with('settings')->where('events.uuid', $uuid)->first();
         abort_if($uuid !== null && $event === null, 404);
         $this->authorizePost($group, $event, $user);
+        abort_unless(Conversations::mayStart($group, $event, $user), 403);
         $data = $request->validate(['title' => 'required|string|max:150', 'body' => 'required|string|max:4000']);
-        if ($wait = $this->tooFast($user)) {
-            return back()->with('error', $wait);
+        if ($refusal = $this->refusal($group, $user)) {
+            return back()->with('error', $refusal);
         }
         $topic = Conversations::start($group, $event, $user, $data);
 
-        return redirect()->route('groups.topics.show', [$group->slug, $topic->uuid])->with('success', __('groups.done.topic_started'));
+        return redirect()->route('groups.topics.show', [$group->slug, $topic->uuid])
+            ->with('success', __($topic->held_at === null ? 'groups.done.topic_started' : 'groups.done.post_waiting'));
     }
 
     public function show(Request $request, CommunityGroup $group, string $topic): Response
@@ -62,7 +64,9 @@ class TopicController extends Controller
         $hidden = Blocks::hiddenFrom($user);
         // Nobody blocked either way is read, by either of the two.
         abort_if(in_array($topic->author_id, $hidden, true), 404);
-        $open = $topic->closed_at === null;
+        $open = $topic->closed_at === null && $topic->held_at === null;
+        $mayPost = Conversations::mayPost($group, $event, $user);
+        $paused = $mayPost ? Conversations::pausedNote($group, $user) : null;
 
         return Inertia::render('groups/topics/show', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
@@ -74,20 +78,23 @@ class TopicController extends Controller
                 'author' => $topic->author?->name,
                 'made' => Conversations::when($topic->created_at),
                 'pinned' => $topic->pinned_at !== null,
-                'closed' => ! $open,
+                'closed' => $topic->closed_at !== null,
+                'waiting' => $topic->held_at !== null,
                 'canRemove' => Conversations::mayRemove($group, $user, $topic->author_id),
-                'canReport' => $topic->author_id !== $user->id && $topic->body !== null,
+                'canReport' => $topic->author_id !== $user->id && $topic->body !== null && $topic->held_at === null,
             ],
-            'replies' => Conversations::shown($topic->replies()->with('author:id,name'), $hidden)->orderBy('id')->limit(500)->get()
+            'replies' => Conversations::visible($topic->replies()->with('author:id,name'), $group, $user, $hidden)->orderBy('id')->limit(500)->get()
                 ->map(fn (GroupReply $reply) => [
                     'id' => $reply->id,
                     'body' => $reply->body,
                     'author' => $reply->author?->name,
                     'made' => Conversations::when($reply->created_at),
                     'canRemove' => Conversations::mayRemove($group, $user, $reply->author_id),
-                    'canReport' => $reply->author_id !== $user->id,
+                    'canReport' => $reply->author_id !== $user->id && $reply->held_at === null,
+                    'waiting' => $reply->held_at !== null,
                 ]),
-            'canReply' => $open && Conversations::mayPost($group, $event, $user),
+            'canReply' => $open && $mayPost && $paused === null,
+            'pausedNote' => $open ? $paused : null,
             'moderates' => Conversations::moderates($group, $user),
             'reportCategories' => Report::categoryLabels(),
         ]);
@@ -99,14 +106,14 @@ class TopicController extends Controller
         [$topic, $event] = $this->find($group, $topic, $user);
         abort_if(in_array($topic->author_id, Blocks::hiddenFrom($user), true), 404);
         $this->authorizePost($group, $event, $user);
-        abort_if($topic->closed_at !== null, 403);
+        abort_if($topic->closed_at !== null || $topic->held_at !== null, 403);
         $data = $request->validate(['body' => 'required|string|max:4000']);
-        if ($wait = $this->tooFast($user)) {
-            return back()->with('error', $wait);
+        if ($refusal = $this->refusal($group, $user)) {
+            return back()->with('error', $refusal);
         }
-        Conversations::reply($topic, $user, $data['body']);
+        $reply = Conversations::reply($topic, $user, $data['body']);
 
-        return back();
+        return $reply->held_at === null ? back() : back()->with('success', __('groups.done.post_waiting'));
     }
 
     /** Pin or close, or undo either. */
@@ -141,6 +148,7 @@ class TopicController extends Controller
         $user = $request->user();
         [$topic] = $this->find($group, $topic, $user);
         $reply = $topic->replies()->whereNull('removed_at')->findOrFail($reply);
+        abort_unless(Conversations::maySeePost($group, $user, $reply), 404);
         abort_unless(Conversations::mayRemove($group, $user, $reply->author_id), 403);
         Conversations::removeReply($group, $reply, $user);
 
@@ -157,7 +165,7 @@ class TopicController extends Controller
         $topic = GroupTopic::with('author:id,name')->where('community_group_id', $group->id)->where('uuid', $uuid)
             ->whereNull('removed_at')->firstOrFail();
         $event = $topic->event_id === null ? null : $group->events()->with('settings')->findOrFail($topic->event_id);
-        abort_unless(Conversations::maySee($group, $event, $user), 404);
+        abort_unless(Conversations::maySee($group, $event, $user) && Conversations::maySeePost($group, $user, $topic), 404);
 
         return [$topic, $event];
     }
@@ -168,9 +176,24 @@ class TopicController extends Controller
         abort_unless(Conversations::mayPost($group, $event, $user), 403);
     }
 
-    /** Null when this person may post now, and counts the post; or else what to tell them. */
-    private function tooFast(User $user): ?string
+    /** What a list of topics needs to offer a new one, or to say why it does not. */
+    private function postingProps(CommunityGroup $group, ?Event $event, User $user): array
     {
+        $may = Conversations::mayStart($group, $event, $user);
+        $paused = $may ? Conversations::pausedNote($group, $user) : null;
+
+        return ['canPost' => $may && $paused === null, 'pausedNote' => $paused];
+    }
+
+    /** Null when this person may post now, and counts the post; or else what to tell them. */
+    private function refusal(CommunityGroup $group, User $user): ?string
+    {
+        if ($paused = Conversations::pausedNote($group, $user)) {
+            return $paused;
+        }
+        if ($minutes = Conversations::slowWait($group, $user)) {
+            return __('groups.refused.slow_mode', ['minutes' => $minutes]);
+        }
         $key = "group-post:{$user->id}";
         if (RateLimiter::tooManyAttempts($key, self::POSTS[0])) {
             return __('groups.refused.posting_fast', ['minutes' => max(1, (int) ceil(RateLimiter::availableIn($key) / 60))]);

@@ -48,7 +48,7 @@ interface ShowProps {
     members: Member[] | null;
     editUrl: string | null;
     inviteUrl: string | null;
-    manage: { members: boolean; settings: boolean; reports: boolean; openReports: number };
+    manage: { members: boolean; settings: boolean; reports: boolean; openReports: number; moderation: boolean; held: number };
     canLeave: boolean;
     offeredToYou: boolean;
     reportCategories: Record<string, string>;
@@ -165,6 +165,13 @@ export default function ShowGroup({
                             <Button variant="outline" size="sm" asChild>
                                 <Link href={route('groups.reports.index', group.slug)}>
                                     {manage.openReports > 0 ? t('group.reportsWaiting', { count: manage.openReports }) : t('group.reports')}
+                                </Link>
+                            </Button>
+                        )}
+                        {manage.moderation && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={route('groups.moderation.index', group.slug)}>
+                                    {manage.held > 0 ? t('mod.buttonWaiting', { count: manage.held }) : t('mod.button')}
                                 </Link>
                             </Button>
                         )}

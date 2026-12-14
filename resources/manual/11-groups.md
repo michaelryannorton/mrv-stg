@@ -63,6 +63,14 @@ audience: groups
 - What you post is plain text. It cannot be edited: **Remove** takes your own topic or reply down, and you can post again. Removing a topic takes its replies with it.
 - A leader can pin a topic to the top, close it to new replies, or remove a post.
 - In an archived group you can read but not post.
+- A group may hold some posts until a leader or moderator approves them. Yours shows **Waiting for approval**, and only you and they can see it.
+- A leader can slow a group down, or pause posting by one person or by everyone. Where you would write, the page then says so and when you can post again.
+
+## Decisions and appeals {#help-groups-appeals}
+
+- **Decisions about you**, at the foot of your **Groups** page, lists posts of yours that were removed or not approved, a pause on your posting, and a removal or ban from a group.
+- **Appeal** asks for a second look. You have 30 days, and one appeal for each decision. An administrator, or a leader who did not make the decision, reads it.
+- The same page shows the answer. If the decision is undone, the post goes back up, the pause ends, or you are a member again. Answers you had given to the group's events are not put back.
 
 ## Email from your groups {#help-groups-email}
 

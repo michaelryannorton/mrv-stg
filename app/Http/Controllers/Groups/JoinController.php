@@ -71,6 +71,7 @@ class JoinController extends Controller implements HasMiddleware
         }
 
         $state = match (true) {
+            $invitation->group->joins_paused_at !== null => 'paused',
             $user && $invitation->email && Str::lower($user->email) !== $invitation->email => 'wrong-account',
             $user !== null => 'join',
             $invitation->email && User::where('email', $invitation->email)->exists() => 'sign-in',
@@ -98,7 +99,7 @@ class JoinController extends Controller implements HasMiddleware
     public function store(Request $request, string $code): HttpResponse|Response
     {
         $invitation = $this->invitations->usable($code);
-        if (! $invitation) {
+        if (! $invitation || $invitation->group->joins_paused_at !== null) {
             return redirect()->route('groups.join.show', $code);
         }
 
@@ -112,7 +113,12 @@ class JoinController extends Controller implements HasMiddleware
         $signup = $this->signup($token);
 
         return $signup
-            ? Inertia::render('groups/join/confirm', ['token' => $token, 'email' => $signup->email, 'group' => $signup->invitation->group->name])
+            ? Inertia::render('groups/join/confirm', [
+                'token' => $token,
+                'email' => $signup->email,
+                'group' => $signup->invitation->group->name,
+                'paused' => $signup->invitation->group->joins_paused_at !== null,
+            ])
             : Inertia::render('groups/join/invalid');
     }
 

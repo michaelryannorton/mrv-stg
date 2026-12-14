@@ -51,11 +51,22 @@ class ModerationLog extends Model
         'topic_reopened' => 'Reopened a topic',
         'topic_removed' => 'Removed a topic',
         'reply_removed' => 'Removed a reply',
+        'post_approved' => 'Approved a post',
+        'post_refused' => 'Did not approve a post',
+        'posting_paused' => 'Paused a person’s posting',
+        'posting_resumed' => 'Lifted a pause on posting',
+        'group_joins_paused' => 'Paused new members',
+        'group_joins_resumed' => 'Took new members again',
+        'group_posting_paused' => 'Paused posting in the group',
+        'group_posting_resumed' => 'Allowed posting again',
+        'posting_rules_changed' => 'Changed the posting rules',
+        'appeal_upheld' => 'Kept a decision after an appeal',
+        'appeal_overturned' => 'Undid a decision after an appeal',
     ];
 
-    protected $fillable = ['community_group_id', 'actor_id', 'target_user_id', 'report_id', 'action', 'note'];
+    protected $fillable = ['community_group_id', 'actor_id', 'target_user_id', 'report_id', 'action', 'note', 'group_topic_id', 'group_reply_id'];
 
-    public static function record(string $action, ?CommunityGroup $group, ?User $actor, ?int $targetUserId = null, ?string $note = null, ?int $reportId = null): void
+    public static function record(string $action, ?CommunityGroup $group, ?User $actor, ?int $targetUserId = null, ?string $note = null, ?int $reportId = null, ?int $topicId = null, ?int $replyId = null): void
     {
         self::create([
             'action' => $action,
@@ -64,6 +75,8 @@ class ModerationLog extends Model
             'target_user_id' => $targetUserId,
             'note' => $note,
             'report_id' => $reportId,
+            'group_topic_id' => $topicId,
+            'group_reply_id' => $replyId,
         ]);
     }
 

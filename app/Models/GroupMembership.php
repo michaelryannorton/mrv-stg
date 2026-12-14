@@ -26,9 +26,9 @@ class GroupMembership extends Model
         return array_combine(self::ROLES, array_map(fn (string $role) => self::roleLabel($role), self::ROLES));
     }
 
-    protected $fillable = ['community_group_id', 'user_id', 'role', 'status', 'joined_at', 'ended_at', 'group_invitation_id', 'event_email', 'announcement_email'];
+    protected $fillable = ['community_group_id', 'user_id', 'role', 'status', 'joined_at', 'ended_at', 'group_invitation_id', 'event_email', 'announcement_email', 'posting_paused_until'];
 
-    protected $casts = ['joined_at' => 'datetime', 'ended_at' => 'datetime', 'announcement_email' => 'boolean'];
+    protected $casts = ['joined_at' => 'datetime', 'ended_at' => 'datetime', 'announcement_email' => 'boolean', 'posting_paused_until' => 'datetime'];
 
     public function group(): BelongsTo
     {

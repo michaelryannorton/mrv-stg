@@ -17,6 +17,7 @@ interface Post {
     made: string;
     canRemove: boolean;
     canReport: boolean;
+    waiting: boolean;
 }
 
 interface Topic extends Post {
@@ -38,6 +39,7 @@ interface TopicProps {
     topic: Topic;
     replies: Reply[];
     canReply: boolean;
+    pausedNote: string | null;
     moderates: boolean;
     reportCategories: Record<string, string>;
 }
@@ -45,7 +47,7 @@ interface TopicProps {
 /** The post a dialog is about: the topic itself, or one reply. */
 type Target = 'topic' | Reply;
 
-export default function ShowTopic({ group, event, topic, replies, canReply, moderates, reportCategories }: TopicProps) {
+export default function ShowTopic({ group, event, topic, replies, canReply, pausedNote, moderates, reportCategories }: TopicProps) {
     const [reporting, setReporting] = useState<Target | null>(null);
     const [removing, setRemoving] = useState<Target | null>(null);
     const form = useForm({ body: '' });
@@ -66,6 +68,34 @@ export default function ShowTopic({ group, event, topic, replies, canReply, mode
         e.preventDefault();
         form.post(route('groups.topics.replies.store', here), { ...options, onSuccess: () => form.reset() });
     };
+
+    const settle = (target: Target, approve: boolean) =>
+        router.put(
+            target === 'topic'
+                ? route('groups.moderation.topics', [group.slug, topic.uuid])
+                : route('groups.moderation.replies', [group.slug, target.id]),
+            { approve },
+            options,
+        );
+
+    const approval = (target: Target, post: Post) =>
+        post.waiting && (
+            <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="outline">{t('topic.waiting')}</Badge>
+                {moderates && (
+                    <>
+                        <Button size="sm" onClick={() => settle(target, true)}>
+                            {t('mod.approve')}
+                            <span className="sr-only"> {name(target)}</span>
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => settle(target, false)}>
+                            {t('mod.refuse')}
+                            <span className="sr-only"> {name(target)}</span>
+                        </Button>
+                    </>
+                )}
+            </div>
+        );
 
     const actions = (target: Target, post: Post) =>
         (post.canReport || post.canRemove) && (
@@ -109,6 +139,7 @@ export default function ShowTopic({ group, event, topic, replies, canReply, mode
                     ) : (
                         <p className="text-sm break-words whitespace-pre-line">{topic.body}</p>
                     )}
+                    {approval('topic', topic)}
                     {actions('topic', topic)}
                 </article>
 
@@ -138,6 +169,7 @@ export default function ShowTopic({ group, event, topic, replies, canReply, mode
                             <li key={reply.id} className="border-sidebar-border/70 flex flex-col gap-1 rounded-lg border p-3">
                                 <p className="text-muted-foreground text-xs">{[reply.author, reply.made].filter(Boolean).join(' · ')}</p>
                                 <p className="text-sm break-words whitespace-pre-line">{reply.body}</p>
+                                {approval(reply, reply)}
                                 {actions(reply, reply)}
                             </li>
                         ))}
@@ -163,7 +195,9 @@ export default function ShowTopic({ group, event, topic, replies, canReply, mode
                         </div>
                     </form>
                 ) : (
-                    topic.closed && <p className="text-muted-foreground text-sm">{t('topic.noMoreReplies')}</p>
+                    (topic.closed || pausedNote) && (
+                        <p className="text-muted-foreground text-sm">{topic.closed ? t('topic.noMoreReplies') : pausedNote}</p>
+                    )
                 )}
             </div>
 

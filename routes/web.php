@@ -29,6 +29,7 @@ use App\Http\Controllers\Data\QueryController;
 use App\Http\Controllers\Data\SummaryController;
 use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\Groups\AppealController;
 use App\Http\Controllers\Groups\CalendarController;
 use App\Http\Controllers\Groups\EventAttendanceController;
 use App\Http\Controllers\Groups\EventEmailController;
@@ -48,6 +49,7 @@ use App\Http\Controllers\Groups\GroupSettingsController;
 use App\Http\Controllers\Groups\GroupsHomeController;
 use App\Http\Controllers\Groups\GroupTermsController;
 use App\Http\Controllers\Groups\JoinController;
+use App\Http\Controllers\Groups\ModerationController;
 use App\Http\Controllers\Groups\TopicController;
 use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
@@ -180,6 +182,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('groups/calendar', [CalendarController::class, 'index'])->name('groups.calendar.index');
         Route::post('groups/calendar', [CalendarController::class, 'store'])->name('groups.calendar.store');
         Route::delete('groups/calendar', [CalendarController::class, 'destroy'])->name('groups.calendar.destroy');
+        Route::get('groups/decisions', [AppealController::class, 'decisions'])->name('groups.decisions.index');
+        Route::post('groups/decisions/{decision}', [AppealController::class, 'store'])->whereNumber('decision')->middleware('throttle:group-report')->name('groups.decisions.appeal');
+        Route::get('groups/appeals', [AppealController::class, 'index'])->name('groups.appeals.index');
+        Route::put('groups/appeals/{appeal}', [AppealController::class, 'update'])->whereNumber('appeal')->name('groups.appeals.update');
         Route::get('groups/{group:slug}', [GroupController::class, 'show'])->name('groups.show');
         Route::get('groups/{group:slug}/settings', [GroupSettingsController::class, 'edit'])->name('groups.settings.edit');
         Route::put('groups/{group:slug}/settings', [GroupSettingsController::class, 'update'])->name('groups.settings.update');
@@ -192,6 +198,16 @@ Route::middleware(['auth'])->group(function () {
             Route::post('report', [GroupSafetyController::class, 'reportGroup'])->middleware('throttle:group-report')->name('report');
             Route::get('reports', [GroupSafetyController::class, 'reports'])->name('reports.index');
             Route::put('reports/{report}', [GroupSafetyController::class, 'updateReport'])->whereNumber('report')->name('reports.update');
+
+            Route::prefix('moderation')->name('moderation.')->group(function () {
+                Route::get('/', [ModerationController::class, 'index'])->name('index');
+                Route::put('rules', [ModerationController::class, 'updateRules'])->name('rules');
+                Route::put('pause', [ModerationController::class, 'pauseGroup'])->name('pause');
+                Route::post('members/{membership}', [ModerationController::class, 'pauseMember'])->whereNumber('membership')->name('members.pause');
+                Route::delete('members/{membership}', [ModerationController::class, 'resumeMember'])->whereNumber('membership')->name('members.resume');
+                Route::put('topics/{topic}', [ModerationController::class, 'topic'])->whereUuid('topic')->name('topics');
+                Route::put('replies/{reply}', [ModerationController::class, 'reply'])->whereNumber('reply')->name('replies');
+            });
 
             Route::prefix('topics')->name('topics.')->group(function () {
                 Route::get('/', [TopicController::class, 'index'])->name('index');

@@ -10,6 +10,8 @@ use App\Models\GroupTopic;
 use App\Models\ModerationLog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -60,6 +62,78 @@ class Conversations
             || ! $group->activeMemberships()->where('user_id', $authorId)->whereIn('role', GroupMembership::LEADERS)->exists();
     }
 
+    /** May this person start a topic there? A group may leave an event's topics to its hosts and leaders. */
+    public static function mayStart(CommunityGroup $group, ?Event $event, User $user): bool
+    {
+        return self::mayPost($group, $event, $user)
+            && ($event === null || $group->event_topics !== 'hosts' || self::moderates($group, $user)
+                || GroupRules::for($group, $user)->hostsEvent($event));
+    }
+
+    /** Why this person may not post here for now, or null. Leaders and moderators are not stopped. */
+    public static function pausedNote(CommunityGroup $group, User $user): ?string
+    {
+        if (self::moderates($group, $user)) {
+            return null;
+        }
+        if ($group->posting_paused_at !== null) {
+            return __('groups.refused.group_posting_paused');
+        }
+        $until = $group->membershipFor($user)?->posting_paused_until;
+
+        return $until !== null && $until->isFuture() ? __('groups.refused.posting_paused', ['date' => self::when($until)]) : null;
+    }
+
+    /** With slow mode on, how many minutes until this person may post again; null when they may now. */
+    public static function slowWait(CommunityGroup $group, User $user): ?int
+    {
+        if ($group->slow_mode_minutes === 0 || self::moderates($group, $user)) {
+            return null;
+        }
+        $last = self::postsBy($group, $user, fn ($posts) => $posts->max('created_at'))->filter()->max();
+        if ($last === null) {
+            return null;
+        }
+        $seconds = now()->diffInSeconds(Carbon::parse($last)->addMinutes($group->slow_mode_minutes), false);
+
+        return $seconds > 0 ? (int) ceil($seconds / 60) : null;
+    }
+
+    /** Why a post has to wait for a leader (approval, word, links), or null when it goes straight up. */
+    public static function holdReason(CommunityGroup $group, User $author, string $text): ?string
+    {
+        if (self::moderates($group, $author)) {
+            return null;
+        }
+        foreach (preg_split('/\R/u', (string) $group->held_words) as $word) {
+            $word = trim($word);
+            if ($word !== '' && preg_match('/(?<![\p{L}\p{N}])'.preg_quote($word, '/').'(?![\p{L}\p{N}])/iu', $text)) {
+                return 'word';
+            }
+        }
+        $new = self::postsBy($group, $author, fn ($posts) => (int) $posts->whereNull('held_at')->whereNull('removed_at')->exists())->sum() === 0;
+        if ($new && preg_match_all('~(?:https?://|\bwww\.)~i', $text) > 2) {
+            return 'links';
+        }
+
+        return $group->post_approval === 'all' || ($group->post_approval === 'new' && $new) ? 'approval' : null;
+    }
+
+    /** One answer from the person's topics in the group, and one from their replies there. */
+    private static function postsBy(CommunityGroup $group, User $user, callable $ask): Collection
+    {
+        return collect([
+            $ask(GroupTopic::where('community_group_id', $group->id)->where('author_id', $user->id)),
+            $ask(GroupReply::where('author_id', $user->id)->whereHas('topic', fn ($topic) => $topic->where('community_group_id', $group->id))),
+        ]);
+    }
+
+    /** A post that waits is for its author and the moderators only. */
+    public static function maySeePost(CommunityGroup $group, User $viewer, GroupTopic|GroupReply $post): bool
+    {
+        return $post->held_at === null || $post->author_id === $viewer->id || self::moderates($group, $viewer);
+    }
+
     /**
      * The topics a person is shown: pinned first, then the latest written in. The caller has asked maySee().
      *
@@ -69,20 +143,31 @@ class Conversations
     {
         $hidden = Blocks::hiddenFrom($viewer);
 
+        $moderates = self::moderates($group, $viewer);
+
         return GroupTopic::query()->with('author:id,name')
             ->withCount(['replies' => fn ($replies) => self::shown($replies, $hidden)])
             ->where('community_group_id', $group->id)
             ->where('event_id', $event?->id)
             ->whereNull('removed_at')
+            ->when(! $moderates, fn ($query) => $query->where(fn ($any) => $any->whereNull('held_at')->orWhere('author_id', $viewer->id)))
             ->where(fn ($any) => $any->whereNull('author_id')->orWhereNotIn('author_id', $hidden))
             ->orderByRaw('case when pinned_at is null then 1 else 0 end')
             ->orderByDesc('last_post_at')->orderByDesc('id');
     }
 
-    /** Replies that are not removed and not from someone blocked either way. */
+    /** Replies everyone in the conversation is shown: not removed, not waiting, not from someone blocked either way. */
     public static function shown($replies, array $hidden)
     {
+        return $replies->whereNull('removed_at')->whereNull('held_at')
+            ->where(fn ($any) => $any->whereNull('author_id')->orWhereNotIn('author_id', $hidden));
+    }
+
+    /** The same, with the waiting ones this person may also see. */
+    public static function visible($replies, CommunityGroup $group, User $viewer, array $hidden)
+    {
         return $replies->whereNull('removed_at')
+            ->when(! self::moderates($group, $viewer), fn ($query) => $query->where(fn ($any) => $any->whereNull('held_at')->orWhere('author_id', $viewer->id)))
             ->where(fn ($any) => $any->whereNull('author_id')->orWhereNotIn('author_id', $hidden));
     }
 
@@ -97,6 +182,7 @@ class Conversations
             'replies' => (int) $topic->replies_count,
             'pinned' => $topic->pinned_at !== null,
             'closed' => $topic->closed_at !== null,
+            'waiting' => $topic->held_at !== null,
         ];
     }
 
@@ -107,6 +193,8 @@ class Conversations
 
     public static function start(CommunityGroup $group, ?Event $event, User $author, array $data): GroupTopic
     {
+        $reason = self::holdReason($group, $author, $data['title']."\n".$data['body']);
+
         return GroupTopic::create([
             'uuid' => (string) Str::uuid(),
             'community_group_id' => $group->id,
@@ -115,14 +203,24 @@ class Conversations
             'title' => $data['title'],
             'body' => $data['body'],
             'last_post_at' => now(),
+            'held_at' => $reason === null ? null : now(),
+            'held_reason' => $reason,
         ]);
     }
 
     public static function reply(GroupTopic $topic, User $author, string $body): GroupReply
     {
-        return DB::transaction(function () use ($topic, $author, $body) {
-            $reply = $topic->replies()->create(['author_id' => $author->id, 'body' => $body]);
-            $topic->update(['last_post_at' => now()]);
+        $reason = self::holdReason($topic->group, $author, $body);
+
+        return DB::transaction(function () use ($topic, $author, $body, $reason) {
+            $reply = $topic->replies()->create([
+                'author_id' => $author->id, 'body' => $body,
+                'held_at' => $reason === null ? null : now(), 'held_reason' => $reason,
+            ]);
+            // A reply that waits does not move the topic up.
+            if ($reason === null) {
+                $topic->update(['last_post_at' => now()]);
+            }
 
             return $reply;
         });
@@ -134,7 +232,7 @@ class Conversations
         $topic->update(['removed_at' => now()]);
         // Taking down one's own is not moderation, unless it was done in answer to a report.
         if ($reportId !== null || $topic->author_id !== $actor->id) {
-            ModerationLog::record('topic_removed', $group, $actor, $topic->author_id, $topic->title, $reportId);
+            ModerationLog::record('topic_removed', $group, $actor, $topic->author_id, $topic->title, $reportId, $topic->id);
         }
     }
 
@@ -142,7 +240,7 @@ class Conversations
     {
         $reply->update(['removed_at' => now()]);
         if ($reportId !== null || $reply->author_id !== $actor->id) {
-            ModerationLog::record('reply_removed', $group, $actor, $reply->author_id, $reply->topic->title, $reportId);
+            ModerationLog::record('reply_removed', $group, $actor, $reply->author_id, $reply->topic->title, $reportId, $reply->group_topic_id, $reply->id);
         }
     }
 
@@ -154,7 +252,7 @@ class Conversations
         }
         $topic->update([$column => $on ? now() : null]);
         $action = ['pinned' => ['topic_unpinned', 'topic_pinned'], 'closed' => ['topic_reopened', 'topic_closed']][$what][(int) $on];
-        ModerationLog::record($action, $group, $actor, $topic->author_id, $topic->title);
+        ModerationLog::record($action, $group, $actor, $topic->author_id, $topic->title, topicId: $topic->id);
     }
 
     /**

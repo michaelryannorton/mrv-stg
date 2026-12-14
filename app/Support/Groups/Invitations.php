@@ -56,8 +56,8 @@ class Invitations
     }
 
     /**
-     * Puts the person in the group and counts the use. False when the invitation can no longer be used, or the
-     * person is banned from the group. A person already in the group stays as they are and uses nothing.
+     * Puts the person in the group and counts the use. False when the invitation can no longer be used, the group
+     * has paused new members, or the person is banned from the group. A person already in the group stays as they are and uses nothing.
      */
     public function accept(GroupInvitation $invitation, User $user): bool
     {
@@ -68,7 +68,7 @@ class Invitations
             if ($group->membershipFor($user)) {
                 return true;
             }
-            if (! $locked->isUsable() || $group->memberships()->where('user_id', $user->id)->where('status', 'banned')->exists()) {
+            if (! $locked->isUsable() || $group->joins_paused_at !== null || $group->memberships()->where('user_id', $user->id)->where('status', 'banned')->exists()) {
                 return false;
             }
 

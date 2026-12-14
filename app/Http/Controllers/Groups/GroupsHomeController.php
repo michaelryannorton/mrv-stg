@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Groups;
 use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
+use App\Support\Groups\Appeals;
 use App\Support\Groups\GroupCard;
 use App\Support\Groups\MemberAccess;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class GroupsHomeController extends Controller
         return Inertia::render('groups/index', [
             'groups' => $mine->map(fn (CommunityGroup $g) => GroupCard::for($g, $roles->get($g->id)))->values(),
             'others' => $others->map(fn (CommunityGroup $g) => GroupCard::for($g))->values(),
+            'appeals' => Appeals::waitingFor($user)->count(),
         ]);
     }
 }

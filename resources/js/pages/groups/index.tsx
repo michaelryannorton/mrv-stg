@@ -15,7 +15,7 @@ function Grid({ groups }: { groups: GroupCardData[] }) {
     );
 }
 
-export default function GroupsHome({ groups, others }: { groups: GroupCardData[]; others: GroupCardData[] }) {
+export default function GroupsHome({ groups, others, appeals }: { groups: GroupCardData[]; others: GroupCardData[]; appeals: number }) {
     const breadcrumbs: BreadcrumbItem[] = [{ title: t('nav.groups'), href: '/groups' }];
 
     return (
@@ -23,6 +23,13 @@ export default function GroupsHome({ groups, others }: { groups: GroupCardData[]
             <Head title={t('home.title')} />
             <div className="flex w-full max-w-5xl flex-col gap-6 p-4">
                 <h1 className="text-2xl font-semibold">{t('home.title')}</h1>
+                {appeals > 0 && (
+                    <p className="text-sm">
+                        <Link href={route('groups.appeals.index')} className="underline underline-offset-4">
+                            {t('appeal.waiting', { count: appeals })}
+                        </Link>
+                    </p>
+                )}
 
                 {groups.length === 0 ? (
                     <p className="text-muted-foreground">{t('home.none')}</p>
@@ -47,6 +54,9 @@ export default function GroupsHome({ groups, others }: { groups: GroupCardData[]
                     </Link>
                     <Link href={route('groups.attendance')} className="underline underline-offset-4">
                         {t('attendance.title')}
+                    </Link>
+                    <Link href={route('groups.decisions.index')} className="underline underline-offset-4">
+                        {t('decisions.title')}
                     </Link>
                     <Link href={route('groups.help')} className="underline underline-offset-4">
                         {t('nav.help')}

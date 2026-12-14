@@ -85,10 +85,34 @@ The owner and co-organizers use **Schedule an event** on the group's page. Times
 
 ## Conversations {#help-leaders-conversations}
 
-- Every member of an active group can start a topic, in the group or on an event, and reply. No post waits for approval.
+- Every member of an active group can start a topic, in the group or on an event, and reply, unless the group's posting rules say otherwise (below).
 - The owner, co-organizers and moderators can **Pin to the top**, **Close to replies** and **Remove**. A moderator cannot remove what the owner or a co-organizer wrote.
-- A removed post is no longer shown to anyone. It cannot be put back from a screen. Removals, pins and closings are recorded.
+- A removed post is no longer shown to anyone. It comes back only if an appeal is granted. Removals, pins and closings are recorded.
 - Posts are not emailed, so look at the group's page to see what is new.
+
+## Moderation {#help-leaders-moderation}
+
+**Moderation** on the group's page is for the owner, co-organizers and moderators. The button shows how many posts are waiting. Nothing is emailed about a waiting post, so look there.
+
+- **Waiting for approval**: **Approve** shows the post to the members. **Do not approve** removes it; the writer sees it under **Decisions about you**.
+- **Pause a member's posting** for 1, 7 or 30 days, and **Lift the pause** early. A moderator cannot pause a co-organizer or the owner, and a co-organizer cannot pause the owner.
+
+The owner and co-organizers also set:
+
+- **Approval before a post appears**: none, a new member's first posts (until one has been accepted), or every post by a member.
+- **Slow mode**: one post for each member every 1, 5, 15 or 60 minutes.
+- **Who may start a topic about an event**: any member who can see it, or hosts and leaders only. Anyone who can see it may reply.
+- **Words that hold a post for approval**, one on each line. A new member's post with more than two links is held as well.
+- **Pause new members** and **Pause posting**, for when something has gone wrong. Invitations are not used up while joining is paused.
+
+Leaders and moderators are not held, slowed or paused by these rules.
+
+## Appeals {#help-leaders-appeals}
+
+- **Appeals** appears on your **Groups** page and on **Moderation** when one is waiting for you.
+- The owner or a co-organizer can settle an appeal about something they did not decide. What the owner or an administrator decided, or what answered a report kept for administrators, goes to an administrator.
+- **Undo the decision** puts the post back, lifts the pause, or restores the membership. **Keep the decision** leaves it. A note you type is shown to the person.
+- Administrators are emailed when an appeal arrives. Leaders are not, so look at the page.
 
 ## Handling reports {#help-leaders-reports}
 

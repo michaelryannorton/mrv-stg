@@ -90,7 +90,8 @@ class GroupSafetyController extends Controller
     {
         $topic = GroupTopic::where('community_group_id', $group->id)->where('uuid', $uuid)->whereNull('removed_at')->firstOrFail();
         $event = $topic->event_id === null ? null : $group->events()->with('settings')->findOrFail($topic->event_id);
-        abort_unless(Conversations::maySee($group, $event, $user) && ! in_array($topic->author_id, Blocks::hiddenFrom($user), true), 404);
+        abort_unless(Conversations::maySee($group, $event, $user) && Conversations::maySeePost($group, $user, $topic)
+            && ! in_array($topic->author_id, Blocks::hiddenFrom($user), true), 404);
 
         return $topic;
     }

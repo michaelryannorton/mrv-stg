@@ -25,6 +25,41 @@ return [
         'closed' => 'Closed',
     ],
 
+    // Why a post waits, for those who approve it.
+    'held' => [
+        'approval' => 'Posts wait for approval in this group',
+        'word' => 'It has a word on the group’s list',
+        'links' => 'Several links from a new member',
+    ],
+
+    // A decision, as said to the person it was about.
+    'decision' => [
+        'topic_removed' => 'Your topic was removed',
+        'reply_removed' => 'Your reply was removed',
+        'post_refused' => 'Your post was not approved',
+        'posting_paused' => 'Your posting was paused',
+        'removed' => 'You were removed from the group',
+        'banned' => 'You were banned from the group',
+    ],
+
+    'paused_for' => 'Length of the pause: :length',
+
+    // The same, as said to the person who settles an appeal.
+    'decision_about' => [
+        'topic_removed' => 'Their topic was removed',
+        'reply_removed' => 'Their reply was removed',
+        'post_refused' => 'Their post was not approved',
+        'posting_paused' => 'Their posting was paused',
+        'removed' => 'They were removed from the group',
+        'banned' => 'They were banned from the group',
+    ],
+
+    'appeal_status' => [
+        'open' => 'Appeal waiting',
+        'upheld' => 'The decision stands',
+        'overturned' => 'The decision was undone',
+    ],
+
     'about' => [
         'event' => 'Event: :name',
         'member' => 'A member: :name',
@@ -48,6 +83,13 @@ return [
         'page' => 'Event page: :url',
     ],
     'done' => [
+        'post_waiting' => 'Your post is waiting for a leader to approve it.',
+        'post_approved' => 'The post was approved.',
+        'post_refused' => 'The post was not approved.',
+        'posting_paused' => 'Posting by :name is paused.',
+        'posting_resumed' => ':name can post again.',
+        'appeal_sent' => 'Your appeal was sent.',
+        'appeal_decided' => 'The appeal was settled.',
         'topic_started' => 'Your topic is posted.',
         'topic_removed' => 'The topic was removed.',
         'reply_removed' => 'The reply was removed.',
@@ -108,6 +150,9 @@ return [
     'postponed_was' => 'Postponed, new date to come (was :when)',
 
     'refused' => [
+        'group_posting_paused' => 'Posting is paused in this group for now.',
+        'posting_paused' => 'A leader paused your posting in this group until :date.',
+        'slow_mode' => 'This group has slow mode on. You can post again in :minutes min.',
         'posting_fast' => 'You have posted many times in a short while. Try again in :minutes min.',
         'picture_agreement' => 'Say that the people in the picture agreed to it being shown.',
         'bad_code' => 'That code cannot be used. Check it, or ask the person who gave it to you for a new one.',

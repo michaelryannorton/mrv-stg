@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Http\Controllers\Groups;
+
+use App\Http\Controllers\Controller;
+use App\Models\CommunityGroup;
+use App\Models\GroupMembership;
+use App\Models\GroupReply;
+use App\Models\GroupTopic;
+use App\Models\ModerationLog;
+use App\Models\User;
+use App\Support\Groups\Appeals;
+use App\Support\Groups\Conversations;
+use App\Support\Groups\GroupRules;
+use App\Support\Groups\MemberAccess;
+use App\Support\Groups\Moderation;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/** A group's Moderation page: posts that wait, pauses, and the rules for posting. */
+class ModerationController extends Controller
+{
+    public function index(Request $request, CommunityGroup $group): Response
+    {
+        $user = $this->moderator($request, $group);
+        $runs = GroupRules::for($group, $user)->editsSettings();
+        $members = $group->activeMemberships()->with('user:id,name')->get()
+            ->sortBy(fn (GroupMembership $m) => mb_strtolower($m->user->name));
+        $paused = $members->filter(fn (GroupMembership $m) => (bool) $m->posting_paused_until?->isFuture());
+
+        return Inertia::render('groups/moderation', [
+            'group' => ['name' => $group->name, 'slug' => $group->slug],
+            'held' => $this->held($group),
+            'paused' => $paused->map(fn (GroupMembership $m) => [
+                'id' => $m->id,
+                'name' => $m->user->name,
+                'until' => Conversations::when($m->posting_paused_until),
+                'mayLift' => Moderation::mayPause($group, $user, $m),
+            ])->values(),
+            'pausable' => $members->filter(fn (GroupMembership $m) => ! $m->posting_paused_until?->isFuture() && Moderation::mayPause($group, $user, $m))
+                ->map(fn (GroupMembership $m) => ['id' => $m->id, 'name' => $m->user->name])->values(),
+            'days' => Moderation::PAUSE_DAYS,
+            'rules' => $runs ? [
+                'post_approval' => $group->post_approval,
+                'event_topics' => $group->event_topics,
+                'slow_mode_minutes' => $group->slow_mode_minutes,
+                'held_words' => (string) $group->held_words,
+            ] : null,
+            'slowChoices' => Moderation::SLOW_MINUTES,
+            'groupPause' => $runs ? ['joins' => $group->joins_paused_at !== null, 'posting' => $group->posting_paused_at !== null] : null,
+            'appeals' => Appeals::waitingFor($user)->where('community_group_id', $group->id)->count(),
+        ]);
+    }
+
+    public function updateRules(Request $request, CommunityGroup $group): RedirectResponse
+    {
+        $user = $this->runner($request, $group);
+        $data = $request->validate([
+            'post_approval' => ['required', Rule::in(Moderation::APPROVAL)],
+            'event_topics' => ['required', Rule::in(Moderation::EVENT_TOPICS)],
+            'slow_mode_minutes' => ['required', 'integer', Rule::in(Moderation::SLOW_MINUTES)],
+            'held_words' => 'nullable|string|max:2000',
+        ]);
+        $group->fill($data);
+        if ($group->isDirty()) {
+            $group->save();
+            ModerationLog::record('posting_rules_changed', $group, $user);
+        }
+
+        return back()->with('success', __('groups.done.saved'));
+    }
+
+    public function pauseGroup(Request $request, CommunityGroup $group): RedirectResponse
+    {
+        $user = $this->runner($request, $group);
+        $data = $request->validate(['what' => 'required|in:joins,posting', 'on' => 'required|boolean']);
+        Moderation::pauseGroup($group, $user, $data['what'], (bool) $data['on']);
+
+        return back();
+    }
+
+    public function pauseMember(Request $request, CommunityGroup $group, GroupMembership $membership): RedirectResponse
+    {
+        $user = $this->moderator($request, $group);
+        abort_unless($membership->community_group_id === $group->id, 404);
+        abort_unless(Moderation::mayPause($group, $user, $membership), 403);
+        $days = (int) $request->validate(['days' => ['required', 'integer', Rule::in(Moderation::PAUSE_DAYS)]])['days'];
+        Moderation::pause($group, $user, $membership, $days);
+
+        return back()->with('success', __('groups.done.posting_paused', ['name' => $membership->user->name]));
+    }
+
+    public function resumeMember(Request $request, CommunityGroup $group, GroupMembership $membership): RedirectResponse
+    {
+        $user = $this->moderator($request, $group);
+        abort_unless($membership->community_group_id === $group->id, 404);
+        abort_unless(Moderation::mayPause($group, $user, $membership), 403);
+        Moderation::pause($group, $user, $membership, null);
+
+        return back()->with('success', __('groups.done.posting_resumed', ['name' => $membership->user->name]));
+    }
+
+    /** Approve or refuse a topic that waits. */
+    public function topic(Request $request, CommunityGroup $group, string $topic): RedirectResponse
+    {
+        $user = $this->moderator($request, $group);
+        $post = GroupTopic::where('community_group_id', $group->id)->where('uuid', $topic)
+            ->whereNotNull('held_at')->whereNull('removed_at')->firstOrFail();
+
+        return $this->settle($request, $group, $post, $user);
+    }
+
+    public function reply(Request $request, CommunityGroup $group, int $reply): RedirectResponse
+    {
+        $user = $this->moderator($request, $group);
+        $post = GroupReply::with('topic')->whereHas('topic', fn ($t) => $t->where('community_group_id', $group->id)->whereNull('removed_at'))
+            ->whereNotNull('held_at')->whereNull('removed_at')->findOrFail($reply);
+
+        return $this->settle($request, $group, $post, $user);
+    }
+
+    private function settle(Request $request, CommunityGroup $group, GroupTopic|GroupReply $post, User $user): RedirectResponse
+    {
+        $approve = (bool) $request->validate(['approve' => 'required|boolean'])['approve'];
+        $approve ? Moderation::approve($group, $post, $user) : Moderation::refuse($group, $post, $user);
+
+        return back()->with('success', __($approve ? 'groups.done.post_approved' : 'groups.done.post_refused'));
+    }
+
+    /** @return list<array<string, mixed>> what waits, oldest first */
+    private function held(CommunityGroup $group): array
+    {
+        $topics = GroupTopic::with('author:id,name')->where('community_group_id', $group->id)
+            ->whereNotNull('held_at')->whereNull('removed_at')->get();
+        $replies = GroupReply::with(['author:id,name', 'topic'])
+            ->whereHas('topic', fn ($t) => $t->where('community_group_id', $group->id)->whereNull('removed_at'))
+            ->whereNotNull('held_at')->whereNull('removed_at')->get();
+
+        return $topics->toBase()->concat($replies)->sortBy('held_at')->map(function (GroupTopic|GroupReply $post) {
+            $topic = $post instanceof GroupReply ? $post->topic : $post;
+
+            return [
+                'key' => ($post instanceof GroupReply ? 'r' : 't').$post->id,
+                'kind' => $post instanceof GroupReply ? 'reply' : 'topic',
+                'id' => $post instanceof GroupReply ? $post->id : $topic->uuid,
+                'topic' => $topic->uuid,
+                'title' => $topic->title,
+                'body' => $post->body,
+                'author' => $post->author?->name,
+                'made' => Conversations::when($post->created_at),
+                'reason' => __("groups.held.{$post->held_reason}"),
+            ];
+        })->values()->all();
+    }
+
+    private function moderator(Request $request, CommunityGroup $group): User
+    {
+        $user = $request->user();
+        abort_unless(MemberAccess::maySeeGroups($user) && $group->visibleTo($user), 404);
+        abort_unless(Conversations::moderates($group, $user), 403);
+
+        return $user;
+    }
+
+    private function runner(Request $request, CommunityGroup $group): User
+    {
+        $user = $this->moderator($request, $group);
+        abort_unless(GroupRules::for($group, $user)->editsSettings(), 403);
+
+        return $user;
+    }
+}

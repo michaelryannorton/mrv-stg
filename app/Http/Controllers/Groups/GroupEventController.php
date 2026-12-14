@@ -135,7 +135,8 @@ class GroupEventController extends Controller
             // Null where there is no conversation: a draft has none.
             'conversation' => Conversations::maySee($group, $event, $user) ? [
                 'topics' => Conversations::topics($group, $event, $user)->limit(50)->get()->map(Conversations::card(...)),
-                'canPost' => Conversations::mayPost($group, $event, $user),
+                'canPost' => Conversations::mayStart($group, $event, $user) && Conversations::pausedNote($group, $user) === null,
+                'pausedNote' => Conversations::mayStart($group, $event, $user) ? Conversations::pausedNote($group, $user) : null,
             ] : null,
             'messageUrl' => $rules->messagesEvent($event) && GroupMessages::takesMessages($event)
                 ? route('groups.events.messages.create', [$group->slug, $event->uuid])

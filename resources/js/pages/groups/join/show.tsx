@@ -13,7 +13,7 @@ import { Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
 interface JoinProps {
-    state: 'signup' | 'join' | 'sign-in' | 'wrong-account';
+    state: 'signup' | 'join' | 'sign-in' | 'wrong-account' | 'paused';
     code: string;
     email: string | null;
     inviter: string | null;
@@ -64,6 +64,8 @@ export default function JoinGroup({ state, code, email, inviter, needsTerms, gro
     return (
         <JoinLayout title={t('join.title', { group: group.name })} description={description}>
             {about}
+
+            {state === 'paused' && <p className="text-muted-foreground text-center text-sm">{t('join.paused')}</p>}
 
             {state === 'wrong-account' && <p className="text-muted-foreground text-center text-sm">{t('join.wrongAccount')}</p>}
 

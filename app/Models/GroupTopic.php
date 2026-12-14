@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A conversation's first post. Read and written only through App\Support\Groups\Conversations. */
 class GroupTopic extends Model
 {
-    protected $fillable = ['uuid', 'community_group_id', 'event_id', 'author_id', 'title', 'body', 'pinned_at', 'closed_at', 'removed_at', 'last_post_at'];
+    protected $fillable = ['uuid', 'community_group_id', 'event_id', 'author_id', 'title', 'body', 'pinned_at', 'closed_at', 'removed_at', 'held_at', 'held_reason', 'last_post_at'];
 
-    protected $casts = ['pinned_at' => 'datetime', 'closed_at' => 'datetime', 'removed_at' => 'datetime', 'last_post_at' => 'datetime'];
+    protected $casts = ['pinned_at' => 'datetime', 'closed_at' => 'datetime', 'removed_at' => 'datetime', 'held_at' => 'datetime', 'last_post_at' => 'datetime'];
 
     public function group(): BelongsTo
     {

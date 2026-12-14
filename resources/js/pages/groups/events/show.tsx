@@ -54,7 +54,7 @@ interface ShowEventProps {
         others: { uuid: string; when: string; cancelled: boolean }[];
     } | null;
     messages: Message[];
-    conversation: { topics: TopicCard[]; canPost: boolean } | null;
+    conversation: { topics: TopicCard[]; canPost: boolean; pausedNote: string | null } | null;
     messageUrl: string | null;
     reportCategories: Record<string, string>;
 }
@@ -230,6 +230,7 @@ export default function ShowEvent(props: ShowEventProps) {
                             <p className="text-muted-foreground text-sm">{t('topic.none')}</p>
                         )}
                         {conversation.canPost && <NewTopic key={event.uuid} group={group.slug} event={event.uuid} />}
+                        {conversation.pausedNote && <p className="text-muted-foreground text-sm">{conversation.pausedNote}</p>}
                     </section>
                 )}
 

@@ -16,6 +16,7 @@ export interface TopicCard {
     replies: number;
     pinned: boolean;
     closed: boolean;
+    waiting: boolean;
 }
 
 export function TopicList({ group, topics }: { group: string; topics: TopicCard[] }) {
@@ -32,6 +33,7 @@ export function TopicList({ group, topics }: { group: string; topics: TopicCard[
                         </Link>
                         {topic.pinned && <Badge variant="secondary">{t('topic.pinned')}</Badge>}
                         {topic.closed && <Badge variant="outline">{t('topic.closed')}</Badge>}
+                        {topic.waiting && <Badge variant="outline">{t('topic.waiting')}</Badge>}
                     </div>
                     <p className="text-muted-foreground text-xs">
                         {[topic.author, plural('topic.replies', topic.replies), topic.last].filter(Boolean).join(' · ')}
