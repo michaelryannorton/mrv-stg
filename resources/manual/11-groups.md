@@ -31,7 +31,8 @@ audience: groups
 
 ## Your groups {#help-groups-pages}
 
-- **Groups** shows your own groups at the top, above the directory. A group's page has what it is about, its rules, links, and, where the group shows it, its member list.
+- **Your next events**, at the top of **Groups**, lists the coming events in your groups that you answered or are hosting.
+- **Groups** shows your own groups above the directory. A group's page has what it is about, its rules, links, and, where the group shows it, its member list.
 - If you run a group or host one of its events, **Your name on public pages**, at the top of the group's page, lets you choose whether public pages name you. You can change it at any time.
 - **See the public page** on a group's page shows what a person outside the group sees. **See the public directory**, at the foot of the Groups page, does the same for the list.
 - The member list never shows an email address. It shows each person's name, role, and whatever they added to their profile.

@@ -1,0 +1,126 @@
+import { t } from '@/lib/i18n';
+import { type Auth, type NavGroup, type NavItem } from '@/types';
+import {
+    BookOpen,
+    Brush,
+    CalendarCheck,
+    CircleUser,
+    FileText,
+    Files,
+    Flag,
+    Image as ImageIcon,
+    Inbox,
+    Layers,
+    LayoutGrid,
+    Lightbulb,
+    Link2,
+    ListTree,
+    MapPin,
+    Palette,
+    PanelBottom,
+    Rss,
+    Settings,
+    Sparkles,
+    Store,
+    Users,
+    UsersRound,
+} from 'lucide-react';
+
+/** How much waits in each queue the signed-in person works; the server sends only those. */
+export type WaitingCounts = Partial<Record<'events' | 'submissions' | 'reports' | 'art' | 'holiday', number>>;
+
+/**
+ * The sidebar for one account: its entries in groups, and only those it can use. The server enforces access; this
+ * only decides what is offered.
+ */
+export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup[] {
+    // For an account that came in through a group, which cannot open the rest of the site while it is private.
+    if (auth.limited) {
+        return auth.groups
+            ? [
+                  {
+                      items: [
+                          { title: t('nav.groups'), url: '/groups', icon: UsersRound },
+                          { title: t('nav.help'), url: '/groups/help', icon: BookOpen },
+                      ],
+                  },
+              ]
+            : [];
+    }
+
+    const admin = auth.roles.includes('administrator');
+    const staff = admin || auth.roles.includes('editor');
+    const can = (permission: string) => auth.permissions.includes(permission);
+    const items = (...entries: (NavItem | false)[]) => entries.filter((entry): entry is NavItem => entry !== false);
+
+    return [
+        {
+            items: items(
+                { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid },
+                auth.groups && { title: 'Groups', url: '/groups', icon: UsersRound },
+                { title: 'Manual', url: '/manual', icon: BookOpen },
+            ),
+        },
+        {
+            label: 'My work',
+            items: items(
+                can('channels.curate') && { title: 'Curate', url: '/curate', icon: Sparkles },
+                can('profile.edit') && { title: 'Public profile', url: '/curate/profile', icon: CircleUser },
+                auth.roles.includes('artist') && { title: 'My artist page', url: '/my-artist-page', icon: Brush },
+            ),
+        },
+        {
+            label: 'Events',
+            items: items(
+                admin && { title: 'Review queue', url: '/admin/events', icon: CalendarCheck, count: waiting.events },
+                admin && { title: 'Submissions', url: '/admin/submissions', icon: Inbox, count: waiting.submissions },
+                admin && { title: 'Clip an event', url: '/admin/clip', icon: Link2 },
+                admin && { title: 'My drafts', url: '/admin/drafts', icon: Files },
+                admin && { title: 'Feeds', url: '/admin/sources', icon: Rss },
+                admin && { title: 'Places', url: '/admin/places', icon: MapPin },
+                admin && { title: 'Channels', url: '/admin/channels', icon: Layers },
+            ),
+        },
+        // The last three are opened with a full page load: they then warn before the Back button drops unsaved changes.
+        {
+            label: 'Site content',
+            items: items(
+                staff && { title: 'Pages', url: '/content/pages', icon: FileText },
+                staff && { title: 'Pictures', url: '/content/media', icon: ImageIcon },
+                staff && { title: 'Header menu', url: '/content/menu', icon: ListTree, reload: true },
+                staff && { title: 'Footer', url: '/content/footer', icon: PanelBottom, reload: true },
+                staff && { title: 'Site settings', url: '/content/settings', icon: Settings, reload: true },
+            ),
+        },
+        {
+            label: 'Listings',
+            items: items(
+                can('art.manage') && { title: 'Art', url: '/manage/arts/artworks', under: '/manage/arts', icon: Palette, count: waiting.art },
+                staff && { title: 'Holiday Lights', url: '/manage/holiday', icon: Lightbulb, count: waiting.holiday },
+                staff && { title: 'Farmers Markets', url: '/manage/markets', icon: Store },
+            ),
+        },
+        {
+            label: 'People and safety',
+            items: items(
+                admin && { title: 'Users', url: '/admin/users', icon: Users },
+                admin && auth.groups && { title: 'Manage groups', url: '/admin/groups', icon: UsersRound },
+                admin && auth.groups && { title: 'Reports', url: '/admin/reports', icon: Flag, count: waiting.reports },
+            ),
+        },
+    ].filter((group) => group.items.length > 0);
+}
+
+/** The entry to mark for an address: the one it is, or the closest one it sits under. */
+export function activeUrl(groups: NavGroup[], address: string): string | null {
+    const path = address.split(/[?#]/)[0];
+    let found: { url: string; length: number } | null = null;
+    for (const item of groups.flatMap((group) => group.items)) {
+        const under = item.under ?? item.url;
+        if ((path === under || path.startsWith(`${under}/`)) && under.length > (found?.length ?? 0)) {
+            found = { url: item.url, length: under.length };
+        }
+    }
+
+    return found?.url ?? null;
+}

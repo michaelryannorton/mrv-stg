@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,12 +18,11 @@ export default function PagesIndex({ pages, copyable }: { pages: Row[]; copyable
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Pages" />
 
-            <div className="flex flex-col gap-4 p-4">
-                <h1 className="text-xl font-semibold">Pages</h1>
-                <p className="text-muted-foreground max-w-prose text-sm">
-                    A built-in page shows the words built into the code until you publish it here. A page you make here is not on the site until you
-                    publish it. Saving a draft changes nothing a visitor sees.
-                </p>
+            <PageBody width="wide">
+                <PageHeader
+                    title="Pages"
+                    facts="A built-in page shows the words built into the code until you publish it here. A page you make here is not on the site until you publish it. Saving a draft changes nothing a visitor sees."
+                />
 
                 <ul className="border-sidebar-border/70 dark:border-sidebar-border rounded-md border">
                     {pages.map((page) => (
@@ -47,7 +47,7 @@ export default function PagesIndex({ pages, copyable }: { pages: Row[]; copyable
                 </ul>
 
                 <NewPage copyable={copyable} />
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

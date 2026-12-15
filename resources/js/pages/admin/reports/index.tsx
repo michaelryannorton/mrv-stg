@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -20,13 +21,12 @@ export default function Reports({ reports, all }: { reports: Row[]; all: boolean
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Reports" />
-            <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
-                <div className="flex items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">Reports</h1>
+            <PageBody>
+                <PageHeader title="Reports">
                     <Button variant="outline" size="sm" asChild>
                         <Link href={route('admin.reports.index', all ? {} : { all: 1 })}>{all ? 'Waiting only' : 'Show all'}</Link>
                     </Button>
-                </div>
+                </PageHeader>
                 {reports.length === 0 ? (
                     <p className="text-sm">{all ? 'There are no reports.' : 'No report is waiting.'}</p>
                 ) : (
@@ -47,7 +47,7 @@ export default function Reports({ reports, all }: { reports: Row[]; all: boolean
                         ))}
                     </ul>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

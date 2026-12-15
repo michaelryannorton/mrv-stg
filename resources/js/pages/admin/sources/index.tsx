@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
@@ -85,12 +86,11 @@ export default function SourcesIndex({ feeds }: { feeds: Feed[] }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Feeds" />
 
-            <div className="flex flex-col gap-4 p-4">
-                <h1 className="text-xl font-semibold">Feeds</h1>
-                <p className="text-muted-foreground max-w-prose text-sm">
-                    An event with its own address links to it as "More info". An event without one links to its feed's web page as "Source calendar".
-                    A change here applies to the feed's events at once.
-                </p>
+            <PageBody width="wide">
+                <PageHeader
+                    title="Feeds"
+                    facts="An event with its own address links to it as “More info”. An event without one links to its feed’s web page as “Source calendar”. A change here applies to the feed’s events at once."
+                />
 
                 {flash?.success && (
                     <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
@@ -105,7 +105,7 @@ export default function SourcesIndex({ feeds }: { feeds: Feed[] }) {
                         ))}
                     </ul>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

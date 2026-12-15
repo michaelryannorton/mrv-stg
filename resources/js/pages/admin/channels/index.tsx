@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -25,25 +26,22 @@ export default function ChannelsIndex({ channels }: { channels: ChannelRow[] }) 
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Channels" />
 
-            <div className="flex flex-col gap-4 p-4">
+            <PageBody width="wide">
                 {flash?.success && (
                     <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
 
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-xl font-semibold">Channels</h1>
-                        <p className="text-muted-foreground text-sm">
-                            A channel gathers events from its linked categories. Curators add and remove individual events later.
-                        </p>
-                    </div>
+                <PageHeader
+                    title="Channels"
+                    facts="A channel gathers events from its linked categories. Curators add and remove individual events later."
+                >
                     <Button asChild>
                         <Link href={route('admin.channels.create')}>
                             <Plus className="size-4" />
                             New channel
                         </Link>
                     </Button>
-                </div>
+                </PageHeader>
 
                 {channels.length === 0 ? (
                     <div className="border-sidebar-border/70 text-muted-foreground rounded-md border p-8 text-center text-sm">
@@ -101,7 +99,7 @@ export default function ChannelsIndex({ channels }: { channels: ChannelRow[] }) 
                         </table>
                     </div>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

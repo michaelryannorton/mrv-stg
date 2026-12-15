@@ -1,5 +1,6 @@
 import { AccessScopeBadge } from '@/components/access-scope-badge';
 import EventDescription from '@/components/event-description';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -199,7 +200,8 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Review queue" />
 
-            <div className="flex min-w-0 flex-col gap-4 p-4">
+            <PageBody width="wide">
+                <PageHeader title="Review queue" facts="Events waiting to be approved before they are published." />
                 {flash?.success && (
                     <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
@@ -444,7 +446,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                         Showing {shown.length} of {plural(rows.length, 'row')} ({plural(totalDates, 'date')} in this tab).
                     </p>
                 )}
-            </div>
+            </PageBody>
 
             <Dialog open={settingDetails} onOpenChange={setSettingDetails}>
                 <DialogContent>

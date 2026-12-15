@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -37,56 +38,54 @@ export default function CuratorProfile({ profile, blurb_limit }: ProfileProps) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Public profile" />
 
-            <form onSubmit={submit} className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold">Public profile</h1>
-                    <p className="text-muted-foreground text-sm">
-                        This is the short introduction readers see next to the channels you curate on the website. It is separate from your account
-                        settings (name, email, password).
-                    </p>
-                </div>
+            <PageBody>
+                <PageHeader
+                    title="Public profile"
+                    facts="This is the short introduction readers see next to the channels you curate on the website. It is separate from your account settings (name, email, password)."
+                />
+                <form onSubmit={submit} className="flex max-w-xl flex-col gap-6">
+                    {flash?.success && (
+                        <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
+                    )}
 
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
-
-                <div className="grid gap-2">
-                    <Label htmlFor="display_name">Name shown to readers</Label>
-                    <Input
-                        id="display_name"
-                        value={data.display_name}
-                        onChange={(e) => setData('display_name', e.target.value)}
-                        maxLength={100}
-                        required
-                    />
-                    <InputError message={errors.display_name} />
-                </div>
-
-                <div className="grid gap-2">
-                    <Label htmlFor="blurb">About you</Label>
-                    <Textarea id="blurb" rows={5} value={data.blurb} onChange={(e) => setData('blurb', e.target.value)} />
-                    <div className={`text-xs ${over ? 'text-destructive' : 'text-muted-foreground'}`}>
-                        {used} of {blurb_limit} characters
+                    <div className="grid gap-2">
+                        <Label htmlFor="display_name">Name shown to readers</Label>
+                        <Input
+                            id="display_name"
+                            value={data.display_name}
+                            onChange={(e) => setData('display_name', e.target.value)}
+                            maxLength={100}
+                            required
+                        />
+                        <InputError message={errors.display_name} />
                     </div>
-                    <InputError message={errors.blurb} />
-                </div>
 
-                <label className="flex items-start gap-2 text-sm">
-                    <Checkbox checked={data.is_public} onCheckedChange={(checked) => setData('is_public', checked === true)} className="mt-0.5" />
-                    <span>
-                        Show this profile on my channels&apos; public pages
-                        <span className="text-muted-foreground block text-xs">
-                            Nothing from this profile is shown publicly unless this box is checked.
+                    <div className="grid gap-2">
+                        <Label htmlFor="blurb">About you</Label>
+                        <Textarea id="blurb" rows={5} value={data.blurb} onChange={(e) => setData('blurb', e.target.value)} />
+                        <div className={`text-xs ${over ? 'text-destructive' : 'text-muted-foreground'}`}>
+                            {used} of {blurb_limit} characters
+                        </div>
+                        <InputError message={errors.blurb} />
+                    </div>
+
+                    <label className="flex items-start gap-2 text-sm">
+                        <Checkbox checked={data.is_public} onCheckedChange={(checked) => setData('is_public', checked === true)} className="mt-0.5" />
+                        <span>
+                            Show this profile on my channels&apos; public pages
+                            <span className="text-muted-foreground block text-xs">
+                                Nothing from this profile is shown publicly unless this box is checked.
+                            </span>
                         </span>
-                    </span>
-                </label>
+                    </label>
 
-                <div>
-                    <Button type="submit" disabled={processing || over}>
-                        Save profile
-                    </Button>
-                </div>
-            </form>
+                    <div>
+                        <Button type="submit" disabled={processing || over}>
+                            Save profile
+                        </Button>
+                    </div>
+                </form>
+            </PageBody>
         </AppLayout>
     );
 }

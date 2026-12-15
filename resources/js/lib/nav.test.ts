@@ -1,0 +1,57 @@
+import { type Auth } from '@/types';
+import { describe, expect, it } from 'vitest';
+import { activeUrl, sidebarGroups } from './nav';
+
+const auth = (changes: Partial<Auth>): Auth => ({ user: {} as Auth['user'], roles: [], permissions: [], limited: false, groups: true, ...changes });
+
+const shown = (changes: Partial<Auth>) => sidebarGroups(auth(changes)).map((group) => [group.label ?? '', group.items.map((item) => item.title)]);
+
+describe('sidebarGroups', () => {
+    it('gives an administrator every group, in order', () => {
+        const all = shown({ roles: ['administrator'], permissions: ['channels.curate', 'profile.edit', 'art.manage'] });
+
+        expect(all.map(([label]) => label)).toEqual(['', 'My work', 'Events', 'Site content', 'Listings', 'People and safety']);
+        expect(all[0][1]).toEqual(['Dashboard', 'Groups', 'Manual']);
+        expect(all[5][1]).toEqual(['Users', 'Manage groups', 'Reports']);
+    });
+
+    it('leaves out a group with nothing in it', () => {
+        expect(shown({ roles: ['curator'], permissions: ['channels.curate', 'profile.edit'] })).toEqual([
+            ['', ['Dashboard', 'Groups', 'Manual']],
+            ['My work', ['Curate', 'Public profile']],
+        ]);
+        expect(shown({ roles: ['artist'] })).toEqual([
+            ['', ['Dashboard', 'Groups', 'Manual']],
+            ['My work', ['My artist page']],
+        ]);
+        expect(shown({ roles: ['editor'], permissions: ['art.manage'] }).map(([label]) => label)).toEqual(['', 'Site content', 'Listings']);
+    });
+
+    it('keeps the short list for a community member', () => {
+        expect(shown({ limited: true, roles: ['resident'] })).toEqual([['', ['Groups', 'Help']]]);
+        expect(shown({ limited: true, groups: false })).toEqual([]);
+    });
+
+    it('puts a count on the queue it belongs to', () => {
+        const items = sidebarGroups(auth({ roles: ['administrator'] }), { events: 9, reports: 1 }).flatMap((group) => group.items);
+
+        expect(items.filter((item) => item.count).map((item) => [item.title, item.count])).toEqual([
+            ['Review queue', 9],
+            ['Reports', 1],
+        ]);
+    });
+});
+
+describe('activeUrl', () => {
+    const groups = sidebarGroups(auth({ roles: ['administrator'], permissions: ['channels.curate', 'profile.edit', 'art.manage'] }));
+
+    it('marks the closest entry above the address', () => {
+        expect(activeUrl(groups, '/admin/events?status=past')).toBe('/admin/events');
+        expect(activeUrl(groups, '/admin/events/12/edit')).toBe('/admin/events');
+        expect(activeUrl(groups, '/curate/profile')).toBe('/curate/profile');
+        expect(activeUrl(groups, '/curate/channels/x')).toBe('/curate');
+        expect(activeUrl(groups, '/manage/arts/shows')).toBe('/manage/arts/artworks');
+        expect(activeUrl(groups, '/groups/walkers/members')).toBe('/groups');
+        expect(activeUrl(groups, '/settings/profile')).toBeNull();
+    });
+});

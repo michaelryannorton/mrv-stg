@@ -111,7 +111,8 @@ class Calendars
         ];
     }
 
-    private static function hosting(User $user, string $column): Builder
+    /** Ids of the events, or repeating events, this person has agreed to host. */
+    public static function hosting(User $user, string $column): Builder
     {
         return EventHost::where('user_id', $user->id)->where('role', 'host')->where('status', 'accepted')->whereNotNull($column)->select($column);
     }

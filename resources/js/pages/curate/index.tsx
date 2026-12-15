@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -22,14 +23,11 @@ export default function CurateIndex({ channels, viewer_is_administrator }: { cha
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Curate" />
 
-            <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold">Your channels</h1>
-                    <p className="text-muted-foreground text-sm">
-                        Feature the events that deserve a highlight, and take out the ones that do not belong. Your picks appear on the channel&apos;s
-                        page once the event is published.
-                    </p>
-                </div>
+            <PageBody width="wide">
+                <PageHeader
+                    title="Your channels"
+                    facts="Feature the events that deserve a highlight, and take out the ones that do not belong. Your picks appear on the channel’s page once the event is published."
+                />
 
                 {channels.length === 0 ? (
                     <div className="border-sidebar-border/70 text-muted-foreground rounded-md border p-8 text-center text-sm">
@@ -64,7 +62,7 @@ export default function CurateIndex({ channels, viewer_is_administrator }: { cha
                         ))}
                     </div>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

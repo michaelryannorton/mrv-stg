@@ -13,6 +13,7 @@ use App\Support\Groups\Appeals;
 use App\Support\Groups\GroupCard;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\MyEvents;
 use App\Support\Groups\PublicGroup;
 use App\Support\Groups\PublicGroupEvent;
 use App\Support\Groups\TopicReads;
@@ -63,6 +64,8 @@ class GroupsHomeController extends Controller
             'others' => $others->map(fn (CommunityGroup $g) => GroupCard::for($g))->values(),
             'appeals' => $viewer ? Appeals::waitingFor($viewer)->count() : 0,
             'member' => $viewer !== null,
+            // Coming events in the person's own groups that they answered or are hosting.
+            'next' => $viewer ? MyEvents::next($viewer) : [],
             // Coming events a person answered in groups they are not in, so that they can find them again.
             'answered' => $viewer ? self::answered($viewer, $roles->keys()->all()) : [],
             'preview' => $preview,

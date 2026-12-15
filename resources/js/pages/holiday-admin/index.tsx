@@ -1,4 +1,5 @@
 import { Flash } from '@/components/arts/shared';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -44,15 +45,14 @@ export default function HolidayReviewIndex({ waiting, published, closed }: { wai
     return (
         <AppLayout breadcrumbs={[{ title: 'Holiday Lights', href: '/manage/holiday' }]}>
             <Head title="Holiday Lights" />
-            <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">Holiday Lights</h1>
+            <PageBody>
+                <PageHeader title="Holiday Lights">
                     <Button size="sm" variant="outline" asChild>
                         <a href={route('holiday.index')} target="_blank" rel="noopener">
                             View the page
                         </a>
                     </Button>
-                </div>
+                </PageHeader>
                 <Flash />
                 <p className="text-muted-foreground text-sm">
                     Signups from this site show on the page once published. Places in the Google map are edited in Google, not here.
@@ -60,7 +60,7 @@ export default function HolidayReviewIndex({ waiting, published, closed }: { wai
                 <Rows title="Waiting" rows={waiting} empty="Nothing is waiting." />
                 <Rows title="Published" rows={published} empty="No signups are published yet." />
                 <Rows title="Closed" rows={closed} empty="Nothing closed." />
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { send } from '@/editor/api';
 import { useUnsavedWarning } from '@/hooks/use-unsaved-warning';
@@ -80,12 +81,11 @@ export default function MenuScreen({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Header menu" />
 
-            <div className="flex max-w-3xl flex-col gap-4 p-4">
-                <h1 className="text-xl font-semibold">Header menu</h1>
-                <p className="text-muted-foreground max-w-prose text-sm">
-                    The links across the top of every public page. Change the labels, the order and the groups, hide an item, or add a page, a page
-                    you made, or a link. Saving applies at once: there is no draft. The footer is not changed by this screen.
-                </p>
+            <PageBody>
+                <PageHeader
+                    title="Header menu"
+                    facts="The links across the top of every public page. Change the labels, the order and the groups, hide an item, or add a page, a page you made, or a link. Saving applies at once: there is no draft. The footer is not changed by this screen."
+                />
                 <p role="status" className="text-sm">
                     {custom && saved
                         ? `Saved ${saved.at}${saved.by ? ` by ${saved.by}` : ''}.`
@@ -117,7 +117,7 @@ export default function MenuScreen({
                 )}
 
                 <Outline menu={menu} madePages={madePages} />
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

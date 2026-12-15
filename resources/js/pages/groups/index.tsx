@@ -1,5 +1,5 @@
 import { marksFor, PublicGroupCard, type PublicCardData } from '@/components/groups/public-card';
-import { memberCount, type GroupCardData } from '@/components/groups/types';
+import { memberCount, type GroupCardData, type NextEvent } from '@/components/groups/types';
 import { DirectoryHero } from '@/components/mrv/directory-hero';
 import PublicLayout from '@/layouts/public-layout';
 import { plural, t } from '@/lib/i18n';
@@ -18,6 +18,8 @@ interface GroupsProps {
     preview: boolean;
     /** Coming events answered in groups the person is not in. */
     answered: { uuid: string; title: string; when: string; group: string; slug: string }[];
+    /** Coming events in the person's own groups that they answered or are hosting. */
+    next: NextEvent[];
 }
 
 function Heading({ title, note }: { title: string; note?: string }) {
@@ -44,7 +46,7 @@ function Own({ groups }: { groups: GroupCardData[] }) {
     );
 }
 
-export default function GroupsDirectory({ groups, directory, others, appeals, member, preview, answered }: GroupsProps) {
+export default function GroupsDirectory({ groups, directory, others, appeals, member, preview, answered, next }: GroupsProps) {
     const { flash } = usePage<SharedData>().props;
 
     return (
@@ -70,6 +72,27 @@ export default function GroupsDirectory({ groups, directory, others, appeals, me
                         <p>
                             <Link href={route('groups.appeals.index')}>{t('appeal.waiting', { count: appeals })}</Link>
                         </p>
+                    )}
+
+                    {next.length > 0 && (
+                        <>
+                            <Heading title={t('home.next')} />
+                            <ul className="card" style={{ maxWidth: '720px' }}>
+                                {next.map((event) => (
+                                    <li key={event.uuid}>
+                                        <Link href={route('groups.events.show', [event.slug, event.uuid])}>{event.title}</Link>
+                                        <span className="card-note">
+                                            {' · '}
+                                            {event.when}
+                                            {' · '}
+                                            {event.group}
+                                            {' · '}
+                                            {t(`home.mark.${event.mark}`)}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
                     )}
 
                     {member && (

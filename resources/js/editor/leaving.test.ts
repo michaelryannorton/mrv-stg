@@ -24,7 +24,7 @@ describe('links to the page editor', () => {
 
 describe('screens that save without a draft', () => {
     it('ask before unsaved changes are left, and are opened from the sidebar with a full page load', () => {
-        const sidebar = readFileSync(path.join(root, 'components/app-sidebar.tsx'), 'utf8');
+        const sidebar = readFileSync(path.join(root, 'lib/nav.ts'), 'utf8');
         for (const screen of ['menu', 'footer', 'settings']) {
             expect(readFileSync(path.join(root, `pages/content/${screen}.tsx`), 'utf8')).toContain('useUnsavedWarning(dirty)');
             expect(sidebar).toMatch(new RegExp(`url: '/content/${screen}',[^}]*reload: true`));

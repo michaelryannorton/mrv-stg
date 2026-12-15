@@ -20,3 +20,13 @@ export interface GroupCardData {
 }
 
 export const memberCount = (n: number) => plural('members.count', n);
+
+/** A coming event a person answered or is hosting. */
+export interface NextEvent {
+    uuid: string;
+    title: string;
+    when: string;
+    group: string;
+    slug: string;
+    mark: 'going' | 'interested' | 'waitlisted' | 'requested' | 'hosting' | 'cancelled';
+}

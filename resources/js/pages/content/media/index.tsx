@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -161,12 +162,11 @@ export default function MediaIndex({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Pictures" />
 
-            <div className="flex flex-col gap-4 p-4">
-                <h1 className="text-xl font-semibold">Pictures</h1>
-                <p className="text-muted-foreground max-w-prose text-sm">
-                    Pictures for pages. Each needs a description, a credit and a license before a page using it can be published. A picture file can
-                    be opened by anyone who has its address.
-                </p>
+            <PageBody width="wide">
+                <PageHeader
+                    title="Pictures"
+                    facts="Pictures for pages. Each needs a description, a credit and a license before a page using it can be published. A picture file can be opened by anyone who has its address."
+                />
 
                 {flash?.success && (
                     <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
@@ -216,7 +216,7 @@ export default function MediaIndex({
                         ))}
                     </ul>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

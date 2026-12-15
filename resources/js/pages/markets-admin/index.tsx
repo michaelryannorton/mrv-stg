@@ -1,4 +1,5 @@
 import { Flash } from '@/components/arts/shared';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -19,20 +20,17 @@ export default function MarketsAdminIndex({ markets }: { markets: Row[] }) {
     return (
         <AppLayout breadcrumbs={[{ title: 'Farmers Markets', href: '/manage/markets' }]}>
             <Head title="Farmers Markets" />
-            <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">Farmers Markets ({markets.length})</h1>
-                    <div className="flex gap-2">
-                        <Button size="sm" variant="outline" asChild>
-                            <a href={route('markets.index')} target="_blank" rel="noopener">
-                                View the page
-                            </a>
-                        </Button>
-                        <Button size="sm" asChild>
-                            <Link href={route('markets.manage.create')}>Add a market</Link>
-                        </Button>
-                    </div>
-                </div>
+            <PageBody>
+                <PageHeader title={`Farmers Markets (${markets.length})`}>
+                    <Button size="sm" variant="outline" asChild>
+                        <a href={route('markets.index')} target="_blank" rel="noopener">
+                            View the page
+                        </a>
+                    </Button>
+                    <Button size="sm" asChild>
+                        <Link href={route('markets.manage.create')}>Add a market</Link>
+                    </Button>
+                </PageHeader>
                 <Flash />
                 <p className="text-muted-foreground text-sm">Those needing attention come first. Saving a change puts it on the page at once.</p>
                 {markets.length === 0 && <p className="text-sm">There are no markets yet.</p>}
@@ -67,7 +65,7 @@ export default function MarketsAdminIndex({ markets }: { markets: Row[] }) {
                         </li>
                     ))}
                 </ul>
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

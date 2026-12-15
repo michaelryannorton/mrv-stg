@@ -25,6 +25,7 @@ use App\Http\Controllers\Content\PageController as ContentPageController;
 use App\Http\Controllers\Content\SiteSettingsController;
 use App\Http\Controllers\CurateController;
 use App\Http\Controllers\CuratorProfileController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Data\QueryController;
 use App\Http\Controllers\Data\SummaryController;
 use App\Http\Controllers\EventCalendarController;
@@ -363,9 +364,7 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('{group}/members/{membership}', [AdminGroupController::class, 'removeMember'])->whereNumber(['group', 'membership'])->name('members.destroy');
     });
 
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     // The curator workspace (Phase 2 slice 1c-ii). Needs the channels.curate permission; every
     // action is then authorized per channel by ChannelPolicy, which answers 404 for channels the

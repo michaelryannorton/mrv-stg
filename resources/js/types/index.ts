@@ -16,8 +16,9 @@ export interface BreadcrumbItem {
     href: string;
 }
 
+/** Entries of the sidebar that belong together; the first group has no label. */
 export interface NavGroup {
-    title: string;
+    label?: string;
     items: NavItem[];
 }
 
@@ -28,6 +29,10 @@ export interface NavItem {
     isActive?: boolean;
     /** Open with a full page load rather than inside the app. */
     reload?: boolean;
+    /** How much waits behind this entry. */
+    count?: number;
+    /** The entry is also marked for addresses under this one; its own address is used if it has none. */
+    under?: string;
 }
 
 export interface SiteNotice {

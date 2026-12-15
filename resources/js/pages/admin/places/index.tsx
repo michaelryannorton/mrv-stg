@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -89,11 +90,8 @@ export default function PlacesIndex({ places }: { places: Place[] }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Places" />
 
-            <div className="flex flex-col gap-4 p-4">
-                <h1 className="text-xl font-semibold">Places</h1>
-                <p className="text-muted-foreground max-w-prose text-sm">
-                    Where upcoming events are held. {places.length} places, {missing} without a map point.
-                </p>
+            <PageBody width="wide">
+                <PageHeader title="Places" facts={`Where upcoming events are held. ${places.length} places, ${missing} without a map point.`} />
 
                 {flash?.success && (
                     <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
@@ -145,7 +143,7 @@ export default function PlacesIndex({ places }: { places: Place[] }) {
                         ))}
                     </ul>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

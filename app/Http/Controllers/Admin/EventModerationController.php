@@ -15,7 +15,7 @@ use Inertia\Response;
 
 class EventModerationController extends Controller
 {
-    private const PENDING = ['unreviewed', 'pending_review'];
+    public const PENDING = ['unreviewed', 'pending_review'];
 
     private const TABS = ['pending', 'past', 'published', 'rejected'];
 

@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import AppLayout from '@/layouts/app-layout';
@@ -94,7 +95,8 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Submissions" />
 
-            <div className="flex flex-col gap-4 p-4">
+            <PageBody width="wide">
+                <PageHeader title="Submissions" facts="Events sent in by visitors through the public form." />
                 {flash?.success && (
                     <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
@@ -229,7 +231,7 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
                         </table>
                     </div>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

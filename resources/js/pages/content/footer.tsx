@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -86,13 +87,11 @@ export default function FooterScreen({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Footer" />
 
-            <div className="flex max-w-3xl flex-col gap-5 p-4">
-                <h1 className="text-xl font-semibold">Footer</h1>
-                <p className="text-muted-foreground max-w-prose text-sm">
-                    The bottom of every public page: the line under the name, the social icons, the list of links, and the Subscribe area. Saving
-                    applies at once: there is no draft. The sign-up form itself (it posts to the organization&apos;s Mailchimp list) and the line
-                    about the weather data&apos;s source are part of the code and are not changed here.
-                </p>
+            <PageBody>
+                <PageHeader
+                    title="Footer"
+                    facts="The bottom of every public page: the line under the name, the social icons, the list of links, and the Subscribe area. Saving applies at once: there is no draft. The sign-up form itself (it posts to the organization’s Mailchimp list) and the line about the weather data’s source are part of the code and are not changed here."
+                />
                 <p role="status" className="text-sm">
                     {custom && saved
                         ? `Saved ${saved.at}${saved.by ? ` by ${saved.by}` : ''}.`
@@ -223,7 +222,7 @@ export default function FooterScreen({
                         {message.text}
                     </p>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

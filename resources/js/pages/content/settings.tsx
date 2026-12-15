@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -115,12 +116,11 @@ export default function SettingsScreen({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Site settings" />
 
-            <div className="flex max-w-3xl flex-col gap-6 p-4">
-                <h1 className="text-xl font-semibold">Site settings</h1>
-                <p className="text-muted-foreground max-w-prose text-sm">
-                    The site&apos;s name, what search engines and link previews say about it, and a notice banner above the header. Saving applies at
-                    once: there is no draft.
-                </p>
+            <PageBody>
+                <PageHeader
+                    title="Site settings"
+                    facts="The site’s name, what search engines and link previews say about it, and a notice banner above the header. Saving applies at once: there is no draft."
+                />
                 <p role="status" className="text-sm">
                     {custom && saved
                         ? `Saved ${saved.at}${saved.by ? ` by ${saved.by}` : ''}.`
@@ -319,7 +319,7 @@ export default function SettingsScreen({
                         {message.text}
                     </p>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

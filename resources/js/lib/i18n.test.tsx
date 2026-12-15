@@ -79,7 +79,7 @@ describe('screen text', () => {
         const all =
             Object.values(sources).join('\n') +
             Object.values(
-                import.meta.glob(['../components/app-sidebar.tsx', '../layouts/app/app-sidebar-layout.tsx'], {
+                import.meta.glob(['./nav.ts', '../layouts/app/app-sidebar-layout.tsx'], {
                     query: '?raw',
                     import: 'default',
                     eager: true,
@@ -102,6 +102,7 @@ describe('screen text', () => {
             'react.kind.',
             'poll.votes.',
             'poll.voters.',
+            'home.mark.',
         ];
         const unused = Object.keys(en).filter((key) => !built.some((start) => key.startsWith(start)) && !all.includes(`'${key}'`));
         expect(unused).toEqual([]);

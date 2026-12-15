@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -30,7 +31,7 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Users" />
 
-            <div className="flex flex-col gap-4 p-4">
+            <PageBody width="wide">
                 {flash?.success && (
                     <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
@@ -38,20 +39,14 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                     <div className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-2 text-sm">{flash.error}</div>
                 )}
 
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-xl font-semibold">Users</h1>
-                        <p className="text-muted-foreground text-sm">
-                            Invite editors, curators and artists by email. They choose their own password.
-                        </p>
-                    </div>
+                <PageHeader title="Users" facts="Invite editors, curators and artists by email. They choose their own password.">
                     <Button asChild>
                         <Link href={route('admin.users.create')}>
                             <UserPlus className="size-4" />
                             Invite user
                         </Link>
                     </Button>
-                </div>
+                </PageHeader>
 
                 <div className="border-sidebar-border/70 overflow-x-auto rounded-md border">
                     <table className="w-full text-left text-sm">
@@ -105,7 +100,7 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

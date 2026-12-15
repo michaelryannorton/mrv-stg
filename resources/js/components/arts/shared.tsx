@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -67,7 +68,8 @@ export function ArtsPage({
     return (
         <AppLayout breadcrumbs={crumbs}>
             <Head title={title} />
-            <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4">
+            <PageBody>
+                <PageHeader title={title}>{action}</PageHeader>
                 {tabs && (
                     <nav className="flex flex-wrap gap-2" aria-label="Art sections">
                         {TABS.map(([label, name]) => (
@@ -77,13 +79,9 @@ export function ArtsPage({
                         ))}
                     </nav>
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">{title}</h1>
-                    {action}
-                </div>
                 <Flash />
                 {children}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

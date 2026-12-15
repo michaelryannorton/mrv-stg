@@ -1,4 +1,5 @@
 import { Flash } from '@/components/groups/flash';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -22,17 +23,16 @@ export default function AdminGroups({ groups }: { groups: GroupRow[] }) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Manage groups" />
-            <div className="flex flex-col gap-4 p-4">
+            <PageBody width="wide">
                 <Flash />
-                <div className="flex items-center justify-between">
-                    <h1 className="text-xl font-semibold">Manage groups</h1>
+                <PageHeader title="Manage groups">
                     <Button asChild>
                         <Link href={route('admin.groups.create')}>
                             <Plus className="size-4" />
                             New group
                         </Link>
                     </Button>
-                </div>
+                </PageHeader>
 
                 {groups.length === 0 ? (
                     <div className="border-sidebar-border/70 text-muted-foreground rounded-md border p-8 text-center text-sm">No groups yet.</div>
@@ -76,7 +76,7 @@ export default function AdminGroups({ groups }: { groups: GroupRow[] }) {
                         </table>
                     </div>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

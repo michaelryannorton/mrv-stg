@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -91,13 +92,12 @@ export default function ClipCreate({ prefilled, sourceUrl, clipUrl, venues, orga
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Clip an event" />
 
-            <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-xl font-semibold">Clip an event</h1>
+            <PageBody>
+                <PageHeader title="Clip an event">
                     <Button variant="ghost" size="sm" asChild>
                         <Link href={route('admin.events.index')}>Back to queue</Link>
                     </Button>
-                </div>
+                </PageHeader>
 
                 {flash?.success && (
                     <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
@@ -347,7 +347,7 @@ export default function ClipCreate({ prefilled, sourceUrl, clipUrl, venues, orga
                         </Button>
                     </div>
                 </form>
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

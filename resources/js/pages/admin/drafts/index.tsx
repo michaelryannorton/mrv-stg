@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type SharedData } from '@/types';
@@ -39,13 +40,12 @@ export default function DraftsIndex({ drafts }: DraftsIndexProps) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="My drafts" />
 
-            <div className="flex flex-col gap-4 p-4">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-xl font-semibold">My drafts</h1>
+            <PageBody width="wide">
+                <PageHeader title="My drafts">
                     <Button variant="outline" size="sm" asChild>
                         <Link href={route('admin.clip.create')}>Clip another event</Link>
                     </Button>
-                </div>
+                </PageHeader>
 
                 {flash?.success && (
                     <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
@@ -89,7 +89,7 @@ export default function DraftsIndex({ drafts }: DraftsIndexProps) {
                         </table>
                     </div>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }
