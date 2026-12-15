@@ -1,7 +1,9 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
+import { GroupFrame } from '@/components/groups/group-frame';
 import { ReportDialog } from '@/components/groups/report-dialog';
 import InputError from '@/components/input-error';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { t } from '@/lib/i18n';
@@ -41,79 +43,78 @@ export default function Questions({ group, questions, reportCategories }: Questi
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('questions.title', { group: group.name })} />
-            <div className="flex w-full max-w-3xl flex-col gap-6 p-4">
-                <Flash />
-                <div>
-                    <h1 className="text-xl font-semibold">{t('questions.title', { group: group.name })}</h1>
-                    <p className="text-muted-foreground text-sm">{t('questions.intro')}</p>
-                </div>
-                <InputError message={errors.reply} />
-                {questions.length === 0 && <p className="text-sm">{t('questions.none')}</p>}
+            <GroupFrame current="manage" above={<Flash />}>
+                <Panel title={t('questions.breadcrumb')} description={t('questions.intro')}>
+                    <div className="flex flex-col gap-4">
+                        <InputError message={errors.reply} />
+                        {questions.length === 0 && <p className="text-sm">{t('questions.none')}</p>}
 
-                <ul className="flex flex-col gap-4">
-                    {questions.map((question) => (
-                        <li key={question.id} className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-4 text-sm">
-                            <p className="text-muted-foreground">
-                                <span className="text-foreground font-medium">{question.name}</span>
-                                {' · '}
-                                {question.asked}
-                                {question.event && ` · ${question.event}`}
-                            </p>
-                            <p className="whitespace-pre-line">{question.body}</p>
-                            {question.reply ? (
-                                <div>
-                                    <p className="text-muted-foreground">{t('questions.answered')}</p>
-                                    <p className="whitespace-pre-line">{question.reply}</p>
-                                </div>
-                            ) : (
-                                <form
-                                    onSubmit={(submitted) => {
-                                        submitted.preventDefault();
-                                        router.put(
-                                            route('groups.questions.update', [group.slug, question.id]),
-                                            { reply: replies[question.id] ?? '' },
-                                            options,
-                                        );
-                                    }}
-                                    className="flex flex-col gap-2"
-                                >
-                                    <label htmlFor={`reply-${question.id}`}>{t('questions.reply', { name: question.name })}</label>
-                                    <textarea
-                                        id={`reply-${question.id}`}
-                                        rows={3}
-                                        maxLength={2000}
-                                        required
-                                        value={replies[question.id] ?? ''}
-                                        onChange={(typed) => setReplies({ ...replies, [question.id]: typed.target.value })}
-                                        className="border-input bg-card rounded-md border px-3 py-2"
-                                    />
-                                    <div>
-                                        <Button type="submit" size="sm">
-                                            {t('questions.send')}
-                                        </Button>
-                                    </div>
-                                </form>
-                            )}
-                            <p className="flex gap-4">
-                                <button
-                                    type="button"
-                                    className="text-muted-foreground underline underline-offset-4"
-                                    onClick={() => setReporting(question)}
-                                >
-                                    {t('questions.report')}
-                                </button>
-                                <button
-                                    type="button"
-                                    className="text-muted-foreground underline underline-offset-4"
-                                    onClick={() => setBlocking(question)}
-                                >
-                                    {t('questions.block')}
-                                </button>
-                            </p>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+                        <ul className="divide-border divide-y">
+                            {questions.map((question) => (
+                                <li key={question.id} className="flex flex-col gap-2 py-4 text-sm first:pt-0 last:pb-0">
+                                    <p className="text-muted-foreground">
+                                        <span className="text-foreground font-medium">{question.name}</span>
+                                        {' · '}
+                                        {question.asked}
+                                        {question.event && ` · ${question.event}`}
+                                    </p>
+                                    <p className="whitespace-pre-line">{question.body}</p>
+                                    {question.reply ? (
+                                        <div>
+                                            <p className="text-muted-foreground">{t('questions.answered')}</p>
+                                            <p className="whitespace-pre-line">{question.reply}</p>
+                                        </div>
+                                    ) : (
+                                        <form
+                                            onSubmit={(submitted) => {
+                                                submitted.preventDefault();
+                                                router.put(
+                                                    route('groups.questions.update', [group.slug, question.id]),
+                                                    { reply: replies[question.id] ?? '' },
+                                                    options,
+                                                );
+                                            }}
+                                            className="flex flex-col gap-2"
+                                        >
+                                            <label htmlFor={`reply-${question.id}`}>{t('questions.reply', { name: question.name })}</label>
+                                            <textarea
+                                                id={`reply-${question.id}`}
+                                                rows={3}
+                                                maxLength={2000}
+                                                required
+                                                value={replies[question.id] ?? ''}
+                                                onChange={(typed) => setReplies({ ...replies, [question.id]: typed.target.value })}
+                                                className="border-input bg-card rounded-md border px-3 py-2"
+                                            />
+                                            <div>
+                                                <Button type="submit" size="sm">
+                                                    {t('questions.send')}
+                                                </Button>
+                                            </div>
+                                        </form>
+                                    )}
+                                    <p className="flex gap-4">
+                                        <button
+                                            type="button"
+                                            className="text-muted-foreground underline underline-offset-4"
+                                            onClick={() => setReporting(question)}
+                                        >
+                                            {t('questions.report')}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="text-muted-foreground underline underline-offset-4"
+                                            onClick={() => setBlocking(question)}
+                                        >
+                                            {t('questions.block')}
+                                        </button>
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </Panel>
+            </GroupFrame>
 
             {reporting && (
                 <ReportDialog

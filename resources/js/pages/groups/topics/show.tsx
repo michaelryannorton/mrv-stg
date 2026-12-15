@@ -4,6 +4,7 @@ import { Poll, PollData } from '@/components/groups/poll';
 import { Reaction, Reactions } from '@/components/groups/reactions';
 import { ReportDialog } from '@/components/groups/report-dialog';
 import InputError from '@/components/input-error';
+import { PageBody } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -123,7 +124,7 @@ export default function ShowTopic({ group, event, topic, replies, poll, canReact
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={topic.title} />
-            <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
+            <PageBody className="gap-4">
                 <Flash />
                 {event && (
                     <p className="text-sm">
@@ -132,7 +133,7 @@ export default function ShowTopic({ group, event, topic, replies, poll, canReact
                         </Link>
                     </p>
                 )}
-                <article className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-4">
+                <article className="bg-card border-border flex flex-col gap-2 rounded-xl border p-4">
                     <div className="flex flex-wrap items-center gap-2">
                         <h1 className="text-xl font-semibold break-words">{topic.title}</h1>
                         {topic.pinned && <Badge variant="secondary">{t('topic.pinned')}</Badge>}
@@ -173,7 +174,7 @@ export default function ShowTopic({ group, event, topic, replies, poll, canReact
                     <h2 className="text-lg font-medium">{plural('topic.replies', replies.length)}</h2>
                     <ul className="flex flex-col gap-3">
                         {replies.map((reply) => (
-                            <li key={reply.id} className="border-sidebar-border/70 flex flex-col gap-1 rounded-lg border p-3">
+                            <li key={reply.id} className="bg-card border-border flex flex-col gap-1 rounded-xl border p-3">
                                 <p className="text-muted-foreground text-xs">{[reply.author, reply.made].filter(Boolean).join(' · ')}</p>
                                 <p className="text-sm break-words whitespace-pre-line">{reply.body}</p>
                                 {approval(reply, reply)}
@@ -212,7 +213,7 @@ export default function ShowTopic({ group, event, topic, replies, poll, canReact
                         <p className="text-muted-foreground text-sm">{topic.closed ? t('topic.noMoreReplies') : pausedNote}</p>
                     )
                 )}
-            </div>
+            </PageBody>
 
             {reporting !== null && (
                 <ReportDialog

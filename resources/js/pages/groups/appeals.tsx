@@ -1,4 +1,5 @@
 import { Flash } from '@/components/groups/flash';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -27,7 +28,7 @@ function Row({ appeal }: { appeal: AppealRow }) {
         router.put(route('groups.appeals.update', appeal.id), { outcome, note }, { preserveScroll: true });
 
     return (
-        <li className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-4 text-sm">
+        <li className="bg-card border-border flex flex-col gap-2 rounded-xl border p-4 text-sm">
             <h2 className="font-medium">{t('appeal.from', { name: appeal.name })}</h2>
             <p className="text-muted-foreground text-xs">{[appeal.group, appeal.what, appeal.decided].join(' · ')}</p>
             {appeal.picture && <img src={appeal.picture} alt={t('photo.inQuestion')} className="max-h-48 self-start rounded-md" />}
@@ -59,9 +60,9 @@ export default function Appeals({ appeals }: { appeals: AppealRow[] }) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('appeal.title')} />
-            <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
+            <PageBody>
                 <Flash />
-                <h1 className="text-xl font-semibold">{t('appeal.title')}</h1>
+                <PageHeader title={t('appeal.title')} />
                 {appeals.length === 0 ? (
                     <p className="text-sm">{t('appeal.none')}</p>
                 ) : (
@@ -71,7 +72,7 @@ export default function Appeals({ appeals }: { appeals: AppealRow[] }) {
                         ))}
                     </ul>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

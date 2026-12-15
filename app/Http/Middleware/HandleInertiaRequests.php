@@ -8,6 +8,7 @@ use App\Services\Content\SiteMenu;
 use App\Services\Content\SiteSettings;
 use App\Support\Account\ProfilePictures;
 use App\Support\Dashboard\Waiting;
+use App\Support\Groups\GroupFrame;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\PublicGroup;
 use Illuminate\Foundation\Inspiring;
@@ -76,6 +77,8 @@ class HandleInertiaRequests extends Middleware
             'site_footer' => fn () => app(SiteFooter::class)->forFooter(),
             // The site's name and notice banner (Site settings), with the built-in name until one is saved.
             'site_settings' => fn () => app(SiteSettings::class)->forPages(),
+            // The header and tabs of a group's screens; null everywhere else.
+            'groupFrame' => fn () => GroupFrame::forRequest($request),
             // Counts beside the sidebar's queues; empty for anyone who works none.
             'waiting' => fn () => $request->user() ? Waiting::queues($request->user()) : [],
             'flash' => [

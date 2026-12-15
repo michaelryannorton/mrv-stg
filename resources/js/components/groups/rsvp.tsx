@@ -60,6 +60,7 @@ export function RsvpSection({
     rsvp,
     adultsOnly,
     outsider = false,
+    part,
 }: {
     group: string;
     uuid: string;
@@ -67,6 +68,8 @@ export function RsvpSection({
     adultsOnly: boolean;
     /** The person answering is not a member of the group. */
     outsider?: boolean;
+    /** Only the answer, or only who is going. Left out, both. */
+    part?: 'answer' | 'people';
 }) {
     const [hide, setHide] = useState(rsvp.hideName);
     const [guests, setGuests] = useState(rsvp.guests);
@@ -137,8 +140,8 @@ export function RsvpSection({
 
     return (
         <>
-            {rsvp.canAnswer && (
-                <section className="border-sidebar-border/70 flex flex-col gap-3 rounded-lg border p-4">
+            {part !== 'people' && rsvp.canAnswer && (
+                <section className="bg-card border-border flex flex-col gap-3 rounded-xl border p-4">
                     <h2 className="text-lg font-medium">{t('rsvp.title')}</h2>
                     {rsvp.window === 'before' && <p className="text-sm">{t('rsvp.opens', { when: rsvp.opens ?? '' })}</p>}
                     {rsvp.window === 'after' && <p className="text-sm">{t('rsvp.closed', { when: rsvp.closes ?? '' })}</p>}
@@ -294,7 +297,7 @@ export function RsvpSection({
                 </section>
             )}
 
-            {(count !== null || rsvp.names !== null || rsvp.roster !== null) && (
+            {part !== 'answer' && (count !== null || rsvp.names !== null || rsvp.roster !== null) && (
                 <section className="flex flex-col gap-2">
                     <h2 className="text-lg font-medium">{t('rsvp.whoIsGoing')}</h2>
                     {count !== null && <p className="text-sm">{count}</p>}

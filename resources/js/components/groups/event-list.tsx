@@ -26,9 +26,9 @@ export function EventBadges({ event }: { event: Pick<EventCard, 'cancelled' | 'p
 
 export function EventList({ group, events }: { group: string; events: EventCard[] }) {
     return (
-        <ul className="flex flex-col gap-2">
+        <ul className="divide-border divide-y">
             {events.map((event) => (
-                <li key={event.uuid} className="border-sidebar-border/70 flex flex-col gap-1 rounded-lg border p-3">
+                <li key={event.uuid} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <Link href={route('groups.events.show', [group, event.uuid])} className="font-medium underline underline-offset-4">
                             {event.title}

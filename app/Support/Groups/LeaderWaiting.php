@@ -69,7 +69,7 @@ class LeaderWaiting
         return $rows;
     }
 
-    private static function held(CommunityGroup $group): int
+    public static function held(CommunityGroup $group): int
     {
         return GroupTopic::where('community_group_id', $group->id)->whereNotNull('held_at')->whereNull('removed_at')->count()
             + GroupReply::whereHas('topic', fn (Builder $t) => $t->where('community_group_id', $group->id)->whereNull('removed_at'))

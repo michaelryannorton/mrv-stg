@@ -32,15 +32,15 @@ audience: groups
 ## Your groups {#help-groups-pages}
 
 - **Your next events**, at the top of **Groups**, lists the coming events in your groups that you answered or are hosting.
-- **Groups** shows your own groups above the directory. A group's page has what it is about, its rules, links, and, where the group shows it, its member list.
-- If you run a group or host one of its events, **Your name on public pages**, at the top of the group's page, lets you choose whether public pages name you. You can change it at any time.
-- **See the public page** on a group's page shows what a person outside the group sees. **See the public directory**, at the foot of the Groups page, does the same for the list.
+- **Groups** shows your own groups above the directory. A group's page is in parts, chosen under its name: **Overview** (the next events, the latest conversations, what the group is about, its rules, announcements and links), **Events**, **Conversations**, **Members** (the list, where the group shows it) and **Library** (photos, files and guides).
+- If you run a group or host one of its events, **Named on public pages**, under **Your settings for this group** on the group's **Overview**, lets you choose whether public pages name you. You can change it at any time.
+- **See the public page**, under **About** on a group's **Overview**, shows what a person outside the group sees. **See the public directory**, at the foot of the Groups page, does the same for the list.
 - The member list never shows an email address. It shows each person's name, role, and whatever they added to their profile.
-- **Leave this group** is at the foot of the group's page. To come back you need a new invitation. The owner of a group hands it to someone else before leaving.
+- **Leave this group** is at the foot of the group's **Overview**. To come back you need a new invitation. The owner of a group hands it to someone else before leaving.
 
 ## Events {#help-groups-events}
 
-- A group's page lists its upcoming and recent events. Open one for its time, place, any online link and details.
+- A group's **Overview** lists its next three events, and **Events** lists the coming and recent ones. An event's page shows when and where, and takes your answer, at the top. Under that are **Details** (with any online link), **Who is going**, **Conversation** and **Photos**.
 - The page says whether an event is for the group only or also in the site's public list.
 - A cancelled event stays on the page, marked as cancelled.
 - A postponed event is marked as postponed and keeps your answer. You are emailed when it has a new date.
@@ -82,14 +82,14 @@ audience: groups
 
 ## Announcements and messages {#help-groups-messages}
 
-- A group's page shows its latest announcements. An event's page shows messages about it to the people who answered Going or Interested, or are on the waitlist.
+- A group's **Overview** shows its latest announcement, with earlier ones folded under it. An event's page shows messages about it, under **Details**, to the people who answered Going or Interested, or are on the waitlist.
 - **Report** under a message sends it, with a copy of its text, to the site's administrators.
 - Replies to these emails do not reach the group.
 
 ## Conversations {#help-groups-conversations}
 
-- **Conversations** on a group's page lists the latest topics. **All conversations** opens the rest, where **Start a topic** posts a new one.
-- An event's page has its own conversation. It is read by the members who can see the event, so for an invitation-only event, by those invited. A draft has none.
+- A group's **Overview** lists the latest topics. **Conversations** opens the rest, and **Start a topic** posts a new one.
+- An event's page has its own conversation, under **Conversation**. It is read by the members who can see the event, so for an invitation-only event, by those invited. A draft has none.
 - Open a topic to read it and to **Reply**. The page does not update by itself: reload it to see new replies.
 - **React** under a topic or reply adds one of five reactions. Press it again to take it back. Others see the totals, not who reacted.
 - When you start a topic, **Add a poll** puts 2 to 10 choices under it: answers, or dates for something not yet scheduled (dates are offered in the group's conversations, not on an event). **Save my vote** records your choice, and you can change or withdraw it until voting ends. Others see the totals, not who chose what.
@@ -104,9 +104,9 @@ audience: groups
 
 ## Photos, files and guides {#help-groups-library}
 
-The links are on your group's page, under **Photos, files and guides**. Only the group's members see what is there.
+They are under **Library** on your group's page. Only the group's members see what is there.
 
-- **Photos**: **Add a photo** sends one picture at a time, from the group's **Photos** page or from an event's page. You tick that everyone recognizable agreed and that no child is shown without a parent's permission. Where and when it was taken is removed.
+- **Photos**: **Add a photo** sends one picture at a time, from **Library** on the group's page or **Photos** on an event's page. You tick that everyone recognizable agreed and that no child is shown without a parent's permission. Where and when it was taken is removed.
 - An event's photos are seen by those who can see the event.
 - A second, optional box lets the group show the photo on its public page, which anyone can see. Leave it unticked and only members see the photo. Press **Take off the public page** under your photo to change your mind.
 - If you are in a photo and want it gone, use **Report** under it and choose **A photo of me**. **Remove** takes down your own.
@@ -125,7 +125,7 @@ The links are on your group's page, under **Photos, files and guides**. Only the
 - **About events you answered, Everything:** you are emailed when you are going to an event, the day before it, when its time, place, address or online link changes, when it is cancelled or put back on, when a place opens for you, and when a leader writes about it.
 - **Changes only** leaves out the confirmation and the reminder. **Nothing** stops all of it, cancellations included.
 - **Announcements**, **new events** and **replies** each have their own tick box.
-- Choose under **Email from this group** on a group's page, or with the link at the foot of any of these messages, which needs no sign-in.
+- Choose under **Your settings for this group** on a group's **Overview**, or with the link at the foot of any of these messages, which needs no sign-in.
 - To stop email from all your groups, untick **Email me from my groups** in your settings.
 - A message about an event gives its title, time and place name. The street address and online link are on the event's page.
 
@@ -140,9 +140,9 @@ Select your name at the foot of the menu, then **Settings**.
 
 ## Reporting and blocking {#help-groups-safety}
 
-- **Report** beside a person's name, or **Report this group** at the foot of its page, sends what is wrong to the people who handle it. **Report this event** is on an event's page. A copy of what you reported is kept as it was at that moment.
+- **Report** beside a person's name under **Members**, or **Report this group** at the foot of the group's **Overview**, sends what is wrong to the people who handle it. **Report this event** is on an event's page. A copy of what you reported is kept as it was at that moment.
 - A report about a group's leader or moderator, about an event a leader made or hosts, about the group's page, or about a threat or a child goes to the site's administrators only. Other reports about a member are also shown to the group's leaders and moderators, without your name.
 - **Report** under a topic or reply sends it, with a copy of its text, to the people who handle it. A post by a leader or moderator goes to the site's administrators only.
-- **Block** beside a person's name hides you from each other in member lists and in conversations. They are not told. **People you have blocked**, at the foot of a group's page, undoes it.
+- **Block** beside a person's name under **Members** hides you from each other in member lists and in conversations. They are not told. **People you have blocked**, at the foot of a group's **Overview**, undoes it.
 - If someone is in danger, call 911 first.
 - On a public group or event page, **Report this group** or **Report this event** sends your report to the site’s administrators. Once the site is open, no account is needed, and you may leave an email address so that they can write to you. If someone is in danger now, call 911.

@@ -1,3 +1,4 @@
+import { PageBody, PageHeader } from '@/components/layout/page';
 import AppLayout from '@/layouts/app-layout';
 import { t } from '@/lib/i18n';
 import { type ManualPart } from '@/lib/mrv/manual';
@@ -14,9 +15,8 @@ export default function GroupsHelp({ parts }: { parts: ManualPart[] }) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('help.title')} />
-            <div className="flex w-full max-w-3xl flex-col gap-8 p-4">
-                <h1 className="text-2xl font-semibold">{t('help.title')}</h1>
-
+            <PageBody>
+                <PageHeader title={t('help.title')} />
                 <nav aria-label={t('help.contents')}>
                     <ul className="flex flex-col gap-1 text-sm">
                         {parts.flatMap((part) =>
@@ -43,7 +43,7 @@ export default function GroupsHelp({ parts }: { parts: ManualPart[] }) {
                         </section>
                     )),
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

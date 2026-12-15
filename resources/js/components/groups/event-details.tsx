@@ -24,8 +24,8 @@ export interface Details {
     online: boolean;
 }
 
-export function EventCover({ picture }: { picture: Picture }) {
-    return <img src={picture.src} srcSet={picture.srcSet} sizes="(min-width: 48rem) 45rem, 100vw" alt={picture.alt} className="w-full rounded-lg" />;
+export function EventCover({ picture, className = 'w-full rounded-lg' }: { picture: Picture; className?: string }) {
+    return <img src={picture.src} srcSet={picture.srcSet} sizes="(min-width: 48rem) 45rem, 100vw" alt={picture.alt} className={className} />;
 }
 
 /** What to know before going: who it is for, getting in, and, in person, staying safe. */

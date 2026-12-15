@@ -1,6 +1,8 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
+import { GroupFrame, LibraryNav } from '@/components/groups/group-frame';
 import InputError from '@/components/input-error';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -81,39 +83,41 @@ export default function Files({ group, files, canAdd, types, maxBytes }: FilesPr
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('file.heading', { group: group.name })} />
-            <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
-                <Flash />
-                <h1 className="text-xl font-semibold">{t('file.heading', { group: group.name })}</h1>
-                {canAdd && <AddFile group={group.slug} types={types} maxBytes={maxBytes} />}
-                {files.length === 0 ? (
-                    <p className="text-sm">{t('file.none')}</p>
-                ) : (
-                    <ul className="flex flex-col gap-2">
-                        {files.map((file) => (
-                            <li
-                                key={file.uuid}
-                                className="border-sidebar-border/70 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
-                            >
-                                <div className="min-w-0">
-                                    <a
-                                        href={route('groups.files.download', [group.slug, file.uuid])}
-                                        className="text-sm font-medium break-all underline underline-offset-4"
-                                    >
-                                        {file.name}
-                                    </a>
-                                    <p className="text-muted-foreground text-xs">{[file.size, file.by, file.made].filter(Boolean).join(' · ')}</p>
-                                </div>
-                                {file.canRemove && (
-                                    <Button variant="ghost" size="sm" onClick={() => setRemoving(file)}>
-                                        {t('topic.remove')}
-                                        <span className="sr-only"> {file.name}</span>
-                                    </Button>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </div>
+            <GroupFrame current="library" above={<Flash />}>
+                <LibraryNav slug={group.slug} current="files" />
+                <Panel title={t('file.title')}>
+                    <div className="flex flex-col gap-4">
+                        {canAdd && <AddFile group={group.slug} types={types} maxBytes={maxBytes} />}
+                        {files.length === 0 ? (
+                            <p className="text-sm">{t('file.none')}</p>
+                        ) : (
+                            <ul className="divide-border divide-y">
+                                {files.map((file) => (
+                                    <li key={file.uuid} className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
+                                        <div className="min-w-0">
+                                            <a
+                                                href={route('groups.files.download', [group.slug, file.uuid])}
+                                                className="text-sm font-medium break-all underline underline-offset-4"
+                                            >
+                                                {file.name}
+                                            </a>
+                                            <p className="text-muted-foreground text-xs">
+                                                {[file.size, file.by, file.made].filter(Boolean).join(' · ')}
+                                            </p>
+                                        </div>
+                                        {file.canRemove && (
+                                            <Button variant="ghost" size="sm" onClick={() => setRemoving(file)}>
+                                                {t('topic.remove')}
+                                                <span className="sr-only"> {file.name}</span>
+                                            </Button>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                </Panel>
+            </GroupFrame>
             <ConfirmDialog
                 open={removing !== null}
                 title={t('file.removeTitle')}

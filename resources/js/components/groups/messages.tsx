@@ -22,9 +22,9 @@ export function MessageList({ group, messages, categories }: { group: string; me
 
     return (
         <>
-            <ul className="flex flex-col gap-4">
+            <ul className="divide-border divide-y">
                 {messages.map((message) => (
-                    <li key={message.id} className="border-sidebar-border/70 flex flex-col gap-1 rounded-lg border p-4">
+                    <li key={message.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
                         <h3 className="font-medium break-words">{message.subject}</h3>
                         <p className="text-muted-foreground text-xs">{[message.author, message.made].filter(Boolean).join(' · ')}</p>
                         <p className="text-sm break-words whitespace-pre-line">{message.body}</p>

@@ -1,12 +1,16 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
+import { GroupFrame } from '@/components/groups/group-frame';
+import { Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
+import { MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 
 interface Member {
@@ -60,62 +64,113 @@ export default function Members({ group, assignsRoles, offeredTo, roles, members
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('manage.title', { group: group.name })} />
-            <div className="flex w-full max-w-3xl flex-col gap-6 p-4">
-                <Flash />
-                <h1 className="text-xl font-semibold">{t('manage.title', { group: group.name })}</h1>
+            <GroupFrame current="members" above={<Flash />}>
+                <Panel title={t('group.members')}>
+                    <table className="w-full text-sm">
+                        <thead>
+                            <tr className="text-muted-foreground border-border border-b text-left text-xs">
+                                <th scope="col" className="py-2 pr-2 font-medium">
+                                    {t('manage.name')}
+                                </th>
+                                <th scope="col" className="hidden py-2 pr-2 font-medium sm:table-cell">
+                                    {t('manage.since')}
+                                </th>
+                                <th scope="col" className="py-2 pr-2 font-medium">
+                                    {t('manage.role')}
+                                </th>
+                                <th scope="col" className="w-10 py-2">
+                                    <span className="sr-only">{t('manage.more')}</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-border divide-y">
+                            {members.map((member) => {
+                                const offers = youOwnIt && !member.you && !member.offered;
 
-                <ul className="border-sidebar-border/70 divide-sidebar-border/50 divide-y rounded-md border text-sm">
-                    {members.map((member) => (
-                        <li key={member.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                            <div>
-                                <div className="font-medium">
-                                    {member.name}
-                                    {member.you && <span className="text-muted-foreground font-normal"> {t('manage.you')}</span>}
-                                </div>
-                                <div className="text-muted-foreground text-xs">
-                                    {[roles[member.role], member.joined && t('manage.joined', { date: member.joined })].filter(Boolean).join(' · ')}
-                                </div>
-                                {member.offered && <Badge variant="outline">{t('manage.offered')}</Badge>}
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2">
-                                {assignsRoles && member.role !== 'owner' && (
-                                    <Select
-                                        value={member.role}
-                                        onValueChange={(role) =>
-                                            router.put(route('groups.members.update', [group.slug, member.id]), { role }, options)
-                                        }
-                                    >
-                                        <SelectTrigger className="h-8 w-40" aria-label={t('manage.roleOf', { name: member.name })}>
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {(['co_organizer', 'moderator', 'member'] as const).map((value) => (
-                                                <SelectItem key={value} value={value}>
-                                                    {roles[value]}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                )}
-                                {youOwnIt && !member.you && !member.offered && (
-                                    <Button variant="ghost" size="sm" onClick={() => setPending({ kind: 'offer', member })}>
-                                        {t('manage.makeOwner')}
-                                    </Button>
-                                )}
-                                {member.removable && (
-                                    <>
-                                        <Button variant="ghost" size="sm" onClick={() => setPending({ kind: 'remove', member })}>
-                                            {t('common.remove')}
-                                        </Button>
-                                        <Button variant="ghost" size="sm" onClick={() => setPending({ kind: 'ban', member })}>
-                                            {t('manage.ban')}
-                                        </Button>
-                                    </>
-                                )}
-                            </div>
-                        </li>
-                    ))}
-                </ul>
+                                return (
+                                    <tr key={member.id}>
+                                        <th scope="row" className="py-2 pr-2 text-left font-medium break-words">
+                                            {member.name}
+                                            {member.you && <span className="text-muted-foreground font-normal"> {t('manage.you')}</span>}
+                                            {member.offered && (
+                                                <Badge variant="outline" className="ml-2">
+                                                    {t('manage.offered')}
+                                                </Badge>
+                                            )}
+                                            {member.joined && (
+                                                <span className="text-muted-foreground block text-xs font-normal sm:hidden">
+                                                    {t('manage.joined', { date: member.joined })}
+                                                </span>
+                                            )}
+                                        </th>
+                                        <td className="text-muted-foreground hidden py-2 pr-2 sm:table-cell">{member.joined}</td>
+                                        <td className="py-2 pr-2">
+                                            {assignsRoles && member.role !== 'owner' ? (
+                                                <Select
+                                                    value={member.role}
+                                                    onValueChange={(role) =>
+                                                        router.put(route('groups.members.update', [group.slug, member.id]), { role }, options)
+                                                    }
+                                                >
+                                                    <SelectTrigger
+                                                        className="h-9 w-36 sm:w-40"
+                                                        aria-label={t('manage.roleOf', { name: member.name })}
+                                                    >
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {(['co_organizer', 'moderator', 'member'] as const).map((value) => (
+                                                            <SelectItem key={value} value={value}>
+                                                                {roles[value]}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                            ) : (
+                                                roles[member.role]
+                                            )}
+                                        </td>
+                                        <td className="py-2 text-right">
+                                            {(offers || member.removable) && (
+                                                // Not modal, so that the confirmation that may follow gets the focus.
+                                                <DropdownMenu modal={false}>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button variant="ghost" size="icon" aria-label={t('manage.actions', { name: member.name })}>
+                                                            <MoreHorizontal />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end">
+                                                        {offers && (
+                                                            <DropdownMenuItem onSelect={() => setPending({ kind: 'offer', member })}>
+                                                                {t('manage.makeOwner')}
+                                                            </DropdownMenuItem>
+                                                        )}
+                                                        {member.removable && (
+                                                            <>
+                                                                <DropdownMenuItem
+                                                                    className="text-destructive"
+                                                                    onSelect={() => setPending({ kind: 'remove', member })}
+                                                                >
+                                                                    {t('common.remove')}
+                                                                </DropdownMenuItem>
+                                                                <DropdownMenuItem
+                                                                    className="text-destructive"
+                                                                    onSelect={() => setPending({ kind: 'ban', member })}
+                                                                >
+                                                                    {t('manage.ban')}
+                                                                </DropdownMenuItem>
+                                                            </>
+                                                        )}
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            )}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </Panel>
 
                 {youOwnIt && offeredTo !== null && (
                     <div>
@@ -154,11 +209,10 @@ export default function Members({ group, assignsRoles, offeredTo, roles, members
                 )}
 
                 {banned.length > 0 && (
-                    <section className="flex flex-col gap-2">
-                        <h2 className="text-lg font-medium">{t('manage.banned')}</h2>
-                        <ul className="border-sidebar-border/70 divide-sidebar-border/50 divide-y rounded-md border text-sm">
+                    <Panel tone="danger" title={t('manage.banned')}>
+                        <ul className="divide-border divide-y text-sm">
                             {banned.map((person) => (
-                                <li key={person.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                                <li key={person.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
                                     <span>
                                         {person.name} <span className="text-muted-foreground text-xs">{person.when}</span>
                                     </span>
@@ -172,9 +226,9 @@ export default function Members({ group, assignsRoles, offeredTo, roles, members
                                 </li>
                             ))}
                         </ul>
-                    </section>
+                    </Panel>
                 )}
-            </div>
+            </GroupFrame>
 
             <ConfirmDialog
                 open={pending !== null}

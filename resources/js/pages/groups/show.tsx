@@ -3,16 +3,17 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EmailChoice } from '@/components/groups/email-choice';
 import { EventList, type EventCard } from '@/components/groups/event-list';
 import { Flash } from '@/components/groups/flash';
+import { GroupFrame, useTab, type GroupTab } from '@/components/groups/group-frame';
 import { GroupPicture } from '@/components/groups/group-picture';
 import { GroupText } from '@/components/groups/group-text';
 import { MessageList, type Message } from '@/components/groups/messages';
 import { ReportDialog } from '@/components/groups/report-dialog';
 import { NewTopic, TopicList, type TopicCard } from '@/components/groups/topics';
 import { memberCount, type Picture } from '@/components/groups/types';
-import { Badge } from '@/components/ui/badge';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { t, type MessageKey } from '@/lib/i18n';
+import { plural, t, type MessageKey } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
@@ -71,37 +72,53 @@ interface ShowProps {
     announceUrl: string | null;
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-    return (
-        <section className="flex flex-col gap-2">
-            <h2 className="text-lg font-medium">{title}</h2>
-            {children}
-        </section>
-    );
-}
-
 /** A leader or host says whether public pages may name them; until they answer, it is a question. */
 function Naming({ slug, answer }: { slug: string; answer: boolean | null }) {
     const choose = (named: boolean) => router.put(route('groups.naming', slug), { named }, { preserveScroll: true });
+    const said = t(answer === null ? 'overview.namingUnset' : answer ? 'overview.namingYes' : 'overview.namingNo');
 
     return (
-        <section className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-4">
-            <h2 className="font-medium">{t('naming.title')}</h2>
-            <p className="text-muted-foreground text-sm">{t('naming.ask')}</p>
-            <div className="flex flex-wrap items-center gap-2">
-                {answer !== null && <span className="text-sm">{t(answer ? 'naming.on' : 'naming.off')}</span>}
-                {answer !== true && (
-                    <Button size="sm" variant="outline" onClick={() => choose(true)}>
-                        {t('naming.show')}
-                    </Button>
-                )}
-                {answer !== false && (
-                    <Button size="sm" variant="outline" onClick={() => choose(false)}>
-                        {t('naming.hide')}
-                    </Button>
-                )}
+        // Open until it has been answered.
+        <details open={answer === null}>
+            <summary className="cursor-pointer py-1 text-sm font-medium">{t('overview.naming', { answer: said })}</summary>
+            <div className="mt-2 flex flex-col gap-2">
+                <p className="text-muted-foreground text-sm">{t('naming.ask')}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                    {answer !== null && <span className="text-sm">{t(answer ? 'naming.on' : 'naming.off')}</span>}
+                    {answer !== true && (
+                        <Button size="sm" variant="outline" onClick={() => choose(true)}>
+                            {t('naming.show')}
+                        </Button>
+                    )}
+                    {answer !== false && (
+                        <Button size="sm" variant="outline" onClick={() => choose(false)}>
+                            {t('naming.hide')}
+                        </Button>
+                    )}
+                </div>
             </div>
-        </section>
+        </details>
+    );
+}
+
+/** One thing on the Manage tab: where it leads, what it is for, and how much waits there. */
+function ManageLink({ href, label, about, count = 0 }: { href: string; label: string; about: string; count?: number }) {
+    return (
+        <li className="py-2.5 first:pt-0 last:pb-0">
+            <Link href={href} className="inline-flex min-h-6 items-center gap-2 text-sm font-medium underline underline-offset-4">
+                {label}
+            </Link>
+            {count > 0 && <span className="bg-brand text-brand-foreground ml-2 rounded-full px-1.5 text-xs">{count}</span>}
+            <p className="text-muted-foreground text-sm">{about}</p>
+        </li>
+    );
+}
+
+function ManagePanel({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+        <Panel title={title} tone="tools">
+            <ul className="divide-border divide-y">{children}</ul>
+        </Panel>
     );
 }
 
@@ -141,274 +158,367 @@ export default function ShowGroup({
         { title: t('nav.groups'), href: '/groups' },
         { title: group.name, href: `/groups/${group.slug}` },
     ];
+    const asked = useTab(['overview', 'events', 'members', 'manage'] as const);
+    const manages = manage.members || manage.settings || manage.reports || announceUrl !== null || editUrl !== null;
+    // A part the person has nothing in falls back to the first.
+    const tab: GroupTab = asked === 'manage' && !manages ? 'overview' : asked;
+    const questions = questionsWaiting ?? 0;
+    const waiting = [
+        {
+            key: 'held',
+            count: manage.held,
+            text: plural('overview.held', manage.held),
+            action: t('overview.review'),
+            href: 'groups.moderation.index',
+        },
+        {
+            key: 'reports',
+            count: manage.openReports,
+            text: plural('overview.reports', manage.openReports),
+            action: t('overview.read'),
+            href: 'groups.reports.index',
+        },
+        {
+            key: 'questions',
+            count: questions,
+            text: plural('overview.questions', questions),
+            action: t('overview.answer'),
+            href: 'groups.questions.index',
+        },
+    ].filter((row) => row.count > 0);
+    const email = (change: Record<string, string | boolean>) => router.put(route('groups.email.update', group.slug), change, options);
+    const emailSaid = emailLevel === 'all' ? t('email.all') : emailLevel === 'changes' ? t('email.changes') : t('email.none');
+    const linked = 'text-sm underline underline-offset-4';
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={group.name} />
-            <article className="flex w-full max-w-5xl flex-col gap-6 p-4">
-                <Flash />
+            <GroupFrame
+                current={tab}
+                above={
+                    <>
+                        <Flash />
+                        {tab === 'overview' && group.picture && (
+                            <GroupPicture
+                                picture={group.picture}
+                                sizes="(min-width: 1024px) 1100px, 95vw"
+                                className="max-h-28 rounded-xl md:max-h-52"
+                            />
+                        )}
+                    </>
+                }
+            >
                 {offeredToYou && (
-                    <div className="border-sidebar-border/70 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
-                        <p className="text-sm">{t('group.offer')}</p>
-                        <div className="flex gap-2">
-                            <Button size="sm" onClick={() => router.post(route('groups.ownership.respond', group.slug), { accept: true }, options)}>
-                                {t('group.accept')}
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => router.post(route('groups.ownership.respond', group.slug), { accept: false }, options)}
-                            >
-                                {t('group.decline')}
-                            </Button>
-                        </div>
-                    </div>
-                )}
-                {naming && <Naming slug={group.slug} answer={naming.answer} />}
-                <GroupPicture picture={group.picture} sizes="(min-width: 1024px) 990px, 95vw" className="max-h-80 rounded-lg" />
-
-                <header className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex flex-col gap-1">
-                        <h1 className="text-2xl font-semibold">{group.name}</h1>
-                        <p className="text-muted-foreground text-sm">
-                            {[group.city, ...group.categories, memberCount(count)].filter(Boolean).join(' · ')}
-                        </p>
-                        {group.summary && <p className="text-sm">{group.summary}</p>}
-                        <p className="text-muted-foreground text-xs">
-                            {t('form.visibility')}: {t(`form.visibility.${visibility}` as MessageKey)}.{' '}
-                            <Link href={publicUrl} className="underline underline-offset-4">
-                                {t('public.seePage')}
-                            </Link>
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        {group.status !== 'active' && (
-                            <Badge variant="outline">{t(group.status === 'draft' ? 'status.draft' : 'status.archived')}</Badge>
-                        )}
-                        {role && <Badge variant="secondary">{role}</Badge>}
-                        {inviteUrl && (
-                            <Button size="sm" asChild>
-                                <Link href={inviteUrl}>{t('group.invite')}</Link>
-                            </Button>
-                        )}
-                        {announceUrl && (
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={announceUrl}>{t('message.write')}</Link>
-                            </Button>
-                        )}
-                        {scheduleUrl && (
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={scheduleUrl}>{t('event.schedule')}</Link>
-                            </Button>
-                        )}
-                        {manage.members && (
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={route('groups.members.index', group.slug)}>{t('group.members')}</Link>
-                            </Button>
-                        )}
-                        {questionsWaiting !== null && (
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={route('groups.questions.index', group.slug)}>
-                                    {questionsWaiting > 0 ? t('questions.waiting', { count: questionsWaiting }) : t('questions.breadcrumb')}
-                                </Link>
-                            </Button>
-                        )}
-                        {manage.settings && (
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={route('groups.settings.edit', group.slug)}>{t('group.edit')}</Link>
-                            </Button>
-                        )}
-                        {manage.reports && (
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={route('groups.reports.index', group.slug)}>
-                                    {manage.openReports > 0 ? t('group.reportsWaiting', { count: manage.openReports }) : t('group.reports')}
-                                </Link>
-                            </Button>
-                        )}
-                        {manage.moderation && (
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={route('groups.moderation.index', group.slug)}>
-                                    {manage.held > 0 ? t('mod.buttonWaiting', { count: manage.held }) : t('mod.button')}
-                                </Link>
-                            </Button>
-                        )}
-                        {editUrl && (
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={editUrl}>{t('group.administer')}</Link>
-                            </Button>
-                        )}
-                    </div>
-                </header>
-
-                <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
-                    <div className="flex flex-col gap-6">
-                        {group.welcome.length > 0 && (
-                            <div className="bg-muted/50 border-sidebar-border/70 rounded-lg border p-4">
-                                <GroupText nodes={group.welcome} />
+                    <Panel tone="attention">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <p className="text-sm">{t('group.offer')}</p>
+                            <div className="flex gap-2">
+                                <Button
+                                    size="sm"
+                                    onClick={() => router.post(route('groups.ownership.respond', group.slug), { accept: true }, options)}
+                                >
+                                    {t('group.accept')}
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => router.post(route('groups.ownership.respond', group.slug), { accept: false }, options)}
+                                >
+                                    {t('group.decline')}
+                                </Button>
                             </div>
-                        )}
-                        {messages.length > 0 && (
-                            <Section title={t('message.announcements')}>
-                                <MessageList group={group.slug} messages={messages} categories={reportCategories} />
-                            </Section>
-                        )}
-                        <Section title={t('event.upcoming')}>
-                            {role && (
-                                <p className="text-sm">
-                                    <Link href={route('groups.calendar.index')} className="underline underline-offset-4">
+                        </div>
+                    </Panel>
+                )}
+
+                {tab === 'overview' && (
+                    <>
+                        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
+                            <div className="flex min-w-0 flex-col gap-5">
+                                {waiting.length > 0 && (
+                                    <Panel tone="attention" title={t('overview.waiting')}>
+                                        <ul className="divide-attention-border divide-y">
+                                            {waiting.map((row) => (
+                                                <li key={row.key} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                                                    <span className="min-w-0 text-sm">{row.text}</span>
+                                                    <Button variant="outline" size="sm" asChild>
+                                                        <Link href={route(row.href, group.slug)}>
+                                                            {row.action}
+                                                            <span className="sr-only">: {row.text}</span>
+                                                        </Link>
+                                                    </Button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </Panel>
+                                )}
+                                <Panel title={t('event.upcoming')}>
+                                    {events.upcoming.length > 0 ? (
+                                        <EventList group={group.slug} events={events.upcoming.slice(0, 3)} />
+                                    ) : (
+                                        <p className="text-muted-foreground text-sm">{t('event.noneUpcoming')}</p>
+                                    )}
+                                    <p className="mt-3">
+                                        <Link href={route('groups.show', { group: group.slug, tab: 'events' })} className={linked}>
+                                            {t('overview.allEvents')}
+                                        </Link>
+                                    </p>
+                                </Panel>
+                                <Panel title={t('topic.conversations')}>
+                                    <div className="flex flex-col gap-3">
+                                        {topicPausedNote && <p className="text-sm">{topicPausedNote}</p>}
+                                        {topics.length > 0 ? (
+                                            <TopicList group={group.slug} topics={topics} />
+                                        ) : (
+                                            <p className="text-muted-foreground text-sm">{t('topic.none')}</p>
+                                        )}
+                                        {canStartTopic && <NewTopic group={group.slug} />}
+                                        <p>
+                                            <Link href={route('groups.topics.index', group.slug)} className={linked}>
+                                                {t('topic.all')}
+                                            </Link>
+                                        </p>
+                                    </div>
+                                </Panel>
+                                <Panel title={t('group.about')}>
+                                    <div className="flex flex-col gap-3">
+                                        {group.summary && <p className="text-sm">{group.summary}</p>}
+                                        {group.description.length > 0 && <GroupText nodes={group.description} />}
+                                        <p className="text-muted-foreground text-sm">
+                                            {t('form.visibility')}: {t(`form.visibility.${visibility}` as MessageKey)}.{' '}
+                                            <Link href={publicUrl} className="underline underline-offset-4">
+                                                {t('public.seePage')}
+                                            </Link>
+                                        </p>
+                                    </div>
+                                </Panel>
+                                {group.rules.length > 0 && (
+                                    <Panel title={t('group.rules')}>
+                                        <GroupText nodes={group.rules} />
+                                    </Panel>
+                                )}
+                            </div>
+
+                            <aside className="flex min-w-0 flex-col gap-5">
+                                {messages.length > 0 && (
+                                    <Panel title={t('message.announcements')}>
+                                        <MessageList group={group.slug} messages={messages.slice(0, 1)} categories={reportCategories} />
+                                        {messages.length > 1 && (
+                                            <details className="mt-3 text-sm">
+                                                <summary className="cursor-pointer">{t('overview.earlier', { count: messages.length - 1 })}</summary>
+                                                <div className="mt-3">
+                                                    <MessageList group={group.slug} messages={messages.slice(1)} categories={reportCategories} />
+                                                </div>
+                                            </details>
+                                        )}
+                                    </Panel>
+                                )}
+                                {group.welcome.length > 0 && (
+                                    <Panel title={t('overview.welcome')}>
+                                        <GroupText nodes={group.welcome} />
+                                    </Panel>
+                                )}
+                                {(emailLevel !== null || naming) && (
+                                    <Panel title={t('overview.settings')}>
+                                        <div className="flex flex-col gap-2">
+                                            {emailLevel !== null && (
+                                                <details>
+                                                    <summary className="cursor-pointer py-1 text-sm font-medium">
+                                                        {t('overview.email', { level: emailSaid })}
+                                                    </summary>
+                                                    <div className="mt-3">
+                                                        <EmailChoice
+                                                            value={emailLevel}
+                                                            announcements={announcementEmail}
+                                                            onChange={(level) => email({ level })}
+                                                            onAnnouncements={(on) => email({ announcements: on })}
+                                                            newEvents={newEventEmail}
+                                                            replies={replyEmail}
+                                                            onNewEvents={(on) => email({ new_events: on })}
+                                                            onReplies={(on) => email({ replies: on })}
+                                                        />
+                                                    </div>
+                                                </details>
+                                            )}
+                                            {naming && <Naming slug={group.slug} answer={naming.answer} />}
+                                        </div>
+                                    </Panel>
+                                )}
+                                {group.links.length > 0 && (
+                                    <Panel title={t('group.links')}>
+                                        <ul className="flex flex-col gap-1 text-sm">
+                                            {group.links.map((link) => (
+                                                <li key={link.url}>
+                                                    <a
+                                                        href={link.url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer nofollow"
+                                                        className="break-words underline underline-offset-4"
+                                                    >
+                                                        {link.label}
+                                                    </a>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </Panel>
+                                )}
+                            </aside>
+                        </div>
+
+                        <footer className="text-muted-foreground flex flex-wrap gap-4 border-t pt-4 text-sm">
+                            <button type="button" className="underline underline-offset-4" onClick={() => setReporting('group')}>
+                                {t('group.reportThis')}
+                            </button>
+                            <Link href={route('groups.blocked.index')} className="underline underline-offset-4">
+                                {t('group.blockedLink')}
+                            </Link>
+                            {canLeave && (
+                                <button type="button" className="underline underline-offset-4" onClick={() => setLeaving(true)}>
+                                    {t('group.leave')}
+                                </button>
+                            )}
+                        </footer>
+                    </>
+                )}
+
+                {tab === 'events' && (
+                    <>
+                        <Panel
+                            title={t('event.upcoming')}
+                            actions={
+                                role && (
+                                    <Link href={route('groups.calendar.index')} className={linked}>
                                         {t('calendar.title')}
                                     </Link>
-                                </p>
-                            )}
+                                )
+                            }
+                        >
                             {events.upcoming.length > 0 ? (
                                 <EventList group={group.slug} events={events.upcoming} />
                             ) : (
                                 <p className="text-muted-foreground text-sm">{t('event.noneUpcoming')}</p>
                             )}
-                        </Section>
-                        <Section title={t('topic.conversations')}>
-                            {topicPausedNote && <p className="text-sm">{topicPausedNote}</p>}
-                            {canStartTopic && <NewTopic group={group.slug} />}
-                            {topics.length > 0 ? (
-                                <TopicList group={group.slug} topics={topics} />
-                            ) : (
-                                <p className="text-muted-foreground text-sm">{t('topic.none')}</p>
-                            )}
-                            <p className="text-sm">
-                                <Link href={route('groups.topics.index', group.slug)} className="underline underline-offset-4">
-                                    {t('topic.all')}
-                                </Link>
-                            </p>
-                        </Section>
-                        <Section title={t('library.title')}>
-                            <p className="flex flex-wrap gap-4 text-sm">
-                                <Link href={route('groups.photos.index', group.slug)} className="underline underline-offset-4">
-                                    {t('photo.title')}
-                                </Link>
-                                <Link href={route('groups.files.index', group.slug)} className="underline underline-offset-4">
-                                    {t('file.title')}
-                                </Link>
-                                <Link href={route('groups.guides.index', group.slug)} className="underline underline-offset-4">
-                                    {t('guide.title')}
-                                </Link>
-                            </p>
-                        </Section>
+                        </Panel>
                         {events.past.length > 0 && (
-                            <Section title={t('event.past')}>
+                            <Panel title={t('event.past')}>
                                 <EventList group={group.slug} events={events.past} />
-                            </Section>
+                            </Panel>
                         )}
-                        {group.description.length > 0 && (
-                            <Section title={t('group.about')}>
-                                <GroupText nodes={group.description} />
-                            </Section>
-                        )}
-                        {group.rules.length > 0 && (
-                            <Section title={t('group.rules')}>
-                                <GroupText nodes={group.rules} />
-                            </Section>
-                        )}
-                    </div>
+                    </>
+                )}
 
-                    <aside className="flex flex-col gap-6">
-                        {group.links.length > 0 && (
-                            <Section title={t('group.links')}>
-                                <ul className="flex flex-col gap-1 text-sm">
-                                    {group.links.map((link) => (
-                                        <li key={link.url}>
-                                            <a
-                                                href={link.url}
-                                                target="_blank"
-                                                rel="noopener noreferrer nofollow"
-                                                className="underline underline-offset-4"
-                                            >
-                                                {link.label}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </Section>
-                        )}
-                        <Section title={t('group.members')}>
-                            {members === null ? (
-                                <p className="text-muted-foreground text-sm">{t('group.listHidden', { count: memberCount(count) })}</p>
-                            ) : members.length === 0 ? (
-                                <p className="text-muted-foreground text-sm">{t('group.noMembers')}</p>
-                            ) : (
-                                <ul className="flex flex-col gap-2 text-sm">
-                                    {members.map((member) => (
-                                        <li key={member.id} className="flex flex-col gap-1">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <span className="flex min-w-0 items-center gap-2">
-                                                    {member.picture && (
-                                                        <img src={member.picture} alt="" className="size-8 shrink-0 rounded-full object-cover" />
-                                                    )}
-                                                    <span>{member.name}</span>
-                                                </span>
-                                                {member.role && <span className="text-muted-foreground text-xs">{member.role}</span>}
+                {tab === 'members' && (
+                    <Panel
+                        title={t('group.members')}
+                        actions={
+                            manage.members && (
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={route('groups.members.index', group.slug)}>{t('manage.memberAdmin')}</Link>
+                                </Button>
+                            )
+                        }
+                    >
+                        {members === null ? (
+                            <p className="text-muted-foreground text-sm">{t('group.listHidden', { count: memberCount(count) })}</p>
+                        ) : members.length === 0 ? (
+                            <p className="text-muted-foreground text-sm">{t('group.noMembers')}</p>
+                        ) : (
+                            <ul className="divide-border divide-y text-sm">
+                                {members.map((member) => (
+                                    <li key={member.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="flex min-w-0 items-center gap-2">
+                                                {member.picture && (
+                                                    <img src={member.picture} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+                                                )}
+                                                <span className="font-medium break-words">{member.name}</span>
+                                            </span>
+                                            {member.role && <span className="text-muted-foreground text-xs">{member.role}</span>}
+                                        </div>
+                                        {(member.city || member.bio) && (
+                                            <p className="text-muted-foreground text-xs break-words">
+                                                {[member.city, member.bio].filter(Boolean).join(' · ')}
+                                            </p>
+                                        )}
+                                        {!member.you && (
+                                            <div className="text-muted-foreground flex gap-3 text-xs">
+                                                <button type="button" className="underline underline-offset-4" onClick={() => setReporting(member)}>
+                                                    {t('group.report')}
+                                                    <span className="sr-only"> {member.name}</span>
+                                                </button>
+                                                <button type="button" className="underline underline-offset-4" onClick={() => setBlocking(member)}>
+                                                    {t('group.block')}
+                                                    <span className="sr-only"> {member.name}</span>
+                                                </button>
                                             </div>
-                                            {(member.city || member.bio) && (
-                                                <p className="text-muted-foreground text-xs break-words">
-                                                    {[member.city, member.bio].filter(Boolean).join(' · ')}
-                                                </p>
-                                            )}
-                                            {!member.you && (
-                                                <div className="text-muted-foreground flex gap-3 text-xs">
-                                                    <button
-                                                        type="button"
-                                                        className="underline underline-offset-4"
-                                                        onClick={() => setReporting(member)}
-                                                    >
-                                                        {t('group.report')}
-                                                        <span className="sr-only"> {member.name}</span>
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="underline underline-offset-4"
-                                                        onClick={() => setBlocking(member)}
-                                                    >
-                                                        {t('group.block')}
-                                                        <span className="sr-only"> {member.name}</span>
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </Section>
-                        {emailLevel !== null && (
-                            <Section title={t('email.title')}>
-                                <EmailChoice
-                                    value={emailLevel}
-                                    announcements={announcementEmail}
-                                    onChange={(level) => router.put(route('groups.email.update', group.slug), { level }, options)}
-                                    onAnnouncements={(on) => router.put(route('groups.email.update', group.slug), { announcements: on }, options)}
-                                    newEvents={newEventEmail}
-                                    replies={replyEmail}
-                                    onNewEvents={(on) => router.put(route('groups.email.update', group.slug), { new_events: on }, options)}
-                                    onReplies={(on) => router.put(route('groups.email.update', group.slug), { replies: on }, options)}
-                                />
-                            </Section>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
                         )}
-                    </aside>
-                </div>
+                    </Panel>
+                )}
 
-                <footer className="text-muted-foreground flex flex-wrap gap-4 border-t pt-4 text-sm">
-                    <button type="button" className="underline underline-offset-4" onClick={() => setReporting('group')}>
-                        {t('group.reportThis')}
-                    </button>
-                    <Link href={route('groups.blocked.index')} className="underline underline-offset-4">
-                        {t('group.blockedLink')}
-                    </Link>
-                    {canLeave && (
-                        <button type="button" className="underline underline-offset-4" onClick={() => setLeaving(true)}>
-                            {t('group.leave')}
-                        </button>
-                    )}
-                </footer>
-            </article>
-
+                {tab === 'manage' && (
+                    <div className="grid items-start gap-5 md:grid-cols-2">
+                        <ManagePanel title={t('manage.people')}>
+                            {inviteUrl && <ManageLink href={inviteUrl} label={t('group.invite')} about={t('manage.peopleInvite')} />}
+                            {manage.members && (
+                                <ManageLink
+                                    href={route('groups.members.index', group.slug)}
+                                    label={t('group.members')}
+                                    about={t('manage.peopleMembers')}
+                                />
+                            )}
+                            {questionsWaiting !== null && (
+                                <ManageLink
+                                    href={route('groups.questions.index', group.slug)}
+                                    label={t('questions.breadcrumb')}
+                                    about={t('manage.peopleQuestions')}
+                                    count={questionsWaiting}
+                                />
+                            )}
+                        </ManagePanel>
+                        {announceUrl && (
+                            <ManagePanel title={t('manage.communication')}>
+                                <ManageLink href={announceUrl} label={t('message.write')} about={t('manage.communicationAnnounce')} />
+                            </ManagePanel>
+                        )}
+                        {scheduleUrl && (
+                            <ManagePanel title={t('manage.events')}>
+                                <ManageLink href={scheduleUrl} label={t('event.schedule')} about={t('manage.eventsSchedule')} />
+                            </ManagePanel>
+                        )}
+                        {(manage.reports || manage.moderation) && (
+                            <ManagePanel title={t('manage.safety')}>
+                                {manage.reports && (
+                                    <ManageLink
+                                        href={route('groups.reports.index', group.slug)}
+                                        label={t('group.reports')}
+                                        about={t('manage.safetyReports')}
+                                        count={manage.openReports}
+                                    />
+                                )}
+                                {manage.moderation && (
+                                    <ManageLink
+                                        href={route('groups.moderation.index', group.slug)}
+                                        label={t('mod.button')}
+                                        about={t('manage.safetyModeration')}
+                                        count={manage.held}
+                                    />
+                                )}
+                            </ManagePanel>
+                        )}
+                        <ManagePanel title={t('manage.page')}>
+                            {manage.settings && (
+                                <ManageLink href={route('groups.settings.edit', group.slug)} label={t('group.edit')} about={t('manage.pageEdit')} />
+                            )}
+                            <ManageLink href={publicUrl} label={t('public.seePage')} about={t('manage.pagePublic')} />
+                            {editUrl && <ManageLink href={editUrl} label={t('group.administer')} about={t('manage.pageAdminister')} />}
+                        </ManagePanel>
+                    </div>
+                )}
+            </GroupFrame>
             {reporting !== null && (
                 <ReportDialog
                     title={t('group.reportPerson', { name: reporting === 'group' ? group.name : reporting.name })}

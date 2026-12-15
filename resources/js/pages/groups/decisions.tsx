@@ -1,5 +1,6 @@
 import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -77,15 +78,15 @@ export default function Decisions({ decisions }: { decisions: Decision[] }) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('decisions.title')} />
-            <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
+            <PageBody>
                 <Flash />
-                <h1 className="text-xl font-semibold">{t('decisions.title')}</h1>
+                <PageHeader title={t('decisions.title')} />
                 {decisions.length === 0 ? (
                     <p className="text-sm">{t('decisions.none')}</p>
                 ) : (
                     <ul className="flex flex-col gap-3">
                         {decisions.map((decision) => (
-                            <li key={decision.id} className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-4 text-sm">
+                            <li key={decision.id} className="bg-card border-border flex flex-col gap-2 rounded-xl border p-4 text-sm">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <h2 className="font-medium">{decision.what}</h2>
                                     {decision.status && <Badge variant="outline">{decision.status}</Badge>}
@@ -102,7 +103,7 @@ export default function Decisions({ decisions }: { decisions: Decision[] }) {
                         ))}
                     </ul>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

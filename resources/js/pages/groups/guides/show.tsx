@@ -1,6 +1,8 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
 import { GroupText } from '@/components/groups/group-text';
+import { PageBody, PageHeader } from '@/components/layout/page';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { t } from '@/lib/i18n';
@@ -26,22 +28,23 @@ export default function Guide({ group, guide, canWrite }: GuideProps) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={guide.title} />
-            <div className="flex w-full max-w-3xl flex-col gap-4 p-4">
+            <PageBody>
                 <Flash />
-                <h1 className="text-xl font-semibold break-words">{guide.title}</h1>
-                <p className="text-muted-foreground text-xs">{t('guide.changed', { date: guide.changed })}</p>
-                <GroupText nodes={guide.body} />
+                <PageHeader title={guide.title} facts={t('guide.changed', { date: guide.changed })} />
+                <Panel>
+                    <GroupText nodes={guide.body} />
+                </Panel>
                 {canWrite && (
                     <div className="flex gap-2">
                         <Button variant="outline" size="sm" asChild>
                             <Link href={route('groups.guides.edit', [group.slug, guide.uuid])}>{t('guide.edit')}</Link>
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => setRemoving(true)}>
+                        <Button variant="destructiveOutline" size="sm" onClick={() => setRemoving(true)}>
                             {t('topic.remove')}
                         </Button>
                     </div>
                 )}
-            </div>
+            </PageBody>
             <ConfirmDialog
                 open={removing}
                 title={t('guide.removeTitle')}
