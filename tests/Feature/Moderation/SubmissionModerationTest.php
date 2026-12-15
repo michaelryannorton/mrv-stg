@@ -152,6 +152,63 @@ class SubmissionModerationTest extends TestCase
         $this->assertSame(1, EventSource::count());
     }
 
+    public function test_approving_again_after_rejecting_or_spam_uses_the_event_already_made(): void
+    {
+        $this->actingAs($this->admin());
+
+        foreach (['reject', 'spam'] as $action) {
+            $submission = $this->submission("Marked by {$action}");
+            $this->post(route('admin.submissions.bulk'), ['action' => 'approve', 'ids' => [$submission->id]]);
+            $eventId = $submission->fresh()->event_id;
+
+            $this->post(route('admin.submissions.bulk'), ['action' => $action, 'ids' => [$submission->id]]);
+            $this->post(route('admin.submissions.bulk'), ['action' => 'approve', 'ids' => [$submission->id]])
+                ->assertSessionHas('success', '1 submission approved and published.');
+
+            $this->assertSame('approved', $submission->fresh()->status);
+            $this->assertSame($eventId, $submission->fresh()->event_id);
+        }
+
+        $this->assertSame(2, Event::count());
+        $this->assertSame(2, EventSource::count());
+    }
+
+    public function test_approving_again_republishes_an_event_taken_down_since_and_keeps_its_edits(): void
+    {
+        $submission = $this->submission();
+        $this->actingAs($this->admin());
+        $this->post(route('admin.submissions.bulk'), ['action' => 'approve', 'ids' => [$submission->id]]);
+        $event = Event::findOrFail($submission->fresh()->event_id);
+        $publishedAt = $event->published_at;
+        // Corrected, then taken off the calendar in the review queue.
+        $event->update(['title' => 'Community Picnic (corrected)', 'editorial_status' => 'rejected']);
+        $this->post(route('admin.submissions.bulk'), ['action' => 'reject', 'ids' => [$submission->id]]);
+        $this->travel(1)->days();
+
+        $this->post(route('admin.submissions.bulk'), ['action' => 'approve', 'ids' => [$submission->id]]);
+
+        $this->assertSame(1, Event::count());
+        $event->refresh();
+        $this->assertSame('published', $event->editorial_status);
+        $this->assertSame('Community Picnic (corrected)', $event->title);
+        $this->assertEquals($publishedAt, $event->published_at);
+    }
+
+    public function test_approving_again_makes_a_new_event_when_the_first_one_was_deleted(): void
+    {
+        $submission = $this->submission();
+        $this->actingAs($this->admin());
+        $this->post(route('admin.submissions.bulk'), ['action' => 'approve', 'ids' => [$submission->id]]);
+        $first = Event::findOrFail($submission->fresh()->event_id);
+        $first->delete();
+        $this->post(route('admin.submissions.bulk'), ['action' => 'reject', 'ids' => [$submission->id]]);
+
+        $this->post(route('admin.submissions.bulk'), ['action' => 'approve', 'ids' => [$submission->id]]);
+
+        $this->assertSame(1, Event::count());
+        $this->assertNotSame($first->id, $submission->fresh()->event_id);
+    }
+
     public function test_a_submission_that_cannot_be_approved_is_left_untouched_and_the_rest_go_through(): void
     {
         $good = $this->submission('Good one');

@@ -95,7 +95,8 @@ class SubmissionModerationController extends Controller
     /**
      * One transaction: the event, its source link and the review mark are saved together or not at
      * all. A submission already approved is skipped (returns false), so a second click or a second
-     * administrator cannot publish it twice.
+     * administrator cannot publish it twice. One rejected or marked as spam after it was approved
+     * still has its event: that one is published again, with any edits made to it since.
      */
     private function approve(PublicSubmission $submission, int $reviewerId): bool
     {
@@ -104,6 +105,17 @@ class SubmissionModerationController extends Controller
 
             if ($submission->status === 'approved') {
                 return false;
+            }
+
+            $made = $submission->event_id
+                ? Event::withoutGlobalScope(Event::PUBLIC_ONLY)->find($submission->event_id)
+                : null;
+
+            if ($made !== null) {
+                $made->update(['editorial_status' => 'published', 'published_at' => $made->published_at ?? now()]);
+                $submission->update(['status' => 'approved', 'reviewed_by' => $reviewerId, 'reviewed_at' => now()]);
+
+                return true;
             }
 
             $fields = $submission->submitted_data;
