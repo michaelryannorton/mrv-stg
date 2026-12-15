@@ -21,7 +21,7 @@ The owner and co-organizers use **Invite people**, under **Manage** on the group
 
 ## Running the group {#help-leaders-run}
 
-- **Manage** on the group's page holds the leaders' tools, and **Overview** shows **Waiting for you** when something is waiting. **Members**, under **Manage**, lists who belongs. Open the menu at the end of a person's row for **Remove** or **Ban**. **Remove** ends a membership, and a new invitation can bring the person back. **Ban** ends it and stops new invitations from working for them until you lift it. A lifted ban does not put them back.
+- **Manage** on the group's page holds the leaders' tools, and **Overview** shows **Waiting for you** when something is waiting. **Members**, under **Manage**, lists who belongs. Open the menu at the end of a person's row for **Remove** or **Ban**. **Remove** ends a membership, and a new invitation can bring the person back. **Ban** ends it and stops new invitations from working for them until you lift it with **Lift ban**, in the list of banned people at the foot of **Members**. A lifted ban does not put them back.
 - **People who are not members can answer public events** is ticked under **Edit page** (in **Manage**) to start with. Untick it to take answers from members only. In the list of who answered, such a person is marked *not a member*. **Remove** takes their answer off; **Block**, for owners and co-organizers, also stops them answering, sending questions and joining until it is lifted on **Members** or by appeal.
 - **Questions**, under **Manage**, holds what people outside the group have asked. Owners and co-organizers are emailed that one is waiting. Each gets one answer, which is emailed to the person. **Report** sends it to the site's administrators.
 - An event's messages reach everyone coming, members or not. Announcements go to members only.
@@ -151,7 +151,7 @@ Leaders and moderators are not held, slowed or paused by these rules. A person w
 
 ## Appeals {#help-leaders-appeals}
 
-- **Appeals** appears on your **Groups** page and on **Moderation** when one is waiting for you.
+- **Appeals waiting**, with a number, appears at the top of your **Groups** page and on **Moderation** when one is waiting for you.
 - The owner or a co-organizer can settle an appeal about something they did not decide. What the owner or an administrator decided, or what answered a report kept for administrators, goes to an administrator.
 - **Undo the decision** puts the post back, lifts the pause, or restores the membership. **Keep the decision** leaves it. A note you type is shown to the person.
 - Administrators are emailed when an appeal arrives. Leaders are not, so look at the page.

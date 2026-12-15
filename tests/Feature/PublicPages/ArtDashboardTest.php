@@ -163,18 +163,18 @@ class ArtDashboardTest extends TestCase
         $artist = $this->artist();
         $taken = $this->artist($this->user('artist'));
 
-        $this->post(route('admin.users.store'), ['name' => 'N', 'email' => 'n@example.test', 'role' => 'artist'])->assertSessionHasErrors('artist_id');
-        $this->post(route('admin.users.store'), ['name' => 'N', 'email' => 'n@example.test', 'role' => 'artist', 'artist_id' => $taken->id])
+        $this->post(route('admin.users.store'), ['name' => 'N', 'email' => 'n@example.test', 'roles' => ['artist']])->assertSessionHasErrors('artist_id');
+        $this->post(route('admin.users.store'), ['name' => 'N', 'email' => 'n@example.test', 'roles' => ['artist'], 'artist_id' => $taken->id])
             ->assertSessionHasErrors('artist_id');
         $this->assertDatabaseMissing('users', ['email' => 'n@example.test']);
 
-        $this->post(route('admin.users.store'), ['name' => 'N', 'email' => 'n@example.test', 'role' => 'artist', 'artist_id' => $artist->id])
+        $this->post(route('admin.users.store'), ['name' => 'N', 'email' => 'n@example.test', 'roles' => ['artist'], 'artist_id' => $artist->id])
             ->assertSessionHasNoErrors();
         $invited = User::where('email', 'n@example.test')->firstOrFail();
         $this->assertSame($invited->id, $artist->fresh()->user_id);
         Notification::assertSentTo($invited, UserInvitation::class, fn (UserInvitation $mail) => str_contains(implode(' ', $mail->toMail($invited)->introLines), 'your artist page'));
 
-        $this->put(route('admin.users.update', $invited), ['role' => 'curator'])->assertSessionHasNoErrors();
+        $this->put(route('admin.users.update', $invited), ['roles' => ['curator']])->assertSessionHasNoErrors();
         $this->assertNull($artist->fresh()->user_id);
     }
 

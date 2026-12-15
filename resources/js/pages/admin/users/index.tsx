@@ -1,3 +1,4 @@
+import { roleLabel } from '@/components/admin/role-picker';
 import { Flash } from '@/components/groups/flash';
 import { ListCard } from '@/components/layout/data-list';
 import { PageBody, PageHeader } from '@/components/layout/page';
@@ -63,7 +64,11 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                                         {user.email}
                                     </td>
                                     <td data-label="Role" className="px-3 py-2">
-                                        {user.roles.length ? user.roles.join(', ') : <span className="text-muted-foreground">none</span>}
+                                        {user.roles.length ? (
+                                            user.roles.map(roleLabel).join(', ')
+                                        ) : (
+                                            <span className="text-muted-foreground">none</span>
+                                        )}
                                     </td>
                                     <td data-label="Channels" className="px-3 py-2">
                                         {user.channels.length ? user.channels.join(', ') : <span className="text-muted-foreground">none</span>}

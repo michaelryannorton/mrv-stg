@@ -7,7 +7,7 @@ audience: everyone
 [Open Events](/events). Upcoming events from [local calendars](#source-events) and from [people who send them in](#page-submit).
 
 - **Views:** cards, table, map, day, week and month.
-- **Filters:** search words, city, topic, dates and [distance](#finding-pages). Audience and "free" choices appear when some events carry them.
+- **Filters:** search words, city, topic, dates and [distance](#finding-pages). Audience and "free" choices appear when some events carry them. **Sort** orders the list by date, distance, city or title.
 - **Add to calendar:** choose Google, or Apple / Outlook for a calendar file.
 - **On a card:** "Curator's pick" marks an event a channel curator featured. "Also" lists other dates of the same event.
 - **A group's public event** names the group. Its title opens the event's page on this site, and the group's name opens the group's page.
@@ -30,7 +30,7 @@ audience: everyone
 
 [Open Public Art](/public-art). Murals, sculpture and other works around the High Desert, as cards, a table or a map. Each work has its own page.
 
-- **Filters:** search words, town, type, Route 66 and [distance](#finding-pages). **Leave out planned and removed** hides works that are not there to see.
+- **Filters:** search words, town, type, Route 66 and [distance](#finding-pages). **Sort** puts the nearest first, or orders by title, town or newest. **Leave out planned and removed** hides works that are not there to see.
 - A work whose location is known only by ZIP code is listed but not put on the map.
 - Details come from research and can be out of date; check access before you visit.
 
@@ -48,6 +48,7 @@ audience: everyone
 
 - **"Verify before visiting"** marks a market whose details are in doubt.
 - **A season line**, such as "Out of season now" or "Season starts", appears under the hours when a market is not in season. A closed date is announced two weeks ahead.
+- **On a card:** the products sold, "✓ EBT accepted" where it is, and links to the market's website and social pages.
 - **"Details last checked"** is the month the card was last confirmed. Schedules change, so check with the market.
 
 ## Holiday Lights {#page-holiday}

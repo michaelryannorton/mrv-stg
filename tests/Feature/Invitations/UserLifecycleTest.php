@@ -56,12 +56,12 @@ class UserLifecycleTest extends TestCase
         $event->categories()->attach($music->id);
 
         // 1. Invitation: the account is pending and an email goes out.
-        $this->post(route('admin.users.store'), ['name' => 'Casey Curator', 'email' => 'Casey@Example.Test', 'role' => 'curator'])
+        $this->post(route('admin.users.store'), ['name' => 'Casey Curator', 'email' => 'Casey@Example.Test', 'roles' => ['curator']])
             ->assertRedirect(route('admin.users.index'));
         $casey = User::where('email', 'casey@example.test')->firstOrFail();
         $this->assertTrue($casey->isPending());
         $this->get(route('admin.users.edit', $casey))->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->where('user.status', 'invited')->where('user.role', 'curator')->has('assignments', 0));
+            ->where('user.status', 'invited')->where('user.roles', ['curator'])->has('assignments', 0));
 
         // 2. The link comes out of the real email and works for a signed-out visitor.
         preg_match('~/invitation/([a-f0-9]+)\?email=([^"\s&<]+)~', $this->lastEmailHtml(), $link);
@@ -83,7 +83,7 @@ class UserLifecycleTest extends TestCase
         $this->get(route('curate.channels.show', $channel->slug))->assertNotFound();
         $this->get(route('admin.events.index'))->assertForbidden();
         $this->get(route('admin.users.index'))->assertForbidden();
-        $this->post(route('admin.users.store'), ['name' => 'X', 'email' => 'x@example.test', 'role' => 'curator'])->assertForbidden();
+        $this->post(route('admin.users.store'), ['name' => 'X', 'email' => 'x@example.test', 'roles' => ['curator']])->assertForbidden();
 
         // 5. The administrator assigns the channel; the curator now sees exactly that one.
         $this->logOut();

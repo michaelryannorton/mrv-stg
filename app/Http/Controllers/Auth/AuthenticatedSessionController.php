@@ -34,9 +34,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        // Editors and curators work in the curator workspace; everyone else lands on the dashboard.
+        // A person whose only site roles are editor and curator works in the curator workspace; everyone else,
+        // including anyone who also holds another role, lands on the dashboard.
         $user = $request->user();
-        $home = $user->can('channels.curate') && ! $user->hasRole('administrator') ? 'curate.index' : 'dashboard';
+        $curatesOnly = $user->can('channels.curate') && $user->roles->pluck('name')->diff(['editor', 'curator'])->isEmpty();
+        $home = $curatesOnly ? 'curate.index' : 'dashboard';
         // An account that came in through a group starts in Groups.
         if (MemberAccess::isLimited($user) && ($user->hasRole('resident') || config('app.invite_only'))) {
             $home = 'groups.index';

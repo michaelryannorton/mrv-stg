@@ -1,3 +1,4 @@
+import { RolePicker, roleLabel } from '@/components/admin/role-picker';
 import { ArtistSelect } from '@/components/arts/artist-select';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
@@ -18,7 +19,7 @@ interface ManagedUser {
     id: number;
     name: string;
     email: string;
-    role: string | null;
+    roles: string[];
     status: 'active' | 'invited' | 'suspended';
     invited_at: string | null;
     invited_by: string | null;
@@ -45,7 +46,7 @@ interface EditUserProps {
     artist_id: number | null;
 }
 
-const capitalize = (value: string) => (value === 'resident' ? 'Community member' : value.charAt(0).toUpperCase() + value.slice(1));
+const capitalize = roleLabel;
 
 function formatDate(iso: string | null): string {
     return iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
@@ -73,7 +74,7 @@ export default function EditUser({ user, roles, assignments, available_channels,
         { title: 'Users', href: '/admin/users' },
         { title: user.name, href: `/admin/users/${user.id}/edit` },
     ];
-    const roleForm = useForm({ role: user.role ?? 'curator', artist_id: artist_id ? String(artist_id) : '' });
+    const roleForm = useForm({ roles: user.roles.filter((role) => roles.includes(role)), artist_id: artist_id ? String(artist_id) : '' });
     const assignForm = useForm({ channel_id: '', role: 'curator' });
 
     const saveRole: FormEventHandler = (e) => {
@@ -198,12 +199,13 @@ export default function EditUser({ user, roles, assignments, available_channels,
 
                 <Panel title="Access" description={user.invited_by ? `Invited by ${user.invited_by}.` : undefined}>
                     <form onSubmit={saveRole} className="flex flex-col gap-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="role">Role</Label>
-                            <RoleSelect id="role" value={roleForm.data.role} options={roles} onChange={(value) => roleForm.setData('role', value)} />
-                            <InputError message={roleForm.errors.role} />
-                        </div>
-                        {roleForm.data.role === 'artist' && (
+                        <RolePicker
+                            roles={roles}
+                            value={roleForm.data.roles}
+                            onChange={(value) => roleForm.setData('roles', value)}
+                            error={roleForm.errors.roles ?? (roleForm.errors as Record<string, string>)['roles.0']}
+                        />
+                        {roleForm.data.roles.includes('artist') && (
                             <ArtistSelect
                                 artists={artists}
                                 value={roleForm.data.artist_id}
@@ -213,14 +215,14 @@ export default function EditUser({ user, roles, assignments, available_channels,
                         )}
                         <div>
                             <Button type="submit" disabled={roleForm.processing}>
-                                Save role
+                                Save roles
                             </Button>
                         </div>
                     </form>
                 </Panel>
 
-                {/* Artists are not curators, so there are no channels to give them. */}
-                {user.role !== 'artist' && (
+                {/* Only editors and curators work in channels. */}
+                {(user.roles.includes('editor') || user.roles.includes('curator')) && (
                     <Panel
                         title="Channels"
                         description={`${user.name} can feature and exclude events only in the channels listed here. The role in a channel only orders the public byline.`}

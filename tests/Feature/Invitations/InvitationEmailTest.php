@@ -29,7 +29,7 @@ class InvitationEmailTest extends TestCase
         ]);
         $user = User::factory()->create(['name' => 'Casey Curator', 'email' => 'casey@example.test']);
 
-        $user->notify(new UserInvitation($token, 'Michael Norton', $role));
+        $user->notify(new UserInvitation($token, 'Michael Norton', [$role]));
 
         $messages = $this->sentMessages();
         $this->assertCount(1, $messages);

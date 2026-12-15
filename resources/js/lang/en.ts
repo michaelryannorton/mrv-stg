@@ -831,7 +831,8 @@ const en = {
     'message.scheduledFor': 'Goes out {when}',
     'message.cancel': 'Cancel sending',
     'message.cancelTitle': 'Cancel this message?',
-    'message.cancelWarning': '“{subject}” will not be sent. Nothing has been shown to members.',
+    'message.cancelWarning':
+        '“{subject}” will not be sent, and nobody is told. It stays on this list, marked cancelled, until you put it back or remove it. Nothing has been shown to members.',
     'message.clearWarning': '“{subject}” will be taken off this list for good. It was never sent.',
     'message.cancelled': 'Cancelled',
     'message.cancelledOn': 'Cancelled {when}',

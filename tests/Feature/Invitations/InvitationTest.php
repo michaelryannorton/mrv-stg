@@ -31,7 +31,7 @@ class InvitationTest extends TestCase
         Notification::fake();
 
         $this->actingAs($this->admin())
-            ->post(route('admin.users.store'), ['name' => $name, 'email' => $email, 'role' => $role])
+            ->post(route('admin.users.store'), ['name' => $name, 'email' => $email, 'roles' => [$role]])
             ->assertRedirect(route('admin.users.index'));
 
         $user = User::where('email', strtolower($email))->firstOrFail();
@@ -75,7 +75,7 @@ class InvitationTest extends TestCase
     {
         [$user, $token] = $this->invite();
 
-        $mail = (new UserInvitation($token, 'Owner', 'curator'))->toMail($user);
+        $mail = (new UserInvitation($token, 'Owner', ['curator']))->toMail($user);
 
         $this->assertStringContainsString("/invitation/{$token}?email=".urlencode($user->email), $mail->actionUrl);
         $this->assertStringContainsString('Owner', implode(' ', $mail->introLines));
@@ -87,8 +87,8 @@ class InvitationTest extends TestCase
         $this->actingAs($this->admin());
 
         foreach (['administrator', 'organization_manager', 'nonsense'] as $role) {
-            $this->post(route('admin.users.store'), ['name' => 'X', 'email' => 'x@example.test', 'role' => $role])
-                ->assertSessionHasErrors('role');
+            $this->post(route('admin.users.store'), ['name' => 'X', 'email' => 'x@example.test', 'roles' => [$role]])
+                ->assertSessionHasErrors('roles.0');
         }
 
         $this->assertSame(1, User::count());
@@ -101,9 +101,9 @@ class InvitationTest extends TestCase
         User::factory()->create(['email' => 'active@example.test']);
         $pending = User::factory()->create(['email' => 'pending@example.test', 'invited_at' => now()]);
 
-        $this->post(route('admin.users.store'), ['name' => 'X', 'email' => 'Active@example.test', 'role' => 'curator'])
+        $this->post(route('admin.users.store'), ['name' => 'X', 'email' => 'Active@example.test', 'roles' => ['curator']])
             ->assertSessionHasErrors(['email' => 'An account with this email already exists.']);
-        $this->post(route('admin.users.store'), ['name' => 'X', 'email' => $pending->email, 'role' => 'curator'])
+        $this->post(route('admin.users.store'), ['name' => 'X', 'email' => $pending->email, 'roles' => ['curator']])
             ->assertSessionHasErrors(['email' => 'This person already has a pending invitation. Use Resend on the Users page.']);
     }
 
@@ -124,7 +124,7 @@ class InvitationTest extends TestCase
         });
 
         $this->from(route('admin.users.create'))
-            ->post(route('admin.users.store'), ['name' => 'Casey', 'email' => 'casey@example.test', 'role' => 'curator'])
+            ->post(route('admin.users.store'), ['name' => 'Casey', 'email' => 'casey@example.test', 'roles' => ['curator']])
             ->assertRedirect(route('admin.users.create'))
             ->assertSessionHas('error')
             ->assertSessionHasInput('email', 'casey@example.test');
@@ -288,15 +288,15 @@ class InvitationTest extends TestCase
         $this->accept($token, $user->email)->assertSessionHasErrors('email');
     }
 
-    public function test_the_role_can_be_changed_between_editor_and_curator_only(): void
+    public function test_the_roles_can_be_changed_among_editor_curator_and_artist_only(): void
     {
         $user = User::factory()->create()->assignRole('curator');
         $this->actingAs($this->admin());
 
-        $this->put(route('admin.users.update', $user), ['role' => 'editor'])->assertRedirect(route('admin.users.index'));
+        $this->put(route('admin.users.update', $user), ['roles' => ['editor']])->assertRedirect(route('admin.users.index'));
         $this->assertSame(['editor'], $user->fresh()->getRoleNames()->all());
 
-        $this->put(route('admin.users.update', $user), ['role' => 'administrator'])->assertSessionHasErrors('role');
+        $this->put(route('admin.users.update', $user), ['roles' => ['administrator']])->assertSessionHasErrors('roles.0');
         $this->assertSame(['editor'], $user->fresh()->getRoleNames()->all());
     }
 
@@ -307,7 +307,7 @@ class InvitationTest extends TestCase
         $this->actingAs($admin);
 
         $this->get(route('admin.users.edit', $other))->assertNotFound();
-        $this->put(route('admin.users.update', $other), ['role' => 'curator'])->assertNotFound();
+        $this->put(route('admin.users.update', $other), ['roles' => ['curator']])->assertNotFound();
         $this->assertTrue($other->fresh()->hasRole('administrator'));
     }
 
@@ -336,7 +336,7 @@ class InvitationTest extends TestCase
         foreach (['editor', 'curator'] as $role) {
             $this->actingAs(User::factory()->create()->assignRole($role));
 
-            $this->post(route('admin.users.store'), ['name' => 'X', 'email' => 'x@example.test', 'role' => 'curator'])->assertForbidden();
+            $this->post(route('admin.users.store'), ['name' => 'X', 'email' => 'x@example.test', 'roles' => ['curator']])->assertForbidden();
             $this->post(route('admin.users.resend', $target))->assertForbidden();
             $this->delete(route('admin.users.destroy', $target))->assertForbidden();
         }

@@ -4,13 +4,16 @@ audience: administrator
 ---
 ## Accounts and roles {#help-admin-accounts}
 
-Under **Users**, invite an editor, curator, artist or community member (a person who uses the community groups only and is in no group); the link is valid for 7 days and you never see their password. An artist account is tied to an artist page, so add the artist under **Art** first. You can resend or revoke an invitation, change a role, assign channels, suspend an account and remove it. Suspending, removing and revoking are under **Restrict or remove**, at the foot of the person’s page.
+Under **Users**, invite a person with **Invite user**; the link is valid for 7 days and you never see their password. Under **Roles**, tick **Editor**, **Curator** and **Artist** in any combination; a person can hold several at once and uses everything each one allows. Tick none for a community member, a person who uses the community groups only and is in no group. An artist account is tied to an artist page, so add the artist under **Art** first, then pick it when **Artist** is ticked. The invitation email names every role. On a person's page, **Save roles** changes them: unticking one leaves the others, ticking a role on a community member replaces that status, and unticking the last role makes the person a community member again. Administrators are not managed here. You can also resend or revoke an invitation, assign channels (shown for anyone who is an editor or a curator), suspend an account and remove it. Suspending, removing and revoking are under **Restrict or remove**, at the foot of the person’s page.
 
 | Role | Can use |
 |---|---|
 | Editor | [Pages and pictures](#help-editor-pages), the [menu](#help-editor-menu), [footer](#help-editor-footer) and [site settings](#help-editor-settings), [art](#help-editor-art), [Holiday Lights](#help-editor-holiday), [farmers markets](#help-editor-markets), [curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Curator | [Curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Artist | [Their own artist page](#help-artist-page) |
+| Community member (no role ticked) | The [community groups](#help-groups-directory) only |
+
+A person with several roles can use all of what their roles allow. They land on **Curate** when they sign in only if they are an editor, a curator or both; with any other role they land on the **Dashboard**.
 
 ## Groups and reports {#help-admin-groups}
 
@@ -24,6 +27,7 @@ Under **Users**, invite an editor, curator, artist or community member (a person
 - **Edit page** lets a group's owner and co-organizers change what the page says, its picture and its settings. The name, address and status are changed by an administrator.
 - A member can **Report** a group, an event, a message or another member, **Block** a person (neither then sees the other in member lists) and leave. An owner hands the group on before leaving.
 - A report sent from a public page without an account shows **A visitor**, with an email address if one was given. No more than ten an hour from visitors are emailed to you one by one; all are in the queue and the daily list.
+- **Appeals** from members about a decision in a group are read at **Groups**: the line **Appeals waiting**, with a number, at the top of the page opens them. You can settle any appeal except your own, and one about a decision you made while another administrator or a leader can settle it. Only an administrator can settle one about what the owner or an administrator decided, or about an answer to a report kept from the group's leaders. Choose **Undo the decision** or **Keep the decision**; a note you type is shown to the person. You are emailed when one arrives.
 - **Reports** in the side menu is the queue of all reports. Each shows who sent it and what was reported as it was then. You can set its status and add a note. **Act on this report**, at the foot, lists what can be done about it, such as suspending the account, removing or banning the person, archiving the group or removing what was reported. Each asks you to confirm, marks the report as acted on and keeps your note. For an event you can also open it. A report about a leader, about the group's page, or about a threat or a child goes to administrators only; the last two and reports about leaders are marked urgent. A group's leaders and moderators see other reports about their members, without the name of who sent them.
 - Administrators get an email for each new report, and one a day listing those still waiting. A report about a person who has a profile picture or description also lets you remove both.
 - A person can ask under **Settings** for their account to be deleted. You get an email, and **Users** marks the account. Open it and remove it there. A group the person owned then has no owner until you appoint one under **Manage groups**.
@@ -73,8 +77,8 @@ Administrators and group leaders enter a code sent by email after their password
 ## Places, feeds and channels {#help-admin-places}
 
 - **Places:** change an address and leave the two numbers, and the map point is looked up again.
-- **Feeds:** the web page used for "Source calendar" links.
-- **Channels:** only an active channel is public. Events in its ticked categories belong to it.
+- **Feeds:** each row shows the feed's kind, how many events are upcoming and how often it is collected, or "not collected automatically". **Web page** is the address used for "Source calendar" links; change it and choose **Save**, and it applies to the feed's events at once. **Open** shows the saved address in a new tab. A feed with no usable web page says so: its events show no link unless they carry their own address.
+- **Channels:** only an active channel is public. **Status** is Draft (being set up), Active (listed on the public Channels page), Inactive (temporarily hidden) or Archived (retired, kept for history); **Sort order** lists lower numbers first. Events in its ticked categories belong to it automatically; curators add or remove single events.
 
 ## Monitoring {#help-admin-monitoring}
 
