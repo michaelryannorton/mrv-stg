@@ -1,4 +1,5 @@
 import { ArtsPage } from '@/components/arts/shared';
+import { EmptyState } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Link } from '@inertiajs/react';
@@ -25,11 +26,11 @@ export default function ManageShows({ shows }: { shows: Row[] }) {
             }
         >
             {shows.length === 0 ? (
-                <p className="text-muted-foreground text-sm">No shows yet.</p>
+                <EmptyState title="No shows yet." />
             ) : (
-                <ul className="divide-y rounded-md border">
+                <ul className="bg-card divide-border divide-y rounded-xl border">
                     {shows.map((show) => (
-                        <li key={show.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                        <li key={show.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
                             <div>
                                 <Link href={route('arts.shows.edit', show.id)} className="font-medium underline-offset-2 hover:underline">
                                     {show.title}

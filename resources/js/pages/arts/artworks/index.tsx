@@ -1,4 +1,5 @@
 import { ArtsPage, Flags } from '@/components/arts/shared';
+import { EmptyState, Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { matchesWords } from '@/lib/mrv/art';
@@ -31,20 +32,25 @@ export default function ManageArtworks({ artworks }: { artworks: Row[] }) {
                 </Button>
             }
         >
-            <Input
-                aria-label="Search artworks"
-                type="search"
-                placeholder="Search by title, town, artist or code"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-            />
-            <p className="text-muted-foreground text-sm">
-                {found.length} of {artworks.length}
-                {found.length > 100 ? '. The first 100 are listed; search to find the rest.' : ''}
-            </p>
-            <ul className="divide-y rounded-md border">
+            <Panel tone="tools">
+                <div className="flex flex-col gap-2">
+                    <Input
+                        aria-label="Search artworks"
+                        type="search"
+                        placeholder="Search by title, town, artist or code"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                    />
+                    <p className="text-muted-foreground text-sm">
+                        {found.length} of {artworks.length}
+                        {found.length > 100 ? '. The first 100 are listed; search to find the rest.' : ''}
+                    </p>
+                </div>
+            </Panel>
+            {found.length === 0 && <EmptyState title="Nothing matches that search." />}
+            <ul className={found.length > 0 ? 'bg-card divide-border divide-y rounded-xl border' : 'hidden'}>
                 {found.slice(0, 100).map((work) => (
-                    <li key={work.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                    <li key={work.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
                         <div>
                             <Link href={route('arts.artworks.edit', work.id)} className="font-medium underline-offset-2 hover:underline">
                                 {work.title}

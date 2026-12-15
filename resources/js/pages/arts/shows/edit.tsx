@@ -1,10 +1,12 @@
-import { ArtsPage, selectClass } from '@/components/arts/shared';
+import { ArtistPicker } from '@/components/arts/artist-picker';
+import { ArtsPage } from '@/components/arts/shared';
 import { BLANK_SHOW, ShowFields, type ShowValues } from '@/components/arts/show-fields';
-import InputError from '@/components/input-error';
+import { ConfirmButton } from '@/components/confirm-button';
+import { FormSection, SaveBar } from '@/components/layout/form-section';
+import { DangerZone, Row } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Link, router, useForm } from '@inertiajs/react';
-import { useState, type FormEvent } from 'react';
+import { type FormEvent } from 'react';
 
 interface Props {
     show: ({ [K in keyof ShowValues]: string | null } & { id: number; status: string; waiting: boolean }) | null;
@@ -17,8 +19,6 @@ export default function EditShow({ show, artistIds, artists }: Props) {
         ...(Object.fromEntries(Object.keys(BLANK_SHOW).map((key) => [key, show?.[key as keyof ShowValues] ?? ''])) as ShowValues),
         artist_ids: artistIds,
     });
-    const [confirming, setConfirming] = useState(false);
-    const name = (id: number) => artists.find((a) => a.id === id)?.name ?? `Artist ${id}`;
 
     const save = (e: FormEvent) => {
         e.preventDefault();
@@ -43,68 +43,36 @@ export default function EditShow({ show, artistIds, artists }: Props) {
                 </p>
             )}
             {show?.status === 'declined' && <p className="text-sm">This show was declined and is not shown. Saving it publishes it.</p>}
-            <form onSubmit={save} className="flex flex-col gap-4">
-                <div className="grid gap-2">
-                    <Label htmlFor="add-artist">Artists</Label>
-                    <div className="flex flex-wrap gap-2">
-                        {data.artist_ids.map((id) => (
-                            <Button
-                                key={id}
-                                type="button"
-                                size="sm"
-                                variant="secondary"
-                                onClick={() =>
-                                    setData(
-                                        'artist_ids',
-                                        data.artist_ids.filter((a) => a !== id),
-                                    )
-                                }
-                            >
-                                {name(id)} &times;
-                            </Button>
-                        ))}
-                    </div>
-                    <select
-                        id="add-artist"
-                        className={selectClass}
-                        value=""
-                        onChange={(e) => e.target.value && setData('artist_ids', [...data.artist_ids, Number(e.target.value)])}
-                    >
-                        <option value="">Add an artist…</option>
-                        {artists
-                            .filter((a) => !data.artist_ids.includes(a.id))
-                            .map((a) => (
-                                <option key={a.id} value={a.id}>
-                                    {a.name}
-                                </option>
-                            ))}
-                    </select>
-                    <InputError message={errors.artist_ids} />
-                </div>
-                <ShowFields prefix="show" values={data} errors={errors} onChange={(key, value) => setData(key, value)} />
-                <Button type="submit" className="w-fit" disabled={processing}>
-                    {show ? 'Save show' : 'Add show'}
-                </Button>
-                {Object.keys(errors).length > 0 && <InputError message="Not saved. Check the boxes marked above." />}
+            <form onSubmit={save} className="flex flex-col gap-6">
+                <FormSection title="The show">
+                    <ArtistPicker
+                        artists={artists}
+                        value={data.artist_ids}
+                        onChange={(ids) => setData('artist_ids', ids)}
+                        error={errors.artist_ids}
+                    />
+                    <ShowFields prefix="show" values={data} errors={errors} onChange={(key, value) => setData(key, value)} />
+                </FormSection>
+                <SaveBar problem={Object.keys(errors).length > 0 ? 'Not saved. Check the boxes marked above.' : undefined}>
+                    <Button type="submit" disabled={processing}>
+                        {show ? 'Save show' : 'Add show'}
+                    </Button>
+                </SaveBar>
             </form>
 
             {show && (
-                <div className="flex flex-wrap gap-2 border-t pt-4">
-                    {confirming ? (
-                        <>
-                            <Button size="sm" variant="destructive" onClick={() => router.delete(route('arts.shows.destroy', show.id))}>
-                                Yes, delete it
-                            </Button>
-                            <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
-                                Keep it
-                            </Button>
-                        </>
-                    ) : (
-                        <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
+                <DangerZone title="Remove">
+                    <Row title="Delete show" description="The show is removed for good.">
+                        <ConfirmButton
+                            title="Delete this show?"
+                            description="It cannot be undone."
+                            confirmLabel="Delete it"
+                            onConfirm={() => router.delete(route('arts.shows.destroy', show.id))}
+                        >
                             Delete show
-                        </Button>
-                    )}
-                </div>
+                        </ConfirmButton>
+                    </Row>
+                </DangerZone>
             )}
         </ArtsPage>
     );

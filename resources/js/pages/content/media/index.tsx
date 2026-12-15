@@ -1,11 +1,14 @@
+import { ConfirmButton } from '@/components/confirm-button';
+import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState, Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, useForm } from '@inertiajs/react';
 import { useRef, useState, type FormEvent } from 'react';
 
 interface Picture {
@@ -73,7 +76,6 @@ function UploadForm({ maxBytes }: { maxBytes: number }) {
 }
 
 function DetailsForm({ picture, licenses, onDone }: { picture: Picture; licenses: Record<string, string>; onDone: () => void }) {
-    const [confirming, setConfirming] = useState(false);
     const form = useForm({
         alt: picture.alt,
         caption: picture.caption,
@@ -128,18 +130,17 @@ function DetailsForm({ picture, licenses, onDone }: { picture: Picture; licenses
                 <Button type="submit" size="sm" disabled={form.processing || !form.isDirty}>
                     Save details
                 </Button>
-                <Button
-                    type="button"
+                <ConfirmButton
                     size="sm"
-                    variant={confirming ? 'destructive' : 'outline'}
                     className="ml-auto"
                     disabled={removal.processing}
-                    onClick={() =>
-                        confirming ? removal.delete(route('content.media.destroy', picture.id), { preserveScroll: true }) : setConfirming(true)
-                    }
+                    title="Delete this picture?"
+                    description="It is removed for good. A picture that a published page, a scheduled publish or a draft uses is kept."
+                    confirmLabel="Delete for good"
+                    onConfirm={() => removal.delete(route('content.media.destroy', picture.id), { preserveScroll: true })}
                 >
-                    {confirming ? 'Delete for good' : 'Delete'}
-                </Button>
+                    Delete
+                </ConfirmButton>
             </div>
             <InputError message={(removal.errors as Record<string, string>).delete} />
         </form>
@@ -155,7 +156,6 @@ export default function MediaIndex({
     licenses: Record<string, string>;
     maxUploadBytes: number;
 }) {
-    const { flash } = usePage<SharedData>().props;
     const [editing, setEditing] = useState<number | null>(null);
 
     return (
@@ -168,21 +168,18 @@ export default function MediaIndex({
                     facts="Pictures for pages. Each needs a description, a credit and a license before a page using it can be published. A picture file can be opened by anyone who has its address."
                 />
 
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
+                <Flash />
 
-                <UploadForm maxBytes={maxUploadBytes} />
+                <Panel tone="tools" title="Add a picture">
+                    <UploadForm maxBytes={maxUploadBytes} />
+                </Panel>
 
                 {pictures.length === 0 ? (
-                    <p className="text-muted-foreground rounded-md border border-dashed p-8 text-center">No pictures yet.</p>
+                    <EmptyState title="No pictures yet." />
                 ) : (
                     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         {pictures.map((picture) => (
-                            <li
-                                key={picture.id}
-                                className="border-sidebar-border/70 dark:border-sidebar-border flex flex-col gap-2 rounded-md border p-3"
-                            >
+                            <li key={picture.id} className="bg-card flex flex-col gap-2 rounded-xl border p-3">
                                 <img
                                     src={picture.thumbnail}
                                     alt={picture.alt}

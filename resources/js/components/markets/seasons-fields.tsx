@@ -81,7 +81,7 @@ export function SeasonsFields({
         <div className="flex flex-col gap-3">
             <InputError message={errors.seasons} />
             {seasons.map((season, i) => (
-                <fieldset key={i} className="flex flex-col gap-3 rounded-md border p-3">
+                <fieldset key={i} className="flex flex-col gap-3 rounded-lg border p-3">
                     <legend className="px-1 text-sm font-medium">Season {i + 1}</legend>
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="flex flex-col gap-1">

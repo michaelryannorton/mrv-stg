@@ -23,9 +23,9 @@ export function MenuRows({ menu, madePages, onChange, label }: { menu: Menu; mad
     const madeName = (id: number) => madePages.find((page) => page.id === id)?.name;
 
     return (
-        <ul className="border-sidebar-border/70 dark:border-sidebar-border rounded-md border" aria-label={label}>
+        <ul className="divide-border divide-y rounded-lg border" aria-label={label}>
             {menu.items.map((item) => (
-                <li key={item.id} className="border-sidebar-border/70 dark:border-sidebar-border border-b p-3 last:border-b-0">
+                <li key={item.id} className="p-3">
                     <Row item={item} menu={menu} groups={groups} madePages={madePages} madeName={madeName} onChange={onChange} />
                     {item.kind === 'group' && (
                         <ul className="mt-2 ml-6 border-l pl-3" aria-label={`Items in ${item.label}`}>
@@ -170,8 +170,8 @@ export function AddItems({
     };
 
     return (
-        <div className="border-sidebar-border/70 dark:border-sidebar-border flex flex-col gap-4 rounded-md border p-4">
-            <h2 className="font-semibold">Add to the menu</h2>
+        <div className="bg-muted flex flex-col gap-4 rounded-lg p-4">
+            <h2 className="text-sm font-semibold">Add to the menu</h2>
             <div className="flex flex-wrap items-end gap-2">
                 <div className="grid max-w-full min-w-0 gap-1">
                     <Label htmlFor="add-page">A page</Label>

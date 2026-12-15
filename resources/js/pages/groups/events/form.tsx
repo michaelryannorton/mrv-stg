@@ -394,6 +394,7 @@ export default function EventForm(props: FormProps) {
                     <FormSection
                         title={t('event.partQuestions')}
                         collapsible
+                        errors={form.errors}
                         open={form.data.questions.length > 0 || form.data.waiver !== '' || hasErrorIn('questions', 'waiver')}
                         summary={t('event.optional')}
                     >
@@ -426,6 +427,7 @@ export default function EventForm(props: FormProps) {
                     <FormSection
                         title={t('event.partExtras')}
                         collapsible
+                        errors={form.errors}
                         open={form.data.photos || Object.values(form.data.access).some(Boolean) || hasErrorIn('access', 'photos', 'category_ids')}
                         summary={t('event.extrasSummary')}
                     >

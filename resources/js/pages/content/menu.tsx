@@ -1,4 +1,7 @@
+import { ConfirmButton } from '@/components/confirm-button';
+import { SaveBar } from '@/components/layout/form-section';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { DangerZone, Panel, Row } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { send } from '@/editor/api';
 import { useUnsavedWarning } from '@/hooks/use-unsaved-warning';
@@ -31,7 +34,6 @@ export default function MenuScreen({
     const [dirty, setDirty] = useState(false);
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
-    const [confirmingReset, setConfirmingReset] = useState(false);
 
     useUnsavedWarning(dirty);
 
@@ -39,7 +41,6 @@ export default function MenuScreen({
         setMenu(next);
         setDirty(true);
         setMessage(null);
-        setConfirmingReset(false);
     };
 
     const run = async (action: () => Promise<string>) => {
@@ -72,7 +73,6 @@ export default function MenuScreen({
             setSaved(null);
             setCustom(false);
             setDirty(false);
-            setConfirmingReset(false);
 
             return 'Visitors now see the header built into the code.';
         });
@@ -86,37 +86,48 @@ export default function MenuScreen({
                     title="Header menu"
                     facts="The links across the top of every public page. Change the labels, the order and the groups, hide an item, or add a page, a page you made, or a link. Saving applies at once: there is no draft. The footer is not changed by this screen."
                 />
-                <p role="status" className="text-sm">
+                <p className="text-muted-foreground text-sm">
                     {custom && saved
                         ? `Saved ${saved.at}${saved.by ? ` by ${saved.by}` : ''}.`
                         : 'No menu saved: visitors see the header built into the code.'}
-                    {dirty ? ' You have changes that are not saved.' : ''}
                 </p>
 
-                <MenuRows menu={menu} madePages={madePages} onChange={change} label="Menu items" />
+                <Panel title="Menu items">
+                    <div className="flex flex-col gap-4">
+                        <MenuRows menu={menu} madePages={madePages} onChange={change} label="Menu items" />
+                        <AddItems menu={menu} madePages={madePages} onChange={change} />
+                    </div>
+                </Panel>
 
-                <AddItems menu={menu} madePages={madePages} onChange={change} />
+                <Outline menu={menu} madePages={madePages} />
 
-                <div className="flex flex-wrap items-center gap-2">
+                <SaveBar
+                    note={<span role="status">{message && !message.error ? message.text : dirty ? 'You have changes that are not saved.' : ''}</span>}
+                    problem={message?.error ? message.text : undefined}
+                >
+                    <a href={route('home')} className="text-sm underline underline-offset-4">
+                        View the site
+                    </a>
                     <Button onClick={save} disabled={busy || !dirty}>
                         Save the menu
                     </Button>
-                    {custom && (
-                        <Button variant="secondary" disabled={busy} onClick={() => (confirmingReset ? reset() : setConfirmingReset(true))}>
-                            {confirmingReset ? 'Press again to use the built-in header' : 'Go back to the built-in header'}
-                        </Button>
-                    )}
-                    <a href={route('home')} className="text-sm underline">
-                        View the site
-                    </a>
-                </div>
-                {message && (
-                    <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-destructive text-sm' : 'text-sm'}>
-                        {message.text}
-                    </p>
-                )}
+                </SaveBar>
 
-                <Outline menu={menu} madePages={madePages} />
+                {custom && (
+                    <DangerZone title="Start again">
+                        <Row title="Go back to the built-in header" description="The menu saved here is removed.">
+                            <ConfirmButton
+                                title="Go back to the built-in header?"
+                                description="The menu saved here is removed, and visitors see the header built into the code."
+                                confirmLabel="Use the built-in header"
+                                disabled={busy}
+                                onConfirm={reset}
+                            >
+                                Use the built-in header
+                            </ConfirmButton>
+                        </Row>
+                    </DangerZone>
+                )}
             </PageBody>
         </AppLayout>
     );
@@ -132,11 +143,8 @@ function Outline({ menu, madePages }: { menu: Menu; madePages: MadePage[] }) {
     };
 
     return (
-        <section aria-labelledby="outline-heading" className="border-sidebar-border/70 dark:border-sidebar-border rounded-md border p-4">
-            <h2 id="outline-heading" className="font-semibold">
-                How the header will read
-            </h2>
-            <ol className="mt-2 list-decimal pl-6 text-sm">
+        <Panel title="How the header will read">
+            <ol className="list-decimal pl-6 text-sm">
                 {menu.items.map((item) => (
                     <li key={item.id}>
                         {item.label}
@@ -154,6 +162,6 @@ function Outline({ menu, madePages }: { menu: Menu; madePages: MadePage[] }) {
                     </li>
                 ))}
             </ol>
-        </section>
+        </Panel>
     );
 }

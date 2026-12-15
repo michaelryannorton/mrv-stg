@@ -1,5 +1,9 @@
-import { Flash, selectClass } from '@/components/arts/shared';
+import { selectClass } from '@/components/arts/shared';
+import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
+import { FormSection, SaveBar } from '@/components/layout/form-section';
+import { PageHeader } from '@/components/layout/page';
+import { Panel } from '@/components/layout/panel';
 import { SeasonsFields } from '@/components/markets/seasons-fields';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -9,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type MarketOptions, type MarketValues } from '@/lib/mrv/market-form';
 import { Head, router, useForm } from '@inertiajs/react';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 
 interface Saved {
     id: number;
@@ -24,16 +28,6 @@ interface Saved {
 type TextKey = {
     [K in keyof MarketValues]: MarketValues[K] extends string ? K : never;
 }[keyof MarketValues];
-
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
-    return (
-        <section className="flex flex-col gap-3 border-t pt-4">
-            <h2 className="text-lg font-semibold">{title}</h2>
-            {note && <p className="text-muted-foreground text-sm">{note}</p>}
-            {children}
-        </section>
-    );
-}
 
 function Tick({ id, label, checked, onChange }: { id: string; label: string; checked: boolean; onChange: (v: boolean) => void }) {
     return (
@@ -72,6 +66,8 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
     );
 
     const title = market ? market.name : 'Add a market';
+    // The boxes in the closed section: it opens when one of them has something or was refused.
+    const extra = ['why_visit', 'location_notes', 'parking_notes', 'phone', 'email', 'operator_name'] as const;
 
     return (
         <AppLayout
@@ -81,9 +77,8 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
             ]}
         >
             <Head title={title} />
-            <form onSubmit={save} className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">{title}</h1>
+            <form onSubmit={save} className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
+                <PageHeader title={title}>
                     {market && (
                         <Button
                             type="button"
@@ -94,16 +89,10 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                             Mark as checked today
                         </Button>
                     )}
-                </div>
+                </PageHeader>
                 <Flash />
                 {market?.saved && <p className="text-muted-foreground text-sm">{market.saved}</p>}
-                {Object.keys(errors).length > 0 && (
-                    <p role="alert" className="text-destructive text-sm">
-                        Not saved. Correct the answers marked below.
-                    </p>
-                )}
-
-                <Section title="Who and where">
+                <FormSection title="Who and where">
                     {field('name', 'Market name')}
                     <div className="grid gap-3 sm:grid-cols-2">
                         {field('city', 'City or town')}
@@ -127,9 +116,9 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                         Leave both empty, or change the address, and saving looks the address up. Numbers you type are kept.
                     </p>
                     {field('description', 'Short description (on the card)', { long: true })}
-                </Section>
+                </FormSection>
 
-                <Section title="Days, hours and seasons">
+                <FormSection title="Days, hours and seasons">
                     {market?.warnings.map((warning) => (
                         <p key={warning} className="text-warning text-sm">
                             {warning}
@@ -176,7 +165,7 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                         </div>
                     </div>
 
-                    <div className="bg-muted/40 flex flex-col gap-2 rounded-md p-3 text-sm">
+                    <div className="bg-muted flex flex-col gap-2 rounded-lg p-3 text-sm">
                         <p className="font-medium">The days-and-hours line on the card</p>
                         {market && (
                             <p>
@@ -201,9 +190,9 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                             </>
                         )}
                     </div>
-                </Section>
+                </FormSection>
 
-                <Section title="Checking">
+                <FormSection title="Checking">
                     <Tick
                         id="needs_check"
                         label="Show “Verify before visiting”"
@@ -212,9 +201,9 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                     />
                     {data.needs_check && field('check_note', 'The reason visitors see')}
                     {field('checked_on', 'Details last checked', { type: 'date' })}
-                </Section>
+                </FormSection>
 
-                <Section title="Links">
+                <FormSection title="Links">
                     {field('website', 'Official website')}
                     <div className="grid gap-3 sm:grid-cols-2">
                         {Object.entries(options.platforms).map(([key, label]) => (
@@ -229,9 +218,9 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                             </div>
                         ))}
                     </div>
-                </Section>
+                </FormSection>
 
-                <Section title="Shopping">
+                <FormSection title="Shopping">
                     {field('products', 'Products, separated by commas', { long: true, hint: 'The card shows the first five.' })}
                     <div className="grid gap-3 sm:grid-cols-3">
                         {Object.entries(options.programs).map(([key, label]) => (
@@ -252,9 +241,15 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                             </div>
                         ))}
                     </div>
-                </Section>
+                </FormSection>
 
-                <Section title="Extra detail" note="Kept for later. The public page does not show these.">
+                <FormSection
+                    title="Extra detail"
+                    description="Kept for later. The public page does not show these."
+                    collapsible
+                    errors={errors}
+                    open={extra.some((key) => data[key] !== '' || errors[key] !== undefined)}
+                >
                     {field('why_visit', 'Why visit', { long: true })}
                     {field('location_notes', 'Finding the spot')}
                     {field('parking_notes', 'Parking')}
@@ -263,9 +258,16 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                         {field('email', 'Email')}
                     </div>
                     {field('operator_name', 'Who runs it')}
-                </Section>
+                </FormSection>
 
-                <Section title="Ours only" note="Never shown to the public.">
+                <FormSection
+                    title="Ours only"
+                    description="Never shown to the public."
+                    collapsible
+                    errors={errors}
+                    open={data.internal_notes !== '' || errors.internal_notes !== undefined}
+                    summary={market && market.sources.length > 0 ? `Notes and ${market.sources.length} research sources` : 'Notes'}
+                >
                     {field('internal_notes', 'Notes', { long: true })}
                     {market && market.sources.length > 0 && (
                         <div className="text-sm">
@@ -285,21 +287,22 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                             </ul>
                         </div>
                     )}
-                </Section>
+                </FormSection>
 
-                <div className="flex flex-col gap-3 border-t pt-4">
+                <Panel tone="tools" title="On the public page">
                     <Tick
                         id="is_hidden"
                         label="Hide this market from the public page"
                         checked={data.is_hidden}
                         onChange={(v) => setData('is_hidden', v)}
                     />
-                    <div>
-                        <Button type="submit" disabled={processing}>
-                            {market ? 'Save' : 'Add the market'}
-                        </Button>
-                    </div>
-                </div>
+                </Panel>
+
+                <SaveBar problem={Object.keys(errors).length > 0 ? 'Not saved. Correct the answers marked above.' : undefined}>
+                    <Button type="submit" disabled={processing}>
+                        {market ? 'Save' : 'Add the market'}
+                    </Button>
+                </SaveBar>
             </form>
         </AppLayout>
     );

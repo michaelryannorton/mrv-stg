@@ -51,7 +51,7 @@ export default function JoinGroup({ state, code, email, inviter, needsTerms, gro
         <div className="flex flex-col gap-3">
             <GroupPicture picture={group.picture} sizes="384px" className="rounded-md" />
             {group.rules.length > 0 && (
-                <div className="border-sidebar-border/70 rounded-md border p-3">
+                <div className="bg-muted rounded-lg p-3">
                     <h2 className="mb-2 text-sm font-medium">{t('group.rules')}</h2>
                     <GroupText nodes={group.rules} />
                 </div>

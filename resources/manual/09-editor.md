@@ -22,11 +22,11 @@ Under **Pages**, fill in **New page**: a title, an address and a blank page or a
 
 ## The header menu {#help-editor-menu}
 
-Under **Header menu** you can rename, reorder, hide, group or remove items, and add a site page, a page you made or a link. **Save the menu** applies at once: there is no draft. **Go back to the built-in header** removes your saved menu.
+Under **Header menu** you can rename, reorder, hide, group or remove items, and add a site page, a page you made or a link. **Save the menu** applies at once: there is no draft. **Use the built-in header**, under **Start again** at the foot of the screen, asks first and then removes your saved menu.
 
 ## The footer {#help-editor-footer}
 
-Under **Footer** you can change the line under the name, the social network addresses, the list of links and the Subscribe area's heading and text. An empty social address leaves its icon out. The sign-up form itself and the data credit cannot be changed here. Saving applies at once: there is no draft.
+Under **Footer** you can change the line under the name, the social network addresses, the list of links and the Subscribe area's heading and text. An empty social address leaves its icon out. The sign-up form itself and the data credit cannot be changed here. Saving applies at once: there is no draft. **Use the built-in footer**, under **Start again** at the foot of the screen, asks first and then removes your saved footer.
 
 ## Site settings {#help-editor-settings}
 
@@ -51,12 +51,13 @@ Under **Art**:
 - **Withhold** leaves an item off once the site is public. **Hide** takes it off now.
 - Tick **We have permission to publish this picture** only when you do. The **Permissions** tab lists pictures still waiting.
 - An uploaded picture file can be opened by anyone who has its address, so link to a picture you do not yet have permission for.
+- Removing a picture or deleting a show asks first.
 
 You get an email when an artist sends something in for review. No second one is sent while something from that artist is still waiting.
 
 ## Holiday Lights {#help-editor-holiday}
 
-Under **Holiday Lights**: **Publish** puts a signup on the map, looking up its street address. **Take off the map** or **Decline** removes it, **Mark as done** closes a change request or question, and **Delete** removes the record for good. A change request is not linked to its listing, so find the listing by its address. Places that come from the organizers' Google map are changed there. Emails about waiting signups go to administrators, so look here during the season.
+Under **Holiday Lights**: **Publish**, at the foot of a signup, puts it on the map, looking up its street address. **Mark as done**, at the top, closes a change request or question. Under **Remove** at the bottom, **Take off the map** or **Decline** closes a signup, and **Delete** removes the record for good; taking off the map and deleting ask first. A change request is not linked to its listing, so find the listing by its address. Places that come from the organizers' Google map are changed there. Emails about waiting signups go to administrators, so look here during the season.
 
 ## Farmers markets {#help-editor-markets}
 
@@ -66,6 +67,6 @@ Under **Holiday Lights**: **Publish** puts a signup on the map, looking up its s
 - **The line on the card** is built from the seasons. Tick **Use my own wording** when it cannot say what you need; your wording does not change when the seasons do.
 - **Mark as checked today** records that you confirmed the details and found nothing to change.
 - **Map point:** leave latitude and longitude empty and saving looks up the address.
-- **Notes**, under **Ours only** near the bottom of the form, are seen by administrators and editors and never appear on the public page. Put reminders there, such as a call to make.
+- **Notes**: open **Ours only** near the bottom of the form. They are seen by administrators and editors and never appear on the public page. Put reminders there, such as a call to make.
 - A market cannot be deleted. **Hide** takes it off the page and keeps it.
 

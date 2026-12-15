@@ -12,6 +12,7 @@ export function FormSection({
     description,
     collapsible = false,
     open = false,
+    errors,
     summary,
     children,
 }: {
@@ -19,6 +20,8 @@ export function FormSection({
     description?: React.ReactNode;
     collapsible?: boolean;
     open?: boolean;
+    /** The form's errors. A closed section that shows one after the form is refused is opened, each time. */
+    errors?: object;
     summary?: React.ReactNode;
     children: React.ReactNode;
 }) {
@@ -30,6 +33,11 @@ export function FormSection({
             details.current.open = true;
         }
     }, [open]);
+    useEffect(() => {
+        if (details.current?.querySelector('[role="alert"]')) {
+            details.current.open = true;
+        }
+    }, [errors]);
 
     if (!collapsible) {
         return (
@@ -78,7 +86,8 @@ export function SaveBar({ note, problem, children }: { note?: React.ReactNode; p
                     {problem}
                 </p>
             )}
-            {note && <p className="text-muted-foreground mr-auto text-xs sm:text-sm">{note}</p>}
+            {/* An empty status line stays for screen readers to watch, and takes no room. */}
+            {note && <p className="text-muted-foreground mr-auto text-xs has-[>span:empty]:sr-only sm:text-sm">{note}</p>}
             {/* One group, so that the buttons move to a new line together. */}
             <div className="ml-auto flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">{children}</div>
         </div>

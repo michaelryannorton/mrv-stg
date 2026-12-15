@@ -56,6 +56,8 @@ export default function EditorScreen({ page, content, state: initialState, pictu
             <Head title={`Edit: ${page.name}`} />
             {/* Puck's panels are light only. Without a dark text color here, the app's dark mode makes some labels white on white. */}
             <div style={{ color: '#181818', colorScheme: 'light' }}>
+                {/* The editor draws its own heading bar; this names the page for a screen reader's list of headings. */}
+                <h1 className="sr-only">Edit page: {page.name}</h1>
                 <Session.Provider value={session}>
                     <Library.Provider value={library}>
                         <Puck

@@ -1,5 +1,7 @@
+import { ArtistPicker } from '@/components/arts/artist-picker';
 import { ArtsPage, Field, Pictures, selectClass, Tick, type PictureRow } from '@/components/arts/shared';
 import InputError from '@/components/input-error';
+import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Link, useForm } from '@inertiajs/react';
@@ -86,8 +88,10 @@ export default function EditArtwork({ artwork, pictures, artists, types, statuse
     const { data, setData, post, put, processing, errors, transform } = useForm<Values>(
         artwork ? (Object.fromEntries(Object.keys(BLANK).map((key) => [key, artwork[key as keyof Values]])) as Values) : BLANK,
     );
-    const name = (id: number) => artists.find((a) => a.id === id)?.name ?? `Artist ${id}`;
     const text = (key: keyof Values) => ({ id: key, value: data[key] as string, onChange: (v: string) => setData(key, v), error: errors[key] });
+
+    // The boxes in the closed section: it opens when one of them has something or was refused.
+    const details = ['year', 'subtype', 'materials', 'dimensions', 'program', 'commissioned_by', 'hosted_by', 'funded_by', 'sources'] as const;
 
     const save = (e: FormEvent) => {
         e.preventDefault();
@@ -113,135 +117,119 @@ export default function EditArtwork({ artwork, pictures, artists, types, statuse
                 ) : undefined
             }
         >
-            <form onSubmit={save} className="flex flex-col gap-4">
-                <Field label="Title" {...text('title')} required />
-                <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="grid content-start gap-2">
-                        <Label htmlFor="type">Type</Label>
-                        <select id="type" className={selectClass} value={data.type} onChange={(e) => setData('type', e.target.value)}>
-                            {types.map((type) => (
-                                <option key={type}>{type}</option>
+            <form onSubmit={save} className="flex flex-col gap-6">
+                <FormSection title="The work">
+                    <Field label="Title" {...text('title')} required />
+                    <div className="grid gap-4 sm:grid-cols-3">
+                        <div className="grid content-start gap-2">
+                            <Label htmlFor="type">Type</Label>
+                            <select id="type" className={selectClass} value={data.type} onChange={(e) => setData('type', e.target.value)}>
+                                {types.map((type) => (
+                                    <option key={type}>{type}</option>
+                                ))}
+                            </select>
+                            <InputError message={errors.type} />
+                        </div>
+                        <Field label="Town" list="towns" {...text('town')} required />
+                        <datalist id="towns">
+                            {towns.map((town) => (
+                                <option key={town} value={town} />
                             ))}
-                        </select>
-                        <InputError message={errors.type} />
+                        </datalist>
+                        <div className="grid content-start gap-2">
+                            <Label htmlFor="status">Is it there?</Label>
+                            <select id="status" className={selectClass} value={data.status} onChange={(e) => setData('status', e.target.value)}>
+                                {Object.entries(statuses).map(([value, label]) => (
+                                    <option key={value} value={value}>
+                                        {label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                     </div>
-                    <Field label="Town" list="towns" {...text('town')} required />
-                    <datalist id="towns">
-                        {towns.map((town) => (
-                            <option key={town} value={town} />
-                        ))}
-                    </datalist>
-                    <div className="grid content-start gap-2">
-                        <Label htmlFor="status">Is it there?</Label>
-                        <select id="status" className={selectClass} value={data.status} onChange={(e) => setData('status', e.target.value)}>
-                            {Object.entries(statuses).map(([value, label]) => (
-                                <option key={value} value={value}>
-                                    {label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
+                    <ArtistPicker
+                        artists={artists}
+                        value={data.artist_ids}
+                        onChange={(ids) => setData('artist_ids', ids)}
+                        error={errors.artist_ids}
+                        help={
+                            <p className="text-muted-foreground text-xs">
+                                Not listed?{' '}
+                                <Link href={route('arts.artists.create')} className="underline underline-offset-4">
+                                    Add the artist
+                                </Link>{' '}
+                                first.
+                            </p>
+                        }
+                    />
+                    <Field label="Credit in words" help="Used when no artist is chosen above, for example a school or a group." {...text('credit')} />
 
-                <div className="grid gap-2">
-                    <Label htmlFor="add-artist">Artists</Label>
-                    <div className="flex flex-wrap gap-2">
-                        {data.artist_ids.map((id) => (
-                            <Button
-                                key={id}
-                                type="button"
-                                size="sm"
-                                variant="secondary"
-                                onClick={() =>
-                                    setData(
-                                        'artist_ids',
-                                        data.artist_ids.filter((a) => a !== id),
-                                    )
-                                }
+                    <Field label="Description" rows={5} {...text('description')} />
+                    <Field label="Subjects" help="Separated by commas." {...text('themes')} />
+                </FormSection>
+                <FormSection title="Where it is">
+                    <Field label="Venue or site" {...text('venue')} />
+                    <Field label="Street address" {...text('address')} />
+                    <div className="grid gap-4 sm:grid-cols-3">
+                        <Field label="Latitude" inputMode="decimal" {...text('latitude')} />
+                        <Field label="Longitude" inputMode="decimal" {...text('longitude')} />
+                        <div className="grid content-start gap-2">
+                            <Label htmlFor="precision">How good is the point?</Label>
+                            <select
+                                id="precision"
+                                className={selectClass}
+                                value={data.precision}
+                                onChange={(e) => setData('precision', e.target.value)}
                             >
-                                {name(id)} &times;
-                            </Button>
-                        ))}
+                                <option value="">The exact spot (default)</option>
+                                {Object.entries(PRECISION_LABELS).map(([value, label]) => (
+                                    <option key={value} value={value}>
+                                        {label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                     </div>
-                    <select
-                        id="add-artist"
-                        className={selectClass}
-                        value=""
-                        onChange={(e) => e.target.value && setData('artist_ids', [...data.artist_ids, Number(e.target.value)])}
-                    >
-                        <option value="">Add an artist…</option>
-                        {artists
-                            .filter((a) => !data.artist_ids.includes(a.id))
-                            .map((a) => (
-                                <option key={a.id} value={a.id}>
-                                    {a.name}
-                                </option>
-                            ))}
-                    </select>
-                    <p className="text-muted-foreground text-xs">
-                        Not listed?{' '}
-                        <Link href={route('arts.artists.create')} className="underline">
-                            Add the artist
-                        </Link>{' '}
-                        first.
-                    </p>
-                    <InputError message={errors.artist_ids} />
-                </div>
-                <Field label="Credit in words" help="Used when no artist is chosen above, for example a school or a group." {...text('credit')} />
-
-                <Field label="Description" rows={5} {...text('description')} />
-                <Field label="Subjects" help="Separated by commas." {...text('themes')} />
-
-                <h2 className="text-lg font-semibold">Where it is</h2>
-                <Field label="Venue or site" {...text('venue')} />
-                <Field label="Street address" {...text('address')} />
-                <div className="grid gap-4 sm:grid-cols-3">
-                    <Field label="Latitude" inputMode="decimal" {...text('latitude')} />
-                    <Field label="Longitude" inputMode="decimal" {...text('longitude')} />
-                    <div className="grid content-start gap-2">
-                        <Label htmlFor="precision">How good is the point?</Label>
-                        <select id="precision" className={selectClass} value={data.precision} onChange={(e) => setData('precision', e.target.value)}>
-                            <option value="">The exact spot (default)</option>
-                            {Object.entries(PRECISION_LABELS).map(([value, label]) => (
-                                <option key={value} value={value}>
-                                    {label}
-                                </option>
-                            ))}
-                        </select>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Access" {...text('access')} />
+                        <Field label="Indoors or outdoors" {...text('setting')} />
                     </div>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Access" {...text('access')} />
-                    <Field label="Indoors or outdoors" {...text('setting')} />
-                </div>
-                <Field label="Good to know for a visit" rows={2} {...text('access_notes')} />
-
-                <h2 className="text-lg font-semibold">Details</h2>
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Year" {...text('year')} />
-                    <Field label="Kind" {...text('subtype')} />
-                    <Field label="Materials" {...text('materials')} />
-                    <Field label="Size" {...text('dimensions')} />
-                    <Field label="Part of (program or collection)" {...text('program')} />
-                    <Field label="Commissioned by" {...text('commissioned_by')} />
-                    <Field label="Hosted by" {...text('hosted_by')} />
-                    <Field label="Funded by" {...text('funded_by')} />
-                </div>
-                <Field label="Sources" rows={4} help="One to a line: title | web address." {...text('sources')} />
-
-                <Tick id="route66" label="On the Route 66 corridor" checked={data.route66} onChange={(v) => setData('route66', v)} />
-                <Tick
-                    id="withheld"
-                    label="Withhold: do not show this once the site is public"
-                    checked={data.is_withheld}
-                    onChange={(v) => setData('is_withheld', v)}
-                />
-                <Tick id="hidden" label="Hide: do not show this now" checked={data.is_hidden} onChange={(v) => setData('is_hidden', v)} />
-
-                <Button type="submit" className="w-fit" disabled={processing}>
-                    {artwork ? 'Save artwork' : 'Add artwork'}
-                </Button>
-                {Object.keys(errors).length > 0 && <InputError message="Not saved. Check the boxes marked above." />}
+                    <Field label="Good to know for a visit" rows={2} {...text('access_notes')} />
+                    <Tick id="route66" label="On the Route 66 corridor" checked={data.route66} onChange={(v) => setData('route66', v)} />
+                </FormSection>
+                <FormSection
+                    title="Details"
+                    summary="Year, materials, size, who paid, sources"
+                    collapsible
+                    errors={errors}
+                    open={details.some((key) => data[key] !== '' || errors[key] !== undefined)}
+                >
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Year" {...text('year')} />
+                        <Field label="Kind" {...text('subtype')} />
+                        <Field label="Materials" {...text('materials')} />
+                        <Field label="Size" {...text('dimensions')} />
+                        <Field label="Part of (program or collection)" {...text('program')} />
+                        <Field label="Commissioned by" {...text('commissioned_by')} />
+                        <Field label="Hosted by" {...text('hosted_by')} />
+                        <Field label="Funded by" {...text('funded_by')} />
+                    </div>
+                    <Field label="Sources" rows={4} help="One to a line: title | web address." {...text('sources')} />
+                </FormSection>
+                <FormSection title="Showing on the site">
+                    <Tick
+                        id="withheld"
+                        label="Withhold: do not show this once the site is public"
+                        checked={data.is_withheld}
+                        onChange={(v) => setData('is_withheld', v)}
+                    />
+                    <Tick id="hidden" label="Hide: do not show this now" checked={data.is_hidden} onChange={(v) => setData('is_hidden', v)} />
+                </FormSection>
+                <SaveBar problem={Object.keys(errors).length > 0 ? 'Not saved. Check the boxes marked above.' : undefined}>
+                    <Button type="submit" disabled={processing}>
+                        {artwork ? 'Save artwork' : 'Add artwork'}
+                    </Button>
+                </SaveBar>
             </form>
 
             {artwork && <Pictures pictures={pictures} owner={{ artwork_id: artwork.id }} />}

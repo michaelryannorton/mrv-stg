@@ -100,13 +100,13 @@ export default function Toolbar() {
             <span role="status" style={{ maxWidth: 300, lineHeight: 1.3 }}>
                 {statusLine(note, now, saved, state.scheduled ? `Scheduled for ${state.scheduled.at}` : status)}
             </span>
-            <Button variant="secondary" onClick={saveDraft} disabled={busy}>
+            <Button type="button" variant="secondary" onClick={saveDraft} disabled={busy}>
                 Save draft
             </Button>
-            <Button variant="secondary" onClick={() => setOpen(!open)} aria-expanded={open}>
+            <Button type="button" variant="secondary" onClick={() => setOpen(!open)} aria-expanded={open}>
                 More
             </Button>
-            <Button onClick={confirmed('publish', () => publish())} disabled={busy || !!state.scheduled}>
+            <Button type="button" onClick={confirmed('publish', () => publish())} disabled={busy || !!state.scheduled}>
                 {confirming === 'publish' ? 'Press again to publish' : 'Publish'}
             </Button>
 
@@ -143,6 +143,7 @@ export default function Toolbar() {
                     <hr />
                     {state.scheduled ? (
                         <Button
+                            type="button"
                             variant="secondary"
                             disabled={busy}
                             onClick={() => run(async () => (await post('content.pages.unschedule', {}), 'The schedule was cancelled.'))}
@@ -158,7 +159,7 @@ export default function Toolbar() {
                                 onChange={(event) => setAt(event.target.value)}
                                 style={{ padding: 4, border: '1px solid #ccc', borderRadius: 4 }}
                             />
-                            <Button variant="secondary" disabled={busy || !at} onClick={() => publish(at)}>
+                            <Button type="button" variant="secondary" disabled={busy || !at} onClick={() => publish(at)}>
                                 Schedule
                             </Button>
                         </label>
@@ -166,6 +167,7 @@ export default function Toolbar() {
 
                     {state.live || state.scheduled ? (
                         <Button
+                            type="button"
                             variant="secondary"
                             disabled={busy}
                             onClick={confirmed('built-in', () =>
@@ -196,7 +198,12 @@ export default function Toolbar() {
                                 {version.at}
                                 {version.by ? `, ${version.by}` : ''}
                             </span>
-                            <Button variant="secondary" disabled={busy} onClick={confirmed(`restore-${version.id}`, () => restore(version.id))}>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                disabled={busy}
+                                onClick={confirmed(`restore-${version.id}`, () => restore(version.id))}
+                            >
                                 {confirming === `restore-${version.id}` ? 'Replace draft?' : 'Restore'}
                             </Button>
                         </div>

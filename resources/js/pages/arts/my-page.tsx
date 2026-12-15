@@ -1,6 +1,9 @@
 import { MyShows, type MyShow } from '@/components/arts/my-shows';
 import { ArtsPage, Field, selectClass, Thumbnail, Tick, type PictureRow } from '@/components/arts/shared';
+import { ConfirmButton } from '@/components/confirm-button';
 import InputError from '@/components/input-error';
+import { FormSection, SaveBar } from '@/components/layout/form-section';
+import { Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -40,7 +43,7 @@ function AddPhoto({ works }: { works: Props['works'] }) {
     };
 
     return (
-        <form onSubmit={send} className="grid gap-3 rounded-md border border-dashed p-3">
+        <form onSubmit={send} className="bg-muted grid gap-3 rounded-lg p-4">
             <h3 className="text-sm font-medium">Send a photo</h3>
             <input
                 ref={file}
@@ -126,44 +129,57 @@ export default function MyArtistPage({ artist, values, waiting, declined, works,
                 </div>
             )}
 
-            <form onSubmit={send} className="flex flex-col gap-4">
-                <Field label="Name" {...text('name')} required />
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Kind of artist" {...text('role')} />
-                    <Field label="Based in" {...text('based_in')} />
-                </div>
-                <Field label="About you and your work" rows={8} {...text('bio')} />
-                <Field label="Your website" inputMode="url" {...text('website')} />
-                <Field label="Other links" rows={3} help="One to a line: Instagram | https://…" {...text('links')} />
-                <Button type="submit" className="w-fit" disabled={processing}>
-                    Send for approval
-                </Button>
+            <form onSubmit={send} className="flex flex-col gap-6">
+                <FormSection title="About you">
+                    <Field label="Name" {...text('name')} required />
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Kind of artist" {...text('role')} />
+                        <Field label="Based in" {...text('based_in')} />
+                    </div>
+                    <Field label="About you and your work" rows={8} {...text('bio')} />
+                    <Field label="Your website" inputMode="url" {...text('website')} />
+                    <Field label="Other links" rows={3} help="One to a line: Instagram | https://…" {...text('links')} />
+                </FormSection>
+                <SaveBar problem={Object.keys(errors).length > 0 ? 'Not sent. Check the boxes marked above.' : undefined}>
+                    <Button type="submit" disabled={processing}>
+                        Send for approval
+                    </Button>
+                </SaveBar>
             </form>
 
-            <section className="flex flex-col gap-3 border-t pt-6">
-                <h2 className="text-lg font-semibold">Photos</h2>
-                {pictures.map((picture) => (
-                    <div key={picture.id} className="flex gap-3 rounded-md border p-3">
-                        <Thumbnail url={picture.url} />
-                        <div className="flex flex-col items-start gap-2 text-sm">
-                            <p>
-                                {picture.of} · {picture.credit}
-                            </p>
-                            <Badge variant={picture.in_review ? 'default' : 'secondary'}>
-                                {picture.in_review ? 'Waiting for approval' : picture.approved ? 'Published' : 'Not published'}
-                            </Badge>
-                            <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => router.delete(route('artist-page.pictures.destroy', picture.id), { preserveScroll: true })}
-                            >
-                                Remove
-                            </Button>
-                        </div>
-                    </div>
-                ))}
-                <AddPhoto works={works} />
-            </section>
+            <Panel title="Photos">
+                <div className="flex flex-col gap-4">
+                    {pictures.length > 0 && (
+                        <ul className="divide-border divide-y">
+                            {pictures.map((picture) => (
+                                <li key={picture.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                                    <Thumbnail url={picture.url} />
+                                    <div className="flex min-w-0 flex-col items-start gap-2 text-sm">
+                                        <p className="break-words">
+                                            {picture.of} · {picture.credit}
+                                        </p>
+                                        <Badge variant={picture.in_review ? 'default' : 'secondary'}>
+                                            {picture.in_review ? 'Waiting for approval' : picture.approved ? 'Published' : 'Not published'}
+                                        </Badge>
+                                        <ConfirmButton
+                                            size="sm"
+                                            title="Remove this photo?"
+                                            description="It is taken off your page and deleted."
+                                            confirmLabel="Remove it"
+                                            onConfirm={() =>
+                                                router.delete(route('artist-page.pictures.destroy', picture.id), { preserveScroll: true })
+                                            }
+                                        >
+                                            Remove
+                                        </ConfirmButton>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <AddPhoto works={works} />
+                </div>
+            </Panel>
 
             <MyShows shows={shows} />
         </ArtsPage>

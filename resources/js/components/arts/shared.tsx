@@ -1,5 +1,8 @@
+import { ConfirmButton } from '@/components/confirm-button';
+import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { TabNav } from '@/components/layout/tab-nav';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -7,9 +10,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, router, useForm } from '@inertiajs/react';
+import { useRef, type FormEvent, type ReactNode } from 'react';
 
 export interface PictureRow {
     id: number;
@@ -32,25 +35,6 @@ const TABS = [
     ['Permissions', 'arts.permissions'],
 ] as const;
 
-export function Flash() {
-    const { flash } = usePage<SharedData>().props;
-
-    return (
-        <>
-            {flash?.success && (
-                <div role="status" className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">
-                    {flash.success}
-                </div>
-            )}
-            {flash?.error && (
-                <div role="alert" className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-2 text-sm">
-                    {flash.error}
-                </div>
-            )}
-        </>
-    );
-}
-
 /** The frame of an art dashboard page; `tabs` is left off the artist's own page. */
 export function ArtsPage({
     title,
@@ -71,13 +55,10 @@ export function ArtsPage({
             <PageBody>
                 <PageHeader title={title}>{action}</PageHeader>
                 {tabs && (
-                    <nav className="flex flex-wrap gap-2" aria-label="Art sections">
-                        {TABS.map(([label, name]) => (
-                            <Button key={name} size="sm" variant={route().current(name) ? 'default' : 'outline'} asChild>
-                                <Link href={route(name)}>{label}</Link>
-                            </Button>
-                        ))}
-                    </nav>
+                    <TabNav
+                        label="Art sections"
+                        tabs={TABS.map(([label, name]) => ({ label, href: route(name), current: route().current(name.replace(/\.index$/, '.*')) }))}
+                    />
                 )}
                 <Flash />
                 {children}
@@ -148,7 +129,6 @@ export function Thumbnail({ url }: { url: string }) {
 
 function PictureItem({ picture, main }: { picture: PictureRow; main: boolean }) {
     const form = useForm({ credit: picture.credit, link: picture.link, license: picture.license, approved: picture.approved });
-    const [confirming, setConfirming] = useState(false);
 
     const save = (e: FormEvent) => {
         e.preventDefault();
@@ -156,7 +136,7 @@ function PictureItem({ picture, main }: { picture: PictureRow; main: boolean }) 
     };
 
     return (
-        <form onSubmit={save} className="flex flex-col gap-3 rounded-md border p-3 sm:flex-row">
+        <form onSubmit={save} className="bg-card flex flex-col gap-3 rounded-xl border p-4 sm:flex-row">
             <Thumbnail url={picture.url} />
             <div className="grid flex-1 gap-3">
                 <p className="text-muted-foreground text-xs break-all">{picture.uploaded ? 'Uploaded here' : picture.url}</p>
@@ -193,7 +173,7 @@ function PictureItem({ picture, main }: { picture: PictureRow; main: boolean }) 
                     onChange={(v) => form.setData('approved', v)}
                 />
                 <div className="flex flex-wrap gap-2">
-                    <Button type="submit" size="sm" disabled={form.processing}>
+                    <Button type="submit" size="sm" variant="outline" disabled={form.processing}>
                         Save picture
                     </Button>
                     {!main && !picture.in_review && (
@@ -206,25 +186,15 @@ function PictureItem({ picture, main }: { picture: PictureRow; main: boolean }) 
                             Use as main picture
                         </Button>
                     )}
-                    {confirming ? (
-                        <>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="destructive"
-                                onClick={() => router.delete(route('arts.pictures.destroy', picture.id), { preserveScroll: true })}
-                            >
-                                Yes, remove it
-                            </Button>
-                            <Button type="button" size="sm" variant="ghost" onClick={() => setConfirming(false)}>
-                                Keep it
-                            </Button>
-                        </>
-                    ) : (
-                        <Button type="button" size="sm" variant="ghost" onClick={() => setConfirming(true)}>
-                            Remove
-                        </Button>
-                    )}
+                    <ConfirmButton
+                        size="sm"
+                        title="Remove this picture?"
+                        description="It is taken off this page. A file uploaded here is deleted."
+                        confirmLabel="Remove it"
+                        onConfirm={() => router.delete(route('arts.pictures.destroy', picture.id), { preserveScroll: true })}
+                    >
+                        Remove
+                    </ConfirmButton>
                 </div>
             </div>
         </form>
@@ -255,7 +225,7 @@ function AddPicture({ owner }: { owner: { artwork_id: number } | { artist_id: nu
     };
 
     return (
-        <form onSubmit={add} className="grid gap-3 rounded-md border border-dashed p-3">
+        <form onSubmit={add} className="bg-muted grid gap-3 rounded-xl border border-dashed p-4">
             <h3 className="text-sm font-medium">Add a picture</h3>
             <p className="text-muted-foreground text-xs">
                 Give the address of a picture on another site, or upload a file. An uploaded file can be opened by anyone who has its address, even
@@ -309,7 +279,7 @@ export function Pictures({ pictures, owner }: { pictures: PictureRow[]; owner: {
     const main = pictures.find((picture) => !picture.in_review)?.id;
 
     return (
-        <section className="flex flex-col gap-3 border-t pt-6">
+        <section className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">Pictures</h2>
             {pictures.map((picture) => (
                 <PictureItem key={`${picture.id}-${picture.approved}-${picture.in_review}`} picture={picture} main={picture.id === main} />

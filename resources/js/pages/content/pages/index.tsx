@@ -1,4 +1,6 @@
+import { Flash } from '@/components/groups/flash';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,12 +26,11 @@ export default function PagesIndex({ pages, copyable }: { pages: Row[]; copyable
                     facts="A built-in page shows the words built into the code until you publish it here. A page you make here is not on the site until you publish it. Saving a draft changes nothing a visitor sees."
                 />
 
-                <ul className="border-sidebar-border/70 dark:border-sidebar-border rounded-md border">
+                <Flash />
+
+                <ul className="bg-card divide-border divide-y rounded-xl border">
                     {pages.map((page) => (
-                        <li
-                            key={page.key}
-                            className="border-sidebar-border/70 dark:border-sidebar-border flex flex-wrap items-center gap-x-3 gap-y-2 border-b p-3 last:border-b-0"
-                        >
+                        <li key={page.key} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
                             <span className="font-medium">{page.name}</span>
                             <a href={page.address} className="text-muted-foreground text-sm underline">
                                 {page.address}
@@ -38,7 +39,7 @@ export default function PagesIndex({ pages, copyable }: { pages: Row[]; copyable
                             {page.scheduled && <Badge variant="outline">Scheduled for {page.scheduled.at}</Badge>}
                             {page.token && <Badge variant="outline">Draft saved {page.draftSavedAt}</Badge>}
                             {/* A full page load, not an Inertia visit: the editor then warns before the Back button drops unsaved changes. */}
-                            <Button size="sm" asChild className="ml-auto">
+                            <Button size="sm" variant="outline" asChild className="ml-auto">
                                 <a href={route('content.pages.edit', page.key)}>Edit</a>
                             </Button>
                             {page.made && <ChangeAddress key={page.address} page={page} />}
@@ -60,54 +61,55 @@ function NewPage({ copyable }: { copyable: { key: string; name: string }[] }) {
     };
 
     return (
-        <form onSubmit={submit} className="border-sidebar-border/70 dark:border-sidebar-border flex max-w-xl flex-col gap-3 rounded-md border p-4">
-            <h2 className="font-semibold">New page</h2>
-            <div className="grid gap-1">
-                <Label htmlFor="new-title">Title</Label>
-                <Input id="new-title" value={data.title} onChange={(event) => setData('title', event.target.value)} required maxLength={255} />
-                {errors.title && <p className="text-destructive text-sm">{errors.title}</p>}
-            </div>
-            <div className="grid gap-1">
-                <Label htmlFor="new-address">Address on the site</Label>
-                <Input
-                    id="new-address"
-                    value={data.address}
-                    onChange={(event) => setData('address', event.target.value)}
-                    placeholder="hiking or activities/hiking"
-                    required
-                    maxLength={200}
-                    aria-describedby="new-address-help"
-                />
-                <p id="new-address-help" className="text-muted-foreground text-sm">
-                    Lower-case letters, digits and hyphens; up to three parts separated by a slash. The page will be at{' '}
-                    {data.address ? '/' + data.address.replace(/^\/+/, '').toLowerCase() : '/your-address'}. Changing it later keeps the old address
-                    working.
-                </p>
-                {errors.address && <p className="text-destructive text-sm">{errors.address}</p>}
-            </div>
-            <div className="grid gap-1">
-                <Label htmlFor="new-copy">Start from</Label>
-                <select
-                    id="new-copy"
-                    value={data.copy}
-                    onChange={(event) => setData('copy', event.target.value)}
-                    className="border-input bg-card h-9 rounded-md border px-3 text-sm"
-                >
-                    <option value="">A blank page</option>
-                    {copyable.map((page) => (
-                        <option key={page.key} value={page.key}>
-                            A copy of {page.name}
-                        </option>
-                    ))}
-                </select>
-                {errors.copy && <p className="text-destructive text-sm">{errors.copy}</p>}
-            </div>
-            <div>
-                <Button type="submit" disabled={processing}>
-                    Make the page
-                </Button>
-            </div>
-        </form>
+        <Panel title="New page">
+            <form onSubmit={submit} className="flex max-w-xl flex-col gap-3">
+                <div className="grid gap-1">
+                    <Label htmlFor="new-title">Title</Label>
+                    <Input id="new-title" value={data.title} onChange={(event) => setData('title', event.target.value)} required maxLength={255} />
+                    {errors.title && <p className="text-destructive text-sm">{errors.title}</p>}
+                </div>
+                <div className="grid gap-1">
+                    <Label htmlFor="new-address">Address on the site</Label>
+                    <Input
+                        id="new-address"
+                        value={data.address}
+                        onChange={(event) => setData('address', event.target.value)}
+                        placeholder="hiking or activities/hiking"
+                        required
+                        maxLength={200}
+                        aria-describedby="new-address-help"
+                    />
+                    <p id="new-address-help" className="text-muted-foreground text-sm">
+                        Lower-case letters, digits and hyphens; up to three parts separated by a slash. The page will be at{' '}
+                        {data.address ? '/' + data.address.replace(/^\/+/, '').toLowerCase() : '/your-address'}. Changing it later keeps the old
+                        address working.
+                    </p>
+                    {errors.address && <p className="text-destructive text-sm">{errors.address}</p>}
+                </div>
+                <div className="grid gap-1">
+                    <Label htmlFor="new-copy">Start from</Label>
+                    <select
+                        id="new-copy"
+                        value={data.copy}
+                        onChange={(event) => setData('copy', event.target.value)}
+                        className="border-input bg-card h-9 w-full min-w-0 rounded-md border px-3 text-sm"
+                    >
+                        <option value="">A blank page</option>
+                        {copyable.map((page) => (
+                            <option key={page.key} value={page.key}>
+                                A copy of {page.name}
+                            </option>
+                        ))}
+                    </select>
+                    {errors.copy && <p className="text-destructive text-sm">{errors.copy}</p>}
+                </div>
+                <div>
+                    <Button type="submit" disabled={processing}>
+                        Make the page
+                    </Button>
+                </div>
+            </form>
+        </Panel>
     );
 }
 

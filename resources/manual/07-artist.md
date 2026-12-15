@@ -8,7 +8,7 @@ You receive an email with a link, valid for 7 days, to choose your password. If 
 
 ## Editing your page {#help-artist-page}
 
-Change your name, kind of work, town, description, website and links, then **Send for approval**. Put one link on each line, for example `Instagram | https://...`. Additions and changes do not show on your public page until someone approves them, and you get an email when they have looked. Removing one of your photos or shows takes effect at once.
+Change your name, kind of work, town, description, website and links, then **Send for approval**. Put one link on each line, for example `Instagram | https://...`. Additions and changes do not show on your public page until someone approves them, and you get an email when they have looked. **Remove** on one of your photos or shows asks first, then takes effect at once.
 
 ## Sending photos {#help-artist-photos}
 

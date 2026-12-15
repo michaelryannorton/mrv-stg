@@ -1,5 +1,9 @@
+import { ConfirmButton } from '@/components/confirm-button';
+import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { DangerZone, Row } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -36,7 +40,6 @@ export default function FooterScreen({
     const [dirty, setDirty] = useState(false);
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
-    const [confirmingReset, setConfirmingReset] = useState(false);
 
     useUnsavedWarning(dirty);
 
@@ -44,7 +47,6 @@ export default function FooterScreen({
         setFooter(next);
         setDirty(true);
         setMessage(null);
-        setConfirmingReset(false);
     };
     const links: Menu = { items: footer.explore.items };
 
@@ -78,7 +80,6 @@ export default function FooterScreen({
             setSaved(null);
             setCustom(false);
             setDirty(false);
-            setConfirmingReset(false);
 
             return 'Visitors now see the footer built into the code.';
         });
@@ -92,17 +93,13 @@ export default function FooterScreen({
                     title="Footer"
                     facts="The bottom of every public page: the line under the name, the social icons, the list of links, and the Subscribe area. Saving applies at once: there is no draft. The sign-up form itself (it posts to the organization’s Mailchimp list) and the line about the weather data’s source are part of the code and are not changed here."
                 />
-                <p role="status" className="text-sm">
+                <p className="text-muted-foreground text-sm">
                     {custom && saved
                         ? `Saved ${saved.at}${saved.by ? ` by ${saved.by}` : ''}.`
                         : 'No footer saved: visitors see the footer built into the code.'}
-                    {dirty ? ' You have changes that are not saved.' : ''}
                 </p>
 
-                <section className="grid gap-2" aria-labelledby="f-tagline">
-                    <h2 id="f-tagline" className="font-semibold">
-                        Line under the name
-                    </h2>
+                <FormSection title="Line under the name">
                     <Label htmlFor="tagline" className="sr-only">
                         Line under the name
                     </Label>
@@ -113,16 +110,12 @@ export default function FooterScreen({
                         rows={2}
                         onChange={(event) => change({ ...footer, tagline: event.target.value })}
                     />
-                </section>
+                </FormSection>
 
-                <section className="grid gap-2" aria-labelledby="f-social">
-                    <h2 id="f-social" className="font-semibold">
-                        Social icons
-                    </h2>
-                    <p className="text-muted-foreground text-sm">
-                        An address starting with https:// shows that network&apos;s icon, linking there. Leave it empty to leave the icon out. Until a
-                        footer is saved, the built-in footer shows all nine icons, linking nowhere.
-                    </p>
+                <FormSection
+                    title="Social icons"
+                    description="An address starting with https:// shows that network’s icon, linking there. Leave it empty to leave the icon out. Until a footer is saved, the built-in footer shows all nine icons, linking nowhere."
+                >
                     {footer.social.map((one) => (
                         <div key={one.name} className="flex flex-wrap items-center gap-2">
                             <Label htmlFor={`social-${one.name}`} className="w-28">
@@ -142,12 +135,9 @@ export default function FooterScreen({
                             />
                         </div>
                     ))}
-                </section>
+                </FormSection>
 
-                <section className="grid gap-3" aria-labelledby="f-links">
-                    <h2 id="f-links" className="font-semibold">
-                        List of links
-                    </h2>
+                <FormSection title="List of links">
                     <div className="grid max-w-xs gap-1">
                         <Label htmlFor="explore-heading">Heading</Label>
                         <Input
@@ -169,17 +159,13 @@ export default function FooterScreen({
                         allowGroups={false}
                         onChange={(menu) => change({ ...footer, explore: { ...footer.explore, items: menu.items as LeafItem[] } })}
                     />
-                </section>
+                </FormSection>
 
-                <section className="grid gap-2" aria-labelledby="f-subscribe">
-                    <h2 id="f-subscribe" className="font-semibold">
-                        Subscribe area
-                    </h2>
+                <FormSection title="Subscribe area">
                     <label className="flex items-center gap-2 text-sm">
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={footer.subscribe.show}
-                            onChange={(event) => change({ ...footer, subscribe: { ...footer.subscribe, show: event.target.checked } })}
+                            onCheckedChange={(on) => change({ ...footer, subscribe: { ...footer.subscribe, show: on === true } })}
                         />
                         Show the Subscribe area
                     </label>
@@ -202,25 +188,34 @@ export default function FooterScreen({
                             onChange={(event) => change({ ...footer, subscribe: { ...footer.subscribe, text: event.target.value } })}
                         />
                     </div>
-                </section>
+                </FormSection>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <SaveBar
+                    note={<span role="status">{message && !message.error ? message.text : dirty ? 'You have changes that are not saved.' : ''}</span>}
+                    problem={message?.error ? message.text : undefined}
+                >
+                    <a href={route('home')} className="text-sm underline underline-offset-4">
+                        View the site
+                    </a>
                     <Button onClick={save} disabled={busy || !dirty}>
                         Save the footer
                     </Button>
-                    {custom && (
-                        <Button variant="secondary" disabled={busy} onClick={() => (confirmingReset ? reset() : setConfirmingReset(true))}>
-                            {confirmingReset ? 'Press again to use the built-in footer' : 'Go back to the built-in footer'}
-                        </Button>
-                    )}
-                    <a href={route('home')} className="text-sm underline">
-                        View the site
-                    </a>
-                </div>
-                {message && (
-                    <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-destructive text-sm' : 'text-sm'}>
-                        {message.text}
-                    </p>
+                </SaveBar>
+
+                {custom && (
+                    <DangerZone title="Start again">
+                        <Row title="Go back to the built-in footer" description="The footer saved here is removed.">
+                            <ConfirmButton
+                                title="Go back to the built-in footer?"
+                                description="The footer saved here is removed, and visitors see the footer built into the code."
+                                confirmLabel="Use the built-in footer"
+                                disabled={busy}
+                                onConfirm={reset}
+                            >
+                                Use the built-in footer
+                            </ConfirmButton>
+                        </Row>
+                    </DangerZone>
                 )}
             </PageBody>
         </AppLayout>
