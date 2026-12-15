@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { CountCard } from './count-card';
+import { ListCard, SelectionBar } from './data-list';
 import { FormSection, SaveBar } from './form-section';
 import { PageBody, PageHeader } from './page';
 import { DangerZone, EmptyState, Panel, Row, RowList } from './panel';
@@ -156,5 +157,23 @@ describe('the tabs', () => {
     it('show a number only where something waits', () => {
         expect(out).toContain('>2</span>');
         expect(out).not.toContain('>0</span>');
+    });
+});
+
+describe('a list and its ticked rows', () => {
+    it('says how many are ticked, with the actions and a way to untick', () => {
+        const out = html(
+            <SelectionBar label="3 selected" onClear={() => {}}>
+                <button>Approve</button>
+            </SelectionBar>,
+        );
+
+        expect(out).toContain('role="status"');
+        expect(out.indexOf('3 selected')).toBeLessThan(out.indexOf('Approve'));
+        expect(out.indexOf('Approve')).toBeLessThan(out.indexOf('Clear'));
+    });
+
+    it('lets a table inside stack by the width it has', () => {
+        expect(html(<ListCard>x</ListCard>)).toContain('@container');
     });
 });

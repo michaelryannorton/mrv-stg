@@ -1,5 +1,7 @@
 import { Flash } from '@/components/groups/flash';
+import { ListCard } from '@/components/layout/data-list';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -35,11 +37,11 @@ export default function AdminGroups({ groups }: { groups: GroupRow[] }) {
                 </PageHeader>
 
                 {groups.length === 0 ? (
-                    <div className="border-sidebar-border/70 text-muted-foreground rounded-md border p-8 text-center text-sm">No groups yet.</div>
+                    <EmptyState title="No groups yet" />
                 ) : (
-                    <div className="border-sidebar-border/70 overflow-x-auto rounded-md border">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-sidebar-border/70 bg-muted/40 text-muted-foreground border-b text-xs">
+                    <ListCard>
+                        <table className="stack-table w-full text-left text-sm">
+                            <thead className="border-border bg-muted/40 text-muted-foreground border-b text-xs">
                                 <tr>
                                     <th className="px-3 py-2 font-medium">Group</th>
                                     <th className="px-3 py-2 font-medium">Status</th>
@@ -50,16 +52,20 @@ export default function AdminGroups({ groups }: { groups: GroupRow[] }) {
                             </thead>
                             <tbody>
                                 {groups.map((group) => (
-                                    <tr key={group.id} className="border-sidebar-border/50 border-b last:border-0">
+                                    <tr key={group.id} className="border-border border-b last:border-0">
                                         <td className="px-3 py-2">
                                             <div className="font-medium">{group.name}</div>
                                             <div className="text-muted-foreground text-xs">{group.city}</div>
                                         </td>
-                                        <td className="px-3 py-2">
+                                        <td data-label="Status" className="px-3 py-2">
                                             <Badge variant={group.status === 'active' ? 'default' : 'secondary'}>{group.status}</Badge>
                                         </td>
-                                        <td className="px-3 py-2">{group.owner ?? <span className="text-muted-foreground">None</span>}</td>
-                                        <td className="px-3 py-2 text-right tabular-nums">{group.members}</td>
+                                        <td data-label="Owner" className="px-3 py-2">
+                                            {group.owner ?? <span className="text-muted-foreground">None</span>}
+                                        </td>
+                                        <td data-label="Members" className="px-3 py-2 text-right tabular-nums">
+                                            {group.members}
+                                        </td>
                                         <td className="px-3 py-2">
                                             <div className="flex justify-end gap-2">
                                                 <Button variant="ghost" size="sm" asChild>
@@ -74,7 +80,7 @@ export default function AdminGroups({ groups }: { groups: GroupRow[] }) {
                                 ))}
                             </tbody>
                         </table>
-                    </div>
+                    </ListCard>
                 )}
             </PageBody>
         </AppLayout>

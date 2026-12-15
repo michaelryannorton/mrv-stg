@@ -1,4 +1,5 @@
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -28,9 +29,9 @@ export default function Reports({ reports, all }: { reports: Row[]; all: boolean
                     </Button>
                 </PageHeader>
                 {reports.length === 0 ? (
-                    <p className="text-sm">{all ? 'There are no reports.' : 'No report is waiting.'}</p>
+                    <EmptyState title={all ? 'There are no reports' : 'No report is waiting'} />
                 ) : (
-                    <ul className="border-sidebar-border/70 divide-sidebar-border/50 divide-y rounded-md border text-sm">
+                    <ul className="bg-card divide-border divide-y overflow-hidden rounded-xl border text-sm">
                         {reports.map((report) => (
                             <li key={report.id}>
                                 <Link href={route('admin.reports.show', report.id)} className="hover:bg-muted/50 flex flex-col gap-1 px-3 py-2">

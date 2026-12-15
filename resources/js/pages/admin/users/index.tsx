@@ -1,9 +1,11 @@
+import { Flash } from '@/components/groups/flash';
+import { ListCard } from '@/components/layout/data-list';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, Link } from '@inertiajs/react';
 import { UserPlus } from 'lucide-react';
 
 interface UserRow {
@@ -25,19 +27,12 @@ function formatDate(iso: string | null): string {
 }
 
 export default function UsersIndex({ users }: { users: UserRow[] }) {
-    const { flash } = usePage<SharedData>().props;
-
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Users" />
 
             <PageBody width="wide">
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
-                {flash?.error && (
-                    <div className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-2 text-sm">{flash.error}</div>
-                )}
+                <Flash />
 
                 <PageHeader title="Users" facts="Invite editors, curators and artists by email. They choose their own password.">
                     <Button asChild>
@@ -48,9 +43,9 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                     </Button>
                 </PageHeader>
 
-                <div className="border-sidebar-border/70 overflow-x-auto rounded-md border">
-                    <table className="w-full text-left text-sm">
-                        <thead className="border-sidebar-border/70 bg-muted/40 text-muted-foreground border-b text-xs">
+                <ListCard>
+                    <table className="stack-table w-full text-left text-sm">
+                        <thead className="border-border bg-muted/40 text-muted-foreground border-b text-xs">
                             <tr>
                                 <th className="px-3 py-2 font-medium">Name</th>
                                 <th className="px-3 py-2 font-medium">Email</th>
@@ -62,18 +57,20 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                         </thead>
                         <tbody>
                             {users.map((user) => (
-                                <tr key={user.id} className="border-sidebar-border/50 border-b last:border-0">
+                                <tr key={user.id} className="border-border border-b last:border-0">
                                     <td className="px-3 py-2 font-medium">{user.name}</td>
-                                    <td className="px-3 py-2">{user.email}</td>
-                                    <td className="px-3 py-2">
+                                    <td data-label="Email" className="px-3 py-2 break-all">
+                                        {user.email}
+                                    </td>
+                                    <td data-label="Role" className="px-3 py-2">
                                         {user.roles.length ? user.roles.join(', ') : <span className="text-muted-foreground">none</span>}
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td data-label="Channels" className="px-3 py-2">
                                         {user.channels.length ? user.channels.join(', ') : <span className="text-muted-foreground">none</span>}
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td data-label="Status" className="px-3 py-2">
                                         {user.status === 'invited' ? (
-                                            <span className="flex items-center gap-2">
+                                            <span className="inline-flex flex-wrap items-center gap-2">
                                                 <Badge variant="secondary">Invited</Badge>
                                                 <span className="text-muted-foreground text-xs">sent {formatDate(user.invited_at)}</span>
                                             </span>
@@ -99,7 +96,7 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                             ))}
                         </tbody>
                     </table>
-                </div>
+                </ListCard>
             </PageBody>
         </AppLayout>
     );

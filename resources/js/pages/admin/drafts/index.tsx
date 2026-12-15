@@ -1,8 +1,11 @@
+import { Flash } from '@/components/groups/flash';
+import { ListCard } from '@/components/layout/data-list';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, Link, router } from '@inertiajs/react';
 
 interface DraftEvent {
     id: number;
@@ -30,8 +33,6 @@ function formatWhen(event: DraftEvent): string {
 }
 
 export default function DraftsIndex({ drafts }: DraftsIndexProps) {
-    const { flash } = usePage<SharedData>().props;
-
     function publish(id: number) {
         router.post(route('admin.drafts.publish', id), {}, { preserveScroll: true });
     }
@@ -47,19 +48,15 @@ export default function DraftsIndex({ drafts }: DraftsIndexProps) {
                     </Button>
                 </PageHeader>
 
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
+                <Flash />
 
                 {drafts.length === 0 ? (
-                    <p className="text-muted-foreground rounded-md border border-dashed p-8 text-center">
-                        No parked drafts. Clips saved with "Publish now" unchecked will show up here.
-                    </p>
+                    <EmptyState title="No parked drafts" description="Clips saved with “Publish now” unchecked show up here." />
                 ) : (
-                    <div className="border-sidebar-border/70 dark:border-sidebar-border overflow-x-auto rounded-md border">
-                        <table className="w-full text-sm">
+                    <ListCard>
+                        <table className="stack-table w-full text-sm">
                             <thead>
-                                <tr className="border-sidebar-border/70 dark:border-sidebar-border text-muted-foreground border-b text-left">
+                                <tr className="border-border text-muted-foreground border-b text-left">
                                     <th className="px-3 py-2">Title</th>
                                     <th className="px-3 py-2">When</th>
                                     <th className="px-3 py-2">Actions</th>
@@ -67,12 +64,11 @@ export default function DraftsIndex({ drafts }: DraftsIndexProps) {
                             </thead>
                             <tbody>
                                 {drafts.map((draft) => (
-                                    <tr
-                                        key={draft.id}
-                                        className="border-sidebar-border/70 dark:border-sidebar-border hover:bg-accent/30 border-b last:border-b-0"
-                                    >
+                                    <tr key={draft.id} className="border-border hover:bg-accent/30 border-b last:border-b-0">
                                         <td className="px-3 py-2 align-top font-medium">{draft.title}</td>
-                                        <td className="text-muted-foreground px-3 py-2 align-top whitespace-nowrap">{formatWhen(draft)}</td>
+                                        <td data-label="When" className="text-muted-foreground px-3 py-2 align-top whitespace-nowrap">
+                                            {formatWhen(draft)}
+                                        </td>
                                         <td className="px-3 py-2 align-top">
                                             <div className="flex gap-1.5">
                                                 <Button size="sm" variant="outline" asChild>
@@ -87,7 +83,7 @@ export default function DraftsIndex({ drafts }: DraftsIndexProps) {
                                 ))}
                             </tbody>
                         </table>
-                    </div>
+                    </ListCard>
                 )}
             </PageBody>
         </AppLayout>

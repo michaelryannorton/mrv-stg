@@ -1,6 +1,11 @@
 import { AccessScopeBadge } from '@/components/access-scope-badge';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import EventDescription from '@/components/event-description';
+import { Flash } from '@/components/groups/flash';
+import { ListCard, SelectionBar } from '@/components/layout/data-list';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState, Panel } from '@/components/layout/panel';
+import { TabNav } from '@/components/layout/tab-nav';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -25,8 +30,8 @@ import {
     type QueueRow,
     type SortKey,
 } from '@/lib/review-queue';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, Link, router } from '@inertiajs/react';
 import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 
@@ -60,7 +65,6 @@ const EMPTY: Record<StatusTab, string> = {
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export default function AdminEventsIndex({ rows, status, counts, audiences }: AdminEventsIndexProps) {
-    const { flash } = usePage<SharedData>().props;
     // "Past" holds events still marked pending, so it offers the same actions as "Pending".
     const awaiting = status === 'pending' || status === 'past';
 
@@ -75,6 +79,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
     const [selected, setSelected] = useState<Set<number>>(new Set());
     const [open, setOpen] = useState<Set<string>>(new Set());
     const [pendingApproval, setPendingApproval] = useState<{ ids: number[]; flagged: number[] } | null>(null);
+    const [pendingTakeDown, setPendingTakeDown] = useState<{ action: 'reject' | 'revert'; ids: number[] } | null>(null);
 
     useEffect(() => {
         setSelected(new Set());
@@ -162,23 +167,38 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
         act('approve', ids);
     }
 
-    function actions(ids: number[], withCount: boolean) {
+    // Rejecting or sending back a published date takes it off the public calendar, so that asks first.
+    function takeDown(action: 'reject' | 'revert', ids: number[]) {
+        if (status === 'published') {
+            setPendingTakeDown({ action, ids });
+            return;
+        }
+        act(action, ids);
+    }
+
+    // Quiet in a row, so that a long list is not a column of red; the selection bar's buttons are the strong ones.
+    function actions(ids: number[], withCount: boolean, inBar = false) {
         const suffix = withCount && ids.length > 1 ? ` ${ids.length}` : '';
 
         return (
             <>
                 {status !== 'published' && (
-                    <Button size="sm" onClick={() => requestApprove(ids)}>
+                    <Button size="sm" variant={inBar ? 'default' : 'outline'} onClick={() => requestApprove(ids)}>
                         Approve{suffix}
                     </Button>
                 )}
                 {status !== 'rejected' && (
-                    <Button size="sm" variant="destructive" onClick={() => act('reject', ids)}>
+                    <Button
+                        size="sm"
+                        variant={inBar ? 'destructiveOutline' : 'ghost'}
+                        className={inBar ? undefined : 'text-destructive'}
+                        onClick={() => takeDown('reject', ids)}
+                    >
                         Reject{suffix}
                     </Button>
                 )}
                 {!awaiting && (
-                    <Button size="sm" variant="outline" onClick={() => act('revert', ids)}>
+                    <Button size="sm" variant={inBar ? 'outline' : 'ghost'} onClick={() => takeDown('revert', ids)}>
                         Back{suffix}
                     </Button>
                 )}
@@ -202,27 +222,18 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
 
             <PageBody width="wide">
                 <PageHeader title="Review queue" facts="Events waiting to be approved before they are published." />
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
+                <Flash />
 
-                <div className="flex flex-wrap gap-2">
-                    {TABS.map((tab) => (
-                        <Link
-                            key={tab.value}
-                            href={route('admin.events.index', { status: tab.value })}
-                            className={`rounded-md border px-3 py-1.5 text-sm ${
-                                status === tab.value
-                                    ? 'border-sidebar-border bg-accent text-accent-foreground'
-                                    : 'border-sidebar-border/70 text-muted-foreground hover:bg-accent/50'
-                            }`}
-                        >
-                            {tab.label} ({counts[tab.value]})
-                        </Link>
-                    ))}
-                </div>
+                <TabNav
+                    label="Review queue"
+                    tabs={TABS.map((tab) => ({
+                        label: `${tab.label} (${counts[tab.value]})`,
+                        href: route('admin.events.index', { status: tab.value }),
+                        current: status === tab.value,
+                    }))}
+                />
 
-                <div className="flex flex-wrap items-center gap-2">
+                <Panel tone="tools" className="flex flex-wrap items-center gap-2 p-3">
                     <input
                         type="text"
                         value={search}
@@ -233,7 +244,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                     />
 
                     <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                        <SelectTrigger className="w-[160px]">
+                        <SelectTrigger className="bg-card w-full sm:w-[160px]">
                             <SelectValue placeholder="All categories" />
                         </SelectTrigger>
                         <SelectContent>
@@ -247,7 +258,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                     </Select>
 
                     <Select value={accessScopeFilter} onValueChange={setAccessScopeFilter}>
-                        <SelectTrigger className="w-[180px]">
+                        <SelectTrigger className="bg-card w-full sm:w-[180px]">
                             <SelectValue placeholder="All access scopes" />
                         </SelectTrigger>
                         <SelectContent>
@@ -261,7 +272,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                     </Select>
 
                     <Select value={cityFilter} onValueChange={setCityFilter}>
-                        <SelectTrigger className="w-[180px]" aria-label="City">
+                        <SelectTrigger className="bg-card w-full sm:w-[180px]" aria-label="City">
                             <SelectValue placeholder="All cities" />
                         </SelectTrigger>
                         <SelectContent>
@@ -277,7 +288,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                     </Select>
 
                     <Select value={sourceFilter} onValueChange={setSourceFilter}>
-                        <SelectTrigger className="w-[200px]">
+                        <SelectTrigger className="bg-card w-full sm:w-[200px]">
                             <SelectValue placeholder="All sources" />
                         </SelectTrigger>
                         <SelectContent>
@@ -289,32 +300,27 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                             ))}
                         </SelectContent>
                     </Select>
-                </div>
+                </Panel>
 
                 {selected.size > 0 && (
-                    <div className="border-sidebar-border bg-accent/50 flex flex-wrap items-center gap-3 rounded-md border px-4 py-2">
-                        <span className="text-sm font-medium">
-                            {plural(selected.size, 'date')} in {plural(selectedRows, 'row')} selected
-                        </span>
-                        {actions(Array.from(selected), false)}
+                    <SelectionBar
+                        label={`${plural(selected.size, 'date')} in ${plural(selectedRows, 'row')} selected`}
+                        onClear={() => setSelected(new Set())}
+                    >
+                        {actions(Array.from(selected), false, true)}
                         <Button size="sm" variant="outline" onClick={() => setSettingDetails(true)}>
                             Set free or audience
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
-                            Clear
-                        </Button>
-                    </div>
+                    </SelectionBar>
                 )}
 
                 {shown.length === 0 ? (
-                    <p className="text-muted-foreground rounded-md border border-dashed p-8 text-center">
-                        {rows.length === 0 ? EMPTY[status] : 'No events match your search or filters.'}
-                    </p>
+                    <EmptyState title={rows.length === 0 ? EMPTY[status] : 'No events match your search or filters.'} />
                 ) : (
-                    <div className="border-sidebar-border/70 dark:border-sidebar-border overflow-x-auto rounded-md border">
-                        <table className="w-full text-sm">
+                    <ListCard>
+                        <table className="stack-table stack-select stack-head w-full text-sm">
                             <thead>
-                                <tr className="border-sidebar-border/70 dark:border-sidebar-border text-muted-foreground border-b text-left">
+                                <tr className="border-border text-muted-foreground border-b text-left">
                                     <th className="w-10 px-3 py-2">
                                         <Checkbox
                                             checked={allVisibleSelected}
@@ -335,7 +341,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                         <SortHeader label="Source" sortKeyValue="source" />
                                     </th>
                                     <th className="hidden px-3 py-2 2xl:table-cell">Categories</th>
-                                    <th className="px-3 py-2">Actions</th>
+                                    <th className="stack-hide px-3 py-2">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -351,7 +357,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
 
                                     return (
                                         <Fragment key={row.key}>
-                                            <tr className="border-sidebar-border/70 dark:border-sidebar-border hover:bg-accent/30 border-b">
+                                            <tr className="border-border hover:bg-accent/30 border-b">
                                                 <td className="px-3 py-2 align-top">
                                                     <Checkbox
                                                         checked={checked}
@@ -359,7 +365,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                                         aria-label={`Select ${row.title}`}
                                                     />
                                                 </td>
-                                                <td className="min-w-48 px-3 py-2 align-top">
+                                                <td className="px-3 py-2 align-top">
                                                     <button
                                                         type="button"
                                                         onClick={() => toggleOpen(row.key)}
@@ -396,15 +402,17 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                                         )}
                                                     </div>
                                                 </td>
-                                                <td className="text-muted-foreground px-3 py-2 align-top whitespace-nowrap">
+                                                <td data-label="When" className="text-muted-foreground px-3 py-2 align-top whitespace-nowrap">
                                                     {formatWhen(first)}
-                                                    {row.dates.length > 1 && <div className="text-xs">{row.dates.length} dates</div>}
+                                                    {row.dates.length > 1 && <div className="stack-inline text-xs">{row.dates.length} dates</div>}
                                                 </td>
-                                                <td className="text-muted-foreground px-3 py-2 align-top">
+                                                <td data-label="Place" className="text-muted-foreground px-3 py-2 align-top">
                                                     {row.places_differ ? 'Several places' : (first.place ?? '—')}
-                                                    {mapNote(row) && <div className="text-xs">{mapNote(row)}</div>}
+                                                    {mapNote(row) && <div className="stack-inline text-xs">{mapNote(row)}</div>}
                                                 </td>
-                                                <td className="text-muted-foreground px-3 py-2 align-top">{row.source ?? row.organizer ?? '—'}</td>
+                                                <td data-label="Source" className="text-muted-foreground px-3 py-2 align-top">
+                                                    {row.source ?? row.organizer ?? '—'}
+                                                </td>
                                                 <td className="hidden px-3 py-2 align-top 2xl:table-cell">
                                                     <div className="flex flex-wrap gap-1">
                                                         {row.categories.map((c) => (
@@ -415,9 +423,9 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                                     </div>
                                                 </td>
                                                 <td className="px-3 py-2 align-top">
-                                                    <div className="flex gap-1.5">
+                                                    <div className="flex flex-wrap gap-1.5">
                                                         {row.dates.length === 1 && (
-                                                            <Button size="sm" variant="outline" asChild>
+                                                            <Button size="sm" variant="ghost" asChild>
                                                                 <Link href={route('admin.events.edit', first.id)}>Edit</Link>
                                                             </Button>
                                                         )}
@@ -426,7 +434,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                                 </td>
                                             </tr>
                                             {expanded && (
-                                                <tr className="border-sidebar-border/70 dark:border-sidebar-border bg-accent/20 border-b">
+                                                <tr className="border-border bg-accent/20 border-b">
                                                     <td />
                                                     <td colSpan={6} className="px-3 py-3">
                                                         <RowDetail row={row} actions={(id) => actions([id], false)} />
@@ -438,7 +446,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                 })}
                             </tbody>
                         </table>
-                    </div>
+                    </ListCard>
                 )}
 
                 {shown.length > 0 && (
@@ -447,6 +455,23 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                     </p>
                 )}
             </PageBody>
+
+            <ConfirmDialog
+                open={pendingTakeDown !== null}
+                title={pendingTakeDown ? `Take ${plural(pendingTakeDown.ids.length, 'date')} off the public calendar?` : ''}
+                description={
+                    pendingTakeDown?.action === 'revert'
+                        ? 'It goes back to Pending and is not shown until someone approves it again.'
+                        : 'It is marked rejected and is not shown. You can approve it again under Rejected.'
+                }
+                confirmLabel={pendingTakeDown?.action === 'revert' ? 'Move to pending' : 'Reject'}
+                destructive
+                onConfirm={() => {
+                    if (pendingTakeDown) act(pendingTakeDown.action, pendingTakeDown.ids);
+                    setPendingTakeDown(null);
+                }}
+                onCancel={() => setPendingTakeDown(null)}
+            />
 
             <Dialog open={settingDetails} onOpenChange={setSettingDetails}>
                 <DialogContent>
@@ -497,7 +522,7 @@ function RowDetail({ row, actions }: { row: QueueRow; actions: (id: number) => R
             {!row.descriptions_differ && <Description text={row.descriptions[0]} />}
             <ul className="flex flex-col gap-3">
                 {row.dates.map((date) => (
-                    <li key={date.id} className="border-sidebar-border/70 dark:border-sidebar-border flex flex-col gap-1 border-t pt-2">
+                    <li key={date.id} className="border-border flex flex-col gap-1 border-t pt-2">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <span className="font-medium">{formatWhen(date)}</span>
                             <span className="text-muted-foreground">{date.place ?? 'No place'}</span>

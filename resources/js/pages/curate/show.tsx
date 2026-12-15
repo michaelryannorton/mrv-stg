@@ -1,10 +1,15 @@
 import { AccessScopeBadge } from '@/components/access-scope-badge';
+import { Flash } from '@/components/groups/flash';
+import { ListCard } from '@/components/layout/data-list';
+import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState, Panel } from '@/components/layout/panel';
+import { TabNav } from '@/components/layout/tab-nav';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, Link, router } from '@inertiajs/react';
 import { Star } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
@@ -82,7 +87,6 @@ function EventCell({ event }: { event: CurateEvent }) {
 }
 
 export default function CurateShow({ channel, tab, events, excluded_count, find, results }: CurateShowProps) {
-    const { flash } = usePage<SharedData>().props;
     const [term, setTerm] = useState(find);
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Curate', href: '/curate' },
@@ -102,49 +106,46 @@ export default function CurateShow({ channel, tab, events, excluded_count, find,
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`Curate: ${channel.name}`} />
 
-            <div className="flex flex-col gap-4 p-4">
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
+            <PageBody width="wide">
+                <Flash />
 
-                <div>
-                    <div className="flex items-center gap-2">
-                        <h1 className="text-xl font-semibold">{channel.name}</h1>
-                        {channel.status !== 'active' && <Badge variant="secondary">{channel.status}</Badge>}
-                    </div>
-                    {channel.description && <p className="text-muted-foreground mt-1 max-w-3xl text-sm">{channel.description}</p>}
-                    <p className="text-muted-foreground mt-1 text-xs">
-                        {channel.categories.length > 0
+                <PageHeader
+                    title={channel.name}
+                    facts={
+                        channel.categories.length > 0
                             ? `Includes every event in: ${channel.categories.join(', ')}. Events you add by hand are included too.`
-                            : 'This channel has no linked categories. It contains only the events you add by hand.'}
-                    </p>
-                </div>
+                            : 'This channel has no linked categories. It contains only the events you add by hand.'
+                    }
+                    badge={channel.status !== 'active' ? <Badge variant="secondary">{channel.status}</Badge> : undefined}
+                />
+                {channel.description && <p className="text-muted-foreground max-w-prose text-sm">{channel.description}</p>}
 
-                <div className="flex gap-2">
-                    <Link
-                        href={route('curate.channels.show', channel.slug)}
-                        className={`rounded-md border px-3 py-1.5 text-sm ${tab === 'events' ? 'border-sidebar-border bg-accent text-accent-foreground' : 'border-sidebar-border/70 text-muted-foreground hover:bg-accent/50'}`}
-                    >
-                        Events
-                    </Link>
-                    <Link
-                        href={route('curate.channels.show', { channel: channel.slug, tab: 'excluded' })}
-                        className={`rounded-md border px-3 py-1.5 text-sm ${tab === 'excluded' ? 'border-sidebar-border bg-accent text-accent-foreground' : 'border-sidebar-border/70 text-muted-foreground hover:bg-accent/50'}`}
-                    >
-                        Excluded ({excluded_count})
-                    </Link>
-                </div>
+                <TabNav
+                    label={channel.name}
+                    tabs={[
+                        { label: 'Events', href: route('curate.channels.show', channel.slug), current: tab === 'events' },
+                        {
+                            label: `Excluded (${excluded_count})`,
+                            href: route('curate.channels.show', { channel: channel.slug, tab: 'excluded' }),
+                            current: tab === 'excluded',
+                        },
+                    ]}
+                />
 
                 {tab === 'events' && (
-                    <div className="border-sidebar-border/70 flex flex-col gap-3 rounded-md border p-4">
-                        <h2 className="text-sm font-semibold">Add an event from the calendar</h2>
-                        <p className="text-muted-foreground text-xs">Search upcoming events that are not in this channel yet.</p>
-                        <form onSubmit={search} className="flex max-w-md gap-2">
+                    <Panel
+                        tone="tools"
+                        title="Add an event from the calendar"
+                        description="Search upcoming events that are not in this channel yet."
+                        className="flex flex-col"
+                    >
+                        <form onSubmit={search} className="mb-2 flex max-w-md gap-2">
                             <Input
                                 value={term}
                                 onChange={(e) => setTerm(e.target.value)}
                                 placeholder="Part of an event title"
                                 aria-label="Search events"
+                                className="bg-card"
                             />
                             <Button type="submit" variant="outline">
                                 Search
@@ -154,7 +155,7 @@ export default function CurateShow({ channel, tab, events, excluded_count, find,
                             <p className="text-muted-foreground text-sm">No matching events outside this channel.</p>
                         )}
                         {results.length > 0 && (
-                            <ul className="divide-sidebar-border/50 border-sidebar-border/70 divide-y rounded-md border">
+                            <ul className="bg-card divide-border divide-y rounded-lg border">
                                 {results.map((event) => (
                                     <li key={event.id} className="flex items-center justify-between gap-3 px-3 py-2">
                                         <div className="min-w-0">
@@ -168,17 +169,15 @@ export default function CurateShow({ channel, tab, events, excluded_count, find,
                                 ))}
                             </ul>
                         )}
-                    </div>
+                    </Panel>
                 )}
 
                 {events.data.length === 0 ? (
-                    <div className="border-sidebar-border/70 text-muted-foreground rounded-md border p-8 text-center text-sm">
-                        {tab === 'excluded' ? 'No excluded upcoming events.' : 'No upcoming events in this channel yet.'}
-                    </div>
+                    <EmptyState title={tab === 'excluded' ? 'No excluded upcoming events.' : 'No upcoming events in this channel yet.'} />
                 ) : (
-                    <div className="border-sidebar-border/70 overflow-x-auto rounded-md border">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-sidebar-border/70 bg-muted/40 text-muted-foreground border-b text-xs">
+                    <ListCard>
+                        <table className="stack-table w-full text-left text-sm">
+                            <thead className="border-border bg-muted/40 text-muted-foreground border-b text-xs">
                                 <tr>
                                     <th className="px-3 py-2 font-medium">When</th>
                                     <th className="px-3 py-2 font-medium">Event</th>
@@ -187,7 +186,7 @@ export default function CurateShow({ channel, tab, events, excluded_count, find,
                             </thead>
                             <tbody>
                                 {events.data.map((event) => (
-                                    <tr key={event.id} className="border-sidebar-border/50 border-b align-top last:border-0">
+                                    <tr key={event.id} className="border-border border-b align-top last:border-0">
                                         <td className="text-muted-foreground px-3 py-2 whitespace-nowrap">{formatWhen(event)}</td>
                                         <td className="px-3 py-2">
                                             <EventCell event={event} />
@@ -204,7 +203,7 @@ export default function CurateShow({ channel, tab, events, excluded_count, find,
                                                             Unfeature
                                                         </Button>
                                                     ) : (
-                                                        <Button size="sm" onClick={() => act(event, 'feature')}>
+                                                        <Button size="sm" variant="outline" onClick={() => act(event, 'feature')}>
                                                             Feature
                                                         </Button>
                                                     )}
@@ -218,7 +217,7 @@ export default function CurateShow({ channel, tab, events, excluded_count, find,
                                 ))}
                             </tbody>
                         </table>
-                    </div>
+                    </ListCard>
                 )}
 
                 {events.last_page > 1 && (
@@ -244,7 +243,7 @@ export default function CurateShow({ channel, tab, events, excluded_count, find,
                         </div>
                     </div>
                 )}
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

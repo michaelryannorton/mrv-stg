@@ -276,6 +276,85 @@
     html:has([data-save-bar]) {
         scroll-padding-bottom: 6rem;
     }
+
+    /* Nor underneath the bar for a list's ticked rows. */
+    html:has([data-selection-bar]) {
+        scroll-padding-top: 8rem;
+    }
+}
+
+/*
+ * Where a list has little room, a `.stack-table` is one block per row, so that no button is off to the side. It goes by
+ * the width of the list (ListCard), not of the window: the sidebar takes part of that. A cell names its column in
+ * data-label. With `.stack-select` the first cell of a row is its tick box; with `.stack-head` the column buttons (tick
+ * all, sort) stay above the rows. `.stack-inline` sits beside the value it follows. Outside a layer, so that it wins over
+ * the cells' padding utilities.
+ */
+@container (width < 48rem) {
+    .stack-table,
+    .stack-table tbody {
+        display: block;
+        width: 100%;
+    }
+    .stack-table thead {
+        display: none;
+    }
+    .stack-table.stack-head thead {
+        display: block;
+    }
+    .stack-table.stack-head thead tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 1rem;
+    }
+    .stack-table th.stack-hide {
+        display: none;
+    }
+    .stack-table.stack-head th:not(.hidden, .stack-hide) {
+        display: block;
+        width: auto;
+        padding: 0.25rem 0;
+    }
+    .stack-table thead tr,
+    .stack-table tbody tr {
+        padding: 0.75rem;
+    }
+    .stack-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .stack-table.stack-select tbody tr {
+        grid-template-columns: 1.75rem minmax(0, 1fr);
+    }
+    .stack-table td:not(.hidden) {
+        display: block;
+        min-width: 0;
+        padding: 0.125rem 0;
+        text-align: left;
+        white-space: normal;
+    }
+    .stack-table.stack-select td {
+        grid-column: 2;
+    }
+    .stack-table.stack-select td:first-child {
+        grid-column: 1;
+        grid-row: 1 / span 12;
+    }
+    .stack-table td:empty {
+        display: none;
+    }
+    .stack-table td > .justify-end {
+        justify-content: flex-start;
+    }
+    .stack-table .stack-inline {
+        display: inline;
+        margin-left: 0.5rem;
+    }
+    .stack-table td[data-label]::before {
+        content: attr(data-label) ': ';
+        color: var(--muted-foreground);
+    }
 }
 
 /* The Holiday Lights review screen uses the public form's questions (components/holiday/fields.tsx) on a dashboard page. */

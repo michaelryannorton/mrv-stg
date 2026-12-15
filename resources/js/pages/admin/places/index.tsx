@@ -1,11 +1,13 @@
+import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState, Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 
 interface Place {
@@ -74,7 +76,6 @@ function PlaceForm({ place, onSaved }: { place: Place; onSaved: () => void }) {
 }
 
 export default function PlacesIndex({ places }: { places: Place[] }) {
-    const { flash } = usePage<SharedData>().props;
     const [missingOnly, setMissingOnly] = useState(places.some((p) => p.state_of_map !== 'mapped'));
     const [editing, setEditing] = useState<number | null>(null);
     const [search, setSearch] = useState('');
@@ -93,30 +94,28 @@ export default function PlacesIndex({ places }: { places: Place[] }) {
             <PageBody width="wide">
                 <PageHeader title="Places" facts={`Where upcoming events are held. ${places.length} places, ${missing} without a map point.`} />
 
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
+                <Flash />
 
-                <div className="flex flex-wrap items-center gap-3">
+                <Panel tone="tools" className="flex flex-wrap items-center gap-3 p-3">
                     <Input
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search places"
                         aria-label="Search places"
-                        className="max-w-xs"
+                        className="bg-card max-w-xs"
                     />
                     <label className="flex items-center gap-1.5 text-sm">
                         <input type="checkbox" checked={missingOnly} onChange={(e) => setMissingOnly(e.target.checked)} />
                         Only those without a map point
                     </label>
-                </div>
+                </Panel>
 
                 {shown.length === 0 ? (
-                    <p className="text-muted-foreground rounded-md border border-dashed p-8 text-center">No places to show.</p>
+                    <EmptyState title="No places to show" />
                 ) : (
-                    <ul className="border-sidebar-border/70 dark:border-sidebar-border rounded-md border">
+                    <ul className="bg-card rounded-xl border">
                         {shown.map((place) => (
-                            <li key={place.id} className="border-sidebar-border/70 dark:border-sidebar-border border-b p-3 last:border-b-0">
+                            <li key={place.id} className="border-border border-b p-3 last:border-b-0">
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                     <span className="font-medium">{place.name}</span>
                                     <span className="text-muted-foreground text-sm">

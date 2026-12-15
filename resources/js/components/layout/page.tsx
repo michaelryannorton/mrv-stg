@@ -27,10 +27,11 @@ export function PageHeader({
             <div className="min-w-0 flex-1 basis-72">
                 <h1 className="text-2xl font-semibold break-words">{title}</h1>
                 {(facts || badge) && (
-                    <p className="text-muted-foreground mt-1 flex max-w-prose flex-wrap items-center gap-2 text-sm">
+                    // Not a paragraph: a badge is a block element.
+                    <div className="text-muted-foreground mt-1 flex max-w-prose flex-wrap items-center gap-2 text-sm">
                         {facts && <span>{facts}</span>}
                         {badge}
-                    </p>
+                    </div>
                 )}
             </div>
             {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}

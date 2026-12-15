@@ -1,9 +1,13 @@
+import { Flash } from '@/components/groups/flash';
+import { ListCard, SelectionBar } from '@/components/layout/data-list';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState } from '@/components/layout/panel';
+import { TabNav } from '@/components/layout/tab-nav';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 interface SubmittedData {
@@ -72,7 +76,6 @@ function formatWhen(fields: SubmittedData): string {
 }
 
 export default function SubmissionsIndex({ submissions, status, counts }: SubmissionsIndexProps) {
-    const { flash } = usePage<SharedData>().props;
     const [selected, setSelected] = useState<Set<number>>(new Set());
 
     useEffect(() => setSelected(new Set()), [status]);
@@ -97,40 +100,34 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
 
             <PageBody width="wide">
                 <PageHeader title="Submissions" facts="Events sent in by visitors through the public form." />
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
+                <Flash />
 
-                {flash?.error && (
-                    <div className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-2 text-sm">{flash.error}</div>
-                )}
+                <TabNav
+                    label="Submissions"
+                    tabs={TABS.map((tab) => ({
+                        label: `${tab.label} (${counts[tab.value]})`,
+                        href: route('admin.submissions.index', { status: tab.value }),
+                        current: status === tab.value,
+                    }))}
+                />
 
-                <div className="flex gap-2">
-                    {TABS.map((tab) => (
-                        <Link
-                            key={tab.value}
-                            href={route('admin.submissions.index', { status: tab.value })}
-                            className={`rounded-md border px-3 py-1.5 text-sm ${
-                                status === tab.value
-                                    ? 'border-sidebar-border bg-accent text-accent-foreground'
-                                    : 'border-sidebar-border/70 text-muted-foreground hover:bg-accent/50'
-                            }`}
-                        >
-                            {tab.label} ({counts[tab.value]})
-                        </Link>
-                    ))}
-                </div>
+                {/* Marking an approved submission changes its label only: the event made from it stays published. */}
+                {status === 'approved' && submissions.length > 0 && (
+                    <p className="text-muted-foreground text-sm">
+                        The events made from these are public. Rejecting one here, or marking it as spam, does not take its event down: do that in the
+                        review queue, under Published or Past.
+                    </p>
+                )}
 
                 {selected.size > 0 && (
-                    <div className="border-sidebar-border bg-accent/50 flex items-center gap-3 rounded-md border px-4 py-2">
-                        <span className="text-sm font-medium">{selected.size} selected</span>
+                    <SelectionBar label={`${selected.size} selected`} onClear={() => setSelected(new Set())}>
                         {status !== 'approved' && (
                             <Button size="sm" onClick={() => act('approve', Array.from(selected))}>
                                 Approve & publish
                             </Button>
                         )}
                         {status !== 'rejected' && (
-                            <Button size="sm" variant="destructive" onClick={() => act('reject', Array.from(selected))}>
+                            <Button size="sm" variant="destructiveOutline" onClick={() => act('reject', Array.from(selected))}>
                                 Reject
                             </Button>
                         )}
@@ -139,21 +136,16 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
                                 Mark as spam
                             </Button>
                         )}
-                        <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
-                            Clear
-                        </Button>
-                    </div>
+                    </SelectionBar>
                 )}
 
                 {submissions.length === 0 ? (
-                    <p className="text-muted-foreground rounded-md border border-dashed p-8 text-center">
-                        {status === 'pending' ? 'Nothing waiting for review right now.' : `No ${status} submissions.`}
-                    </p>
+                    <EmptyState title={status === 'pending' ? 'Nothing waiting for review right now.' : `No ${status} submissions.`} />
                 ) : (
-                    <div className="border-sidebar-border/70 dark:border-sidebar-border overflow-x-auto rounded-md border">
-                        <table className="w-full text-sm">
+                    <ListCard>
+                        <table className="stack-table stack-select w-full text-sm">
                             <thead>
-                                <tr className="border-sidebar-border/70 dark:border-sidebar-border text-muted-foreground border-b text-left">
+                                <tr className="border-border text-muted-foreground border-b text-left">
                                     <th className="w-10 px-3 py-2"></th>
                                     <th className="px-3 py-2">Event</th>
                                     <th className="px-3 py-2">When</th>
@@ -164,12 +156,13 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
                             </thead>
                             <tbody>
                                 {submissions.map((submission) => (
-                                    <tr
-                                        key={submission.id}
-                                        className="border-sidebar-border/70 dark:border-sidebar-border hover:bg-accent/30 border-b last:border-b-0"
-                                    >
+                                    <tr key={submission.id} className="border-border hover:bg-accent/30 border-b last:border-b-0">
                                         <td className="px-3 py-2 align-top">
-                                            <Checkbox checked={selected.has(submission.id)} onCheckedChange={() => toggleRow(submission.id)} />
+                                            <Checkbox
+                                                checked={selected.has(submission.id)}
+                                                onCheckedChange={() => toggleRow(submission.id)}
+                                                aria-label={`Select ${submission.submitted_data.title}`}
+                                            />
                                         </td>
                                         <td className="px-3 py-2 align-top">
                                             <div className="font-medium">{submission.submitted_data.title}</div>
@@ -189,13 +182,13 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
                                                 </a>
                                             )}
                                         </td>
-                                        <td className="text-muted-foreground px-3 py-2 align-top whitespace-nowrap">
+                                        <td data-label="When" className="text-muted-foreground px-3 py-2 align-top whitespace-nowrap">
                                             {formatWhen(submission.submitted_data)}
                                         </td>
-                                        <td className="text-muted-foreground px-3 py-2 align-top">
+                                        <td data-label="Where" className="text-muted-foreground px-3 py-2 align-top">
                                             {submission.submitted_data.location_name_override || '—'}
                                         </td>
-                                        <td className="text-muted-foreground px-3 py-2 align-top">
+                                        <td data-label="From" className="text-muted-foreground px-3 py-2 align-top break-words">
                                             {submission.name || submission.email ? (
                                                 <>
                                                     {submission.name}
@@ -207,19 +200,24 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
                                             )}
                                         </td>
                                         <td className="px-3 py-2 align-top">
-                                            <div className="flex gap-1.5">
+                                            <div className="flex flex-wrap gap-1.5">
                                                 {status !== 'approved' && (
-                                                    <Button size="sm" onClick={() => act('approve', [submission.id])}>
+                                                    <Button size="sm" variant="outline" onClick={() => act('approve', [submission.id])}>
                                                         Approve
                                                     </Button>
                                                 )}
                                                 {status !== 'rejected' && (
-                                                    <Button size="sm" variant="destructive" onClick={() => act('reject', [submission.id])}>
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        className="text-destructive"
+                                                        onClick={() => act('reject', [submission.id])}
+                                                    >
                                                         Reject
                                                     </Button>
                                                 )}
                                                 {status !== 'spam' && (
-                                                    <Button size="sm" variant="outline" onClick={() => act('spam', [submission.id])}>
+                                                    <Button size="sm" variant="ghost" onClick={() => act('spam', [submission.id])}>
                                                         Spam
                                                     </Button>
                                                 )}
@@ -229,7 +227,7 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
                                 ))}
                             </tbody>
                         </table>
-                    </div>
+                    </ListCard>
                 )}
             </PageBody>
         </AppLayout>

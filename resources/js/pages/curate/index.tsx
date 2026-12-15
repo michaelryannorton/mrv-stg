@@ -1,4 +1,5 @@
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState, Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -30,35 +31,39 @@ export default function CurateIndex({ channels, viewer_is_administrator }: { cha
                 />
 
                 {channels.length === 0 ? (
-                    <div className="border-sidebar-border/70 text-muted-foreground rounded-md border p-8 text-center text-sm">
-                        {viewer_is_administrator
-                            ? 'There are no channels to curate yet. Create one under Channels.'
-                            : 'You are not assigned to a channel yet. The administrator assigns channels.'}
-                    </div>
+                    <EmptyState
+                        title="No channels to curate"
+                        description={
+                            viewer_is_administrator
+                                ? 'There are no channels yet. Create one under Channels.'
+                                : 'You are not assigned to a channel yet. The administrator assigns channels.'
+                        }
+                    />
                 ) : (
                     <div className="grid gap-3 sm:grid-cols-2">
                         {channels.map((channel) => (
-                            <div key={channel.id} className="border-sidebar-border/70 flex flex-col gap-3 rounded-md border p-4">
-                                <div className="flex items-start justify-between gap-2">
-                                    <div>
-                                        <h2 className="font-semibold">{channel.name}</h2>
-                                        {channel.short_description && <p className="text-muted-foreground text-sm">{channel.short_description}</p>}
-                                    </div>
-                                    <div className="flex shrink-0 gap-1">
+                            <Panel
+                                key={channel.id}
+                                title={channel.name}
+                                description={channel.short_description}
+                                className="flex flex-col"
+                                actions={
+                                    <>
                                         {channel.status !== 'active' && <Badge variant="secondary">{channel.status}</Badge>}
                                         {channel.assignment_role && <Badge variant="outline">{channel.assignment_role}</Badge>}
-                                    </div>
-                                </div>
-                                <p className="text-muted-foreground text-sm">
+                                    </>
+                                }
+                            >
+                                <p className="text-muted-foreground mb-3 text-sm">
                                     {channel.upcoming_count} upcoming {channel.upcoming_count === 1 ? 'event' : 'events'}, {channel.featured_count}{' '}
                                     featured
                                 </p>
-                                <div>
+                                <div className="mt-auto">
                                     <Button asChild size="sm">
                                         <Link href={route('curate.channels.show', channel.slug)}>Open</Link>
                                     </Button>
                                 </div>
-                            </div>
+                            </Panel>
                         ))}
                     </div>
                 )}

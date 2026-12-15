@@ -4,7 +4,7 @@ audience: administrator
 ---
 ## Accounts and roles {#help-admin-accounts}
 
-Under **Users**, invite an editor, curator, artist or community member (a person who uses the community groups only and is in no group); the link is valid for 7 days and you never see their password. An artist account is tied to an artist page, so add the artist under **Art** first. You can resend or revoke an invitation, change a role, assign channels, and remove an account.
+Under **Users**, invite an editor, curator, artist or community member (a person who uses the community groups only and is in no group); the link is valid for 7 days and you never see their password. An artist account is tied to an artist page, so add the artist under **Art** first. You can resend or revoke an invitation, change a role, assign channels, suspend an account and remove it. Suspending, removing and revoking are under **Restrict or remove**, at the foot of the person’s page.
 
 | Role | Can use |
 |---|---|
@@ -22,7 +22,7 @@ Under **Users**, invite an editor, curator, artist or community member (a person
 - **Edit page** lets a group's owner and co-organizers change what the page says, its picture and its settings. The name, address and status are changed by an administrator.
 - A member can **Report** a group, an event, a message or another member, **Block** a person (neither then sees the other in member lists) and leave. An owner hands the group on before leaving.
 - A report sent from a public page without an account shows **A visitor**, with an email address if one was given. No more than ten an hour from visitors are emailed to you one by one; all are in the queue and the daily list.
-- **Reports** in the side menu is the queue of all reports. Each shows who sent it and what was reported as it was then. You can set its status, add a note, remove or ban the person, or archive the group; for an event you can open it or remove its picture. A report about a leader, about the group's page, or about a threat or a child goes to administrators only; the last two and reports about leaders are marked urgent. A group's leaders and moderators see other reports about their members, without the name of who sent them.
+- **Reports** in the side menu is the queue of all reports. Each shows who sent it and what was reported as it was then. You can set its status and add a note. **Act on this report**, at the foot, lists what can be done about it, such as suspending the account, removing or banning the person, archiving the group or removing what was reported. Each asks you to confirm, marks the report as acted on and keeps your note. For an event you can also open it. A report about a leader, about the group's page, or about a threat or a child goes to administrators only; the last two and reports about leaders are marked urgent. A group's leaders and moderators see other reports about their members, without the name of who sent them.
 - Administrators get an email for each new report, and one a day listing those still waiting. A report about a person with a picture or description also lets you remove them.
 - A person can ask under **Settings** for their account to be deleted. You get an email, and **Users** marks the account. Open it and remove it there. A group the person owned then has no owner until you appoint one under **Manage groups**.
 
@@ -49,13 +49,14 @@ Administrators and group leaders enter a code sent by email after their password
 **Review queue** has Pending, Past, Published and Rejected. Dates of one series share a row.
 
 - **Approve** publishes at once. For sources that are not open to everyone, the screen asks first.
-- **Reject** keeps a date off the calendar. **Back** returns it to pending.
+- **Reject** keeps a date off the calendar. **Back** returns it to pending. Either one on the **Published** tab takes the date off the public calendar, so it asks you to confirm.
+- Tick rows to act on several at once: the bar with the buttons stays at the top of the screen.
 - **Search:** words must all match; use `"a phrase"`, `-word` to leave something out, and `OR`.
 - In **Edit**, a locked field is not overwritten by the next collection. A warning triangle means the source has changed since.
 
 ## Submissions and your own events {#help-admin-submissions}
 
-**Submissions** holds what the public sent in. **Approving publishes at once.** **Clip an event** adds one yourself, published or saved under **My drafts**. That screen also has a bookmarklet: drag it to your bookmarks bar, then click it on an event's page to fill in the form from that page.
+**Submissions** holds what the public sent in. **Approving publishes at once.** Rejecting a submission already approved, or marking it as spam, does not take its event down: do that in the review queue. **Clip an event** adds one yourself, published or saved under **My drafts**. That screen also has a bookmarklet: drag it to your bookmarks bar, then click it on an event's page to fill in the form from that page.
 
 ## Emails you receive {#help-admin-email}
 

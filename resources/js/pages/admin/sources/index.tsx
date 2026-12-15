@@ -1,10 +1,12 @@
+import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
 interface Feed {
@@ -37,7 +39,7 @@ function FeedRow({ feed }: { feed: Feed }) {
     }
 
     return (
-        <li className="border-sidebar-border/70 dark:border-sidebar-border flex flex-col gap-2 border-b p-3 last:border-b-0">
+        <li className="border-border flex flex-col gap-2 border-b p-3 last:border-b-0">
             <div>
                 <p className="font-medium">{feed.name}</p>
                 <p className="text-muted-foreground text-sm">
@@ -80,8 +82,6 @@ function FeedRow({ feed }: { feed: Feed }) {
 }
 
 export default function SourcesIndex({ feeds }: { feeds: Feed[] }) {
-    const { flash } = usePage<SharedData>().props;
-
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Feeds" />
@@ -92,14 +92,12 @@ export default function SourcesIndex({ feeds }: { feeds: Feed[] }) {
                     facts="An event with its own address links to it as “More info”. An event without one links to its feed’s web page as “Source calendar”. A change here applies to the feed’s events at once."
                 />
 
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
+                <Flash />
 
                 {feeds.length === 0 ? (
-                    <p className="text-muted-foreground rounded-md border border-dashed p-8 text-center">No active feeds.</p>
+                    <EmptyState title="No active feeds" />
                 ) : (
-                    <ul className="border-sidebar-border/70 dark:border-sidebar-border rounded-md border">
+                    <ul className="bg-card rounded-xl border">
                         {feeds.map((feed) => (
                             <FeedRow key={feed.id} feed={feed} />
                         ))}

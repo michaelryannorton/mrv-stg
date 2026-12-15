@@ -1,14 +1,17 @@
 import { ArtistSelect } from '@/components/arts/artist-select';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
+import { PageBody, PageHeader } from '@/components/layout/page';
+import { DangerZone, Panel, Row, RowList } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 
 interface ManagedUser {
@@ -66,7 +69,6 @@ function RoleSelect({ id, value, options, onChange }: { id?: string; value: stri
 }
 
 export default function EditUser({ user, roles, assignments, available_channels, assignment_roles, artists, artist_id }: EditUserProps) {
-    const { flash } = usePage<SharedData>().props;
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Users', href: '/admin/users' },
         { title: user.name, href: `/admin/users/${user.id}/edit` },
@@ -144,209 +146,209 @@ export default function EditUser({ user, roles, assignments, available_channels,
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`Manage ${user.name}`} />
 
-            <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
-                {flash?.error && (
-                    <div className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-2 text-sm">{flash.error}</div>
-                )}
+            <PageBody>
+                <Flash />
 
-                <div>
-                    <h1 className="text-xl font-semibold">{user.name}</h1>
-                    <p className="text-muted-foreground text-sm">{user.email}</p>
-                    <div className="mt-2 flex items-center gap-2">
+                <PageHeader
+                    title={user.name}
+                    facts={user.email}
+                    badge={
                         <Badge variant={user.status === 'invited' ? 'secondary' : user.status === 'suspended' ? 'destructive' : 'default'}>
                             {user.status === 'invited' ? 'Invited' : user.status === 'suspended' ? 'Suspended' : 'Active'}
                         </Badge>
-                        {user.invited_by && <span className="text-muted-foreground text-xs">invited by {user.invited_by}</span>}
-                    </div>
-                </div>
-
-                <form onSubmit={saveRole} className="flex flex-col gap-4">
-                    <div className="grid gap-2">
-                        <Label htmlFor="role">Role</Label>
-                        <RoleSelect id="role" value={roleForm.data.role} options={roles} onChange={(value) => roleForm.setData('role', value)} />
-                        <InputError message={roleForm.errors.role} />
-                    </div>
-                    {roleForm.data.role === 'artist' && (
-                        <ArtistSelect
-                            artists={artists}
-                            value={roleForm.data.artist_id}
-                            onChange={(value) => roleForm.setData('artist_id', value)}
-                            error={roleForm.errors.artist_id}
-                        />
-                    )}
-                    <div>
-                        <Button type="submit" disabled={roleForm.processing}>
-                            Save role
-                        </Button>
-                    </div>
-                </form>
-
-                {/* Artists are not curators, so there are no channels to give them. */}
-                <section className="border-sidebar-border/70 flex flex-col gap-3 rounded-md border p-4" hidden={user.role === 'artist'}>
-                    <h2 className="text-sm font-semibold">Channels</h2>
-                    <p className="text-muted-foreground text-xs">
-                        {user.name} can feature and exclude events only in the channels listed here. The role in a channel only orders the public
-                        byline.
-                    </p>
-
-                    {active.length === 0 ? (
-                        <p className="text-muted-foreground text-sm">Not assigned to any channel.</p>
-                    ) : (
-                        <ul className="divide-sidebar-border/50 divide-y">
-                            {active.map((assignment) => (
-                                <li key={assignment.channel_id} className="flex items-center justify-between gap-3 py-2">
-                                    <div className="min-w-0">
-                                        <div className="text-sm font-medium">{assignment.channel_name}</div>
-                                        <div className="text-muted-foreground text-xs">since {formatDate(assignment.started_at)}</div>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-36">
-                                            <RoleSelect
-                                                value={assignment.role}
-                                                options={assignment_roles}
-                                                onChange={(value) => changeAssignmentRole(assignment.channel_id, value)}
-                                            />
-                                        </div>
-                                        <Button type="button" variant="outline" size="sm" onClick={() => setPending({ kind: 'end', assignment })}>
-                                            End
-                                        </Button>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-
-                    {available_channels.length > 0 ? (
-                        <form onSubmit={assign} className="border-sidebar-border/50 flex flex-col gap-2 border-t pt-3">
-                            <div className="flex flex-wrap items-end gap-2">
-                                <div className="grid min-w-40 flex-1 gap-1">
-                                    <Label htmlFor="channel">Add a channel</Label>
-                                    <Select value={assignForm.data.channel_id} onValueChange={(value) => assignForm.setData('channel_id', value)}>
-                                        <SelectTrigger id="channel">
-                                            <SelectValue placeholder="Choose a channel" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {available_channels.map((channel) => (
-                                                <SelectItem key={channel.id} value={String(channel.id)}>
-                                                    {channel.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="grid w-36 gap-1">
-                                    <Label htmlFor="assignment-role">Role</Label>
-                                    <RoleSelect
-                                        id="assignment-role"
-                                        value={assignForm.data.role}
-                                        options={assignment_roles}
-                                        onChange={(value) => assignForm.setData('role', value)}
-                                    />
-                                </div>
-                                <Button type="submit" disabled={assignForm.processing || assignForm.data.channel_id === ''}>
-                                    Assign
-                                </Button>
-                            </div>
-                            <InputError message={assignForm.errors.channel_id ?? assignForm.errors.role} />
-                        </form>
-                    ) : (
-                        <p className="border-sidebar-border/50 text-muted-foreground border-t pt-3 text-xs">
-                            No other channel is available to assign. Create channels under Channels.
-                        </p>
-                    )}
-
-                    {ended.length > 0 && (
-                        <div className="border-sidebar-border/50 text-muted-foreground border-t pt-3 text-xs">
-                            Ended: {ended.map((a) => `${a.channel_name} (until ${formatDate(a.ended_at)})`).join(', ')}
-                        </div>
-                    )}
-                </section>
-
-                {user.status === 'invited' ? (
-                    <div className="border-sidebar-border/70 flex flex-col gap-3 rounded-md border p-4">
-                        <h2 className="text-sm font-semibold">Pending invitation</h2>
-                        <p className="text-muted-foreground text-sm">
-                            This person has not set a password yet. Resending sends a new link and cancels the old one. Revoking removes the account.
-                        </p>
-                        <div className="flex gap-2">
-                            <Button type="button" variant="outline" onClick={resend}>
-                                Resend invitation
-                            </Button>
-                            <Button type="button" variant="destructive" onClick={() => setPending({ kind: 'revoke' })}>
-                                Revoke invitation
-                            </Button>
-                        </div>
-                    </div>
-                ) : (
-                    <div className="border-destructive/40 flex flex-col gap-3 rounded-md border p-4">
-                        <h2 className="text-sm font-semibold">Remove account</h2>
-                        <p className="text-muted-foreground text-sm">
-                            Deletes the account and logs the person out everywhere. Their assignments end with it. Picks they made stay in the
-                            channels, with no author recorded.
-                        </p>
-                        <div>
-                            <Button type="button" variant="destructive" onClick={() => setPending({ kind: 'remove' })}>
-                                Remove account
-                            </Button>
-                        </div>
-                    </div>
-                )}
-
-                {user.status !== 'invited' && (
-                    <section className="border-sidebar-border/70 flex flex-col gap-3 rounded-md border p-4">
-                        <h2 className="text-sm font-semibold">{user.suspension ? 'Suspended' : 'Suspend account'}</h2>
-                        {user.suspension ? (
-                            <>
-                                <p className="text-sm">
-                                    Since {user.suspension.since}
-                                    {user.suspension.by ? ` by ${user.suspension.by}` : ''}.
-                                    {user.suspension.reason ? ` Reason: ${user.suspension.reason}` : ''}
-                                </p>
-                                <div>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() => router.delete(route('admin.users.unsuspend', user.id), { preserveScroll: true })}
-                                    >
-                                        Lift the suspension
-                                    </Button>
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                                <p className="text-muted-foreground text-sm">
-                                    The person cannot sign in, gets no group email and is not named on public pages. Their memberships, answers and
-                                    posts stay: remove those separately.
-                                </p>
-                                <div className="grid gap-1">
-                                    <Label htmlFor="suspend-reason">Reason (only administrators see it)</Label>
-                                    <Input
-                                        id="suspend-reason"
-                                        maxLength={200}
-                                        value={suspendForm.data.reason}
-                                        onChange={(e) => suspendForm.setData('reason', e.target.value)}
-                                    />
-                                    <InputError message={suspendForm.errors.reason} />
-                                </div>
-                                <div>
-                                    <Button type="button" variant="destructive" onClick={() => setPending({ kind: 'suspend' })}>
-                                        Suspend account
-                                    </Button>
-                                </div>
-                            </>
-                        )}
-                    </section>
-                )}
-
-                <div>
-                    <Button variant="ghost" asChild>
+                    }
+                >
+                    <Button variant="outline" size="sm" asChild>
                         <Link href={route('admin.users.index')}>Back to users</Link>
                     </Button>
-                </div>
-            </div>
+                </PageHeader>
+
+                {user.suspension && (
+                    <Panel
+                        tone="caution"
+                        title="Suspended"
+                        actions={
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => router.delete(route('admin.users.unsuspend', user.id), { preserveScroll: true })}
+                            >
+                                Lift the suspension
+                            </Button>
+                        }
+                    >
+                        <p className="text-sm">
+                            Since {user.suspension.since}
+                            {user.suspension.by ? ` by ${user.suspension.by}` : ''}.
+                            {user.suspension.reason ? ` Reason: ${user.suspension.reason}` : ''}
+                        </p>
+                    </Panel>
+                )}
+
+                {user.status === 'invited' && (
+                    <Panel
+                        title="Invitation"
+                        description="This person has not set a password yet. Resending sends a new link and cancels the old one."
+                    >
+                        <Button type="button" variant="outline" onClick={resend}>
+                            Resend invitation
+                        </Button>
+                    </Panel>
+                )}
+
+                <Panel title="Access" description={user.invited_by ? `Invited by ${user.invited_by}.` : undefined}>
+                    <form onSubmit={saveRole} className="flex flex-col gap-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="role">Role</Label>
+                            <RoleSelect id="role" value={roleForm.data.role} options={roles} onChange={(value) => roleForm.setData('role', value)} />
+                            <InputError message={roleForm.errors.role} />
+                        </div>
+                        {roleForm.data.role === 'artist' && (
+                            <ArtistSelect
+                                artists={artists}
+                                value={roleForm.data.artist_id}
+                                onChange={(value) => roleForm.setData('artist_id', value)}
+                                error={roleForm.errors.artist_id}
+                            />
+                        )}
+                        <div>
+                            <Button type="submit" disabled={roleForm.processing}>
+                                Save role
+                            </Button>
+                        </div>
+                    </form>
+                </Panel>
+
+                {/* Artists are not curators, so there are no channels to give them. */}
+                {user.role !== 'artist' && (
+                    <Panel
+                        title="Channels"
+                        description={`${user.name} can feature and exclude events only in the channels listed here. The role in a channel only orders the public byline.`}
+                    >
+                        <div className="flex flex-col gap-3">
+                            {active.length === 0 ? (
+                                <p className="text-muted-foreground text-sm">Not assigned to any channel.</p>
+                            ) : (
+                                <RowList>
+                                    {active.map((assignment) => (
+                                        <Row
+                                            key={assignment.channel_id}
+                                            title={assignment.channel_name}
+                                            description={`since ${formatDate(assignment.started_at)}`}
+                                        >
+                                            <div className="w-36">
+                                                <RoleSelect
+                                                    value={assignment.role}
+                                                    options={assignment_roles}
+                                                    onChange={(value) => changeAssignmentRole(assignment.channel_id, value)}
+                                                />
+                                            </div>
+                                            <Button type="button" variant="outline" size="sm" onClick={() => setPending({ kind: 'end', assignment })}>
+                                                End
+                                            </Button>
+                                        </Row>
+                                    ))}
+                                </RowList>
+                            )}
+
+                            {available_channels.length > 0 ? (
+                                <form onSubmit={assign} className="border-border flex flex-col gap-2 border-t pt-3">
+                                    <div className="flex flex-wrap items-end gap-2">
+                                        <div className="grid min-w-40 flex-1 gap-1">
+                                            <Label htmlFor="channel">Add a channel</Label>
+                                            <Select
+                                                value={assignForm.data.channel_id}
+                                                onValueChange={(value) => assignForm.setData('channel_id', value)}
+                                            >
+                                                <SelectTrigger id="channel">
+                                                    <SelectValue placeholder="Choose a channel" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {available_channels.map((channel) => (
+                                                        <SelectItem key={channel.id} value={String(channel.id)}>
+                                                            {channel.name}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="grid w-36 gap-1">
+                                            <Label htmlFor="assignment-role">Role</Label>
+                                            <RoleSelect
+                                                id="assignment-role"
+                                                value={assignForm.data.role}
+                                                options={assignment_roles}
+                                                onChange={(value) => assignForm.setData('role', value)}
+                                            />
+                                        </div>
+                                        <Button type="submit" disabled={assignForm.processing || assignForm.data.channel_id === ''}>
+                                            Assign
+                                        </Button>
+                                    </div>
+                                    <InputError message={assignForm.errors.channel_id ?? assignForm.errors.role} />
+                                </form>
+                            ) : (
+                                <p className="border-border text-muted-foreground border-t pt-3 text-xs">
+                                    No other channel is available to assign. Create channels under Channels.
+                                </p>
+                            )}
+
+                            {ended.length > 0 && (
+                                <div className="border-border text-muted-foreground border-t pt-3 text-xs">
+                                    Ended: {ended.map((a) => `${a.channel_name} (until ${formatDate(a.ended_at)})`).join(', ')}
+                                </div>
+                            )}
+                        </div>
+                    </Panel>
+                )}
+
+                {/* The action that can be undone comes first. */}
+                <DangerZone title="Restrict or remove">
+                    {user.status === 'invited' ? (
+                        <Row title="Revoke invitation" description="The link stops working and the pending account is removed.">
+                            <Button type="button" variant="destructiveOutline" onClick={() => setPending({ kind: 'revoke' })}>
+                                Revoke invitation
+                            </Button>
+                        </Row>
+                    ) : (
+                        <>
+                            {!user.suspension && (
+                                <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                                    <p className="text-sm font-medium">Suspend account</p>
+                                    <p className="text-muted-foreground text-sm">
+                                        The person cannot sign in, gets no group email and is not named on public pages. Their memberships, answers
+                                        and posts stay: remove those separately. You can lift it.
+                                    </p>
+                                    <div className="flex flex-wrap items-end gap-2">
+                                        <div className="grid min-w-48 flex-1 gap-1">
+                                            <Label htmlFor="suspend-reason">Reason (only administrators see it)</Label>
+                                            <Input
+                                                id="suspend-reason"
+                                                className="bg-card"
+                                                maxLength={200}
+                                                value={suspendForm.data.reason}
+                                                onChange={(e) => suspendForm.setData('reason', e.target.value)}
+                                            />
+                                        </div>
+                                        <Button type="button" variant="destructiveOutline" onClick={() => setPending({ kind: 'suspend' })}>
+                                            Suspend account
+                                        </Button>
+                                    </div>
+                                    <InputError message={suspendForm.errors.reason} />
+                                </li>
+                            )}
+                            <Row
+                                title="Remove account"
+                                description="Deletes the account and signs the person out everywhere. Their assignments end with it. Picks they made stay in the channels, with no author recorded. This cannot be undone."
+                            >
+                                <Button type="button" variant="destructiveOutline" onClick={() => setPending({ kind: 'remove' })}>
+                                    Remove account
+                                </Button>
+                            </Row>
+                        </>
+                    )}
+                </DangerZone>
+            </PageBody>
 
             <ConfirmDialog
                 open={pending !== null}

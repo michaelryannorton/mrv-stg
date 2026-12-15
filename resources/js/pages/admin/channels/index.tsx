@@ -1,9 +1,12 @@
+import { Flash } from '@/components/groups/flash';
+import { ListCard } from '@/components/layout/data-list';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { EmptyState } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, Link } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 
 interface ChannelRow {
@@ -20,16 +23,12 @@ interface ChannelRow {
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Channels', href: '/admin/channels' }];
 
 export default function ChannelsIndex({ channels }: { channels: ChannelRow[] }) {
-    const { flash } = usePage<SharedData>().props;
-
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Channels" />
 
             <PageBody width="wide">
-                {flash?.success && (
-                    <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
-                )}
+                <Flash />
 
                 <PageHeader
                     title="Channels"
@@ -44,13 +43,11 @@ export default function ChannelsIndex({ channels }: { channels: ChannelRow[] }) 
                 </PageHeader>
 
                 {channels.length === 0 ? (
-                    <div className="border-sidebar-border/70 text-muted-foreground rounded-md border p-8 text-center text-sm">
-                        No channels yet. Create one once you know who will curate it, so its public page is not empty.
-                    </div>
+                    <EmptyState title="No channels yet" description="Create one once you know who will curate it, so its public page is not empty." />
                 ) : (
-                    <div className="border-sidebar-border/70 overflow-x-auto rounded-md border">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-sidebar-border/70 bg-muted/40 text-muted-foreground border-b text-xs">
+                    <ListCard>
+                        <table className="stack-table w-full text-left text-sm">
+                            <thead className="border-border bg-muted/40 text-muted-foreground border-b text-xs">
                                 <tr>
                                     <th className="px-3 py-2 font-medium">Channel</th>
                                     <th className="px-3 py-2 font-medium">Status</th>
@@ -62,23 +59,27 @@ export default function ChannelsIndex({ channels }: { channels: ChannelRow[] }) 
                             </thead>
                             <tbody>
                                 {channels.map((channel) => (
-                                    <tr key={channel.id} className="border-sidebar-border/50 border-b last:border-0">
+                                    <tr key={channel.id} className="border-border border-b last:border-0">
                                         <td className="px-3 py-2">
                                             <div className="font-medium">{channel.name}</div>
                                             <div className="text-muted-foreground text-xs">/channels/{channel.slug}</div>
                                         </td>
-                                        <td className="px-3 py-2">
+                                        <td data-label="Status" className="px-3 py-2">
                                             <Badge variant={channel.status === 'active' ? 'default' : 'secondary'}>{channel.status}</Badge>
                                         </td>
-                                        <td className="px-3 py-2">
+                                        <td data-label="Categories" className="px-3 py-2">
                                             {channel.categories.length === 0 ? (
                                                 <span className="text-muted-foreground">None (curated picks only)</span>
                                             ) : (
                                                 channel.categories.map((category) => category.name).join(', ')
                                             )}
                                         </td>
-                                        <td className="px-3 py-2 text-right tabular-nums">{channel.events_count}</td>
-                                        <td className="px-3 py-2 text-right tabular-nums">{channel.published_events_count}</td>
+                                        <td data-label="Events" className="px-3 py-2 text-right tabular-nums">
+                                            {channel.events_count}
+                                        </td>
+                                        <td data-label="Published" className="px-3 py-2 text-right tabular-nums">
+                                            {channel.published_events_count}
+                                        </td>
                                         <td className="px-3 py-2 text-right">
                                             <div className="flex justify-end gap-2">
                                                 {channel.status !== 'archived' && (
@@ -97,7 +98,7 @@ export default function ChannelsIndex({ channels }: { channels: ChannelRow[] }) 
                                 ))}
                             </tbody>
                         </table>
-                    </div>
+                    </ListCard>
                 )}
             </PageBody>
         </AppLayout>
