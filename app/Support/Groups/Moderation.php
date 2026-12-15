@@ -95,8 +95,9 @@ class Moderation
             return;
         }
         $group->update([$column => $on ? now() : null]);
-        // Pausing announcements also stops the email of those not yet sent.
+        // Pausing announcements also stops the email of those not yet sent, and cancels those put off to a later time.
         if ($what === 'messages' && $on) {
+            GroupMessage::waiting()->where('community_group_id', $group->id)->update(['removed_at' => now()]);
             GroupNotice::whereIn('group_message_id', GroupMessage::where('community_group_id', $group->id)->select('id'))
                 ->whereNull('outcome')->update(['outcome' => 'skipped', 'done_at' => now()]);
         }

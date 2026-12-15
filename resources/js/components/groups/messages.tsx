@@ -75,3 +75,52 @@ export function MessageList({ group, messages, categories }: { group: string; me
         </>
     );
 }
+
+export interface ScheduledMessage {
+    id: number;
+    subject: string;
+    body: string;
+    author: string | null;
+    when: string;
+}
+
+/** What leaders have put off to a later time: shown to them only, each with a way to cancel it. */
+export function ScheduledList({ group, messages }: { group: string; messages: ScheduledMessage[] }) {
+    const [cancelling, setCancelling] = useState<ScheduledMessage | null>(null);
+
+    return (
+        <>
+            <ul className="divide-border divide-y">
+                {messages.map((message) => (
+                    <li key={message.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
+                        <h3 className="font-medium break-words">{message.subject}</h3>
+                        <p className="text-muted-foreground text-xs">
+                            {[message.author, t('message.scheduledFor', { when: message.when })].filter(Boolean).join(' · ')}
+                        </p>
+                        <p className="text-sm break-words whitespace-pre-line">{message.body}</p>
+                        <div className="text-muted-foreground flex gap-3 text-xs">
+                            <button type="button" className="underline underline-offset-4" onClick={() => setCancelling(message)}>
+                                {t('message.cancel')}
+                                <span className="sr-only"> {message.subject}</span>
+                            </button>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+            <ConfirmDialog
+                open={cancelling !== null}
+                title={t('message.cancelTitle')}
+                description={cancelling ? t('message.cancelWarning', { subject: cancelling.subject }) : ''}
+                confirmLabel={t('message.cancel')}
+                destructive
+                onCancel={() => setCancelling(null)}
+                onConfirm={() => {
+                    if (cancelling) {
+                        router.delete(route('groups.messages.destroy', [group, cancelling.id]), { preserveScroll: true });
+                    }
+                    setCancelling(null);
+                }}
+            />
+        </>
+    );
+}

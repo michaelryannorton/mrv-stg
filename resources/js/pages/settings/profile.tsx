@@ -20,6 +20,7 @@ interface ProfileProps {
     deletionRequested: boolean;
     canAskForDeletion: boolean;
     eventEmail: boolean | null;
+    emailTiming: { from: number | null; until: number | null; digest: boolean };
 }
 
 function Saved({ show }: { show: boolean }) {
@@ -32,10 +33,15 @@ function Saved({ show }: { show: boolean }) {
     );
 }
 
-export default function Profile({ profile, pendingEmail, deletionRequested, canAskForDeletion, eventEmail }: ProfileProps) {
+export default function Profile({ profile, pendingEmail, deletionRequested, canAskForDeletion, eventEmail, emailTiming }: ProfileProps) {
     const { auth } = usePage<SharedData>().props;
     const breadcrumbs: BreadcrumbItem[] = [{ title: t('account.title'), href: '/settings/profile' }];
     const account = useForm({ name: auth.user.name, email: auth.user.email, current_password: '' });
+    const timing = useForm({
+        quiet_from: emailTiming.from === null ? '' : String(emailTiming.from),
+        quiet_until: emailTiming.until === null ? '' : String(emailTiming.until),
+        email_digest: emailTiming.digest,
+    });
     const about = useForm<{ bio: string; city: string; picture: File | null; remove_picture: boolean }>({
         bio: profile.bio ?? '',
         city: profile.city ?? '',
@@ -226,6 +232,56 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                             />
                             {t('account.eventEmailOn')}
                         </label>
+                        <form
+                            onSubmit={(submitted) => {
+                                submitted.preventDefault();
+                                timing.put(route('profile.event-email-timing'), { preserveScroll: true });
+                            }}
+                            className="mt-4 space-y-4 border-t pt-4"
+                        >
+                            <fieldset className="grid gap-2">
+                                <legend className="text-sm font-medium">{t('account.quietHours')}</legend>
+                                <p id="quiet-help" className="text-muted-foreground text-xs">
+                                    {t('account.quietHoursNote')}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-3">
+                                    {(['quiet_from', 'quiet_until'] as const).map((name) => (
+                                        <div key={name} className="flex items-center gap-2">
+                                            <Label htmlFor={`timing-${name}`}>
+                                                {t(name === 'quiet_from' ? 'account.quietFrom' : 'account.quietUntil')}
+                                            </Label>
+                                            <select
+                                                id={`timing-${name}`}
+                                                aria-describedby="quiet-help"
+                                                className="border-input bg-card rounded-md border px-3 py-2 text-sm"
+                                                value={timing.data[name]}
+                                                onChange={(e) => timing.setData(name, e.target.value)}
+                                            >
+                                                <option value="">{t('account.quietOff')}</option>
+                                                {Array.from({ length: 24 }, (_, hour) => (
+                                                    <option key={hour} value={String(hour)}>
+                                                        {`${hour % 12 === 0 ? 12 : hour % 12} ${hour < 12 ? 'AM' : 'PM'}`}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    ))}
+                                </div>
+                                <InputError message={timing.errors.quiet_from} />
+                            </fieldset>
+                            <label className="flex items-start gap-2 text-sm">
+                                <Checkbox
+                                    checked={timing.data.email_digest}
+                                    onCheckedChange={(on) => timing.setData('email_digest', on === true)}
+                                    className="mt-0.5"
+                                />
+                                {t('account.digest')}
+                            </label>
+                            <div className="flex items-center gap-4">
+                                <Button disabled={timing.processing}>{t('common.save')}</Button>
+                                <Saved show={timing.recentlySuccessful} />
+                            </div>
+                        </form>
                     </Panel>
                 )}
 

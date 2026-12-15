@@ -6,7 +6,7 @@ import { Flash } from '@/components/groups/flash';
 import { GroupFrame, useTab, type GroupTab } from '@/components/groups/group-frame';
 import { GroupPicture } from '@/components/groups/group-picture';
 import { GroupText } from '@/components/groups/group-text';
-import { MessageList, type Message } from '@/components/groups/messages';
+import { MessageList, ScheduledList, type Message, type ScheduledMessage } from '@/components/groups/messages';
 import { ReportDialog } from '@/components/groups/report-dialog';
 import { NewTopic, TopicList, type TopicCard } from '@/components/groups/topics';
 import { memberCount, type Picture } from '@/components/groups/types';
@@ -66,6 +66,7 @@ interface ShowProps {
     newEventEmail: boolean;
     replyEmail: boolean;
     messages: Message[];
+    scheduledMessages: ScheduledMessage[];
     topics: TopicCard[];
     canStartTopic: boolean;
     topicPausedNote: string | null;
@@ -144,6 +145,7 @@ export default function ShowGroup({
     newEventEmail,
     replyEmail,
     messages,
+    scheduledMessages,
     topics,
     canStartTopic,
     topicPausedNote,
@@ -300,6 +302,11 @@ export default function ShowGroup({
                             </div>
 
                             <aside className="flex min-w-0 flex-col gap-5">
+                                {scheduledMessages.length > 0 && (
+                                    <Panel title={t('message.scheduled')}>
+                                        <ScheduledList group={group.slug} messages={scheduledMessages} />
+                                    </Panel>
+                                )}
                                 {messages.length > 0 && (
                                     <Panel title={t('message.announcements')}>
                                         <MessageList group={group.slug} messages={messages.slice(0, 1)} categories={reportCategories} />

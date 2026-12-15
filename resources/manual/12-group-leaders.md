@@ -107,10 +107,12 @@ The form is in five parts: **What and when**, **Where**, **Who can see it and co
 - **Write an announcement**, at the top of the group's page, puts it on the page and emails it to members who have not turned announcements off.
 - **Message the people coming**, under **Run this event**, reaches those who answered Going or Interested, or are on the waitlist, until the event starts. It works for a cancelled event too.
 - The owner and co-organizers can send both. Moderators can where **Edit page** has **Moderators can send announcements and event messages** ticked. The group has to be active.
+- **Send at a later time**, on the announcement form, holds an announcement until a Pacific time you choose, at least 10 minutes ahead and no more than 60 days. Until then it is not shown to members and nobody is emailed; leaders who can send see it on the group's page under **Waiting to be sent**, with **Cancel sending**. At its time it appears on the page and the email is queued. If by then the group has been paused or archived, or you can no longer send announcements, it is cancelled instead and the moderation log says so. **Pause announcements** cancels the ones waiting. A message to an event's people always goes at once.
 - Type plain text. A web address arrives as typed.
 - Email cannot be taken back. **Remove** takes a message off the page and stops what has not been sent yet.
 - Under each message you see how many were emailed and how many are waiting. It does not say who turned email off.
-- There is a limit on how often a group, or one event, can be written to. When you reach it, the form says when you can send again.
+- There is a limit on how often a group, or one event, can be written to. A scheduled announcement counts when you write it, and does not count if you cancel it before its time. When you reach the limit, the form says when you can send again.
+- Members can choose quiet hours, or one summary email each morning, for all their groups. Both can delay an announcement's email for them; the page shows it at once.
 
 ## Conversations {#help-leaders-conversations}
 

@@ -33,7 +33,7 @@ class MemberAccessTest extends TestCase
     private function expectedOpen(?string $name, string $uri): bool
     {
         return in_array($uri, ['login', 'confirm-password', 'settings', 'up'], true)
-            || ($name !== null && preg_match('/^(groups\.|two-step\.|password\.|invitation\.|verification\.|login$|logout$|profile\.(edit|update|about|event-email|email\.(confirm|confirm\.store|cancel)|deletion\.(store|destroy)|data(\.confirm)?)$|appearance$)/', $name) === 1);
+            || ($name !== null && preg_match('/^(groups\.|two-step\.|password\.|invitation\.|verification\.|login$|logout$|profile\.(edit|update|about|event-email|event-email-timing|email\.(confirm|confirm\.store|cancel)|deletion\.(store|destroy)|data(\.confirm)?)$|appearance$)/', $name) === 1);
     }
 
     public function test_every_other_route_refuses_a_resident(): void

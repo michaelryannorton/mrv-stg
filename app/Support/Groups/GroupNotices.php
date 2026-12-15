@@ -10,12 +10,16 @@ use App\Models\GroupMessage;
 use App\Models\GroupNotice;
 use App\Models\GroupTopic;
 use App\Models\GroupTopicRead;
+use App\Models\ModerationLog;
 use App\Models\User;
+use App\Models\UserProfile;
+use App\Notifications\GroupDigestMail;
 use App\Notifications\GroupEventMail;
 use App\Notifications\GroupMessageMail;
 use App\Notifications\GroupReplyMail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 
@@ -45,6 +49,12 @@ class GroupNotices
 
     /** This many failures in a row and the run stops: the mail service is likely down, and the rest can wait. */
     private const FAILURES_IN_A_ROW = 3;
+
+    /** What a person who chose the summary gets in it, and not alone. What changes their own plans always comes alone. */
+    private const DIGEST_KINDS = ['new_event', 'new_topic', 'reply', 'announcement'];
+
+    /** The summary goes out from this hour of the Pacific day. */
+    private const DIGEST_HOUR = 8;
 
     /** @param  iterable<int>  $userIds */
     public static function queue(Event $event, iterable $userIds, string $kind): void
@@ -258,13 +268,67 @@ class GroupNotices
 
     public static function hasWaiting(): bool
     {
-        return self::due()->exists();
+        return self::due()->exists() || self::scheduledDue()->exists() || (self::digestHourHasCome() && self::digestDue()->exists());
     }
 
-    /** Waiting, and not holding back after a failed send. */
+    /** Waiting, not holding back after a failed send or for quiet hours, and not one for a summary. */
     private static function due(): Builder
     {
+        return self::unheld()->whereNot(fn (Builder $query) => $query->whereIn('kind', self::DIGEST_KINDS)
+            ->whereIn('user_id', UserProfile::where('email_digest', true)->select('user_id')));
+    }
+
+    /** What is for a summary and is not being held. */
+    private static function digestDue(): Builder
+    {
+        return self::unheld()->whereIn('kind', self::DIGEST_KINDS)
+            ->whereIn('user_id', UserProfile::where('email_digest', true)->select('user_id'));
+    }
+
+    private static function unheld(): Builder
+    {
         return GroupNotice::whereNull('outcome')->where(fn (Builder $query) => $query->whereNull('retry_at')->orWhere('retry_at', '<=', now()));
+    }
+
+    private static function digestHourHasCome(): bool
+    {
+        return now(GroupEvents::ZONE)->hour >= self::DIGEST_HOUR;
+    }
+
+    /** Announcements written for a time that has come. */
+    private static function scheduledDue(): Builder
+    {
+        return GroupMessage::waiting()->where('send_at', '<=', now());
+    }
+
+    /**
+     * Queues the email of each announcement whose time has come. One that can no longer go, because the group is paused
+     * or archived or its writer may no longer send, is cancelled and says so in the log.
+     *
+     * @return int how many were released
+     */
+    public static function releaseScheduled(): int
+    {
+        $released = 0;
+        foreach (self::scheduledDue()->with(['group', 'author'])->orderBy('send_at')->get() as $message) {
+            $group = $message->group;
+            $author = $message->author;
+            $may = $group !== null && $author !== null && $group->status === 'active' && $group->messages_paused_at === null
+                && GroupRules::for($group, $author)->sendsMessages();
+            if (! $may) {
+                $message->update(['removed_at' => now()]);
+                ModerationLog::record('message_cancelled', $group, null, $message->author_id, $message->subject);
+
+                continue;
+            }
+            DB::transaction(function () use ($message, $group, $author) {
+                $message->update(['queued_at' => now()]);
+                self::queueMessage($message, GroupMessages::recipients($group, null, $author));
+            });
+            $released++;
+        }
+
+        return $released;
     }
 
     /** @return int how many were sent */
@@ -274,8 +338,11 @@ class GroupNotices
             return 0;
         }
 
+        self::releaseScheduled();
+
         $dayStart = now('America/Los_Angeles')->startOfDay()->setTimezone(config('app.timezone'));
-        $left = config('groups.mail_daily_limit') - GroupNotice::where('outcome', 'sent')->where('done_at', '>=', $dayStart)->count();
+        // A summary counts once, however many items it holds.
+        $left = config('groups.mail_daily_limit') - GroupNotice::where('outcome', 'sent')->where('in_digest', false)->where('done_at', '>=', $dayStart)->count();
         if ($left <= 0) {
             if (self::hasWaiting()) {
                 Log::warning('Event email: the daily limit is reached, and messages are waiting.');
@@ -292,11 +359,19 @@ class GroupNotices
             ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'new_event' then 7 when 'new_topic' then 8 when 'reply' then 8 else 9 end")
             ->orderBy('id')
             ->limit($limit * 5)
+            ->with('user.profile')
             ->get();
 
         foreach ($waiting as $notice) {
             if ($sent >= $limit || $failures >= self::FAILURES_IN_A_ROW) {
                 break;
+            }
+            // In the person's quiet hours it is held until they end, unless it is news about an event that is near.
+            $resume = QuietHours::endsAt($notice->user->profile, now());
+            if ($resume !== null && ! QuietHours::urgent($notice, now())) {
+                $notice->update(['retry_at' => $resume]);
+
+                continue;
             }
             $mail = self::mailFor($notice);
             if ($mail === null) {
@@ -310,20 +385,92 @@ class GroupNotices
                 $sent++;
                 $failures = 0;
             } catch (\Throwable $e) {
-                $attempts = $notice->attempts + 1;
-                $gaveUp = $attempts >= self::ATTEMPTS;
-                $notice->update([
-                    'attempts' => $attempts,
-                    'retry_at' => now()->addMinutes(5 * $attempts * $attempts),
-                    'outcome' => $gaveUp ? 'failed' : null,
-                    'done_at' => $gaveUp ? now() : null,
-                ]);
+                self::failed($notice, $e);
                 $failures++;
-                Log::error("Event email {$notice->id} failed: {$e->getMessage()}");
+            }
+        }
+
+        return $sent + ($failures < self::FAILURES_IN_A_ROW ? self::sendDigests($limit - $sent) : 0);
+    }
+
+    private static function failed(GroupNotice $notice, \Throwable $e): void
+    {
+        $attempts = $notice->attempts + 1;
+        $gaveUp = $attempts >= self::ATTEMPTS;
+        $notice->update([
+            'attempts' => $attempts,
+            'retry_at' => now()->addMinutes(5 * $attempts * $attempts),
+            'outcome' => $gaveUp ? 'failed' : null,
+            'done_at' => $gaveUp ? now() : null,
+        ]);
+        Log::error("Event email {$notice->id} failed: {$e->getMessage()}");
+    }
+
+    /**
+     * One email each, from the summary hour, to those who chose it: what is waiting for them, as the single emails
+     * would have said it, with what no longer applies left out. Held to the end of the person's quiet hours.
+     *
+     * @return int how many summaries were sent
+     */
+    private static function sendDigests(int $budget): int
+    {
+        if ($budget <= 0 || ! self::digestHourHasCome()) {
+            return 0;
+        }
+        $sent = 0;
+        foreach (self::digestDue()->orderBy('id')->pluck('user_id')->unique()->take($budget) as $userId) {
+            $user = User::with('profile')->find($userId);
+            $notices = self::digestDue()->where('user_id', $userId)->orderBy('id')->get();
+            $resume = QuietHours::endsAt($user?->profile, now());
+            if ($resume !== null) {
+                self::digestDue()->where('user_id', $userId)->update(['retry_at' => $resume]);
+
+                continue;
+            }
+            $items = [];
+            $settings = [];
+            $ready = [];
+            foreach ($notices as $notice) {
+                $mail = self::mailFor($notice);
+                if ($mail === null) {
+                    $notice->update(['outcome' => 'skipped', 'done_at' => now()]);
+
+                    continue;
+                }
+                $item = self::digestItem($notice, $mail);
+                $items[] = $item['item'];
+                $settings[$item['item']['group']] ??= $item['settings'];
+                $ready[] = $notice;
+            }
+            if ($ready === []) {
+                continue;
+            }
+            try {
+                $user->notify(new GroupDigestMail($items, $settings, route('profile.edit')));
+                foreach ($ready as $index => $notice) {
+                    $notice->update(['outcome' => 'sent', 'done_at' => now(), 'in_digest' => $index > 0]);
+                }
+                $sent++;
+            } catch (\Throwable $e) {
+                foreach ($ready as $notice) {
+                    self::failed($notice, $e);
+                }
             }
         }
 
         return $sent;
+    }
+
+    /** @return array{item: array{kind: string, group: string, title: string, url: string}, settings: string} */
+    private static function digestItem(GroupNotice $notice, GroupEventMail|GroupMessageMail|GroupReplyMail $mail): array
+    {
+        [$title, $url] = match (true) {
+            $mail instanceof GroupEventMail => [$mail->title, $mail->eventUrl],
+            $mail instanceof GroupReplyMail => [$mail->title, $mail->topicUrl],
+            default => [$mail->subjectLine, $mail->pageUrl],
+        };
+
+        return ['item' => ['kind' => $notice->kind, 'group' => $mail->groupName, 'title' => $title, 'url' => $url], 'settings' => $mail->settingsUrl];
     }
 
     /** The message as it stands now, or null when it no longer applies or is not wanted. */
@@ -561,7 +708,7 @@ class GroupNotices
                 || ! $event->responses()->where('user_id', $notice->user_id)->whereIn('answer', self::COMING)->exists()) {
                 return null;
             }
-        } elseif ($message->created_at->lt(now()->subDays(self::ANNOUNCEMENT_DAYS))) {
+        } elseif (($message->queued_at ?? $message->created_at)->lt(now()->subDays(self::ANNOUNCEMENT_DAYS))) {
             return null;
         }
 

@@ -59,7 +59,7 @@ class GroupSafetyController extends Controller
         $user = $this->viewer($request, $group);
         $event = $message->event_id === null ? null : $group->events()->findOrFail($message->event_id);
         // Only what this person can see can be reported, and not their own.
-        abort_unless($message->community_group_id === $group->id && $message->removed_at === null && GroupMessages::mayRead($group, $event, $user), 404);
+        abort_unless($message->community_group_id === $group->id && $message->removed_at === null && ! GroupMessages::isWaiting($message) && GroupMessages::mayRead($group, $event, $user), 404);
         abort_if($message->author_id === $user->id, 403);
 
         $reports->aboutMessage($message, $user, self::reportData($request));

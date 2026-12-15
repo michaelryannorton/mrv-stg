@@ -136,6 +136,8 @@ They are under **Library** on your group's page. Only the group's members see wh
 - **Announcements**, **new events** and **replies** each have their own tick box. The welcome message a group sends new members follows the **Announcements** box.
 - Choose under **Your settings for this group** on a group's **Overview**, or with the link at the foot of any of these messages, which needs no sign-in.
 - To stop email from all your groups, untick **Email me from my groups** in your settings.
+- **Quiet hours**, in the same place, are a start and an end hour in Pacific time. Email from your groups that falls in those hours is held and sent when they end. News that an event starting within the next 12 hours is cancelled, put off or changed is still sent, since waiting would make it useless.
+- **Summary email**, also there, sends new events, new conversations, replies and announcements as one email each morning, from about 8 AM Pacific time, instead of one by one. It lists each as a title and a link, and a summary counts as one email. What concerns your own plans (your answer confirmed, a reminder, a change or cancellation of an event you answered, an invitation, a request to host) still comes by itself, at once. Quiet hours can hold the summary to the end of the hours.
 - A message about an event gives its title, time and place name. The street address and online link are on the event's page.
 
 ## Your account {#help-groups-account}

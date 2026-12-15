@@ -12,6 +12,7 @@ use App\Support\Account\EmailChange;
 use App\Support\Account\PersonalData;
 use App\Support\Account\ProfilePictures;
 use App\Support\Content\ContentException;
+use App\Support\Groups\QuietHours;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -44,6 +45,11 @@ class ProfileController extends Controller
             'eventEmail' => GroupMembership::where('user_id', $user->id)->where('status', 'active')->exists()
                 ? $user->profile?->event_email !== false
                 : null,
+            'emailTiming' => [
+                'from' => $user->profile?->quiet_from,
+                'until' => $user->profile?->quiet_until,
+                'digest' => (bool) $user->profile?->email_digest,
+            ],
         ]);
     }
 
@@ -51,6 +57,24 @@ class ProfileController extends Controller
     {
         $data = $request->validate(['event_email' => 'required|boolean']);
         UserProfile::updateOrCreate(['user_id' => $request->user()->id], ['event_email' => $data['event_email']]);
+
+        return back()->with('success', __('groups.done.email_saved'));
+    }
+
+    /** Quiet hours, in Pacific time, and whether new things arrive as one summary each morning. */
+    public function eventEmailTiming(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'quiet_from' => 'nullable|integer|between:0,23',
+            'quiet_until' => 'nullable|integer|between:0,23',
+            'email_digest' => 'required|boolean',
+        ]);
+        $from = isset($data['quiet_from']) ? (int) $data['quiet_from'] : null;
+        $until = isset($data['quiet_until']) ? (int) $data['quiet_until'] : null;
+        if (! QuietHours::valid($from, $until)) {
+            throw ValidationException::withMessages(['quiet_from' => __('groups.refused.quiet_hours')]);
+        }
+        UserProfile::updateOrCreate(['user_id' => $request->user()->id], ['quiet_from' => $from, 'quiet_until' => $until, 'email_digest' => $data['email_digest']]);
 
         return back()->with('success', __('groups.done.email_saved'));
     }

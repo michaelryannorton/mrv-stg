@@ -2,15 +2,28 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** A message a leader wrote: an announcement to the group, or one about an event. */
 class GroupMessage extends Model
 {
-    protected $fillable = ['community_group_id', 'event_id', 'author_id', 'subject', 'body', 'removed_at'];
+    protected $fillable = ['community_group_id', 'event_id', 'author_id', 'subject', 'body', 'send_at', 'queued_at', 'removed_at'];
 
-    protected $casts = ['removed_at' => 'datetime'];
+    protected $casts = ['send_at' => 'datetime', 'queued_at' => 'datetime', 'removed_at' => 'datetime'];
+
+    /** What the group has been shown: not one still waiting for its send time. */
+    public function scopeReleased(Builder $query): void
+    {
+        $query->where(fn (Builder $any) => $any->whereNull('send_at')->orWhereNotNull('queued_at'));
+    }
+
+    /** Written for a later time and not yet released, nor cancelled. */
+    public function scopeWaiting(Builder $query): void
+    {
+        $query->whereNotNull('send_at')->whereNull('queued_at')->whereNull('removed_at');
+    }
 
     public function group(): BelongsTo
     {

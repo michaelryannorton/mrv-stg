@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 /** What a person chooses to show the people in their groups, apart from their name. */
 class UserProfile extends Model
 {
-    protected $fillable = ['user_id', 'picture_key', 'picture_widths', 'bio', 'city', 'event_email'];
+    protected $fillable = ['user_id', 'picture_key', 'picture_widths', 'bio', 'city', 'event_email', 'quiet_from', 'quiet_until', 'email_digest'];
 
-    protected $casts = ['picture_widths' => 'array', 'event_email' => 'boolean'];
+    protected $casts = ['picture_widths' => 'array', 'event_email' => 'boolean', 'quiet_from' => 'integer', 'quiet_until' => 'integer', 'email_digest' => 'boolean'];
 
     /** The address of the picture at its smallest stored size, which is enough for every place it is shown. */
     public function pictureUrl(): ?string

@@ -4,6 +4,7 @@ import InputError from '@/components/input-error';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
@@ -16,10 +17,13 @@ interface MessageFormProps {
     group: { name: string; slug: string };
     event: { uuid: string; title: string } | null;
     recipients: number;
+    mayPutOff: boolean;
+    putOff: { from: string; to: string };
 }
 
-export default function MessageForm({ group, event, recipients }: MessageFormProps) {
-    const form = useForm({ subject: '', body: '' });
+export default function MessageForm({ group, event, recipients, mayPutOff, putOff }: MessageFormProps) {
+    const form = useForm({ subject: '', body: '', send_at: '' });
+    const [later, setLater] = useState(false);
     const [asking, setAsking] = useState(false);
     const title = event ? t('message.eventTitle', { title: event.title }) : t('message.announceTitle', { group: group.name });
     const back = event ? route('groups.events.show', [group.slug, event.uuid]) : route('groups.show', group.slug);
@@ -73,13 +77,49 @@ export default function MessageForm({ group, event, recipients }: MessageFormPro
                             </p>
                             <InputError message={form.errors.body} />
                         </div>
+                        {mayPutOff && (
+                            <div className="grid gap-2">
+                                <label className="flex items-center gap-2 text-sm">
+                                    <Checkbox
+                                        checked={later}
+                                        onCheckedChange={(on) => {
+                                            setLater(on === true);
+                                            if (on !== true) {
+                                                form.setData('send_at', '');
+                                            }
+                                        }}
+                                    />
+                                    {t('message.later')}
+                                </label>
+                                {later && (
+                                    <>
+                                        <Label htmlFor="message-send-at">{t('message.laterAt')}</Label>
+                                        <Input
+                                            id="message-send-at"
+                                            type="datetime-local"
+                                            required
+                                            min={putOff.from}
+                                            max={putOff.to}
+                                            aria-describedby="message-send-at-help"
+                                            className="max-w-xs"
+                                            value={form.data.send_at}
+                                            onChange={(e) => form.setData('send_at', e.target.value)}
+                                        />
+                                        <p id="message-send-at-help" className="text-muted-foreground text-xs">
+                                            {t('message.laterHelp')}
+                                        </p>
+                                        <InputError message={form.errors.send_at} />
+                                    </>
+                                )}
+                            </div>
+                        )}
                     </FormSection>
                     <SaveBar note={plural('message.recipients', recipients)}>
                         <Button variant="outline" asChild>
                             <Link href={back}>{t('common.cancel')}</Link>
                         </Button>
                         <Button type="submit" disabled={form.processing}>
-                            {t('message.send')}
+                            {later ? t('message.schedule') : t('message.send')}
                         </Button>
                     </SaveBar>
                 </form>
@@ -87,9 +127,9 @@ export default function MessageForm({ group, event, recipients }: MessageFormPro
 
             <ConfirmDialog
                 open={asking}
-                title={t('message.sendTitle')}
-                description={t('message.sendWarning')}
-                confirmLabel={t('message.send')}
+                title={later ? t('message.scheduleTitle') : t('message.sendTitle')}
+                description={later ? t('message.scheduleWarning', { when: form.data.send_at.replace('T', ' ') }) : t('message.sendWarning')}
+                confirmLabel={later ? t('message.schedule') : t('message.send')}
                 onCancel={() => setAsking(false)}
                 onConfirm={() => {
                     setAsking(false);

@@ -14,6 +14,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('settings/about', [ProfileController::class, 'about'])->name('profile.about');
     Route::put('settings/event-email', [ProfileController::class, 'eventEmail'])->name('profile.event-email');
+    Route::put('settings/event-email-timing', [ProfileController::class, 'eventEmailTiming'])->name('profile.event-email-timing');
     Route::get('settings/email/{user}/{hash}', [ProfileController::class, 'showEmail'])->whereNumber('user')->middleware('signed')->name('profile.email.confirm');
     Route::post('settings/email/{user}/{hash}', [ProfileController::class, 'confirmEmail'])->whereNumber('user')->middleware('signed')->name('profile.email.confirm.store');
     Route::delete('settings/email', [ProfileController::class, 'cancelEmail'])->name('profile.email.cancel');

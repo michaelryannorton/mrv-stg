@@ -7,8 +7,10 @@ use App\Models\Event;
 use App\Models\GroupMessage;
 use App\Models\GroupNotice;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /** What a group's leaders write: who it reaches, how often it may be sent, and how it is shown. */
 class GroupMessages
@@ -42,20 +44,29 @@ class GroupMessages
         return $people->values()->all();
     }
 
-    /** Null when another may be sent now, or else when it may. */
+    /** The soonest and the latest a message may be put off to. */
+    public const SCHEDULE_FROM_MINUTES = 10;
+
+    public const SCHEDULE_TO_DAYS = 60;
+
+    /** Null when another may be sent now, or else when it may. A scheduled one that was cancelled before its time does not count. */
     public static function nextAllowed(CommunityGroup $group, ?Event $event): ?CarbonInterface
     {
         [$limit, $hours] = self::LIMITS[$event === null ? 'announcement' : 'event'];
         $recent = GroupMessage::where('community_group_id', $group->id)->where('event_id', $event?->id)
+            ->where(fn ($any) => $any->whereNull('send_at')->orWhereNotNull('queued_at')->orWhereNull('removed_at'))
             ->where('created_at', '>', now()->subHours($hours))->latest('created_at')->limit($limit)->pluck('created_at');
 
         return $recent->count() < $limit ? null : $recent->last()->copy()->addHours($hours);
     }
 
-    /** Null when the limit has been reached; the caller has already asked whether this person may send. */
-    public static function send(CommunityGroup $group, User $author, ?Event $event, array $data): ?GroupMessage
+    /**
+     * Null when the limit has been reached; the caller has already asked whether this person may send. With a time, an
+     * announcement waits: its email is queued when the time comes (GroupNotices::releaseScheduled()).
+     */
+    public static function send(CommunityGroup $group, User $author, ?Event $event, array $data, ?CarbonInterface $at = null): ?GroupMessage
     {
-        return DB::transaction(function () use ($group, $author, $event, $data) {
+        return DB::transaction(function () use ($group, $author, $event, $data, $at) {
             $locked = CommunityGroup::whereKey($group->id)->lockForUpdate()->first();
             if ($locked->messages_paused_at !== null || self::nextAllowed($group, $event) !== null) {
                 return null;
@@ -67,11 +78,59 @@ class GroupMessages
                 'author_id' => $author->id,
                 'subject' => $data['subject'],
                 'body' => $data['body'],
+                'send_at' => $at,
+                'queued_at' => $at === null ? now() : null,
             ]);
-            GroupNotices::queueMessage($message, self::recipients($group, $event, $author));
+            if ($at === null) {
+                GroupNotices::queueMessage($message, self::recipients($group, $event, $author));
+            }
 
             return $message;
         });
+    }
+
+    /**
+     * The moment a leader typed (Pacific time), as a time to send at; null for none. It must be at least ten minutes
+     * ahead and no more than sixty days.
+     */
+    public static function sendTime(?string $typed): ?CarbonImmutable
+    {
+        if (blank($typed)) {
+            return null;
+        }
+        $at = CarbonImmutable::createFromFormat('Y-m-d\TH:i', $typed, GroupEvents::ZONE)->utc();
+        if ($at->lt(now()->addMinutes(self::SCHEDULE_FROM_MINUTES)->subMinute()) || $at->gt(now()->addDays(self::SCHEDULE_TO_DAYS))) {
+            throw ValidationException::withMessages(['send_at' => __('groups.refused.send_at_range', ['minutes' => self::SCHEDULE_FROM_MINUTES, 'days' => self::SCHEDULE_TO_DAYS])]);
+        }
+
+        return $at;
+    }
+
+    /** Whether a message is still waiting for its send time. */
+    public static function isWaiting(GroupMessage $message): bool
+    {
+        return $message->send_at !== null && $message->queued_at === null && $message->removed_at === null;
+    }
+
+    /**
+     * What a group's senders have put off to a later time, soonest first. Others are not shown it.
+     *
+     * @return list<array{id: int, subject: string, body: string, author: string|null, when: string}>
+     */
+    public static function waiting(CommunityGroup $group, User $viewer): array
+    {
+        if (! self::sends($group, null, $viewer)) {
+            return [];
+        }
+
+        return GroupMessage::waiting()->with('author:id,name')->where('community_group_id', $group->id)->whereNull('event_id')
+            ->orderBy('send_at')->get()->map(fn (GroupMessage $message) => [
+                'id' => $message->id,
+                'subject' => $message->subject,
+                'body' => $message->body,
+                'author' => $message->author?->name,
+                'when' => $message->send_at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('dddd, MMMM D, h:mm A'),
+            ])->all();
     }
 
     public static function remove(GroupMessage $message): void
@@ -110,8 +169,8 @@ class GroupMessages
         $sends = self::sends($group, $event, $viewer);
         $hidden = Blocks::hiddenFrom($viewer);
         $messages = GroupMessage::with('author:id,name')->where('community_group_id', $group->id)->where('event_id', $event?->id)
-            ->whereNull('removed_at')->whereNotIn('id', ReportedItems::of($viewer, 'message'))
-            ->latest('created_at')->latest('id')->limit($event === null ? 5 : 20)->get();
+            ->released()->whereNull('removed_at')->whereNotIn('id', ReportedItems::of($viewer, 'message'))
+            ->orderByRaw('coalesce(queued_at, created_at) desc')->latest('id')->limit($event === null ? 5 : 20)->get();
         // How the email went, for those who send; counts only, so nobody's choice is shown.
         $delivery = $sends
             ? GroupNotice::whereIn('group_message_id', $messages->pluck('id'))
@@ -126,7 +185,7 @@ class GroupMessages
                 'subject' => $message->subject,
                 'body' => $message->body,
                 'author' => in_array($message->author_id, $hidden, true) ? null : $message->author?->name,
-                'made' => $message->created_at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('ll'),
+                'made' => ($message->queued_at ?? $message->created_at)->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('ll'),
                 'delivery' => $sends ? [
                     'sent' => (int) $mine->where('outcome', 'sent')->sum('total'),
                     'waiting' => (int) $mine->whereNull('outcome')->sum('total'),

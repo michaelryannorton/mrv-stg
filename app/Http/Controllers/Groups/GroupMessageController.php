@@ -32,28 +32,34 @@ class GroupMessageController extends Controller
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'event' => $event ? ['uuid' => $event->uuid, 'title' => $event->title] : null,
             'recipients' => count(GroupMessages::recipients($group, $event, $request->user())),
+            // Offered for an announcement only: a message about an event goes at once, to people who are about to go.
+            'mayPutOff' => $event === null,
+            'putOff' => ['from' => now(GroupEvents::ZONE)->addMinutes(GroupMessages::SCHEDULE_FROM_MINUTES)->format('Y-m-d\TH:i'), 'to' => now(GroupEvents::ZONE)->addDays(GroupMessages::SCHEDULE_TO_DAYS)->format('Y-m-d\TH:i')],
         ]);
     }
 
     public function store(Request $request, CommunityGroup $group, ?string $uuid = null): RedirectResponse
     {
         $event = $this->authorizeSender($request, $group, $uuid);
-        $data = $request->validate(GroupMessages::rules());
+        $data = $request->validate($event === null ? [...GroupMessages::rules(), 'send_at' => 'nullable|date_format:Y-m-d\TH:i'] : GroupMessages::rules());
         if ($group->messages_paused_at !== null) {
             throw ValidationException::withMessages(['body' => __('groups.refused.messages_paused')]);
         }
+        $at = $event === null ? GroupMessages::sendTime($data['send_at'] ?? null) : null;
 
-        if (GroupMessages::send($group, $request->user(), $event, $data) === null) {
+        if (GroupMessages::send($group, $request->user(), $event, $data, $at) === null) {
             $when = GroupMessages::nextAllowed($group, $event)?->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('MMMM D, h:mm A');
             throw ValidationException::withMessages([
                 'body' => __($event ? 'groups.refused.messaged_event' : 'groups.refused.announced', ['when' => $when]),
             ]);
         }
-        ModerationLog::record('message_sent', $group, $request->user(), null, $data['subject']);
+        ModerationLog::record($at === null ? 'message_sent' : 'message_scheduled', $group, $request->user(), null, $data['subject']);
 
         $to = $event ? route('groups.events.show', [$group->slug, $event->uuid]) : route('groups.show', $group->slug);
 
-        return redirect($to)->with('success', __('groups.done.message_sent'));
+        return redirect($to)->with('success', $at === null
+            ? __('groups.done.message_sent')
+            : __('groups.done.message_scheduled', ['when' => $at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('dddd, MMMM D, h:mm A')]));
     }
 
     public function destroy(Request $request, CommunityGroup $group, GroupMessage $message): RedirectResponse
@@ -64,10 +70,11 @@ class GroupMessageController extends Controller
         $rules = GroupRules::for($group, $request->user());
         $event = $message->event_id ? $group->events()->find($message->event_id) : null;
         abort_unless($rules->sendsMessages() || ($event !== null && $rules->messagesEvent($event)), 403);
+        $waiting = GroupMessages::isWaiting($message);
         GroupMessages::remove($message);
-        ModerationLog::record('message_removed', $group, $request->user(), $message->author_id, $message->subject);
+        ModerationLog::record($waiting ? 'message_cancelled' : 'message_removed', $group, $request->user(), $message->author_id, $message->subject);
 
-        return back()->with('success', __('groups.done.message_removed'));
+        return back()->with('success', __($waiting ? 'groups.done.message_cancelled' : 'groups.done.message_removed'));
     }
 
     private function authorizeSender(Request $request, CommunityGroup $group, ?string $uuid): ?Event

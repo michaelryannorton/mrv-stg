@@ -128,6 +128,7 @@ class GroupController extends Controller
             'newEventEmail' => (bool) $mine?->new_event_email,
             'replyEmail' => (bool) $mine?->reply_email,
             'messages' => GroupMessages::view($group, null, $user),
+            'scheduledMessages' => GroupMessages::waiting($group, $user),
             'topics' => Conversations::cards($group, Conversations::topics($group, null, $user)->limit(5)->get(), $user),
             'canStartTopic' => Conversations::mayStart($group, null, $user) && Conversations::pausedNote($group, $user) === null,
             'topicPausedNote' => Conversations::mayStart($group, null, $user) ? Conversations::pausedNote($group, $user) : null,

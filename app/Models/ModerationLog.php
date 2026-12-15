@@ -46,6 +46,8 @@ class ModerationLog extends Model
         'picture_removed' => 'Removed an event picture',
         'message_sent' => 'Sent a message',
         'message_removed' => 'Removed a message',
+        'message_scheduled' => 'Scheduled a message',
+        'message_cancelled' => 'Cancelled a scheduled message',
         'topic_pinned' => 'Pinned a topic',
         'topic_unpinned' => 'Unpinned a topic',
         'topic_closed' => 'Closed a topic',
