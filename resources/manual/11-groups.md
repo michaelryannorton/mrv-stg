@@ -4,7 +4,7 @@ audience: groups
 ---
 ## The directory {#help-groups-directory}
 
-- **Groups**, in the Community menu at [/groups](/groups), lists the groups. An invitation is needed to join a group, not to see it. While the site is private, you have to be signed in; after that no account is needed.
+- **Groups** at [/groups](/groups) lists the groups. It is in the Community menu on the public pages, and in the sidebar once you are signed in. An invitation is needed to join a group, not to see it. While the site is private, you have to be signed in; after that no account is needed.
 - A group is **Public** unless its leaders choose otherwise. A Public group has a page showing what it is about, its links, who it is for and what to expect, its coming and past public events, and how many members it has unless the group hides that. A **Listed** group shows its name, description and city. A group set to **Hidden** is not mentioned at all.
 - Each public event has its own page: time, place name, description, picture, what to know before going, and how many people are going unless the guest list is for leaders only. A street address a leader typed and the online link are not on it. A venue chosen from the site's list shows that venue's address.
 - These pages never name a group's members. Leaders and hosts are named, with their profile picture, only if they agree. Membership is by invitation.
@@ -136,15 +136,15 @@ They are under **Library** on your group's page. Only the group's members see wh
 - **Announcements**, **new events** and **replies** each have their own tick box. The welcome message a group sends new members follows the **Announcements** box.
 - Choose under **Your settings for this group** on a group's **Overview**, or with the link at the foot of any of these messages, which needs no sign-in.
 - To stop email from all your groups, untick **Email me from my groups** in your settings.
-- **Quiet hours**, in the same place, are a start and an end hour in Pacific time. Email from your groups that falls in those hours is held and sent when they end. News that an event starting within the next 12 hours is cancelled, put off or changed is still sent, since waiting would make it useless.
-- **Summary email**, also there, sends new events, new conversations, replies and announcements as one email each morning, from about 8 AM Pacific time, instead of one by one. It lists each as a title and a link, and a summary counts as one email. What concerns your own plans (your answer confirmed, a reminder, a change or cancellation of an event you answered, an invitation, a request to host) still comes by itself, at once. Quiet hours can hold the summary to the end of the hours.
+- **Quiet hours**, under **Settings** in the **Group email** panel, are a start and an end hour in Pacific time. Email from your groups that falls in those hours is held and sent when they end. News that an event starting within the next 12 hours is cancelled, put off or changed is still sent, since waiting would make it useless.
+- **Summary email**, in the same panel, sends new events, new conversations, replies and announcements as one email each morning, from about 8 AM Pacific time, instead of one by one. It lists each as a title and a link, and a summary counts as one email. What concerns your own plans (your answer confirmed, a reminder, a change or cancellation of an event you answered, an invitation, a request to host) still comes by itself, at once. Quiet hours can hold the summary to the end of the hours.
 - A message about an event gives its title, time and place name. The street address and online link are on the event's page.
 
 ## Your account {#help-groups-account}
 
 Select your name at the foot of the menu, then **Settings**.
 
-- **Name and email.** To change your email address, type the new one and your password. You keep signing in with the old one until you open the message sent to the new one and confirm it. The old address is told that a change was asked for.
+- **Name and email.** To change your email address, type the new one and your password. You keep signing in with the old one until you open the message sent to the new one and confirm it. The old address is told that a change was asked for. **Cancel the change**, shown with the waiting address under the **Save** button, drops it while it waits.
 - **What your groups see.** Add a picture, a short description and your city, or leave them empty. The location and camera details in a photo are removed.
 - **Password.** Change it under **Password**. If you have forgotten it, use the link on the [sign-in page](/login).
 - **A code by email** is also asked of anyone who owns, co-organizes or moderates a group. It comes after the password, works for ten minutes, and you can have that device remembered for 30 days.

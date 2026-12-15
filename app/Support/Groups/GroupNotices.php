@@ -303,7 +303,7 @@ class GroupNotices
 
     /**
      * Queues the email of each announcement whose time has come. One that can no longer go, because the group is paused
-     * or archived or its writer may no longer send, is cancelled and says so in the log.
+     * or archived or its writer may no longer send, is cancelled: it stays in the leaders' queue and nobody is told.
      *
      * @return int how many were released
      */
@@ -316,8 +316,10 @@ class GroupNotices
             $may = $group !== null && $author !== null && $group->status === 'active' && $group->messages_paused_at === null
                 && GroupRules::for($group, $author)->sendsMessages();
             if (! $may) {
-                $message->update(['removed_at' => now()]);
-                ModerationLog::record('message_cancelled', $group, null, $message->author_id, $message->subject);
+                GroupMessages::cancel($message, 'cannot_go');
+                if ($group !== null) {
+                    ModerationLog::record('message_cancelled', $group, null, $message->author_id, $message->subject);
+                }
 
                 continue;
             }
@@ -691,7 +693,7 @@ class GroupNotices
     {
         $message = GroupMessage::with('group')->find($notice->group_message_id);
         $group = $message?->group;
-        if ($group === null || $message->removed_at !== null || $group->status !== 'active') {
+        if ($group === null || $message->removed_at !== null || $message->cancelled_at !== null || $group->status !== 'active') {
             return null;
         }
         $membership = $group->membershipFor($notice->user);

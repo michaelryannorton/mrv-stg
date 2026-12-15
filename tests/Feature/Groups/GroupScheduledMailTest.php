@@ -174,7 +174,10 @@ class GroupScheduledMailTest extends TestCase
         $this->announce(['send_at' => $this->typed(5)]);
         $this->actingAs($this->owner)->put('/groups/walkers/moderation/pause', ['what' => 'messages', 'on' => true]);
 
-        $this->assertNotNull(GroupMessage::firstOrFail()->removed_at);
+        $message = GroupMessage::firstOrFail();
+        $this->assertNotNull($message->cancelled_at);
+        $this->assertSame('paused', $message->cancel_reason);
+        $this->assertNull($message->removed_at);
         $this->at('2026-12-14 20:00:00');
         $this->assertSame([], $this->written($this->ana));
         $this->assertSame(0, GroupNotice::count());
@@ -188,10 +191,95 @@ class GroupScheduledMailTest extends TestCase
         $this->at('2026-12-14 20:00:00');
         $this->assertSame([], $this->written($this->ana));
         $message = GroupMessage::firstOrFail();
-        $this->assertNotNull($message->removed_at);
+        $this->assertNotNull($message->cancelled_at);
+        $this->assertSame('cannot_go', $message->cancel_reason);
+        $this->assertNull($message->removed_at);
         $this->assertNull($message->queued_at);
         $this->assertSame(0, GroupNotice::count());
         $this->assertTrue(ModerationLog::where('action', 'message_cancelled')->exists());
+    }
+
+    public function test_a_cancelled_announcement_stays_in_the_leaders_queue_marked_cancelled_and_nobody_is_told(): void
+    {
+        $this->announce(['send_at' => $this->typed(5), 'subject' => 'Trail day']);
+        $message = GroupMessage::firstOrFail();
+
+        $this->actingAs($this->owner)->delete("/groups/walkers/messages/{$message->id}")->assertSessionHas('success');
+
+        $message->refresh();
+        $this->assertNotNull($message->cancelled_at);
+        $this->assertSame('author', $message->cancel_reason);
+        $this->assertNull($message->removed_at);
+        $this->actingAs($this->owner)->get('/groups/walkers')->assertInertia(fn (Assert $page) => $page
+            ->has('scheduledMessages', 0)->has('cancelledMessages', 1)
+            ->where('cancelledMessages.0.subject', 'Trail day')->where('cancelledMessages.0.reason', 'author')->where('cancelledMessages.0.canResume', true));
+        // Members are shown nothing, before or after its time, and no email or notice is made.
+        $this->actingAs($this->ana)->get('/groups/walkers')->assertInertia(fn (Assert $page) => $page
+            ->has('messages', 0)->has('scheduledMessages', 0)->has('cancelledMessages', 0));
+        $this->at('2026-12-14 20:00:00');
+        $this->assertSame([], $this->written($this->ana));
+        $this->assertSame(0, GroupNotice::count());
+        $this->actingAs($this->ana)->post("/groups/walkers/messages/{$message->id}/report", ['category' => 'spam'])->assertNotFound();
+    }
+
+    public function test_a_cancelled_announcement_is_put_back_with_a_new_time_and_goes_out_then(): void
+    {
+        $this->announce(['send_at' => $this->typed(2), 'subject' => 'Trail day']);
+        $message = GroupMessage::firstOrFail();
+        $this->actingAs($this->owner)->delete("/groups/walkers/messages/{$message->id}");
+        $co = $this->person();
+        $this->group->appoint($co, 'co_organizer');
+
+        $this->actingAs($this->ana)->post("/groups/walkers/messages/{$message->id}/resume", ['send_at' => $this->typed(4)])->assertForbidden();
+        $this->actingAs($co)->post("/groups/walkers/messages/{$message->id}/resume", ['send_at' => $this->typed(0.05)])->assertSessionHasErrors('send_at');
+        $this->actingAs($co)->post("/groups/walkers/messages/{$message->id}/resume", ['send_at' => $this->typed(4)])->assertSessionHasNoErrors();
+
+        $message->refresh();
+        $this->assertNull($message->cancelled_at);
+        $this->assertNull($message->cancel_reason);
+        $this->assertSame($co->id, $message->author_id);
+        $this->assertTrue(ModerationLog::where('action', 'message_resumed')->exists());
+        $this->actingAs($this->owner)->get('/groups/walkers')->assertInertia(fn (Assert $page) => $page
+            ->has('scheduledMessages', 1)->has('cancelledMessages', 0));
+        $this->at('2026-12-14 17:00:00');
+        $this->assertSame(['Trail day'], $this->written($this->ana));
+    }
+
+    public function test_a_cancelled_announcement_is_not_put_back_while_announcements_are_paused_or_over_the_limit(): void
+    {
+        $this->announce(['send_at' => $this->typed(2), 'subject' => 'Trail day']);
+        $message = GroupMessage::firstOrFail();
+        $this->actingAs($this->owner)->delete("/groups/walkers/messages/{$message->id}");
+        foreach (range(1, 3) as $hours) {
+            $this->announce(['send_at' => $this->typed($hours + 3), 'subject' => "Later {$hours}"])->assertSessionHasNoErrors();
+        }
+
+        // Three others are waiting: a cancelled one does not count until it is put back, and then it would be a fourth.
+        $this->actingAs($this->owner)->post("/groups/walkers/messages/{$message->id}/resume", ['send_at' => $this->typed(9)])->assertSessionHasErrors('send_at');
+        $this->assertNotNull($message->fresh()->cancelled_at);
+
+        $this->group->update(['messages_paused_at' => now()]);
+        $this->actingAs($this->owner)->post("/groups/walkers/messages/{$message->id}/resume", ['send_at' => $this->typed(9)])->assertSessionHas('error');
+        $this->actingAs($this->owner)->get('/groups/walkers')->assertInertia(fn (Assert $page) => $page
+            ->where('cancelledMessages.0.canResume', false));
+    }
+
+    public function test_a_cancelled_announcement_is_copied_into_a_new_one_and_can_be_cleared_from_the_queue(): void
+    {
+        $this->announce(['send_at' => $this->typed(2), 'subject' => 'Trail day', 'body' => 'Bring boots.']);
+        $message = GroupMessage::firstOrFail();
+        $this->actingAs($this->owner)->delete("/groups/walkers/messages/{$message->id}");
+
+        $this->actingAs($this->owner)->get("/groups/walkers/announce?copy={$message->id}")->assertInertia(fn (Assert $page) => $page
+            ->where('copy', ['subject' => 'Trail day', 'body' => 'Bring boots.']));
+        $this->actingAs($this->owner)->get('/groups/walkers/announce')->assertInertia(fn (Assert $page) => $page->where('copy', null));
+        // A copy is a new message, written as any other, with the person copying as its writer.
+        $this->announce(['subject' => 'Trail day, again', 'body' => 'Bring boots and water.'], $this->owner)->assertSessionHasNoErrors();
+        $this->assertSame(2, GroupMessage::count());
+
+        $this->actingAs($this->owner)->delete("/groups/walkers/messages/{$message->id}")->assertSessionHas('success', __('groups.done.message_removed'));
+        $this->assertNotNull($message->fresh()->removed_at);
+        $this->actingAs($this->owner)->get('/groups/walkers')->assertInertia(fn (Assert $page) => $page->has('cancelledMessages', 0));
     }
 
     public function test_quiet_hours_hold_email_until_they_end(): void

@@ -129,6 +129,8 @@ class GroupController extends Controller
             'replyEmail' => (bool) $mine?->reply_email,
             'messages' => GroupMessages::view($group, null, $user),
             'scheduledMessages' => GroupMessages::waiting($group, $user),
+            'cancelledMessages' => GroupMessages::cancelled($group, $user),
+            'putOff' => ['from' => now(GroupEvents::ZONE)->addMinutes(GroupMessages::SCHEDULE_FROM_MINUTES)->format('Y-m-d\TH:i'), 'to' => now(GroupEvents::ZONE)->addDays(GroupMessages::SCHEDULE_TO_DAYS)->format('Y-m-d\TH:i')],
             'topics' => Conversations::cards($group, Conversations::topics($group, null, $user)->limit(5)->get(), $user),
             'canStartTopic' => Conversations::mayStart($group, null, $user) && Conversations::pausedNote($group, $user) === null,
             'topicPausedNote' => Conversations::mayStart($group, null, $user) ? Conversations::pausedNote($group, $user) : null,

@@ -48,6 +48,7 @@ class ModerationLog extends Model
         'message_removed' => 'Removed a message',
         'message_scheduled' => 'Scheduled a message',
         'message_cancelled' => 'Cancelled a scheduled message',
+        'message_resumed' => 'Put a cancelled message back to wait for a new time',
         'topic_pinned' => 'Pinned a topic',
         'topic_unpinned' => 'Unpinned a topic',
         'topic_closed' => 'Closed a topic',

@@ -4,7 +4,7 @@ audience: everyone
 ---
 ## Earthquakes {#page-earthquakes}
 
-[Open Earthquakes](/earthquakes). Events recorded by the [U.S. Geological Survey](#source-earthquakes) within 60 miles of Victorville. Quarry blasts, sonic booms, explosions and events later deleted are left out.
+[Open Earthquakes](/earthquakes). Events recorded by the [U.S. Geological Survey](#source-earthquakes) in a box about 120 miles across, centered near Victorville, so the corners are farther than 60 miles from it. Quarry blasts, sonic booms, explosions and events later deleted are left out.
 
 ### Filters and cards {#chart-quakes-cards}
 

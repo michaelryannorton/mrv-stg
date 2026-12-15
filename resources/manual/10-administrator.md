@@ -53,6 +53,7 @@ Administrators and group leaders enter a code sent by email after their password
 - **Approve** publishes at once. For sources that are not open to everyone, the screen asks first.
 - **Reject** keeps a date off the calendar. **Back** returns it to pending. Either one on the **Published** tab takes the date off the public calendar, so it asks you to confirm.
 - Tick rows to act on several at once: the bar with the buttons stays at the top of the screen.
+- **Badges under a title** say what to look at before you approve. **Approved before** means other dates of the same series are already published. **Places differ** and **Descriptions differ** mean the dates of the series do not all say the same. **Mixed access**, **Eligibility-gated**, **Registration required** and **Unclassified** say who the source thinks may come; the screen asks before you approve those. A warning triangle is explained below.
 - **Search:** words must all match; use `"a phrase"`, `-word` to leave something out, and `OR`.
 - In **Edit**, a locked field is not overwritten by the next collection. A warning triangle means the source has changed since.
 

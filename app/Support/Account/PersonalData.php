@@ -28,7 +28,7 @@ class PersonalData
         'events_created' => ['events', 'created_by_user_id', ['community_group_id', 'title', 'description', 'start_at', 'status', 'created_at']],
         'repeating_events_created' => ['group_event_series', 'created_by', ['community_group_id', 'frequency', 'anchor_date', 'created_at']],
         'event_templates_created' => ['group_event_templates', 'created_by', ['community_group_id', 'name', 'created_at']],
-        'messages_sent' => ['group_messages', 'author_id', ['community_group_id', 'event_id', 'subject', 'body', 'created_at', 'removed_at']],
+        'messages_sent' => ['group_messages', 'author_id', ['community_group_id', 'event_id', 'subject', 'body', 'created_at', 'cancelled_at', 'removed_at']],
         'topics' => ['group_topics', 'author_id', ['community_group_id', 'event_id', 'title', 'body', 'created_at', 'removed_at']],
         'replies' => ['group_replies', 'author_id', ['group_topic_id', 'body', 'created_at', 'removed_at']],
         'reactions' => ['group_reactions', 'user_id', ['group_topic_id', 'group_reply_id', 'kind', 'created_at']],

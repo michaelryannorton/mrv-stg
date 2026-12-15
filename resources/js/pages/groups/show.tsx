@@ -6,7 +6,7 @@ import { Flash } from '@/components/groups/flash';
 import { GroupFrame, useTab, type GroupTab } from '@/components/groups/group-frame';
 import { GroupPicture } from '@/components/groups/group-picture';
 import { GroupText } from '@/components/groups/group-text';
-import { MessageList, ScheduledList, type Message, type ScheduledMessage } from '@/components/groups/messages';
+import { MessageList, ScheduledList, type CancelledMessage, type Message, type ScheduledMessage } from '@/components/groups/messages';
 import { ReportDialog } from '@/components/groups/report-dialog';
 import { NewTopic, TopicList, type TopicCard } from '@/components/groups/topics';
 import { memberCount, type Picture } from '@/components/groups/types';
@@ -67,6 +67,8 @@ interface ShowProps {
     replyEmail: boolean;
     messages: Message[];
     scheduledMessages: ScheduledMessage[];
+    cancelledMessages: CancelledMessage[];
+    putOff: { from: string; to: string };
     topics: TopicCard[];
     canStartTopic: boolean;
     topicPausedNote: string | null;
@@ -146,6 +148,8 @@ export default function ShowGroup({
     replyEmail,
     messages,
     scheduledMessages,
+    cancelledMessages,
+    putOff,
     topics,
     canStartTopic,
     topicPausedNote,
@@ -302,9 +306,14 @@ export default function ShowGroup({
                             </div>
 
                             <aside className="flex min-w-0 flex-col gap-5">
-                                {scheduledMessages.length > 0 && (
+                                {(scheduledMessages.length > 0 || cancelledMessages.length > 0) && (
                                     <Panel title={t('message.scheduled')}>
-                                        <ScheduledList group={group.slug} messages={scheduledMessages} />
+                                        <ScheduledList
+                                            group={group.slug}
+                                            messages={scheduledMessages}
+                                            cancelled={cancelledMessages}
+                                            putOff={putOff}
+                                        />
                                     </Panel>
                                 )}
                                 {messages.length > 0 && (

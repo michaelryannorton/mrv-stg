@@ -34,7 +34,7 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
             <PageBody width="wide">
                 <Flash />
 
-                <PageHeader title="Users" facts="Invite editors, curators and artists by email. They choose their own password.">
+                <PageHeader title="Users" facts="Invite editors, curators, artists and community members by email. They choose their own password.">
                     <Button asChild>
                         <Link href={route('admin.users.create')}>
                             <UserPlus className="size-4" />

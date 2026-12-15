@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A message a leader wrote: an announcement to the group, or one about an event. */
 class GroupMessage extends Model
 {
-    protected $fillable = ['community_group_id', 'event_id', 'author_id', 'subject', 'body', 'send_at', 'queued_at', 'removed_at'];
+    protected $fillable = ['community_group_id', 'event_id', 'author_id', 'subject', 'body', 'send_at', 'queued_at', 'cancelled_at', 'cancel_reason', 'removed_at'];
 
-    protected $casts = ['send_at' => 'datetime', 'queued_at' => 'datetime', 'removed_at' => 'datetime'];
+    protected $casts = ['send_at' => 'datetime', 'queued_at' => 'datetime', 'cancelled_at' => 'datetime', 'removed_at' => 'datetime'];
 
     /** What the group has been shown: not one still waiting for its send time. */
     public function scopeReleased(Builder $query): void
@@ -22,7 +22,13 @@ class GroupMessage extends Model
     /** Written for a later time and not yet released, nor cancelled. */
     public function scopeWaiting(Builder $query): void
     {
-        $query->whereNotNull('send_at')->whereNull('queued_at')->whereNull('removed_at');
+        $query->whereNotNull('send_at')->whereNull('queued_at')->whereNull('cancelled_at')->whereNull('removed_at');
+    }
+
+    /** Called off before its time, and not cleared from the leaders' queue. */
+    public function scopeCancelled(Builder $query): void
+    {
+        $query->whereNotNull('cancelled_at')->whereNull('removed_at');
     }
 
     public function group(): BelongsTo

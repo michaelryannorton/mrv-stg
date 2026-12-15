@@ -34,6 +34,7 @@ class GroupMessageController extends Controller
             'recipients' => count(GroupMessages::recipients($group, $event, $request->user())),
             // Offered for an announcement only: a message about an event goes at once, to people who are about to go.
             'mayPutOff' => $event === null,
+            'copy' => $this->copyOf($request, $group),
             'putOff' => ['from' => now(GroupEvents::ZONE)->addMinutes(GroupMessages::SCHEDULE_FROM_MINUTES)->format('Y-m-d\TH:i'), 'to' => now(GroupEvents::ZONE)->addDays(GroupMessages::SCHEDULE_TO_DAYS)->format('Y-m-d\TH:i')],
         ]);
     }
@@ -70,11 +71,44 @@ class GroupMessageController extends Controller
         $rules = GroupRules::for($group, $request->user());
         $event = $message->event_id ? $group->events()->find($message->event_id) : null;
         abort_unless($rules->sendsMessages() || ($event !== null && $rules->messagesEvent($event)), 403);
+        // One waiting for its time is cancelled and stays in the queue, marked so; nobody is told. A cancelled one, or one
+        // already sent, is taken down.
         $waiting = GroupMessages::isWaiting($message);
-        GroupMessages::remove($message);
+        $waiting ? GroupMessages::cancel($message, 'author') : GroupMessages::remove($message);
         ModerationLog::record($waiting ? 'message_cancelled' : 'message_removed', $group, $request->user(), $message->author_id, $message->subject);
 
         return back()->with('success', __($waiting ? 'groups.done.message_cancelled' : 'groups.done.message_removed'));
+    }
+
+    /** Puts a cancelled announcement back to wait for a new time. */
+    public function resume(Request $request, CommunityGroup $group, GroupMessage $message): RedirectResponse
+    {
+        abort_unless($message->community_group_id === $group->id && $message->event_id === null && $message->cancelled_at !== null && $message->removed_at === null, 404);
+        abort_unless(MemberAccess::maySeeGroups($request->user()) && $group->visibleTo($request->user()), 404);
+        abort_unless(GroupRules::for($group, $request->user())->sendsMessages(), 403);
+        if (! GroupMessages::mayResume($group)) {
+            return back()->with('error', __('groups.refused.messages_paused'));
+        }
+        $data = $request->validate(['send_at' => 'required|date_format:Y-m-d\TH:i']);
+        $at = GroupMessages::sendTime($data['send_at']);
+        $writer = $message->author_id;
+
+        if (GroupMessages::resume($message, $request->user(), $at) === null) {
+            $when = GroupMessages::nextAllowed($group, null)?->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('MMMM D, h:mm A');
+            throw ValidationException::withMessages(['send_at' => __('groups.refused.announced', ['when' => $when])]);
+        }
+        ModerationLog::record('message_resumed', $group, $request->user(), $writer, $message->subject);
+
+        return back()->with('success', __('groups.done.message_resumed', ['when' => $at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('dddd, MMMM D, h:mm A')]));
+    }
+
+    /** The subject and text of a cancelled announcement of this group, to start a new one from; null when none is asked for. */
+    private function copyOf(Request $request, CommunityGroup $group): ?array
+    {
+        $copy = $request->integer('copy');
+        $message = $copy > 0 ? GroupMessage::cancelled()->where('community_group_id', $group->id)->whereNull('event_id')->find($copy) : null;
+
+        return $message === null ? null : ['subject' => $message->subject, 'body' => $message->body];
     }
 
     private function authorizeSender(Request $request, CommunityGroup $group, ?string $uuid): ?Event

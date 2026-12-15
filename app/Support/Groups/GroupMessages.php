@@ -54,7 +54,7 @@ class GroupMessages
     {
         [$limit, $hours] = self::LIMITS[$event === null ? 'announcement' : 'event'];
         $recent = GroupMessage::where('community_group_id', $group->id)->where('event_id', $event?->id)
-            ->where(fn ($any) => $any->whereNull('send_at')->orWhereNotNull('queued_at')->orWhereNull('removed_at'))
+            ->where(fn ($any) => $any->whereNull('send_at')->orWhereNotNull('queued_at')->orWhereNull('removed_at'))->whereNull('cancelled_at')
             ->where('created_at', '>', now()->subHours($hours))->latest('created_at')->limit($limit)->pluck('created_at');
 
         return $recent->count() < $limit ? null : $recent->last()->copy()->addHours($hours);
@@ -109,7 +109,13 @@ class GroupMessages
     /** Whether a message is still waiting for its send time. */
     public static function isWaiting(GroupMessage $message): bool
     {
-        return $message->send_at !== null && $message->queued_at === null && $message->removed_at === null;
+        return $message->send_at !== null && $message->queued_at === null && $message->cancelled_at === null && $message->removed_at === null;
+    }
+
+    /** Whether a message has been shown to the group: written for now, or its time came and its email was queued. */
+    public static function isReleased(GroupMessage $message): bool
+    {
+        return $message->send_at === null || $message->queued_at !== null;
     }
 
     /**
@@ -131,6 +137,64 @@ class GroupMessages
                 'author' => $message->author?->name,
                 'when' => $message->send_at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('dddd, MMMM D, h:mm A'),
             ])->all();
+    }
+
+    /**
+     * What was put off and then called off, newest first, as the leaders' queue shows it. Nobody is told of a cancel.
+     *
+     * @return list<array{id: int, subject: string, body: string, author: string|null, when: string, cancelled: string, reason: string, canResume: bool}>
+     */
+    public static function cancelled(CommunityGroup $group, User $viewer): array
+    {
+        if (! self::sends($group, null, $viewer)) {
+            return [];
+        }
+        $mayResume = self::mayResume($group);
+
+        return GroupMessage::cancelled()->with('author:id,name')->where('community_group_id', $group->id)->whereNull('event_id')
+            ->latest('cancelled_at')->latest('id')->limit(self::CANCELLED_SHOWN)->get()->map(fn (GroupMessage $message) => [
+                'id' => $message->id,
+                'subject' => $message->subject,
+                'body' => $message->body,
+                'author' => $message->author?->name,
+                'when' => $message->send_at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('dddd, MMMM D, h:mm A'),
+                'cancelled' => $message->cancelled_at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('ll'),
+                'reason' => (string) $message->cancel_reason,
+                'canResume' => $mayResume,
+            ])->all();
+    }
+
+    /** How many cancelled announcements the queue lists. */
+    public const CANCELLED_SHOWN = 20;
+
+    /** A cancelled announcement can be put back only while its group is active and not paused for announcements. */
+    public static function mayResume(CommunityGroup $group): bool
+    {
+        return $group->status === 'active' && $group->messages_paused_at === null;
+    }
+
+    /** Calls off a waiting announcement. It stays in the queue; no email, notice or alert goes to anyone. */
+    public static function cancel(GroupMessage $message, string $reason): void
+    {
+        $message->update(['cancelled_at' => now(), 'cancel_reason' => $reason]);
+        GroupNotice::where('group_message_id', $message->id)->whereNull('outcome')->update(['outcome' => 'skipped', 'done_at' => now()]);
+    }
+
+    /**
+     * Puts a cancelled announcement back to wait for a new time, with the person who put it back as its sender. Null when
+     * the limit on announcements has been reached.
+     */
+    public static function resume(GroupMessage $message, User $by, CarbonInterface $at): ?GroupMessage
+    {
+        return DB::transaction(function () use ($message, $by, $at) {
+            $group = CommunityGroup::whereKey($message->community_group_id)->lockForUpdate()->first();
+            if (self::nextAllowed($group, null) !== null) {
+                return null;
+            }
+            $message->update(['cancelled_at' => null, 'cancel_reason' => null, 'author_id' => $by->id, 'send_at' => $at]);
+
+            return $message;
+        });
     }
 
     public static function remove(GroupMessage $message): void

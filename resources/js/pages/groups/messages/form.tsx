@@ -19,10 +19,11 @@ interface MessageFormProps {
     recipients: number;
     mayPutOff: boolean;
     putOff: { from: string; to: string };
+    copy: { subject: string; body: string } | null;
 }
 
-export default function MessageForm({ group, event, recipients, mayPutOff, putOff }: MessageFormProps) {
-    const form = useForm({ subject: '', body: '', send_at: '' });
+export default function MessageForm({ group, event, recipients, mayPutOff, putOff, copy }: MessageFormProps) {
+    const form = useForm({ subject: copy?.subject ?? '', body: copy?.body ?? '', send_at: '' });
     const [later, setLater] = useState(false);
     const [asking, setAsking] = useState(false);
     const title = event ? t('message.eventTitle', { title: event.title }) : t('message.announceTitle', { group: group.name });
@@ -40,6 +41,11 @@ export default function MessageForm({ group, event, recipients, mayPutOff, putOf
             <Head title={title} />
             <PageBody className="gap-4 md:gap-5">
                 <Flash />
+                {copy && (
+                    <p role="status" className="text-muted-foreground text-sm">
+                        {t('message.copied')}
+                    </p>
+                )}
                 <PageHeader title={title} facts={t(event ? 'message.eventNote' : 'message.announceNote')} />
                 <form
                     onSubmit={(submitted) => {

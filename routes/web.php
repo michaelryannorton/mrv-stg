@@ -292,6 +292,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('announce', [GroupMessageController::class, 'create'])->name('messages.create');
             Route::post('announce', [GroupMessageController::class, 'store'])->name('messages.store');
             Route::delete('messages/{message}', [GroupMessageController::class, 'destroy'])->whereNumber('message')->name('messages.destroy');
+            Route::post('messages/{message}/resume', [GroupMessageController::class, 'resume'])->whereNumber('message')->name('messages.resume');
             Route::post('messages/{message}/report', [GroupSafetyController::class, 'reportMessage'])->whereNumber('message')->middleware('throttle:group-report')->name('messages.report');
 
             Route::get('events/new', [GroupEventController::class, 'create'])->name('events.create');
