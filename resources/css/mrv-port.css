@@ -1143,3 +1143,10 @@
         font-weight: 600;
     }
 }
+
+/* The manual does not scroll smoothly: a scroll to the top still under way (Inertia's, after a full load) pulls a
+   jump to a section off its place, and a smooth trip down so long a page serves nobody. Outside the .mrv-site block
+   above, because the rule is for the html element. */
+html:has(.mrv-site .manual-section) {
+    scroll-behavior: auto;
+}

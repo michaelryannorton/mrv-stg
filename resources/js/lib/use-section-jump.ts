@@ -14,14 +14,7 @@ export function useSectionJump(onHidden?: () => void): void {
         const show = (behavior: ScrollBehavior) => {
             const id = window.location.hash.slice(1);
             if (!id) return;
-            const jump = () => {
-                const section = document.getElementById(id);
-                if (!section) return;
-                // A smooth scroll that is already under way is stopped only by a scroll that moves the page. The reader
-                // may be at the section already, with Inertia's scroll to the top still to run: go to the top first.
-                if (behavior === 'instant') window.scrollTo({ top: 0, behavior });
-                section.scrollIntoView({ behavior });
-            };
+            const jump = () => document.getElementById(id)?.scrollIntoView({ behavior });
             if (document.getElementById(id)) jump();
             else {
                 hidden.current?.();
@@ -38,7 +31,7 @@ export function useSectionJump(onHidden?: () => void): void {
         // Arriving from outside jumps there at once: these pages are long, and smooth scrolling would travel all of one.
         show('instant');
         window.addEventListener('hashchange', onChange);
-        // The short wait lets Inertia's scroll be asked for, so that this one comes after it.
+        // The short wait puts this one after Inertia's scroll to the top.
         let again: number | undefined;
         const stopListening = router.on('navigate', () => {
             stopListening();
