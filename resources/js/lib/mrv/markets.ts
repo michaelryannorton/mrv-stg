@@ -86,8 +86,20 @@ export function parseMarket(row: MarketRow): Market {
 
 export const needsReview = (m: Market): boolean => !!m.verification_status && m.verification_status !== 'verified';
 
+const accepted = (m: Market, name: RegExp): boolean =>
+    (m.assistance_programs || []).some((p) => name.test(p.program || '') && /accept|particip/i.test(String(p.status || '')));
+
 export function acceptsEbt(m: Market): boolean {
-    return (m.assistance_programs || []).some((p) => /ebt|calfresh|snap/i.test(p.program || '') && /accept|particip/i.test(String(p.status || '')));
+    return accepted(m, /ebt|calfresh|snap/i);
+}
+
+/** The benefits a card ticks, in a fixed order. A program whose answer is only "unconfirmed" is not shown. */
+export function benefitTicks(m: Market): string[] {
+    return [
+        acceptsEbt(m) ? 'EBT accepted' : null,
+        accepted(m, /market match/i) ? 'Market Match' : null,
+        accepted(m, /senior wic/i) ? 'Senior WIC accepted' : null,
+    ].filter((tick): tick is string => tick !== null);
 }
 
 /** City then name, as production sorts them (locale compare). */

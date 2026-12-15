@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\EventEditLog;
 use App\Models\Organization;
 use App\Models\Venue;
+use App\Support\Events\EventFieldLabels;
 use App\Support\Events\EventUpdater;
 use App\Support\Events\OrganizationListing;
 use App\Support\ExternalUrl;
@@ -81,7 +82,7 @@ class ManagerEventController extends Controller
     public function store(Request $request, Organization $organization): RedirectResponse
     {
         $this->mineOrganization($request, $organization);
-        $data = $request->validate(self::RULES);
+        $data = $request->validate(self::RULES, [], EventFieldLabels::attributes());
 
         $data['start_at'] = Carbon::parse($data['start_at'], $data['timezone']);
         $data['end_at'] = isset($data['end_at']) ? Carbon::parse($data['end_at'], $data['timezone']) : null;
@@ -122,7 +123,7 @@ class ManagerEventController extends Controller
             'publishesAtOnce' => false,
             'log' => $event->editLog->map(fn (EventEditLog $entry) => [
                 'action' => $entry->action,
-                'fields' => $entry->changed_fields ?? [],
+                'fields' => EventFieldLabels::names($entry->changed_fields ?? []),
                 'by' => $entry->user?->name,
                 'at' => $entry->created_at?->toIso8601String(),
             ])->values(),
@@ -132,7 +133,7 @@ class ManagerEventController extends Controller
     public function update(Request $request, Event $event, EventUpdater $updater): RedirectResponse
     {
         $organization = $this->mine($request, $event);
-        $data = $request->validate(self::RULES);
+        $data = $request->validate(self::RULES, [], EventFieldLabels::attributes());
 
         $updater->update($event, $data, resolvesStale: false);
         $changed = array_values(array_diff(array_keys($event->getChanges()), ['updated_at', 'overridden_fields', 'stale_fields']));
@@ -209,7 +210,7 @@ class ManagerEventController extends Controller
             'website_url' => 'nullable|url|max:2048',
             'phone' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
-        ]);
+        ], [], ['website_url' => 'website']);
         $data['website_url'] = ExternalUrl::clean($data['website_url'] ?? null);
 
         $organization->update($data);

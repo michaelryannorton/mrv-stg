@@ -138,19 +138,32 @@ class MarketSeasons
             return '';
         }
 
-        $parts = array_map(fn (array $season) => [
-            'days' => self::listed(array_values(array_unique(array_map(fn (array $d) => $d['day'].'s', $season['days'])))),
-            'hours' => implode(', ', array_values(array_unique(array_map(fn (array $d) => self::hours($d['opens'], $d['closes']), $season['days'])))),
-            'when' => self::when($season),
-        ], $seasons);
+        $parts = array_map(function (array $season) {
+            // Days that open at different hours are written with their own hours, so a reader can tell which is which.
+            $byHours = [];
+            foreach ($season['days'] as $d) {
+                $byHours[self::hours($d['opens'], $d['closes'])][] = $d['day'].'s';
+            }
+            $mixed = count($byHours) > 1;
 
-        if (count(array_unique(array_column($parts, 'days'))) === 1) {
+            return [
+                'days' => self::listed(array_values(array_unique(array_map(fn (array $d) => $d['day'].'s', $season['days'])))),
+                'hours' => $mixed ? '' : (string) (array_key_first($byHours) ?? ''),
+                'when' => self::when($season),
+                'mixed' => $mixed
+                    ? implode(', ', array_map(fn ($hours, $days) => self::listed(array_values(array_unique($days))).' '.$hours, array_keys($byHours), $byHours))
+                    : null,
+            ];
+        }, $seasons);
+
+        $sameDays = count(array_unique(array_column($parts, 'days'))) === 1 && array_filter(array_column($parts, 'mixed')) === [];
+        if ($sameDays) {
             $rest = array_map(fn (array $p) => implode(count($parts) > 1 ? ' ' : ' · ', array_filter([$p['hours'], $p['when']])), $parts);
 
             return implode(' · ', [$parts[0]['days'], ...$rest]);
         }
 
-        return implode('; ', array_map(fn (array $p) => implode(' · ', array_filter($p)), $parts));
+        return implode('; ', array_map(fn (array $p) => implode(' · ', array_filter([$p['mixed'] ?? $p['days'], $p['hours'], $p['when']])), $parts));
     }
 
     /**

@@ -68,9 +68,9 @@ Under **Holiday Lights**: **Publish**, at the foot of a signup, puts it on the m
 - **Closed dates**, under the seasons, are announced on the card for the 14 days before each one while the market is in season.
 - **The line on the card** is built from the seasons. Tick **Use my own wording** when it cannot say what you need; your wording does not change when the seasons do.
 - **Checking:** **Show “Verify before visiting”** puts that flag and **The reason visitors see** on the card. **Details last checked** is the date the card shows as a month.
-- **Links** (website and social networks) and **Shopping** (the products, of which the card shows the first five) appear on the card. Of the benefits, only **CalFresh / SNAP EBT** accepted shows, as “EBT accepted”; **Market Match** and **Senior WIC** are kept and not shown. Everything under **Extra detail** is kept for later and not shown.
+- **Links** (website and social networks) and **Shopping** (the products, of which the card shows the first five) appear on the card. Each benefit answered **Yes** shows as a tick: “EBT accepted” for **CalFresh / SNAP EBT**, “Market Match” and “Senior WIC accepted”; an answer of unconfirmed is kept and not shown. Everything under **Extra detail** is kept for later and not shown.
 - **Mark as checked today** records that you confirmed the details and found nothing to change.
-- **Map point:** leave latitude and longitude empty and saving looks up the address.
+- **Map point:** leave latitude and longitude empty and saving looks up the address. If the lookup fails, the market keeps the point it had and you are told; a market that never had one stays without.
 - **Notes**: open **Ours only** near the bottom of the form. They are seen by administrators and editors and never appear on the public page. Put reminders there, such as a call to make.
 - A market cannot be deleted. **Hide** takes it off the page and keeps it.
 - **Market managers** can change the page of the markets an administrator assigns them, live at once. They cannot hide a market, see your notes or research sources, or change **Show “Verify before visiting”** and its reason. A market they last saved is marked **Last saved by its manager** in your list. Mark as checked from their screen sets the check date; you turn the flag off.

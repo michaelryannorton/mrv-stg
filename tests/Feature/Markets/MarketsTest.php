@@ -287,6 +287,28 @@ class MarketsTest extends TestCase
         }
     }
 
+    public function test_a_failed_lookup_keeps_the_point_the_market_already_had(): void
+    {
+        $user = $this->user('editor');
+        $this->geocoder(['latitude' => 34.4, 'longitude' => -117.3, 'matched_address' => null]);
+        $this->actingAs($user)->post('/manage/markets', $this->form());
+        $market = Market::sole();
+
+        foreach ([[null, false], [null, true]] as [$answer, $broken]) {
+            $this->geocoder($answer, $broken);
+
+            $this->actingAs($user)->put("/manage/markets/{$market->id}", $this->form(['address' => '9 Pine St, Hesperia', 'latitude' => '34.4', 'longitude' => '-117.3']))
+                ->assertSessionHas('error', fn (string $message) => str_contains($message, 'the old point is still used'));
+
+            $fresh = $market->fresh();
+            $this->assertSame('9 Pine St, Hesperia', $fresh->address);
+            $this->assertSame(34.4, $fresh->latitude);
+            $this->assertSame(-117.3, $fresh->longitude);
+
+            $this->actingAs($user)->put("/manage/markets/{$market->id}", $this->form(['address' => '1 Main St, Hesperia', 'latitude' => '34.4', 'longitude' => '-117.3']));
+        }
+    }
+
     public function test_what_is_typed_is_checked(): void
     {
         $this->geocoder(null);

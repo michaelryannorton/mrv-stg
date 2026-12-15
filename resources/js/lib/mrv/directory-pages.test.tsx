@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { asJson, readGolden } from './golden';
 import { drawMarkers, mountMarkerMap, type MarkerMapSpec, type RegionMapHandle } from './leaflet-map';
-import { hasLocation, marketCountNote, marketPins, parseMarket, sortMarkets } from './markets';
+import { benefitTicks, hasLocation, marketCountNote, marketPins, parseMarket, sortMarkets, type Market } from './markets';
 import { allPoints, drawableStations, initialNetworks, stationCountNote, stationPins } from './stations';
 import { canon } from './test-helpers/html-canon';
 
@@ -33,11 +33,18 @@ const normalizeCalls = (calls: any[]) =>
         name === 'marker.bindTooltip' || name === 'marker.bindPopup' ? [name, [canon(args[0]), ...args.slice(1)]] : [name, args],
     );
 
+const ebtOnly = (m: Market): Market => ({
+    ...m,
+    assistance_programs: (m.assistance_programs || []).filter((p) => /ebt|calfresh|snap/i.test(p.program || '')),
+});
+
 describe('Farmers Markets (markets.js)', () => {
     for (const variant of Object.keys(inputs.markets)) {
         it(variant, () => {
             const expected = golden.markets[variant];
-            const markets = sortMarkets(inputs.markets[variant].map(parseMarket));
+            // The legacy card ticked EBT only; the port also ticks Market Match and Senior WIC (an intended difference,
+            // tested below), so those two are left out here.
+            const markets = sortMarkets(inputs.markets[variant].map(parseMarket)).map(ebtOnly);
             const pins = marketPins(markets);
 
             expect(marketCountNote(markets)).toBe(expected.count);
@@ -70,6 +77,29 @@ describe('Farmers Markets (markets.js)', () => {
             expect(normalizeCalls(takeLog())).toEqual(normalizeCalls(expected.calls));
         });
     }
+
+    it('ticks each benefit answered yes, in a fixed order, and leaves out an unconfirmed one', () => {
+        const base = parseMarket(inputs.markets.real[0]);
+        const program = (name: string, status: string) => ({ program: name, status });
+        const market = (programs: Array<{ program: string; status: string }>): Market => ({ ...base, assistance_programs: programs });
+
+        expect(benefitTicks(market([]))).toEqual([]);
+        expect(
+            benefitTicks(
+                market([program('Senior WIC', 'accepted'), program('Market Match', 'accepted'), program('CalFresh / SNAP EBT', 'accepted')]),
+            ),
+        ).toEqual(['EBT accepted', 'Market Match', 'Senior WIC accepted']);
+        expect(
+            benefitTicks(
+                market([program('CalFresh / SNAP EBT', 'unconfirmed'), program('Market Match', 'unconfirmed'), program('Senior WIC', 'accepted')]),
+            ),
+        ).toEqual(['Senior WIC accepted']);
+
+        const card = html(<MarketCard market={market([program('Market Match', 'accepted'), program('Senior WIC', 'accepted')])} />);
+        expect(card).toContain('✓ Market Match');
+        expect(card).toContain('✓ Senior WIC accepted');
+        expect(card).not.toContain('EBT accepted');
+    });
 
     it('keeps the production error text for a failed request', () => {
         expect(golden.markets.httpError.grid).toBe(

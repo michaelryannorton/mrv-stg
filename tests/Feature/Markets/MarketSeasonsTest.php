@@ -96,6 +96,27 @@ class MarketSeasonsTest extends TestCase
         ]));
     }
 
+    public function test_days_with_different_hours_keep_their_own_hours(): void
+    {
+        $days = fn (array ...$days) => ['kind' => 'all_year', 'label' => '', 'from' => null, 'to' => null, 'days' => $days];
+        $thursday = ['day' => 'Thursday', 'opens' => '08:00', 'closes' => '12:00'];
+        $saturday = ['day' => 'Saturday', 'opens' => '09:00', 'closes' => '13:00'];
+        $sunday = ['day' => 'Sunday', 'opens' => '08:00', 'closes' => '12:00'];
+
+        $this->assertSame('Thursdays 8 AM–Noon, Saturdays 9 AM–1 PM · Year-round', MarketSeasons::line([$days($thursday, $saturday)]));
+        $this->assertSame('Thursdays and Sundays 8 AM–Noon, Saturdays 9 AM–1 PM · Year-round', MarketSeasons::line([$days($thursday, $saturday, $sunday)]));
+        // Days with the same hours keep the short form.
+        $this->assertSame('Thursdays and Sundays · 8 AM–Noon · Year-round', MarketSeasons::line([$days($thursday, $sunday)]));
+        // A second season with the same days as a mixed one is written out in full.
+        $this->assertSame(
+            'Thursdays 8 AM–Noon, Saturdays 9 AM–1 PM · Year-round; Thursdays and Saturdays · 9 AM–1 PM · April–September',
+            MarketSeasons::line([
+                $days($thursday, $saturday),
+                ['kind' => 'yearly', 'label' => '', 'from' => '04-01', 'to' => '09-30', 'days' => [['day' => 'Thursday', 'opens' => '09:00', 'closes' => '13:00'], $saturday]],
+            ]),
+        );
+    }
+
     public function test_two_sets_of_hours_for_the_same_dates_are_warned_about(): void
     {
         $this->assertSame(

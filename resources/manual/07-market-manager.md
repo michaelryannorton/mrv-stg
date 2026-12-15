@@ -12,11 +12,11 @@ The list shows each market's days and hours, its season, when its details were l
 
 What you save is what visitors read on [the Farmers Markets page](#page-markets), at once. The site carries no advertising or paid listings, so leave them out of the description.
 
-- **Who and where:** the name, city or town, **Region** (the color of its pin on the map), venue, street address and a short description for the card. Leave the latitude and longitude empty, or change the address, and saving looks the address up; if it cannot be found you are told, and you can type the numbers.
-- **Days, hours and seasons:** choose all year, the same months each year, dates for one year, or no set dates, and add a day and hours for each. Use two seasons when hours differ between summer and winter.
+- **Who and where:** the name, city or town, **Region** (the color of its pin on the map), venue, street address and a short description for the card. Leave the latitude and longitude empty, or change the address, and saving looks the address up; if it cannot be found, or the lookup is not working, you are told, the market keeps the point it had and you can type the numbers.
+- **Days, hours and seasons:** choose all year, the same months each year, dates for one year, or no set dates, and add a day and hours for each. Use two seasons when hours differ between summer and winter. Days with different hours in one season are written with their own hours, for example “Thursdays 8 AM–Noon, Saturdays 9 AM–1 PM”.
 - **Closed dates** are announced on the card for the 14 days before each one while the market is in season.
 - **The line on the card** is built from the seasons. Tick **Use my own wording** when it cannot say what you need; your wording does not change when the seasons do.
-- **Links** are the official website and the social networks. **Shopping** lists the products (the card shows the first five) and the benefits you accept. Only **CalFresh / SNAP EBT** shows on the card, as “EBT accepted”; **Market Match** and **Senior WIC** are kept and not shown.
+- **Links** are the official website and the social networks. **Shopping** lists the products (the card shows the first five) and the benefits you accept. Each benefit you answer **Yes** shows on the card as a tick: “EBT accepted” for **CalFresh / SNAP EBT**, “Market Match” and “Senior WIC accepted”. Keep the answers current, since visitors rely on them; an answer of unconfirmed is kept and not shown.
 - **Extra detail** (why visit, finding the spot, parking, phone, email, who runs it) is kept for later and is not shown.
 
 Choose **Save**. A message tells you it is saved.

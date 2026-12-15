@@ -1,5 +1,5 @@
 import { safeHttpUrl } from '@/lib/mrv/html';
-import { acceptsEbt, needsReview, regionColor, regionsPresent, reviewNote, SOCIAL_LABELS, type Market } from '@/lib/mrv/markets';
+import { benefitTicks, needsReview, regionColor, regionsPresent, reviewNote, SOCIAL_LABELS, type Market } from '@/lib/mrv/markets';
 import { Fragment } from 'react';
 
 // The card grid and legend of production's markets.js, as React (class names and structure are production's).
@@ -65,7 +65,13 @@ export function MarketCard({ market: m }: { market: Market }) {
             {needsReview(m) ? <div className="market-flag">{reviewNote(m)}</div> : null}
             {m.description_short ? <p>{m.description_short}</p> : null}
             <TagList items={m.product_categories} />
-            <div className="market-features">{acceptsEbt(m) ? <span className="market-feature">✓ EBT accepted</span> : null}</div>
+            <div className="market-features">
+                {benefitTicks(m).map((tick) => (
+                    <span key={tick} className="market-feature">
+                        ✓ {tick}
+                    </span>
+                ))}
+            </div>
             {website ? (
                 <a className="btn-primary market-btn" href={website} target="_blank" rel="noopener noreferrer">
                     Visit Official Website ↗

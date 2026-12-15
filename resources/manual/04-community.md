@@ -48,7 +48,7 @@ audience: everyone
 
 - **"Verify before visiting"** marks a market whose details are in doubt.
 - **A season line**, such as "Out of season now" or "Season starts", appears under the hours when a market is not in season. A closed date is announced two weeks ahead.
-- **On a card:** the products sold, "✓ EBT accepted" where it is, and links to the market's website and social pages.
+- **On a card:** the products sold, a tick for each benefit the market accepts ("EBT accepted", "Market Match", "Senior WIC accepted"), and links to the market's website and social pages.
 - **"Details last checked"** is the month the card was last confirmed. Schedules change, so check with the market.
 
 ## Holiday Lights {#page-holiday}

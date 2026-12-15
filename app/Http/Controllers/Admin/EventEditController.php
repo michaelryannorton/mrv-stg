@@ -10,6 +10,7 @@ use App\Models\EventEditLog;
 use App\Models\Organization;
 use App\Models\Tag;
 use App\Models\Venue;
+use App\Support\Events\EventFieldLabels;
 use App\Support\Events\EventUpdater;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class EventEditController extends Controller
             'sourceValues' => app(EventUpdater::class)->feedValues($event),
             'edit_log' => $event->editLog()->with(['user:id,name', 'organization:id,name'])->limit(30)->get()->map(fn (EventEditLog $entry) => [
                 'action' => $entry->action,
-                'fields' => $entry->changed_fields ?? [],
+                'fields' => EventFieldLabels::names($entry->changed_fields ?? [], admin: true),
                 'by' => $entry->user?->name,
                 'organization' => $entry->organization?->name,
                 'at' => $entry->created_at?->toIso8601String(),
@@ -68,7 +69,7 @@ class EventEditController extends Controller
             'tag_ids.*' => 'integer|exists:tags,id',
             'audience_ids' => 'array',
             'audience_ids.*' => 'integer|exists:audiences,id',
-        ]);
+        ], [], EventFieldLabels::attributes());
 
         $categoryIds = $data['category_ids'] ?? [];
         $tagIds = $data['tag_ids'] ?? [];

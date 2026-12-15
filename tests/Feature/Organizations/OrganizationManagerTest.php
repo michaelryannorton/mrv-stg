@@ -406,6 +406,52 @@ class OrganizationManagerTest extends TestCase
             ->where('event.title', 'Alpha evening')->where('log.0.by', $one->name));
     }
 
+    public function test_an_unticked_free_box_leaves_an_unknown_free_setting_unknown(): void
+    {
+        $organization = $this->organization();
+        $event = $this->fed($this->feed($organization));
+        $event->update(['is_free' => null]);
+        $manager = $this->manager($organization);
+
+        // The form always sends the box; unticked on an unknown setting says nothing.
+        $this->actingAs($manager)->put(route('my-organization.events.update', $event), $this->form($event, ['title' => 'Open mic night', 'short_description' => 'Songs', 'is_free' => false]));
+        $this->assertNull($event->fresh()->is_free);
+
+        $this->get(route('my-organization.events.edit', $event))->assertInertia(fn (Assert $page) => $page->where('log.0.fields', ['Title', 'Short description']));
+
+        $this->put(route('my-organization.events.update', $event), $this->form($event->fresh(), ['is_free' => true]));
+        $this->assertTrue($event->fresh()->is_free);
+
+        $this->put(route('my-organization.events.update', $event), $this->form($event->fresh(), ['is_free' => false]));
+        $this->assertFalse($event->fresh()->is_free);
+    }
+
+    public function test_the_administrators_editor_also_leaves_an_unknown_free_setting_unknown(): void
+    {
+        $organization = $this->organization();
+        $event = $this->fed($this->feed($organization));
+        $event->update(['is_free' => null]);
+
+        $this->actingAs($this->person('administrator'))->put(route('admin.events.update', $event), [...$this->form($event, ['title' => 'Open mic night']), 'is_free' => false])->assertSessionHasNoErrors();
+
+        $this->assertSame('Open mic night', $event->fresh()->title);
+        $this->assertNull($event->fresh()->is_free);
+    }
+
+    public function test_messages_name_the_field_as_the_form_does(): void
+    {
+        $organization = $this->organization();
+        $event = $this->fed($this->feed($organization));
+
+        $this->actingAs($this->manager($organization))->put(route('my-organization.events.update', $event), $this->form($event, [
+            'title' => '', 'end_at' => now()->subYear()->format('Y-m-d\TH:i'), 'canonical_url' => 'not a url',
+        ]))->assertSessionHasErrors([
+            'title' => 'The title field is required.',
+            'end_at' => 'The end time field must be a date after or equal to start time.',
+            'canonical_url' => 'The event link field must be a valid URL.',
+        ]);
+    }
+
     public function test_the_list_names_each_events_state_and_whether_it_came_from_a_feed(): void
     {
         $organization = $this->organization();
@@ -429,7 +475,7 @@ class OrganizationManagerTest extends TestCase
         $admin = $this->person('administrator');
 
         $this->actingAs($admin)->get(route('admin.events.edit', $event))->assertInertia(fn (Assert $page) => $page
-            ->where('edit_log.0.action', 'edited')->where('edit_log.0.organization', 'Desert Arts')->where('edit_log.0.fields', ['title']));
+            ->where('edit_log.0.action', 'edited')->where('edit_log.0.organization', 'Desert Arts')->where('edit_log.0.fields', ['Title']));
         $this->get('/admin/events')->assertInertia(fn (Assert $page) => $page->where('rows.0.by_manager', true));
 
         $this->put(route('admin.events.update', $event), [...$this->form($event->fresh(), ['title' => 'Admin title']), 'organizer_id' => $organization->id])->assertSessionHasNoErrors();

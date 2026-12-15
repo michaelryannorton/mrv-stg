@@ -32,7 +32,7 @@ export default function InviteUser({
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         email: '',
-        roles: ['curator'] as string[],
+        roles: [] as string[],
         artist_id: '',
         market_ids: [] as number[],
         organization_ids: [] as number[],

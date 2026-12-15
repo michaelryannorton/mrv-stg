@@ -46,17 +46,26 @@ class MarketSaver
         $problem = null;
 
         if ($latitude === null && $record['address'] !== '') {
+            // When the address cannot be looked up, a point the market already had stays: a pin a little off is better on
+            // the public map than none, and the message tells the person to check it.
+            $kept = ! $new && $market->latitude !== null && $market->longitude !== null ? [$market->latitude, $market->longitude] : null;
             $address = stripos($record['address'], $record['city']) === false ? "{$record['address']}, {$record['city']}, CA" : $record['address'];
             try {
                 $found = $this->geocoder->locate($address);
                 if ($found === null) {
-                    $problem = 'Saved, with no map point: the address was not found. Correct it, or type the latitude and longitude.';
+                    [$latitude, $longitude] = $kept ?? [null, null];
+                    $problem = $kept !== null
+                        ? 'Saved. The map point was not updated: the address was not found, so the old point is still used. Correct the address, or type the latitude and longitude.'
+                        : 'Saved, with no map point: the address was not found. Correct it, or type the latitude and longitude.';
                 } else {
                     [$latitude, $longitude] = [$found['latitude'], $found['longitude']];
                 }
             } catch (Throwable $e) {
                 report($e);
-                $problem = 'Saved, with no map point: the address lookup is not working. Type the latitude and longitude.';
+                [$latitude, $longitude] = $kept ?? [null, null];
+                $problem = $kept !== null
+                    ? 'Saved. The map point was not updated: the address lookup is not working, so the old point is still used. Check where the pin is, or type the latitude and longitude.'
+                    : 'Saved, with no map point: the address lookup is not working. Type the latitude and longitude.';
             }
         }
 

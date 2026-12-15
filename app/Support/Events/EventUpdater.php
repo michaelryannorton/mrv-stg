@@ -31,6 +31,13 @@ class EventUpdater
             $data['end_at'] = isset($data['end_at']) ? Carbon::parse($data['end_at'], $timezone) : null;
         }
 
+        // The forms show an unknown free setting (null) as an unticked box and always send a boolean. An unticked box on
+        // an event whose setting is unknown says nothing, so it is left unknown; otherwise a title-only save would turn
+        // "unknown" into "not free" and the feed's free/price information would no longer fill it in.
+        if (array_key_exists('is_free', $data) && $event->is_free === null && ! filter_var($data['is_free'], FILTER_VALIDATE_BOOLEAN)) {
+            unset($data['is_free']);
+        }
+
         $changed = array_values(array_filter(
             Event::INGESTED_FIELDS,
             fn (string $field) => array_key_exists($field, $data) && Event::valuesDiffer($event->getAttribute($field), $data[$field]),
