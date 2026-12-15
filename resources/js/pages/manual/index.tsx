@@ -2,6 +2,7 @@ import PublicLayout from '@/layouts/public-layout';
 import { replaceSearch } from '@/lib/mrv/address';
 import { classes } from '@/lib/mrv/classes';
 import { countSections, searchManual, type ManualPart } from '@/lib/mrv/manual';
+import { useSectionJump } from '@/lib/use-section-jump';
 import { Head } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -25,25 +26,8 @@ export default function Manual({ parts }: { parts: ManualPart[] }) {
         return replaceSearch(params.toString());
     }, [query]);
 
-    // A link to a section that the search is hiding clears the search; then the section is scrolled to. Arriving from
-    // outside jumps there at once: the manual is long, and the site's smooth scrolling would travel all of it.
-    useEffect(() => {
-        const show = (behavior: ScrollBehavior) => {
-            const id = window.location.hash.slice(1);
-            if (!id) return;
-            const jump = () => document.getElementById(id)?.scrollIntoView({ behavior });
-            if (document.getElementById(id)) jump();
-            else {
-                setQuery('');
-                window.setTimeout(jump, 50);
-            }
-        };
-        const onChange = () => show('auto');
-        show('instant');
-        window.addEventListener('hashchange', onChange);
-
-        return () => window.removeEventListener('hashchange', onChange);
-    }, []);
+    // A link to a section that the search is hiding clears the search; then the section is scrolled to.
+    useSectionJump(() => setQuery(''));
 
     return (
         <PublicLayout activeId="manual">

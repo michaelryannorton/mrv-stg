@@ -30,10 +30,32 @@ class Manual
     /** @return list<array{title: string, audience: string, sections: list<array{id: string, title: string, level: int, html: string, text: string}>}> */
     public function parts(): array
     {
+        return array_map(fn (string $file) => $this->part($file), $this->files());
+    }
+
+    /** @return list<string> the addresses of the sections this reader is sent; only the headings are read */
+    public function sectionIdsFor(?User $viewer): array
+    {
+        $ids = [];
+        foreach ($this->files() as $file) {
+            $source = (string) file_get_contents($file);
+            preg_match('/^audience: ([a-z]+)\r?$/m', $source, $audience);
+            if ($this->maySee($audience[1] ?? '', $viewer)) {
+                preg_match_all('/^#{2,3} .+? \{#([a-z0-9-]+)\}\r?$/m', $source, $found);
+                array_push($ids, ...$found[1]);
+            }
+        }
+
+        return $ids;
+    }
+
+    /** @return list<string> */
+    private function files(): array
+    {
         $files = glob(resource_path('manual/*.md')) ?: [];
         sort($files);
 
-        return array_map(fn (string $file) => $this->part($file), $files);
+        return $files;
     }
 
     private function maySee(string $audience, ?User $viewer): bool

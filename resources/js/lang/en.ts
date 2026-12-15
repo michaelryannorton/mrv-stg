@@ -65,6 +65,8 @@ const en = {
 
     'nav.groups': 'Groups',
     'nav.help': 'Help',
+    'nav.screenHelp': 'Help with this screen',
+    'nav.newTab': '(opens in a new tab)',
 
     'members.count.one': '1 member',
     'members.count.other': '{count} members',

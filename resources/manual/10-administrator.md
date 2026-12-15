@@ -12,7 +12,9 @@ Under **Users**, invite an editor, curator, artist or community member (a person
 | Curator | [Curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Artist | [Their own artist page](#help-artist-page) |
 
-**Groups** is being built. Its pages are open to an administrator only until it is switched on.
+## Groups and reports {#help-admin-groups}
+
+**Groups** is switched on or off by a server setting (`GROUPS_ENABLED`). While it is off, its pages and its help are open to administrators only.
 
 - **Groups** lists your own groups, and below them every other group.
 - **Manage groups** creates and edits a group, and **Administer**, under **Manage** on a group's page, opens the same screen: name, description, welcome message, rules, city, topics, links, cover picture and status. A draft group can be opened by its leaders and administrators only.
@@ -23,7 +25,7 @@ Under **Users**, invite an editor, curator, artist or community member (a person
 - A member can **Report** a group, an event, a message or another member, **Block** a person (neither then sees the other in member lists) and leave. An owner hands the group on before leaving.
 - A report sent from a public page without an account shows **A visitor**, with an email address if one was given. No more than ten an hour from visitors are emailed to you one by one; all are in the queue and the daily list.
 - **Reports** in the side menu is the queue of all reports. Each shows who sent it and what was reported as it was then. You can set its status and add a note. **Act on this report**, at the foot, lists what can be done about it, such as suspending the account, removing or banning the person, archiving the group or removing what was reported. Each asks you to confirm, marks the report as acted on and keeps your note. For an event you can also open it. A report about a leader, about the group's page, or about a threat or a child goes to administrators only; the last two and reports about leaders are marked urgent. A group's leaders and moderators see other reports about their members, without the name of who sent them.
-- Administrators get an email for each new report, and one a day listing those still waiting. A report about a person with a picture or description also lets you remove them.
+- Administrators get an email for each new report, and one a day listing those still waiting. A report about a person who has a profile picture or description also lets you remove both.
 - A person can ask under **Settings** for their account to be deleted. You get an email, and **Users** marks the account. Open it and remove it there. A group the person owned then has no owner until you appoint one under **Manage groups**.
 
 ## If something serious is reported {#help-admin-incidents}
@@ -63,6 +65,9 @@ Administrators and group leaders enter a code sent by email after their password
 - **Event submissions:** one email at 8:07 AM Pacific on days when any are waiting.
 - **Holiday Lights:** one when a new signup starts waiting, and one for each request to change or remove a listing.
 - **Art:** one when an artist sends something for review.
+- **Reports:** one for each new report in Groups, and one at 8:12 AM Pacific on days when any are still waiting.
+- **Appeals:** one when a member appeals a decision.
+- **Account deletion:** one when a person asks for their account to be deleted.
 
 ## Places, feeds and channels {#help-admin-places}
 

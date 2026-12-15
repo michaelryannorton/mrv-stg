@@ -58,11 +58,19 @@ audience: groups
 - Your answers are seen by you and by those who run the event. You can change them with **Save answers** while you are signed up.
 - A record of the waiver text you accepted, your name and the time is kept, also after you cancel. If the waiver changes, you keep your place and are asked to accept the new text.
 - Some events are only for people invited. If you are not invited, you do not see them.
-- A leader may ask you to host an event. Open it to **Accept** or **Decline**; you can **Step down** later.
 - An online event's link goes through the site, which records that you opened it. The event's leaders and hosts can see that.
 - **Your attendance**, at the foot of the Groups page, lists the events you were checked in to. Other members do not see your list. A group's leaders and an event's hosts see who attended their own events.
 
 - An event's page may show a picture, who it is for, whether photos will be taken, and access details such as step-free entry and parking. Anything the host did not say is left out. For an event in person it also has short advice on meeting people you do not know.
+
+## Hosting and checking in {#help-groups-hosting}
+
+- A leader may ask you to host an event. You are emailed; open the event to **Accept** or **Decline**. You can **Step down** later.
+- A **host** can edit and cancel that event, see who answered, message the people coming and check them in. These are under **Run this event** on the event's page. A host cannot make an event public.
+- A **check-in helper** is added by a leader, with nothing to accept. A helper checks people in, and sees names without their answers.
+- **Check people in** appears on the event's page from two hours before the start until seven days after the end. It works on a phone.
+- For a repeating event you may be asked for one date or for every date.
+- Where a group lets its members schedule events, **Schedule an event** is at the top of the group's page. An event you schedule this way is for the group only, and you host it.
 
 ## After an event {#help-groups-feedback}
 
@@ -106,7 +114,7 @@ audience: groups
 
 They are under **Library** on your group's page. Only the group's members see what is there.
 
-- **Photos**: **Add a photo** sends one picture at a time, from **Library** on the group's page or **Photos** on an event's page. You tick that everyone recognizable agreed and that no child is shown without a parent's permission. Where and when it was taken is removed.
+- **Photos**: **Add a photo** sends one picture at a time, of up to 15 MB, from **Library** on the group's page or **Photos** on an event's page. You tick that everyone recognizable agreed and that no child is shown without a parent's permission. Where and when it was taken is removed.
 - An event's photos are seen by those who can see the event.
 - A second, optional box lets the group show the photo on its public page, which anyone can see. Leave it unticked and only members see the photo. Press **Take off the public page** under your photo to change your mind.
 - If you are in a photo and want it gone, use **Report** under it and choose **A photo of me**. **Remove** takes down your own.
@@ -136,7 +144,9 @@ Select your name at the foot of the menu, then **Settings**.
 - **Name and email.** To change your email address, type the new one and your password. You keep signing in with the old one until you open the message sent to the new one and confirm it. The old address is told that a change was asked for.
 - **What your groups see.** Add a picture, a short description and your city, or leave them empty. The location and camera details in a photo are removed.
 - **Password.** Change it under **Password**. If you have forgotten it, use the link on the [sign-in page](/login).
-- **Delete your account.** Ask for it at the foot of your profile settings. An administrator deletes the account after you ask; until then you can change your mind. Your replies in conversations are removed. A topic you started is removed too, unless others replied: then its title stays, without your name or your text.
+- **A code by email** is also asked of anyone who owns, co-organizes or moderates a group. It comes after the password, works for ten minutes, and you can have that device remembered for 30 days.
+- **Download your data**, under **Settings**, gives you a file of what the site holds about your account, after your password. Other people’s details are not in it, and the pictures and files you added are not copied into it.
+- **Delete your account.** Ask for it at the foot of your profile settings. An administrator deletes the account after you ask; until then you can change your mind. Your replies in conversations and your photos are removed, except that a photo a report is about is kept out of sight until the report is settled. A topic you started is removed too, unless others replied: then its title stays, without your name or your text.
 
 ## Reporting and blocking {#help-groups-safety}
 

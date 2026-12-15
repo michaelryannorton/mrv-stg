@@ -1090,8 +1090,8 @@
     }
 
     .manual-section {
-        /* Clear of the sticky header when a link jumps here. */
-        scroll-margin-top: 90px;
+        /* Clear of the sticky header when a link jumps here. The page measures the header, which is taller where its menu wraps. */
+        scroll-margin-top: var(--manual-offset, 90px);
         margin-bottom: 24px;
     }
 
@@ -1122,8 +1122,8 @@
 
         .manual-contents {
             position: sticky;
-            top: 90px;
-            max-height: calc(100vh - 110px);
+            top: var(--manual-offset, 90px);
+            max-height: calc(100vh - var(--manual-offset, 90px) - 20px);
             overflow-y: auto;
         }
     }

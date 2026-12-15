@@ -48,6 +48,8 @@ export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
+    /** The manual section for the signed-in screen being shown, or null where it has none. */
+    screen_help: string | null;
     flash: { success?: string; error?: string };
     /** True once at least one channel is active; the public header shows its Channels link only then. */
     public_channels: boolean;

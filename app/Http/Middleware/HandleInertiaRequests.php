@@ -11,6 +11,7 @@ use App\Support\Dashboard\Waiting;
 use App\Support\Groups\GroupFrame;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\PublicGroup;
+use App\Support\ScreenHelp;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -64,6 +65,8 @@ class HandleInertiaRequests extends Middleware
                 'limited' => fn () => $request->user() !== null && config('app.invite_only') && MemberAccess::isLimited($request->user()),
                 'groups' => fn () => $request->user() !== null && MemberAccess::maySeeGroups($request->user()),
             ],
+            // The manual section for this signed-in screen, or null.
+            'screen_help' => fn () => app(ScreenHelp::class)->for($request),
             // Lazy: the public header shows its Channels link only once a channel is active, so
             // there is never a link to an empty list.
             'public_channels' => fn () => Channel::active()->exists(),

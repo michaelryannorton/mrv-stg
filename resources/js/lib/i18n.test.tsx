@@ -80,7 +80,7 @@ describe('screen text', () => {
         const all =
             Object.values(sources).join('\n') +
             Object.values(
-                import.meta.glob(['./nav.ts', '../layouts/app/app-sidebar-layout.tsx'], {
+                import.meta.glob(['./nav.ts', '../layouts/app/app-sidebar-layout.tsx', '../components/app-sidebar-header.tsx'], {
                     query: '?raw',
                     import: 'default',
                     eager: true,

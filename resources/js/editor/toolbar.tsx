@@ -1,3 +1,5 @@
+import { type SharedData } from '@/types';
+import { usePage } from '@inertiajs/react';
 import { Button, createUsePuck, useGetPuck } from '@puckeditor/core';
 import { useEffect, useState } from 'react';
 import { send } from './api';
@@ -9,6 +11,7 @@ import { type PageState } from './types';
 const useEditor = createUsePuck();
 
 export default function Toolbar() {
+    const { screen_help: help } = usePage<SharedData>().props;
     const { page, state, setState, saved, setSaved } = useSession();
     const data = useEditor((s) => s.appState.data);
     const getPuck = useGetPuck();
@@ -97,6 +100,11 @@ export default function Toolbar() {
             <a href={route('content.pages.index')} style={{ textDecoration: 'underline' }}>
                 All pages
             </a>
+            {help && (
+                <a href={help} target="_blank" rel="noopener" style={{ textDecoration: 'underline' }}>
+                    Help<span className="sr-only"> with this screen (opens in a new tab)</span>
+                </a>
+            )}
             <span role="status" style={{ maxWidth: 300, lineHeight: 1.3 }}>
                 {statusLine(note, now, saved, state.scheduled ? `Scheduled for ${state.scheduled.at}` : status)}
             </span>

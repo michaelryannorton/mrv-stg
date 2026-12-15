@@ -6,7 +6,7 @@ audience: leaders
 
 - **Owner.** Everything below, and gives or takes away the roles of co-organizer and moderator. A group has one owner.
 - **Co-organizer.** Invites people, edits the group's page, removes and bans moderators and members, and handles reports.
-- **Moderator.** Handles reports, and removes or bans members where the group has that setting on.
+- **Moderator.** Handles reports, looks after conversations, photos and files, and removes or bans members where the group has that setting on.
 
 Owners, co-organizers and moderators are asked for a code, sent by email, as well as their password. A new device asks again.
 
@@ -72,7 +72,7 @@ The form is in five parts: **What and when**, **Where**, **Who can see it and co
 - To change one, open it and choose **This date only** or **This and later dates**. A date you changed on its own is left alone by later changes to the rest.
 - **Cancel this date** cancels one. **Cancel this and later dates** stops the repeat. The date you are on is marked cancelled and stays on the page. Later dates people answered are marked cancelled too, and later dates nobody answered are removed. People who answered get one email.
 - How often an event repeats cannot be changed. Stop it and schedule a new one.
-- **Events** on the group's page shows the next two dates of each repeating event; an event's page lists more.
+- **Events** on the group's page shows the next two dates of each repeating event, and any later date you have answered; an event's page lists more.
 - **Duplicate**, under **Run this event**, starts a new one with the same details. You choose the date.
 
 ## Questions and waivers {#help-leaders-questions}

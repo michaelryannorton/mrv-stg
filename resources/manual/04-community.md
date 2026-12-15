@@ -18,6 +18,10 @@ audience: everyone
 
 [Open Channels](/channels). A channel gathers events on one topic, with highlights picked by its curators.
 
+## Groups {#page-groups}
+
+**Groups** appears in the Community menu when there is a group to show. It lists local community groups. A group's page says what the group is about and lists its public events, and each of those has a page of its own. Joining a group is by invitation. **Report this group** or **Report this event** on these pages tells the site's administrators about a problem.
+
 ## Submit an Event {#page-submit}
 
 [Send in an event](/submit-event). Paste a link to the event's page, or fill in what you know. A person reviews it before it appears. Your name and email are optional, are not shown, and are deleted about 12 months after review.
