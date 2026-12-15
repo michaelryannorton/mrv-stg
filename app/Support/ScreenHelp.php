@@ -46,6 +46,8 @@ class ScreenHelp
         'arts.*' => ['help-editor-art'],
         'holiday.manage.*' => ['help-editor-holiday'],
         'markets.manage.*' => ['help-editor-markets'],
+        'my-markets.*' => ['help-market-manager'],
+        'my-organization.*' => ['help-organization-manager'],
 
         'artist-page.edit' => ['help-artist-page'],
         'curate.index' => ['help-curator-channels'],

@@ -25,6 +25,16 @@ interface Saved {
     saved: string | null;
 }
 
+/** Set on a market manager's screen: their own addresses, and what stays with editors shown as plain facts. */
+interface ManagerScreen {
+    listUrl: string;
+    updateUrl: string;
+    checkedUrl: string;
+    checkedOn: string | null;
+    hidden: boolean;
+    flagged: boolean;
+}
+
 type TextKey = {
     [K in keyof MarketValues]: MarketValues[K] extends string ? K : never;
 }[keyof MarketValues];
@@ -38,7 +48,17 @@ function Tick({ id, label, checked, onChange }: { id: string; label: string; che
     );
 }
 
-export default function MarketEdit({ market, values, options }: { market: Saved | null; values: MarketValues; options: MarketOptions }) {
+export default function MarketEdit({
+    market,
+    values,
+    options,
+    manager = null,
+}: {
+    market: Saved | null;
+    values: MarketValues;
+    options: MarketOptions;
+    manager?: ManagerScreen | null;
+}) {
     const form = useForm<MarketValues>(values);
     const { data, setData, processing } = form;
     const errors = form.errors as Record<string, string>;
@@ -48,7 +68,8 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
         e.preventDefault();
         // A saved form is drawn again from the stored record, so a looked-up map point shows.
         const visit = { preserveState: 'errors' as const };
-        if (market) form.put(route('markets.manage.update', market.id), visit);
+        if (manager) form.put(manager.updateUrl, visit);
+        else if (market) form.put(route('markets.manage.update', market.id), visit);
         else form.post(route('markets.manage.store'), visit);
     };
 
@@ -71,10 +92,17 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
 
     return (
         <AppLayout
-            breadcrumbs={[
-                { title: 'Farmers Markets', href: '/manage/markets' },
-                { title, href: market ? `/manage/markets/${market.id}` : '/manage/markets/create' },
-            ]}
+            breadcrumbs={
+                manager
+                    ? [
+                          { title: 'My markets', href: manager.listUrl },
+                          { title, href: manager.updateUrl },
+                      ]
+                    : [
+                          { title: 'Farmers Markets', href: '/manage/markets' },
+                          { title, href: market ? `/manage/markets/${market.id}` : '/manage/markets/create' },
+                      ]
+            }
         >
             <Head title={title} />
             <form onSubmit={save} className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
@@ -84,7 +112,13 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                             type="button"
                             size="sm"
                             variant="outline"
-                            onClick={() => router.post(route('markets.manage.checked', market.id), {}, { preserveState: 'errors' })}
+                            onClick={() =>
+                                router.post(
+                                    manager ? manager.checkedUrl : route('markets.manage.checked', market.id),
+                                    {},
+                                    { preserveState: 'errors' },
+                                )
+                            }
                         >
                             Mark as checked today
                         </Button>
@@ -192,16 +226,31 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                     </div>
                 </FormSection>
 
-                <FormSection title="Checking">
-                    <Tick
-                        id="needs_check"
-                        label="Show “Verify before visiting”"
-                        checked={data.needs_check}
-                        onChange={(v) => setData('needs_check', v)}
-                    />
-                    {data.needs_check && field('check_note', 'The reason visitors see')}
-                    {field('checked_on', 'Details last checked', { type: 'date' })}
-                </FormSection>
+                {manager ? (
+                    <FormSection title="Checking">
+                        <p className="text-sm">
+                            Details last checked: <strong>{manager.checkedOn ?? 'never'}</strong>. If nothing needs changing, use “Mark as checked
+                            today” at the top. Saving changes does not count as a check.
+                        </p>
+                        {manager.flagged && (
+                            <p className="text-warning text-sm">
+                                Visitors see “Verify before visiting” on this market. An editor turns it off after the details are confirmed.
+                            </p>
+                        )}
+                        {manager.hidden && <p className="text-warning text-sm">An editor has hidden this market from the public page.</p>}
+                    </FormSection>
+                ) : (
+                    <FormSection title="Checking">
+                        <Tick
+                            id="needs_check"
+                            label="Show “Verify before visiting”"
+                            checked={data.needs_check}
+                            onChange={(v) => setData('needs_check', v)}
+                        />
+                        {data.needs_check && field('check_note', 'The reason visitors see')}
+                        {field('checked_on', 'Details last checked', { type: 'date' })}
+                    </FormSection>
+                )}
 
                 <FormSection title="Links">
                     {field('website', 'Official website')}
@@ -260,43 +309,47 @@ export default function MarketEdit({ market, values, options }: { market: Saved 
                     {field('operator_name', 'Who runs it')}
                 </FormSection>
 
-                <FormSection
-                    title="Ours only"
-                    description="Never shown to the public."
-                    collapsible
-                    errors={errors}
-                    open={data.internal_notes !== '' || errors.internal_notes !== undefined}
-                    summary={market && market.sources.length > 0 ? `Notes and ${market.sources.length} research sources` : 'Notes'}
-                >
-                    {field('internal_notes', 'Notes', { long: true })}
-                    {market && market.sources.length > 0 && (
-                        <div className="text-sm">
-                            <p className="font-medium">Research sources</p>
-                            <ul className="list-disc pl-5">
-                                {market.sources.map((source) => (
-                                    <li key={source.url + source.name}>
-                                        {/^https?:\/\//i.test(source.url) ? (
-                                            <a className="underline" href={source.url} target="_blank" rel="noopener noreferrer">
-                                                {source.name || source.url}
-                                            </a>
-                                        ) : (
-                                            source.name
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-                </FormSection>
+                {!manager && (
+                    <>
+                        <FormSection
+                            title="Ours only"
+                            description="Never shown to the public."
+                            collapsible
+                            errors={errors}
+                            open={data.internal_notes !== '' || errors.internal_notes !== undefined}
+                            summary={market && market.sources.length > 0 ? `Notes and ${market.sources.length} research sources` : 'Notes'}
+                        >
+                            {field('internal_notes', 'Notes', { long: true })}
+                            {market && market.sources.length > 0 && (
+                                <div className="text-sm">
+                                    <p className="font-medium">Research sources</p>
+                                    <ul className="list-disc pl-5">
+                                        {market.sources.map((source) => (
+                                            <li key={source.url + source.name}>
+                                                {/^https?:\/\//i.test(source.url) ? (
+                                                    <a className="underline" href={source.url} target="_blank" rel="noopener noreferrer">
+                                                        {source.name || source.url}
+                                                    </a>
+                                                ) : (
+                                                    source.name
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </FormSection>
 
-                <Panel tone="tools" title="On the public page">
-                    <Tick
-                        id="is_hidden"
-                        label="Hide this market from the public page"
-                        checked={data.is_hidden}
-                        onChange={(v) => setData('is_hidden', v)}
-                    />
-                </Panel>
+                        <Panel tone="tools" title="On the public page">
+                            <Tick
+                                id="is_hidden"
+                                label="Hide this market from the public page"
+                                checked={data.is_hidden}
+                                onChange={(v) => setData('is_hidden', v)}
+                            />
+                        </Panel>
+                    </>
+                )}
 
                 <SaveBar problem={Object.keys(errors).length > 0 ? 'Not saved. Correct the answers marked above.' : undefined}>
                     <Button type="submit" disabled={processing}>

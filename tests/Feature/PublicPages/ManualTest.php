@@ -51,9 +51,11 @@ class ManualTest extends TestCase
         $this->assertSame(self::PUBLIC_PARTS, $this->titles(null));
         $this->assertSame(['Your account', 'For artists', ...self::PUBLIC_PARTS], $this->titles($this->userWith('artist')));
         $this->assertSame(['Your account', 'For curators', ...self::PUBLIC_PARTS], $this->titles($this->userWith('curator')));
+        $this->assertSame(['Your account', 'For market managers', ...self::PUBLIC_PARTS], $this->titles($this->userWith('market_manager')));
+        $this->assertSame(['Your account', 'For organization managers', ...self::PUBLIC_PARTS], $this->titles($this->userWith('organization_manager')));
         $this->assertSame(['Your account', 'For curators', 'For editors', ...self::PUBLIC_PARTS], $this->titles($this->userWith('editor')));
         $this->assertSame(
-            ['Your account', 'For artists', 'For curators', 'For editors', 'For administrators', 'Groups', 'Leading a group', ...self::PUBLIC_PARTS],
+            ['Your account', 'For artists', 'For market managers', 'For organization managers', 'For curators', 'For editors', 'For administrators', 'Groups', 'Leading a group', ...self::PUBLIC_PARTS],
             $this->titles($this->userWith('administrator')),
         );
     }

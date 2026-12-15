@@ -15,6 +15,8 @@ interface UserRow {
     email: string;
     roles: string[];
     channels: string[];
+    markets: string[];
+    organizations: string[];
     status: 'active' | 'invited' | 'suspended';
     invited_at: string | null;
     editable: boolean;
@@ -52,6 +54,8 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                                 <th className="px-3 py-2 font-medium">Email</th>
                                 <th className="px-3 py-2 font-medium">Role</th>
                                 <th className="px-3 py-2 font-medium">Channels</th>
+                                <th className="px-3 py-2 font-medium">Markets</th>
+                                <th className="px-3 py-2 font-medium">Organizations</th>
                                 <th className="px-3 py-2 font-medium">Status</th>
                                 <th className="px-3 py-2" />
                             </tr>
@@ -72,6 +76,16 @@ export default function UsersIndex({ users }: { users: UserRow[] }) {
                                     </td>
                                     <td data-label="Channels" className="px-3 py-2">
                                         {user.channels.length ? user.channels.join(', ') : <span className="text-muted-foreground">none</span>}
+                                    </td>
+                                    <td data-label="Markets" className="px-3 py-2">
+                                        {user.markets.length ? user.markets.join(', ') : <span className="text-muted-foreground">none</span>}
+                                    </td>
+                                    <td data-label="Organizations" className="px-3 py-2">
+                                        {user.organizations.length ? (
+                                            user.organizations.join(', ')
+                                        ) : (
+                                            <span className="text-muted-foreground">none</span>
+                                        )}
                                     </td>
                                     <td data-label="Status" className="px-3 py-2">
                                         {user.status === 'invited' ? (

@@ -90,6 +90,38 @@ class User extends Authenticatable
         return $this->hasMany(CuratorAssignment::class);
     }
 
+    public function marketAssignments(): HasMany
+    {
+        return $this->hasMany(MarketAssignment::class);
+    }
+
+    /**
+     * Markets this person looks after: an active assignment and the market manager role, both. An administrator or
+     * editor reaches every market through their own screens and is not listed here.
+     */
+    public function managedMarkets(): BelongsToMany
+    {
+        return $this->belongsToMany(Market::class, 'market_assignments')
+            ->wherePivot('status', 'active')
+            ->when(! $this->hasRole('market_manager'), fn ($query) => $query->whereRaw('1 = 0'));
+    }
+
+    /**
+     * Organizations this person looks after: an active assignment and the organization manager role, both. An
+     * administrator reaches every event through the administrator screens and is not listed here.
+     */
+    public function managedOrganizations(): BelongsToMany
+    {
+        return $this->belongsToMany(Organization::class, 'organization_assignments')
+            ->wherePivot('status', 'active')
+            ->when(! $this->hasRole('organization_manager'), fn ($query) => $query->whereRaw('1 = 0'));
+    }
+
+    public function organizationAssignments(): HasMany
+    {
+        return $this->hasMany(OrganizationAssignment::class);
+    }
+
     /** Channels this user has an active curator assignment to (not the channels an administrator may reach). */
     public function curatedChannels(): BelongsToMany
     {

@@ -29,6 +29,7 @@ export interface QueueRow {
     descriptions: (string | null)[];
     places_differ: boolean;
     descriptions_differ: boolean;
+    by_manager: boolean;
     /** The series already has a published date. */
     approved_before: boolean;
     dates: QueueDate[];

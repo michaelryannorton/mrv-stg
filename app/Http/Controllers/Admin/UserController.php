@@ -7,6 +7,10 @@ use App\Models\Artist;
 use App\Models\Channel;
 use App\Models\CommunityGroup;
 use App\Models\CuratorAssignment;
+use App\Models\Market;
+use App\Models\MarketAssignment;
+use App\Models\Organization;
+use App\Models\OrganizationAssignment;
 use App\Models\User;
 use App\Notifications\UserInvitation;
 use App\Support\Account\AccountRemoval;
@@ -26,13 +30,13 @@ use Throwable;
 
 /**
  * Administrator-only user invitations (Phase 2 slice 1c-i; the whole /admin group requires the
- * administrator role). Only the editor, curator and artist roles can be invited, alone or together, so no one but the
+ * administrator role). Only the editor, curator, artist and market manager roles can be invited, alone or together, so no one but the
  * existing administrator(s) can ever send an invitation. An account with none of them is a community member (the
  * `resident` role, which means no site role). Administrator accounts are not managed here: the page lists them read-only.
  */
 class UserController extends Controller
 {
-    public const INVITABLE_ROLES = ['editor', 'curator', 'artist'];
+    public const INVITABLE_ROLES = ['editor', 'curator', 'artist', 'market_manager', 'organization_manager'];
 
     /** Minimum seconds between two invitation emails to the same person. */
     private const RESEND_THROTTLE = 60;
@@ -40,7 +44,7 @@ class UserController extends Controller
     public function index(): Response
     {
         $users = User::query()
-            ->with(['roles:id,name', 'curatedChannels:channels.id,channels.name'])
+            ->with(['roles:id,name', 'curatedChannels:channels.id,channels.name', 'marketAssignments' => fn ($q) => $q->active()->with('market:id,name'), 'organizationAssignments' => fn ($q) => $q->active()->with('organization:id,name')])
             ->orderBy('name')
             ->get()
             ->map(fn (User $user) => $this->row($user));
@@ -50,7 +54,12 @@ class UserController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('admin/users/create', ['roles' => self::INVITABLE_ROLES, 'artists' => $this->artistChoices()]);
+        return Inertia::render('admin/users/create', [
+            'roles' => self::INVITABLE_ROLES,
+            'artists' => $this->artistChoices(),
+            'markets' => Market::orderBy('name')->get(['id', 'name', 'city']),
+            'organizations' => Organization::orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -63,6 +72,10 @@ class UserController extends Controller
             'roles' => ['nullable', 'array'],
             'roles.*' => ['string', 'distinct', Rule::in(self::INVITABLE_ROLES)],
             'artist_id' => $this->artistRule($request),
+            'market_ids' => $this->marketRule($request),
+            'market_ids.*' => ['integer', 'distinct', Rule::exists('markets', 'id')],
+            'organization_ids' => $this->organizationRule($request),
+            'organization_ids.*' => ['integer', 'distinct', Rule::exists('organizations', 'id')],
         ]);
         $roles = $this->rolesFrom($data);
 
@@ -87,6 +100,8 @@ class UserController extends Controller
                 $user->forceFill(['invited_at' => now(), 'invited_by_user_id' => $request->user()->id])->save();
                 $user->assignRole($roles);
                 $this->tieArtist($user, $roles, $data);
+                $this->assignMarkets($user, $roles, $data, $request->user());
+                $this->assignOrganizations($user, $roles, $data, $request->user());
 
                 $this->sendInvitation($user, $request->user(), $roles);
 
@@ -121,6 +136,16 @@ class UserController extends Controller
                 ] : null,
             ],
             'roles' => self::INVITABLE_ROLES,
+            'markets' => $user->marketAssignments()->active()->with('market:id,name,city')->get()
+                ->map(fn (MarketAssignment $a) => ['market_id' => $a->market_id, 'name' => $a->market->name, 'city' => $a->market->city])
+                ->sortBy('name')->values(),
+            'available_markets' => Market::whereNotIn('id', $user->marketAssignments()->active()->pluck('market_id'))
+                ->orderBy('name')->get(['id', 'name', 'city']),
+            'organizations' => $user->organizationAssignments()->active()->with('organization:id,name')->get()
+                ->map(fn (OrganizationAssignment $a) => ['organization_id' => $a->organization_id, 'name' => $a->organization->name])
+                ->sortBy('name')->values(),
+            'available_organizations' => Organization::whereNotIn('id', $user->organizationAssignments()->active()->pluck('organization_id'))
+                ->orderBy('name')->get(['id', 'name']),
             'artists' => $this->artistChoices($user),
             'artist_id' => Artist::where('user_id', $user->id)->value('id'),
             'assignments' => $assignments->map(fn (CuratorAssignment $a) => [
@@ -151,6 +176,13 @@ class UserController extends Controller
         DB::transaction(function () use ($user, $roles, $data) {
             $user->syncRoles($roles);
             $this->tieArtist($user, $roles, $data);
+            // Without the role an assignment reaches nothing, so it is ended rather than left to come back by surprise.
+            if (! in_array('market_manager', $roles, true)) {
+                MarketAssignment::where('user_id', $user->id)->active()->update(['status' => 'ended', 'ended_at' => now()]);
+            }
+            if (! in_array('organization_manager', $roles, true)) {
+                OrganizationAssignment::where('user_id', $user->id)->active()->update(['status' => 'ended', 'ended_at' => now()]);
+            }
         });
 
         return redirect()->route('admin.users.index')->with('success', "{$user->name} is now ".$this->describe($roles).'.');
@@ -252,7 +284,11 @@ class UserController extends Controller
     /** @param  list<string>  $roles */
     private function describe(array $roles): string
     {
-        $names = array_map(fn (string $role) => ($role === 'resident' ? 'a community member' : (preg_match('/^[aeiou]/', $role) ? 'an ' : 'a ').$role), $roles);
+        $names = array_map(function (string $role) {
+            $name = str_replace('_', ' ', $role);
+
+            return $role === 'resident' ? 'a community member' : (preg_match('/^[aeiou]/', $name) ? 'an ' : 'a ').$name;
+        }, $roles);
 
         return count($names) > 1 ? implode(', ', array_slice($names, 0, -1)).' and '.end($names) : $names[0];
     }
@@ -267,6 +303,54 @@ class UserController extends Controller
 
         if (in_array('artist', $roles, true)) {
             Artist::whereKey($data['artist_id'])->update(['user_id' => $user->id]);
+        }
+    }
+
+    /** At least one market when Market manager is ticked; otherwise the field is not read. */
+    private function marketRule(Request $request): array
+    {
+        return in_array('market_manager', (array) $request->input('roles'), true) ? ['required', 'array', 'min:1'] : ['exclude'];
+    }
+
+    /** At least one organization when Organization manager is ticked; otherwise the field is not read. */
+    private function organizationRule(Request $request): array
+    {
+        return in_array('organization_manager', (array) $request->input('roles'), true) ? ['required', 'array', 'min:1'] : ['exclude'];
+    }
+
+    /**
+     * @param  list<string>  $roles
+     * @param  array<string, mixed>  $data
+     */
+    private function assignOrganizations(User $user, array $roles, array $data, User $by): void
+    {
+        if (! in_array('organization_manager', $roles, true)) {
+            return;
+        }
+
+        foreach ($data['organization_ids'] ?? [] as $organizationId) {
+            OrganizationAssignment::updateOrCreate(
+                ['organization_id' => $organizationId, 'user_id' => $user->id],
+                ['status' => 'active', 'started_at' => now(), 'ended_at' => null, 'assigned_by_user_id' => $by->id],
+            );
+        }
+    }
+
+    /**
+     * @param  list<string>  $roles
+     * @param  array<string, mixed>  $data
+     */
+    private function assignMarkets(User $user, array $roles, array $data, User $by): void
+    {
+        if (! in_array('market_manager', $roles, true)) {
+            return;
+        }
+
+        foreach ($data['market_ids'] ?? [] as $marketId) {
+            MarketAssignment::updateOrCreate(
+                ['market_id' => $marketId, 'user_id' => $user->id],
+                ['status' => 'active', 'started_at' => now(), 'ended_at' => null, 'assigned_by_user_id' => $by->id],
+            );
         }
     }
 
@@ -303,6 +387,8 @@ class UserController extends Controller
             'roles' => $user->roles->pluck('name')->values(),
             'status' => $user->isPending() ? 'invited' : ($user->isSuspended() ? 'suspended' : 'active'),
             'channels' => $user->relationLoaded('curatedChannels') ? $user->curatedChannels->pluck('name')->values() : [],
+            'markets' => $user->relationLoaded('marketAssignments') ? $user->marketAssignments->map(fn (MarketAssignment $a) => $a->market->name)->sort()->values() : [],
+            'organizations' => $user->relationLoaded('organizationAssignments') ? $user->organizationAssignments->map(fn (OrganizationAssignment $a) => $a->organization->name)->sort()->values() : [],
             'invited_at' => $user->invited_at?->toIso8601String(),
             'editable' => ! $this->isAdministrator($user),
             'asked_to_delete' => $user->deletion_requested_at !== null,

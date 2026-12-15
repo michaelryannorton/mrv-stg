@@ -43,6 +43,7 @@ const row = (title: string, dates: QueueDate[], over: Partial<QueueRow> = {}): Q
     descriptions: ['Bring a mug'],
     places_differ: false,
     descriptions_differ: false,
+    by_manager: false,
     approved_before: false,
     dates,
     ...over,

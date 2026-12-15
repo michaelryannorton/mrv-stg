@@ -8,8 +8,11 @@ use App\Models\ArtShow;
 use App\Models\Channel;
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
+use App\Models\Market;
+use App\Models\Organization;
 use App\Models\User;
 use App\Support\Dashboard\Waiting;
+use App\Support\Events\OrganizationListing;
 use App\Support\Groups\Appeals;
 use App\Support\Groups\Calendars;
 use App\Support\Groups\GroupRules;
@@ -18,7 +21,10 @@ use App\Support\Groups\LeaderWaiting;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\MyEvents;
 use App\Support\Groups\TopicReads;
+use App\Support\Markets\MarketAttention;
+use App\Support\Markets\MarketSeasons;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -44,6 +50,8 @@ class DashboardController extends Controller
             'termsNeeded' => $terms,
             'channels' => $user->can('channels.curate') ? $this->channels($user) : [],
             'artist' => $user->hasRole('artist') ? $this->artist($user) : null,
+            'markets' => $user->hasRole('market_manager') ? $this->markets($user) : null,
+            'organizations' => $user->hasRole('organization_manager') ? $this->organizations($user) : null,
         ]);
     }
 
@@ -73,6 +81,25 @@ class DashboardController extends Controller
                 'slug' => $channel->slug,
                 'upcoming' => $channel->events()->visibleToCurators()->upcoming()->count(),
             ])->values()->all();
+    }
+
+    /** @return list<array{id: int, name: string, upcoming: int, differs: int, waiting: int}> the organizations this manager looks after */
+    private function organizations(User $user): array
+    {
+        return $user->managedOrganizations()->orderBy('organizations.name')->get()
+            ->map(fn (Organization $organization) => ['id' => $organization->id, 'name' => $organization->name, ...OrganizationListing::counts($organization->id)])
+            ->values()->all();
+    }
+
+    /** @return list<array{id: int, name: string, checked: string, attention: list<string>}> the markets this manager looks after */
+    private function markets(User $user): array
+    {
+        $today = MarketSeasons::today();
+        $stale = MarketAttention::staleBefore($today);
+
+        return $user->managedMarkets()->orderBy('markets.name')->get()
+            ->map(fn (Market $market) => Arr::only(MarketAttention::row($market, $today, $stale), ['id', 'name', 'checked', 'attention']))
+            ->values()->all();
     }
 
     /** @return array{linked: bool, changes: bool, pictures: int, shows: int} what this artist sent that is still waiting */

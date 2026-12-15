@@ -56,8 +56,25 @@ interface EditableEvent {
     event_sources: SourceLink[];
 }
 
+interface EditLogEntry {
+    action: string;
+    fields: Record<string, unknown> | string[];
+    by: string | null;
+    organization: string | null;
+    at: string | null;
+}
+
+const ACTIONS: Record<string, string> = {
+    created: 'added the event',
+    edited: 'changed',
+    withdrew: 'withdrew the event',
+    put_back: 'put the event back',
+    used_feed_value: 'took the feed’s value for',
+};
+
 interface EditEventProps {
     event: EditableEvent;
+    edit_log: EditLogEntry[];
     sourceValues: Record<string, unknown>;
     venues: VenueOption[];
     organizations: Option[];
@@ -156,7 +173,7 @@ function StaleFieldNotice({
     );
 }
 
-export default function EditEvent({ event, sourceValues, venues, organizations, categories, tags, audiences }: EditEventProps) {
+export default function EditEvent({ event, edit_log, sourceValues, venues, organizations, categories, tags, audiences }: EditEventProps) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Review queue', href: '/admin/events' },
         { title: event.title, href: `/admin/events/${event.id}/edit` },
@@ -230,6 +247,29 @@ export default function EditEvent({ event, sourceValues, venues, organizations, 
                         . Fields marked <Lock className="inline size-3" /> won&apos;t be overwritten by the next scheduled re-sync;{' '}
                         <AlertTriangle className="inline size-3" /> means the source has since changed and it's worth a look.
                     </p>
+                )}
+
+                {edit_log.length > 0 && (
+                    <FormSection title="Changes by the organization">
+                        <ul className="flex flex-col gap-1 text-sm">
+                            {edit_log.map((entry, index) => {
+                                const fields = Array.isArray(entry.fields) ? entry.fields : Object.keys(entry.fields);
+
+                                return (
+                                    <li key={index}>
+                                        {entry.at ? new Date(entry.at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : ''}
+                                        {' — '}
+                                        {entry.by ?? 'A former manager'}
+                                        {entry.organization ? ` (${entry.organization})` : ''} {ACTIONS[entry.action] ?? entry.action}
+                                        {fields.length > 0 && entry.action !== 'withdrew' && entry.action !== 'put_back'
+                                            ? ` ${fields.join(', ')}`
+                                            : ''}
+                                        .
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </FormSection>
                 )}
 
                 <form onSubmit={submit} className="flex flex-col gap-4">

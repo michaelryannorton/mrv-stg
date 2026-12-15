@@ -19,10 +19,10 @@ class RolesAndPermissionsSeedTest extends TestCase
         $migration->up();
     }
 
-    public function test_the_six_roles_exist(): void
+    public function test_the_seven_roles_exist(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['administrator', 'editor', 'curator', 'organization_manager', 'artist', 'resident'],
+            ['administrator', 'editor', 'curator', 'organization_manager', 'market_manager', 'artist', 'resident'],
             Role::pluck('name')->all()
         );
     }

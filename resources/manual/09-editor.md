@@ -73,4 +73,5 @@ Under **Holiday Lights**: **Publish**, at the foot of a signup, puts it on the m
 - **Map point:** leave latitude and longitude empty and saving looks up the address.
 - **Notes**: open **Ours only** near the bottom of the form. They are seen by administrators and editors and never appear on the public page. Put reminders there, such as a call to make.
 - A market cannot be deleted. **Hide** takes it off the page and keeps it.
+- **Market managers** can change the page of the markets an administrator assigns them, live at once. They cannot hide a market, see your notes or research sources, or change **Show “Verify before visiting”** and its reason. A market they last saved is marked **Last saved by its manager** in your list. Mark as checked from their screen sets the check date; you turn the flag off.
 

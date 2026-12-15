@@ -13,7 +13,7 @@ use Spatie\Permission\Models\Role;
  */
 class AssignUserRole extends Command
 {
-    protected $signature = 'user:assign-role {email} {role : administrator, editor, curator, organization_manager, artist or resident} {--remove : Remove the role instead of assigning it}';
+    protected $signature = 'user:assign-role {email} {role : administrator, editor, curator, organization_manager, market_manager, artist or resident} {--remove : Remove the role instead of assigning it}';
 
     protected $description = 'Assign (or with --remove, remove) a role for the user with the given email';
 

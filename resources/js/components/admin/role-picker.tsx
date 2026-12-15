@@ -6,6 +6,8 @@ export const ROLE_LABELS: Record<string, string> = {
     editor: 'Editor',
     curator: 'Curator',
     artist: 'Artist',
+    market_manager: 'Market manager',
+    organization_manager: 'Organization manager',
     resident: 'Community member',
 };
 
@@ -13,6 +15,10 @@ const ROLE_HELP: Record<string, string> = {
     curator: 'Picks events for the channels they are assigned to. Cannot approve or edit events.',
     editor: 'Curates like a curator, edits pages, pictures and the art section (including approving what artists send), and reviews Holiday Lights signups.',
     artist: 'Looks after one artist page. What they send shows only after it is approved.',
+    market_manager:
+        'Looks after the farmers market pages assigned to them: hours, links and products, live at once. Cannot hide a market or see the editors’ notes.',
+    organization_manager:
+        'Looks after the events and profile of the organizations assigned to them: changes are live at once, and an event they add by hand waits for review unless the organization’s feed is trusted. Cannot change categories or review other events.',
 };
 
 /** The name of a role as people see it, for lists and messages. */

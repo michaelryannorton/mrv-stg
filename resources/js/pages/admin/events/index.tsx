@@ -385,6 +385,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                                                 Approved before
                                                             </Badge>
                                                         )}
+                                                        {row.by_manager && <Badge variant="outline">Edited by its organization</Badge>}
                                                         {row.places_differ && <Badge variant="outline">Places differ</Badge>}
                                                         {row.descriptions_differ && <Badge variant="outline">Descriptions differ</Badge>}
                                                         <AccessScopeBadge accessScope={rowScope(row)} />

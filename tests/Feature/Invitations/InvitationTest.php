@@ -86,7 +86,7 @@ class InvitationTest extends TestCase
         Notification::fake();
         $this->actingAs($this->admin());
 
-        foreach (['administrator', 'organization_manager', 'nonsense'] as $role) {
+        foreach (['administrator', 'resident', 'nonsense'] as $role) {
             $this->post(route('admin.users.store'), ['name' => 'X', 'email' => 'x@example.test', 'roles' => [$role]])
                 ->assertSessionHasErrors('roles.0');
         }

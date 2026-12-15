@@ -37,6 +37,10 @@ interface Assignment {
 }
 
 interface EditUserProps {
+    markets: { market_id: number; name: string; city: string }[];
+    organizations: { organization_id: number; name: string }[];
+    available_organizations: { id: number; name: string }[];
+    available_markets: { id: number; name: string; city: string }[];
     user: ManagedUser;
     roles: string[];
     assignments: Assignment[];
@@ -69,13 +73,40 @@ function RoleSelect({ id, value, options, onChange }: { id?: string; value: stri
     );
 }
 
-export default function EditUser({ user, roles, assignments, available_channels, assignment_roles, artists, artist_id }: EditUserProps) {
+export default function EditUser({
+    user,
+    roles,
+    assignments,
+    available_channels,
+    assignment_roles,
+    artists,
+    artist_id,
+    markets,
+    available_markets,
+    organizations,
+    available_organizations,
+}: EditUserProps) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Users', href: '/admin/users' },
         { title: user.name, href: `/admin/users/${user.id}/edit` },
     ];
     const roleForm = useForm({ roles: user.roles.filter((role) => roles.includes(role)), artist_id: artist_id ? String(artist_id) : '' });
     const assignForm = useForm({ channel_id: '', role: 'curator' });
+    const marketForm = useForm({ market_id: '' });
+    const organizationForm = useForm({ organization_id: '' });
+
+    const addMarket: FormEventHandler = (e) => {
+        e.preventDefault();
+        marketForm.post(route('admin.users.markets.store', user.id), { preserveScroll: true, onSuccess: () => marketForm.reset('market_id') });
+    };
+
+    const addOrganization: FormEventHandler = (e) => {
+        e.preventDefault();
+        organizationForm.post(route('admin.users.organizations.store', user.id), {
+            preserveScroll: true,
+            onSuccess: () => organizationForm.reset('organization_id'),
+        });
+    };
 
     const saveRole: FormEventHandler = (e) => {
         e.preventDefault();
@@ -299,6 +330,122 @@ export default function EditUser({ user, roles, assignments, available_channels,
                                 <div className="border-border text-muted-foreground border-t pt-3 text-xs">
                                     Ended: {ended.map((a) => `${a.channel_name} (until ${formatDate(a.ended_at)})`).join(', ')}
                                 </div>
+                            )}
+                        </div>
+                    </Panel>
+                )}
+
+                {user.roles.includes('market_manager') && (
+                    <Panel
+                        title="Markets"
+                        description={`${user.name} can change the page of each market listed here, and no other market. Removing one only ends their access to it.`}
+                    >
+                        <div className="flex flex-col gap-3">
+                            {markets.length === 0 ? (
+                                <p className="text-muted-foreground text-sm">No market is assigned yet.</p>
+                            ) : (
+                                <RowList>
+                                    {markets.map((market) => (
+                                        <Row key={market.market_id} title={market.name} description={market.city}>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() =>
+                                                    router.delete(route('admin.users.markets.destroy', [user.id, market.market_id]), {
+                                                        preserveScroll: true,
+                                                    })
+                                                }
+                                            >
+                                                End
+                                            </Button>
+                                        </Row>
+                                    ))}
+                                </RowList>
+                            )}
+                            {available_markets.length > 0 && (
+                                <form onSubmit={addMarket} className="border-border flex flex-wrap items-end gap-2 border-t pt-3">
+                                    <div className="grid min-w-40 flex-1 gap-1">
+                                        <Label htmlFor="market">Add a market</Label>
+                                        <Select value={marketForm.data.market_id} onValueChange={(value) => marketForm.setData('market_id', value)}>
+                                            <SelectTrigger id="market">
+                                                <SelectValue placeholder="Choose a market" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {available_markets.map((market) => (
+                                                    <SelectItem key={market.id} value={String(market.id)}>
+                                                        {market.name}, {market.city}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <Button type="submit" disabled={marketForm.processing || marketForm.data.market_id === ''}>
+                                        Assign
+                                    </Button>
+                                    <InputError message={marketForm.errors.market_id} />
+                                </form>
+                            )}
+                        </div>
+                    </Panel>
+                )}
+
+                {user.roles.includes('organization_manager') && (
+                    <Panel
+                        title="Organizations"
+                        description={`${user.name} can change the events and profile of each organization listed here, and no other organization. Removing one only ends their access to it.`}
+                    >
+                        <div className="flex flex-col gap-3">
+                            {organizations.length === 0 ? (
+                                <p className="text-muted-foreground text-sm">No organization is assigned yet.</p>
+                            ) : (
+                                <RowList>
+                                    {organizations.map((organization) => (
+                                        <Row key={organization.organization_id} title={organization.name}>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() =>
+                                                    router.delete(
+                                                        route('admin.users.organizations.destroy', [user.id, organization.organization_id]),
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    )
+                                                }
+                                            >
+                                                End
+                                            </Button>
+                                        </Row>
+                                    ))}
+                                </RowList>
+                            )}
+                            {available_organizations.length > 0 && (
+                                <form onSubmit={addOrganization} className="border-border flex flex-wrap items-end gap-2 border-t pt-3">
+                                    <div className="grid min-w-40 flex-1 gap-1">
+                                        <Label htmlFor="organization">Add an organization</Label>
+                                        <Select
+                                            value={organizationForm.data.organization_id}
+                                            onValueChange={(value) => organizationForm.setData('organization_id', value)}
+                                        >
+                                            <SelectTrigger id="organization">
+                                                <SelectValue placeholder="Choose an organization" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {available_organizations.map((organization) => (
+                                                    <SelectItem key={organization.id} value={String(organization.id)}>
+                                                        {organization.name}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <Button type="submit" disabled={organizationForm.processing || organizationForm.data.organization_id === ''}>
+                                        Assign
+                                    </Button>
+                                    <InputError message={organizationForm.errors.organization_id} />
+                                </form>
                             )}
                         </div>
                     </Panel>

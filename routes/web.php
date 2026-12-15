@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\SourceSettingsController;
 use App\Http\Controllers\Admin\SubmissionModerationController;
 use App\Http\Controllers\Admin\UserAssignmentController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserMarketController;
+use App\Http\Controllers\Admin\UserOrganizationController;
 use App\Http\Controllers\Arts\ArtistController;
 use App\Http\Controllers\Arts\ArtworkController;
 use App\Http\Controllers\Arts\MyArtistPageController;
@@ -65,6 +67,8 @@ use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
 use App\Http\Controllers\ManualController;
 use App\Http\Controllers\Markets\MarketController;
+use App\Http\Controllers\Markets\MarketManagerController;
+use App\Http\Controllers\Organizations\ManagerEventController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -428,6 +432,28 @@ Route::middleware(['auth'])->group(function () {
         Route::post('{market}/checked', [MarketController::class, 'checked'])->whereNumber('market')->name('checked');
     });
 
+    // A market's manager: only the markets they are assigned to (the controller returns 404 for any other).
+    Route::prefix('my-markets')->name('my-markets.')->middleware('permission:market-page.edit')->group(function () {
+        Route::get('/', [MarketManagerController::class, 'index'])->name('index');
+        Route::get('{market}', [MarketManagerController::class, 'edit'])->whereNumber('market')->name('edit');
+        Route::put('{market}', [MarketManagerController::class, 'update'])->whereNumber('market')->name('update');
+        Route::post('{market}/checked', [MarketManagerController::class, 'checked'])->whereNumber('market')->name('checked');
+    });
+
+    // An organization's manager: only the events and profile of the organizations they are assigned to (404 for any other).
+    Route::prefix('my-organization')->name('my-organization.')->middleware('permission:organization-events.edit')->group(function () {
+        Route::get('/', [ManagerEventController::class, 'index'])->name('index');
+        Route::get('{organization}/events/create', [ManagerEventController::class, 'create'])->whereNumber('organization')->name('events.create');
+        Route::post('{organization}/events', [ManagerEventController::class, 'store'])->whereNumber('organization')->name('events.store');
+        Route::get('{organization}/profile', [ManagerEventController::class, 'profile'])->whereNumber('organization')->name('profile');
+        Route::put('{organization}/profile', [ManagerEventController::class, 'updateProfile'])->whereNumber('organization')->name('profile.update');
+        Route::get('events/{event}', [ManagerEventController::class, 'edit'])->whereNumber('event')->name('events.edit');
+        Route::put('events/{event}', [ManagerEventController::class, 'update'])->whereNumber('event')->name('events.update');
+        Route::post('events/{event}/feed-value', [ManagerEventController::class, 'useFeedValue'])->whereNumber('event')->name('events.feed-value');
+        Route::post('events/{event}/withdraw', [ManagerEventController::class, 'withdraw'])->whereNumber('event')->name('events.withdraw');
+        Route::post('events/{event}/restore', [ManagerEventController::class, 'restore'])->whereNumber('event')->name('events.restore');
+    });
+
     // Holiday Lights signups: administrators and editors. Kept outside /admin, which stays administrator-only.
     Route::prefix('manage/holiday')->name('holiday.manage.')->middleware('role:administrator|editor')->group(function () {
         Route::get('/', [HolidayReviewController::class, 'index'])->name('index');
@@ -523,6 +549,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('users/{user}/assignments', [UserAssignmentController::class, 'store'])->name('users.assignments.store');
         Route::put('users/{user}/assignments/{channel}', [UserAssignmentController::class, 'update'])->name('users.assignments.update');
         Route::delete('users/{user}/assignments/{channel}', [UserAssignmentController::class, 'destroy'])->name('users.assignments.destroy');
+        Route::post('users/{user}/markets', [UserMarketController::class, 'store'])->name('users.markets.store');
+        Route::delete('users/{user}/markets/{market}', [UserMarketController::class, 'destroy'])->whereNumber('market')->name('users.markets.destroy');
+        Route::post('users/{user}/organizations', [UserOrganizationController::class, 'store'])->name('users.organizations.store');
+        Route::delete('users/{user}/organizations/{organization}', [UserOrganizationController::class, 'destroy'])->whereNumber('organization')->name('users.organizations.destroy');
 
         Route::get('submissions', [SubmissionModerationController::class, 'index'])->name('submissions.index');
         Route::post('submissions/bulk', [SubmissionModerationController::class, 'bulk'])->name('submissions.bulk');

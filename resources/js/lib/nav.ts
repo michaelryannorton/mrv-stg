@@ -3,6 +3,7 @@ import { type Auth, type NavGroup, type NavItem } from '@/types';
 import {
     BookOpen,
     Brush,
+    Building2,
     CalendarCheck,
     CircleUser,
     FileText,
@@ -67,6 +68,8 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
                 can('channels.curate') && { title: 'Curate', url: '/curate', icon: Sparkles },
                 can('profile.edit') && { title: 'Public profile', url: '/curate/profile', icon: CircleUser },
                 auth.roles.includes('artist') && { title: 'My artist page', url: '/my-artist-page', icon: Brush },
+                auth.roles.includes('market_manager') && { title: 'My markets', url: '/my-markets', icon: Store },
+                auth.roles.includes('organization_manager') && { title: 'My organization', url: '/my-organization', icon: Building2 },
             ),
         },
         {

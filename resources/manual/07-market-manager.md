@@ -1,0 +1,28 @@
+---
+title: For market managers
+audience: markets
+---
+## Your markets {#help-market-manager}
+
+You receive an email with a link, valid for 7 days, to choose your password. If it has expired, ask the person who invited you to send a new one. Afterwards [sign in](/login) and open **My markets** in the sidebar, or **Open My markets** on your **Dashboard**. If one market is assigned to you, it opens at once; with several, you choose from a list. You can open only the markets assigned to you. To add or take away a market, ask an administrator.
+
+The list shows each market's days and hours, its season, when its details were last checked, and badges for what needs attention: a dated season that has ended, a **Verify before visiting** flag, no check in 90 days, or no map point.
+
+## Changing a market's page {#help-market-manager-edit}
+
+What you save is what visitors read on [the Farmers Markets page](#page-markets), at once. The site carries no advertising or paid listings, so leave them out of the description.
+
+- **Who and where:** the name, city or town, **Region** (the color of its pin on the map), venue, street address and a short description for the card. Leave the latitude and longitude empty, or change the address, and saving looks the address up; if it cannot be found you are told, and you can type the numbers.
+- **Days, hours and seasons:** choose all year, the same months each year, dates for one year, or no set dates, and add a day and hours for each. Use two seasons when hours differ between summer and winter.
+- **Closed dates** are announced on the card for the 14 days before each one while the market is in season.
+- **The line on the card** is built from the seasons. Tick **Use my own wording** when it cannot say what you need; your wording does not change when the seasons do.
+- **Links** are the official website and the social networks. **Shopping** lists the products (the card shows the first five) and the benefits you accept. Only **CalFresh / SNAP EBT** shows on the card, as “EBT accepted”; **Market Match** and **Senior WIC** are kept and not shown.
+- **Extra detail** (why visit, finding the spot, parking, phone, email, who runs it) is kept for later and is not shown.
+
+Choose **Save**. A message tells you it is saved.
+
+## Checking the details {#help-market-manager-check}
+
+**Details last checked** shows as a month on the card. If everything is right and nothing needs changing, choose **Mark as checked today**, at the top of the screen or in your list. Saving a change does not count as a check. After 90 days without one the market is listed as needing attention.
+
+Three things stay with the site's editors and are not on your screen: hiding a market, their notes, and the **Verify before visiting** flag with its reason. When an editor has turned the flag on or hidden your market, your screen says so. An editor turns the flag off once the details are confirmed. Editors can see that your market was last saved by you.

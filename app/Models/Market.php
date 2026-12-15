@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** A farmers or community market. Public pages read it only through App\Support\Markets\MarketDirectory. */
 class Market extends Model
@@ -19,4 +20,9 @@ class Market extends Model
         'needs_check' => 'boolean', 'checked_on' => 'date:Y-m-d', 'products' => 'array', 'programs' => 'array',
         'links' => 'array', 'sources' => 'array', 'imported' => 'array', 'is_hidden' => 'boolean',
     ];
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(MarketAssignment::class);
+    }
 }

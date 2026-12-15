@@ -41,6 +41,11 @@ class Organization extends Model
         return $this->hasMany(EventSeries::class);
     }
 
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(OrganizationAssignment::class);
+    }
+
     public function sources(): HasMany
     {
         return $this->hasMany(Source::class);

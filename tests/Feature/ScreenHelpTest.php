@@ -18,7 +18,7 @@ class ScreenHelpTest extends TestCase
     use RefreshDatabase;
 
     /** The starts of the addresses that signed-in screens live under. */
-    private const SIGNED_IN = ['dashboard', 'admin', 'content', 'manage', 'curate', 'my-artist-page', 'settings', 'groups'];
+    private const SIGNED_IN = ['dashboard', 'admin', 'content', 'manage', 'curate', 'my-artist-page', 'my-markets', 'my-organization', 'settings', 'groups'];
 
     /** Routes under them that have no help link, and why: not a screen in the signed-in layout. */
     private const NONE = [

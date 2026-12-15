@@ -15,6 +15,7 @@ interface Row {
     checked: string;
     hidden: boolean;
     attention: string[];
+    by_manager: boolean;
 }
 
 function Markets({ title, tone, markets }: { title: string; tone?: PanelTone; markets: Row[] }) {
@@ -32,6 +33,7 @@ function Markets({ title, tone, markets }: { title: string; tone?: PanelTone; ma
                                 </Link>
                                 <span className="text-muted-foreground">{m.city}</span>
                                 {m.hidden && <Badge variant="secondary">Hidden</Badge>}
+                                {m.by_manager && <Badge variant="secondary">Last saved by its manager</Badge>}
                                 {m.attention.map((reason) => (
                                     <Badge key={reason} variant="outline">
                                         {reason}

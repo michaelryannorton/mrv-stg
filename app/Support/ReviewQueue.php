@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Event;
+use App\Models\EventEditLog;
 use App\Models\Source;
 use Illuminate\Support\Collection;
 
@@ -24,6 +25,9 @@ class ReviewQueue
         'eventSources.source:id,name,base_url,collector_type',
     ];
 
+    /** @var array<int, true> ids of events an organization's manager has added, changed, withdrawn or put back */
+    private array $touchedByManagers = [];
+
     /** @var array<string, ?string> cleaned descriptions by their stored text; the dates of a series mostly repeat it */
     private array $cleaned = [];
 
@@ -34,6 +38,8 @@ class ReviewQueue
      */
     public function rows(Collection $events, array $approvedKeys = []): array
     {
+        $this->touchedByManagers = array_fill_keys(EventEditLog::whereIn('event_id', $events->pluck('id'))->distinct()->pluck('event_id')->all(), true);
+
         return $events
             ->groupBy(fn (Event $event) => self::key($event))
             ->map(fn (Collection $group, string $key) => $this->row($key, $group->values(), isset($approvedKeys[$key])))
@@ -116,6 +122,7 @@ class ReviewQueue
             'places_differ' => collect($dates)->pluck('place')->unique()->count() > 1,
             'descriptions_differ' => count($descriptions) > 1,
             'approved_before' => $approvedBefore,
+            'by_manager' => $events->contains(fn (Event $event) => isset($this->touchedByManagers[$event->id])),
             'dates' => $dates,
         ];
     }

@@ -66,6 +66,8 @@ class Manual
             'groups' => $viewer !== null && MemberAccess::maySeeGroups($viewer),
             'leaders' => $viewer !== null && MemberAccess::maySeeGroups($viewer) && self::leadsAGroup($viewer),
             'artist' => (bool) $viewer?->hasAnyRole(['artist', 'administrator']),
+            'markets' => (bool) $viewer?->hasAnyRole(['market_manager', 'administrator']),
+            'organizations' => (bool) $viewer?->hasAnyRole(['organization_manager', 'administrator']),
             'curator' => (bool) $viewer?->can('channels.curate'),
             'editor' => (bool) $viewer?->hasAnyRole(['editor', 'administrator']),
             'administrator' => (bool) $viewer?->hasRole('administrator'),

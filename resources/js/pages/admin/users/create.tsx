@@ -4,6 +4,7 @@ import InputError from '@/components/input-error';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
@@ -16,9 +17,26 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Invite user', href: '/admin/users/create' },
 ];
 
-export default function InviteUser({ roles, artists }: { roles: string[]; artists: { id: number; name: string }[] }) {
+export default function InviteUser({
+    roles,
+    artists,
+    markets,
+    organizations,
+}: {
+    roles: string[];
+    artists: { id: number; name: string }[];
+    markets: { id: number; name: string; city: string }[];
+    organizations: { id: number; name: string }[];
+}) {
     const { flash } = usePage<SharedData>().props;
-    const { data, setData, post, processing, errors } = useForm({ name: '', email: '', roles: ['curator'] as string[], artist_id: '' });
+    const { data, setData, post, processing, errors } = useForm({
+        name: '',
+        email: '',
+        roles: ['curator'] as string[],
+        artist_id: '',
+        market_ids: [] as number[],
+        organization_ids: [] as number[],
+    });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -61,6 +79,56 @@ export default function InviteUser({ roles, artists }: { roles: string[]; artist
                             onChange={(value) => setData('roles', value)}
                             error={errors.roles ?? (errors as Record<string, string>)['roles.0']}
                         />
+
+                        {data.roles.includes('market_manager') && (
+                            <fieldset className="grid gap-2">
+                                <legend className="text-sm font-medium">Markets they look after</legend>
+                                {markets.map((market) => (
+                                    <label key={market.id} className="flex items-center gap-2 text-sm">
+                                        <Checkbox
+                                            checked={data.market_ids.includes(market.id)}
+                                            onCheckedChange={() =>
+                                                setData(
+                                                    'market_ids',
+                                                    data.market_ids.includes(market.id)
+                                                        ? data.market_ids.filter((id) => id !== market.id)
+                                                        : [...data.market_ids, market.id],
+                                                )
+                                            }
+                                        />
+                                        {market.name}, {market.city}
+                                    </label>
+                                ))}
+                                <p className="text-muted-foreground text-xs">Choose at least one. You can add or end markets later on their page.</p>
+                                <InputError message={errors.market_ids} />
+                            </fieldset>
+                        )}
+
+                        {data.roles.includes('organization_manager') && (
+                            <fieldset className="grid gap-2">
+                                <legend className="text-sm font-medium">Organizations they look after</legend>
+                                {organizations.map((organization) => (
+                                    <label key={organization.id} className="flex items-center gap-2 text-sm">
+                                        <Checkbox
+                                            checked={data.organization_ids.includes(organization.id)}
+                                            onCheckedChange={() =>
+                                                setData(
+                                                    'organization_ids',
+                                                    data.organization_ids.includes(organization.id)
+                                                        ? data.organization_ids.filter((id) => id !== organization.id)
+                                                        : [...data.organization_ids, organization.id],
+                                                )
+                                            }
+                                        />
+                                        {organization.name}
+                                    </label>
+                                ))}
+                                <p className="text-muted-foreground text-xs">
+                                    Choose at least one. You can add or end organizations later on their page.
+                                </p>
+                                <InputError message={errors.organization_ids} />
+                            </fieldset>
+                        )}
 
                         {data.roles.includes('artist') && (
                             <ArtistSelect

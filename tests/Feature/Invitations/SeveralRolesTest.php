@@ -148,13 +148,13 @@ class SeveralRolesTest extends TestCase
             ->where('users.1.roles', fn ($roles) => collect($roles)->sort()->values()->all() === ['artist', 'editor']));
     }
 
-    public function test_the_edit_page_offers_the_three_roles_and_lists_the_held_ones(): void
+    public function test_the_edit_page_offers_the_invitable_roles_and_lists_the_held_ones(): void
     {
         $user = User::factory()->create()->assignRole(['editor', 'curator']);
         $this->actingAs($this->admin());
 
         $this->get(route('admin.users.edit', $user))->assertInertia(fn ($page) => $page
-            ->where('roles', ['editor', 'curator', 'artist'])
+            ->where('roles', ['editor', 'curator', 'artist', 'market_manager', 'organization_manager'])
             ->where('user.roles', fn ($roles) => collect($roles)->sort()->values()->all() === ['curator', 'editor']));
     }
 

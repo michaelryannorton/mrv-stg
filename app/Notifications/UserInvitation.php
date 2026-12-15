@@ -48,6 +48,8 @@ class UserInvitation extends Notification
         return match ($role) {
             'artist' => "{$this->inviterName} has invited you to look after your artist page on Mojave River Valley.",
             'editor' => "{$this->inviterName} has invited you to Mojave River Valley as an editor. You can edit pages, pictures and the art section, review Holiday Lights signups, and curate events for the channels assigned to you.",
+            'market_manager' => "{$this->inviterName} has invited you to look after a farmers market's page on Mojave River Valley. After you set your password you can change what visitors read about your market.",
+            'organization_manager' => "{$this->inviterName} has invited you to look after an organization's listings on Mojave River Valley. After you set your password you can keep its events and its profile up to date, and add events of your own.",
             'resident' => "{$this->inviterName} has invited you to Mojave River Valley. With an account you can see the community groups, answer their public events and ask their organizers a question. You need to be 18 or older.",
             default => "{$this->inviterName} has invited you to help curate community events as a {$role}.",
         };
@@ -56,7 +58,11 @@ class UserInvitation extends Notification
     /** One line naming the roles, then one line for what each allows. */
     private function severalRoles(MailMessage $mail): MailMessage
     {
-        $names = array_map(fn (string $role) => (preg_match('/^[aeiou]/', $role) ? 'an ' : 'a ').$role, $this->roles);
+        $names = array_map(function (string $role) {
+            $name = str_replace('_', ' ', $role);
+
+            return (preg_match('/^[aeiou]/', $name) ? 'an ' : 'a ').$name;
+        }, $this->roles);
         $list = implode(', ', array_slice($names, 0, -1)).' and '.end($names);
 
         $mail->line("{$this->inviterName} has invited you to Mojave River Valley as {$list}.");
@@ -64,6 +70,8 @@ class UserInvitation extends Notification
         foreach ($this->roles as $role) {
             $mail->line(match ($role) {
                 'artist' => 'As an artist you look after your artist page.',
+                'market_manager' => 'As a market manager you look after the page of the farmers market assigned to you.',
+                'organization_manager' => 'As an organization manager you keep the events and profile of the organization assigned to you up to date.',
                 'editor' => 'As an editor you can edit pages, pictures and the art section, review Holiday Lights signups, and curate events for the channels assigned to you.',
                 default => "As a {$role} you help curate events for the channels assigned to you.",
             });

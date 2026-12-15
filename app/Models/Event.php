@@ -305,6 +305,19 @@ class Event extends Model
             ->where('events.status', '!=', 'draft');
     }
 
+    /** Events listed under these organizations (organizer_id). Group events and an administrator's private drafts are left out. */
+    public function scopeOfOrganizations(Builder $query, array $organizationIds): Builder
+    {
+        return $query->whereIn('events.organizer_id', $organizationIds)
+            ->whereNull('events.community_group_id')
+            ->where('events.status', '!=', 'draft');
+    }
+
+    public function editLog(): HasMany
+    {
+        return $this->hasMany(EventEditLog::class)->latest('id');
+    }
+
     /** Has not ended yet. */
     public function scopeUpcoming(Builder $query): Builder
     {

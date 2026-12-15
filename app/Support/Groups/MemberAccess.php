@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 class MemberAccess
 {
     /** Roles that see the whole private site. */
-    public const STAFF_ROLES = ['administrator', 'editor', 'curator', 'organization_manager', 'artist'];
+    public const STAFF_ROLES = ['administrator', 'editor', 'curator', 'organization_manager', 'market_manager', 'artist'];
 
     /** Route names a limited account can reach. A trailing * matches the rest of the name. */
     private const OPEN_ROUTES = [

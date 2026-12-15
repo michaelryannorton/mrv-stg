@@ -32,6 +32,8 @@ interface DashboardProps {
     termsNeeded: boolean;
     channels: { name: string; slug: string; upcoming: number }[];
     artist: { linked: boolean; changes: boolean; pictures: number; shows: number } | null;
+    markets: { id: number; name: string; checked: string; attention: string[] }[] | null;
+    organizations: { id: number; name: string; upcoming: number; differs: number; waiting: number }[] | null;
 }
 
 function Shortcut({ href, children }: { href: string; children: React.ReactNode }) {
@@ -42,7 +44,19 @@ function Shortcut({ href, children }: { href: string; children: React.ReactNode 
     );
 }
 
-export default function Dashboard({ queues, groupWork, appeals, next, conversations, leads, termsNeeded, channels, artist }: DashboardProps) {
+export default function Dashboard({
+    queues,
+    groupWork,
+    appeals,
+    next,
+    conversations,
+    leads,
+    termsNeeded,
+    channels,
+    artist,
+    markets,
+    organizations,
+}: DashboardProps) {
     const { auth } = usePage<SharedData>().props;
     const admin = auth.roles.includes('administrator');
     const staff = admin || auth.roles.includes('editor');
@@ -173,6 +187,52 @@ export default function Dashboard({ queues, groupWork, appeals, next, conversati
                             </Panel>
                         )}
 
+                        {markets && (
+                            <Panel title="Your markets" tone={markets.some((m) => m.attention.length > 0) ? 'caution' : 'plain'}>
+                                {markets.length === 0 ? (
+                                    <p className="text-muted-foreground text-sm">No market is assigned to you yet. Ask an administrator.</p>
+                                ) : (
+                                    <>
+                                        <ul className="mb-3 text-sm">
+                                            {markets.map((m) => (
+                                                <li key={m.id}>
+                                                    <Link href={route('my-markets.edit', m.id)} className="underline underline-offset-4">
+                                                        {m.name}
+                                                    </Link>
+                                                    : last checked {m.checked}
+                                                    {m.attention.length > 0 && ` (${m.attention.join(', ').toLowerCase()})`}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        <Button variant="outline" asChild>
+                                            <Link href="/my-markets">Open My markets</Link>
+                                        </Button>
+                                    </>
+                                )}
+                            </Panel>
+                        )}
+                        {organizations && (
+                            <Panel title="Your organization" tone={organizations.some((o) => o.differs > 0 || o.waiting > 0) ? 'caution' : 'plain'}>
+                                {organizations.length === 0 ? (
+                                    <p className="text-muted-foreground text-sm">No organization is assigned to you yet. Ask an administrator.</p>
+                                ) : (
+                                    <>
+                                        <ul className="mb-3 text-sm">
+                                            {organizations.map((o) => (
+                                                <li key={o.id}>
+                                                    {o.name}: {o.upcoming} upcoming
+                                                    {o.waiting > 0 && `, ${o.waiting} waiting for review`}
+                                                    {o.differs > 0 && `, ${o.differs} differing from the feed`}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        <Button variant="outline" asChild>
+                                            <Link href="/my-organization">Open My organization</Link>
+                                        </Button>
+                                    </>
+                                )}
+                            </Panel>
+                        )}
                         {artist && (
                             <Panel title="Your artist page" tone={artistWaiting ? 'caution' : 'plain'}>
                                 {!artist.linked ? (
