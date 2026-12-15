@@ -89,7 +89,8 @@ class Photos
         if ($photo->event_id !== null && $event === null) {
             return false;
         }
-        if (! Conversations::maySee($group, $event, $viewer)) {
+        // What the person reported is not shown to them again.
+        if (! Conversations::maySee($group, $event, $viewer) || ReportedItems::has($viewer, 'photo', $photo->id)) {
             return false;
         }
         if ($photo->author_id === $viewer->id || Conversations::moderates($group, $viewer)) {
@@ -112,6 +113,7 @@ class Photos
         $query = GroupPhoto::query()->with('author:id,name')
             ->where('community_group_id', $group->id)
             ->whereNull('removed_at')
+            ->whereNotIn('id', ReportedItems::of($viewer, 'photo'))
             ->when(! $moderates, fn ($q) => $q->where(fn ($any) => $any->whereNull('held_at')->orWhere('author_id', $viewer->id)))
             ->where(fn ($any) => $any->whereNull('author_id')->orWhereNotIn('author_id', $hidden))
             ->latest('id');

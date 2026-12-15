@@ -228,7 +228,9 @@ class GroupDetailTest extends TestCase
         $this->assertTrue($props['canRemovePicture']);
         $this->actingAs($admin)->put("/admin/reports/{$report->id}", ['status' => 'open', 'action' => 'remove_picture'])->assertRedirect();
 
-        $this->assertNull($this->page($event, $this->ana)['picture']);
+        // The person who reported it no longer sees the event at all.
+        $this->actingAs($this->ana)->get($this->url($event))->assertNotFound();
+        $this->assertNull($this->page($event, $this->ben)['picture']);
         // The report still holds its copy.
         Storage::disk('public')->assertExists(str_replace('/storage/', '', $src));
     }

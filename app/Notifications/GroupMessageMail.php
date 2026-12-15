@@ -21,6 +21,8 @@ class GroupMessageMail extends Notification
         public string $settingsUrl,
         /** To a person who is not a member: the link stops all email from groups, and says so. */
         public bool $outsider = false,
+        /** The group's welcome to a new member, not an announcement. */
+        public bool $welcome = false,
     ) {}
 
     public function via(object $notifiable): array
@@ -33,11 +35,15 @@ class GroupMessageMail extends Notification
         $group = Str::squish($this->groupName);
 
         return (new MailMessage)
-            ->subject(__('groups.mail.message.subject', ['group' => $group, 'subject' => Str::squish($this->subjectLine)]))
+            ->subject($this->welcome
+                ? Str::squish($this->subjectLine)
+                : __('groups.mail.message.subject', ['group' => $group, 'subject' => Str::squish($this->subjectLine)]))
             ->view(['emails.group-message', 'emails.group-message-text'], [
-                'intro' => $this->event === null
-                    ? __('groups.mail.message.announcement', ['group' => $group])
-                    : __('groups.mail.message.event', ['group' => $group, 'event' => $this->event]),
+                'intro' => match (true) {
+                    $this->welcome => __('groups.mail.welcome.intro', ['group' => $group]),
+                    $this->event === null => __('groups.mail.message.announcement', ['group' => $group]),
+                    default => __('groups.mail.message.event', ['group' => $group, 'event' => $this->event]),
+                },
                 'heading' => $this->subjectLine,
                 'body' => $this->body,
                 'pageUrl' => $this->pageUrl,

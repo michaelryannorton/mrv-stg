@@ -155,6 +155,11 @@ class Conversations
     /** A post that waits is for its author and the moderators only. */
     public static function maySeePost(CommunityGroup $group, User $viewer, GroupTopic|GroupReply $post): bool
     {
+        // What the person reported is not shown to them again.
+        if (ReportedItems::has($viewer, $post instanceof GroupTopic ? 'topic' : 'reply', $post->id)) {
+            return false;
+        }
+
         return $post->held_at === null || $post->author_id === $viewer->id || self::moderates($group, $viewer);
     }
 
@@ -166,24 +171,32 @@ class Conversations
     public static function topics(CommunityGroup $group, ?Event $event, User $viewer): Builder
     {
         $hidden = Blocks::hiddenFrom($viewer);
+        $reportedReplies = ReportedItems::of($viewer, 'reply');
 
         $moderates = self::moderates($group, $viewer);
 
         return GroupTopic::query()->with('author:id,name')
-            ->withCount(['replies' => fn ($replies) => self::shown($replies, $hidden)])
+            ->withCount(['replies' => fn ($replies) => self::shown($replies, $hidden, $reportedReplies)])
             ->where('community_group_id', $group->id)
             ->where('event_id', $event?->id)
             ->whereNull('removed_at')
+            ->whereNotIn('id', ReportedItems::of($viewer, 'topic'))
             ->when(! $moderates, fn ($query) => $query->where(fn ($any) => $any->whereNull('held_at')->orWhere('author_id', $viewer->id)))
             ->where(fn ($any) => $any->whereNull('author_id')->orWhereNotIn('author_id', $hidden))
             ->orderByRaw('case when pinned_at is null then 1 else 0 end')
             ->orderByDesc('last_post_at')->orderByDesc('id');
     }
 
-    /** Replies everyone in the conversation is shown: not removed, not waiting, not from someone blocked either way. */
-    public static function shown($replies, array $hidden)
+    /**
+     * Replies everyone in the conversation is shown: not removed, not waiting, not from someone blocked either way, and
+     * not one this person reported.
+     *
+     * @param  list<int>  $reported  ids of replies the viewer reported
+     */
+    public static function shown($replies, array $hidden, array $reported = [])
     {
         return $replies->whereNull('removed_at')->whereNull('held_at')
+            ->when($reported !== [], fn ($query) => $query->whereNotIn('id', $reported))
             ->where(fn ($any) => $any->whereNull('author_id')->orWhereNotIn('author_id', $hidden));
     }
 
@@ -191,6 +204,7 @@ class Conversations
     public static function visible($replies, CommunityGroup $group, User $viewer, array $hidden)
     {
         return $replies->whereNull('removed_at')
+            ->when(($reported = ReportedItems::of($viewer, 'reply')) !== [], fn ($query) => $query->whereNotIn('id', $reported))
             ->when(! self::moderates($group, $viewer), fn ($query) => $query->where(fn ($any) => $any->whereNull('held_at')->orWhere('author_id', $viewer->id)))
             ->where(fn ($any) => $any->whereNull('author_id')->orWhereNotIn('author_id', $hidden));
     }

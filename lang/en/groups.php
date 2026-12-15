@@ -145,6 +145,7 @@ return [
         'declined' => 'You declined.',
         'now_own' => 'You now own :group.',
         'report_sent' => 'Thank you. Your report was sent.',
+        'report_sent_hidden' => 'Thank you. Your report was sent, and you will not see this again.',
         'report_updated' => 'Report updated.',
         'blocked' => 'You blocked :name. You will not see each other in member lists.',
         'unblocked' => 'Unblocked.',
@@ -282,6 +283,10 @@ return [
             'subject' => 'New reply: :title',
             'intro' => 'Someone replied in a conversation of :group that you are part of.',
             'action' => 'Read it',
+        ],
+        'welcome' => [
+            'subject' => 'Welcome to :group',
+            'intro' => 'You joined :group. Its organizers wrote this for new members.',
         ],
         'message' => [
             'subject' => ':group: :subject',

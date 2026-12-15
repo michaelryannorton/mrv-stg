@@ -54,6 +54,7 @@ export function MessageList({ group, messages, categories }: { group: string; me
                     title={t('message.reportTitle', { subject: reporting.subject })}
                     action={route('groups.messages.report', [group, reporting.id])}
                     categories={categories}
+                    hides
                     onClose={() => setReporting(null)}
                 />
             )}

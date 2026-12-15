@@ -438,6 +438,7 @@ export default function ShowEvent(props: ShowEventProps) {
                     title={t('event.reportTitle', { title: event.title })}
                     action={route('groups.events.report', at)}
                     categories={reportCategories}
+                    hides={!canManage}
                     onClose={() => setReporting(false)}
                 />
             )}

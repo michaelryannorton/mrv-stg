@@ -59,6 +59,14 @@ class GroupNotices
         }
     }
 
+    /** The group's welcome message to someone who has just joined, when the group has one and is open to its members. */
+    public static function queueWelcome(CommunityGroup $group, User $user): void
+    {
+        if ($group->status === 'active' && filled($group->welcome_message)) {
+            GroupNotice::create(['community_group_id' => $group->id, 'user_id' => $user->id, 'kind' => 'welcome']);
+        }
+    }
+
     /** @param  iterable<int>  $userIds */
     public static function queueMessage(GroupMessage $message, iterable $userIds): void
     {
@@ -324,6 +332,9 @@ class GroupNotices
         if ($notice->user->isSuspended()) {
             return null;
         }
+        if ($notice->kind === 'welcome') {
+            return self::welcomeMail($notice);
+        }
         if ($notice->group_topic_id !== null) {
             return self::conversationMail($notice);
         }
@@ -510,14 +521,14 @@ class GroupNotices
             : Event::withoutGlobalScope(Event::PUBLIC_ONLY)->with('settings')->find($topic->event_id);
         $hidden = Blocks::hiddenFrom($notice->user);
         if (($topic->event_id !== null && $event === null) || ! Conversations::maySee($group, $event, $notice->user)
-            || in_array($topic->author_id, $hidden, true)) {
+            || in_array($topic->author_id, $hidden, true) || ReportedItems::has($notice->user, 'topic', $topic->id)) {
             return null;
         }
         $opened = TopicReads::readAt($topic, $notice->user);
         $unread = $notice->kind === 'new_topic'
             // Still one of those who run it, and they have not been to look.
             ? $opened === null && self::runners($topic)->contains($notice->user_id)
-            : Conversations::shown($topic->replies(), $hidden)->where('author_id', '!=', $notice->user_id)
+            : Conversations::shown($topic->replies(), $hidden, ReportedItems::of($notice->user, 'reply'))->where('author_id', '!=', $notice->user_id)
                 ->when($opened, fn ($query) => $query->where('updated_at', '>', $opened))->exists();
 
         return $unread ? new GroupReplyMail(
@@ -565,6 +576,30 @@ class GroupNotices
         );
     }
 
+    /**
+     * The welcome as the group words it now, only to someone who is still a member and has not turned off what the
+     * organizers send, and not long after they joined.
+     */
+    private static function welcomeMail(GroupNotice $notice): ?GroupMessageMail
+    {
+        $group = CommunityGroup::find($notice->community_group_id);
+        $membership = $group?->membershipFor($notice->user);
+        if ($group === null || $group->status !== 'active' || blank($group->welcome_message) || $membership === null
+            || $notice->created_at->lt(now()->subDays(self::ANNOUNCEMENT_DAYS)) || ! self::wants($notice->user, $membership, 'welcome')) {
+            return null;
+        }
+
+        return new GroupMessageMail(
+            $group->name,
+            __('groups.mail.welcome.subject', ['group' => $group->name]),
+            $group->welcome_message,
+            null,
+            route('groups.show', $group->slug),
+            self::settingsLink($membership),
+            welcome: true,
+        );
+    }
+
     private static function wants(User $user, GroupMembership $membership, string $kind): bool
     {
         if ($user->profile?->event_email === false) {
@@ -572,7 +607,7 @@ class GroupNotices
         }
 
         // Announcements have their own choice; everything else is about an event.
-        if ($kind === 'announcement') {
+        if ($kind === 'announcement' || $kind === 'welcome') {
             return $membership->announcement_email;
         }
 

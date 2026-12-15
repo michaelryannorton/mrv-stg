@@ -236,6 +236,7 @@ const en = {
 
     'report.intro':
         'Your report goes to the people who look after this group or the site. The person is not told it was you. If anyone is in danger now, call 911.',
+    'report.hides': 'After you send it, you will not see this again.',
     'report.about': 'What is it about?',
     'report.choose': 'Choose one',
     'report.what': 'What happened? (optional)',
@@ -291,7 +292,7 @@ const en = {
     'form.description': 'Description',
     'form.descriptionHelp': 'Markdown works: **bold**, lists and links. The welcome message and rules take it too.',
     'form.welcome': 'Welcome message',
-    'form.welcomeHelp': 'Shown to members at the top of the group page.',
+    'form.welcomeHelp': 'Shown to members at the top of the group page, and emailed once to each new member.',
     'form.rules': 'Group rules',
     'form.picture': 'Cover picture',
     'form.pictureHelp': 'JPEG, PNG or WebP, up to 10 MB. Location and camera details are removed.',

@@ -15,10 +15,12 @@ interface ReportDialogProps {
     categories: Record<string, string>;
     /** Offer to block the person at the same time. */
     offerBlock?: boolean;
+    /** What is reported is no longer shown to the person who reports it. */
+    hides?: boolean;
     onClose: () => void;
 }
 
-export function ReportDialog({ title, action, categories, offerBlock = false, onClose }: ReportDialogProps) {
+export function ReportDialog({ title, action, categories, offerBlock = false, hides = false, onClose }: ReportDialogProps) {
     const returnFocus = useReturnFocus();
     const form = useForm({ category: '', description: '', wants_contact: false as boolean, block: false as boolean });
 
@@ -32,7 +34,10 @@ export function ReportDialog({ title, action, categories, offerBlock = false, on
             <DialogContent {...returnFocus}>
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
-                    <DialogDescription>{t('report.intro')}</DialogDescription>
+                    <DialogDescription>
+                        {t('report.intro')}
+                        {hides && ` ${t('report.hides')}`}
+                    </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={submit} className="flex flex-col gap-3">
                     <div className="grid gap-2">

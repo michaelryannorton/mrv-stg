@@ -24,6 +24,7 @@ audience: groups
 ## Joining a group {#help-groups-join}
 
 - You join by invitation: an email sent to you, or a code or link that a leader of the group gives you.
+- If the group has a welcome message, it is shown at the top of the group's page and emailed to you once when you join, unless you have turned off announcements or email from your groups (see [Email from your groups](#help-groups-email)). It is not sent to leaders.
 - With a code, open the link, or type the code at [the join page](/join). You give your name, email address and a password, state that you are 18 or older, and accept the terms. Unless the invitation was emailed to you, you then confirm your address from a message sent to it.
 - If you already have an account, sign in and then open the invitation again.
 - A code has a time limit and a number of uses. If it no longer works, ask the person who gave it to you for a new one.
@@ -132,7 +133,7 @@ They are under **Library** on your group's page. Only the group's members see wh
 - **New events:** you are emailed when an event is added to your group, once for a repeating one. Events that only invited people may see send an invitation instead.
 - **About events you answered, Everything:** you are emailed when you are going to an event, the day before it, when its time, place, address or online link changes, when it is cancelled or put back on, when a place opens for you, and when a leader writes about it.
 - **Changes only** leaves out the confirmation and the reminder. **Nothing** stops all of it, cancellations included.
-- **Announcements**, **new events** and **replies** each have their own tick box.
+- **Announcements**, **new events** and **replies** each have their own tick box. The welcome message a group sends new members follows the **Announcements** box.
 - Choose under **Your settings for this group** on a group's **Overview**, or with the link at the foot of any of these messages, which needs no sign-in.
 - To stop email from all your groups, untick **Email me from my groups** in your settings.
 - A message about an event gives its title, time and place name. The street address and online link are on the event's page.
@@ -151,6 +152,7 @@ Select your name at the foot of the menu, then **Settings**.
 ## Reporting and blocking {#help-groups-safety}
 
 - **Report** beside a person's name under **Members**, or **Report this group** at the foot of the group's **Overview**, sends what is wrong to the people who handle it. **Report this event** is on an event's page. A copy of what you reported is kept as it was at that moment.
+- After you report a topic, a reply, a photo, an announcement or an event, you are not shown it again, and it no longer appears in your calendar or emails. Everyone else still sees it until the people who handle the report decide. If you lead the group, you still see a reported event, since you run it. There is no way to bring back what you hid yourself; ask an administrator.
 - A report about a group's leader or moderator, about an event a leader made or hosts, about the group's page, or about a threat or a child goes to the site's administrators only. Other reports about a member are also shown to the group's leaders and moderators, without your name.
 - **Report** under a topic or reply sends it, with a copy of its text, to the people who handle it. A post by a leader or moderator goes to the site's administrators only.
 - **Block** beside a person's name under **Members** hides you from each other in member lists and in conversations. They are not told. **People you have blocked**, at the foot of a group's **Overview**, undoes it.

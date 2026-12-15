@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\Groups\EventHosts;
 use App\Support\Groups\EventInvites;
 use App\Support\Groups\EventResponses;
+use App\Support\Groups\GroupNotices;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -117,11 +118,17 @@ class CommunityGroup extends Model
             }
 
             $membership = $this->memberships()->firstOrNew(['user_id' => $user->id]);
-            if (! $membership->exists || $membership->status !== 'active') {
+            $joining = ! $membership->exists || $membership->status !== 'active';
+            if ($joining) {
                 $membership->fill(['status' => 'active', 'joined_at' => now(), 'ended_at' => null]);
             }
             $membership->role = $role;
             $membership->save();
+
+            // A new member is welcomed in the leaders' words. Leaders wrote them, so they are not sent to.
+            if ($joining && $role === 'member') {
+                GroupNotices::queueWelcome($this, $user);
+            }
 
             // A new owner ends any offer that was waiting.
             if ($role === 'owner') {

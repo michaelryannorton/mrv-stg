@@ -25,6 +25,11 @@ class EventInvites
     /** May this person know that the event exists? */
     public static function sees(CommunityGroup $group, Event $event, User $user): bool
     {
+        // What a person reported is not shown to them again, except to those who lead the group.
+        if (ReportedItems::has($user, 'event', $event->id) && ! GroupRules::for($group, $user)->editsSettings()) {
+            return false;
+        }
+
         return ! $event->settings?->invite_only
             || GroupRules::for($group, $user)->editsSettings()
             || self::for($event)->where('user_id', $user->id)->exists()
@@ -45,6 +50,7 @@ class EventInvites
             return $events;
         }
         $mine = fn (string $model, string $column) => $model::query()->where('user_id', $user->id)->whereNotNull($column)->select($column);
+        $events = $events->whereNotIn('events.id', ReportedItems::of($user, 'event'));
 
         return $events->where(fn ($any) => $any
             ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('event_settings')

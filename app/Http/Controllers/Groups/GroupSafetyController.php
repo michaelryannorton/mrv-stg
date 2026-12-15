@@ -20,6 +20,7 @@ use App\Support\Groups\GroupMessages;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\Photos;
+use App\Support\Groups\ReportedItems;
 use App\Support\Groups\Reports;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,7 +64,7 @@ class GroupSafetyController extends Controller
 
         $reports->aboutMessage($message, $user, self::reportData($request));
 
-        return back()->with('success', __('groups.done.report_sent'));
+        return back()->with('success', __('groups.done.report_sent_hidden'));
     }
 
     public function reportTopic(Request $request, CommunityGroup $group, string $topic, Reports $reports): RedirectResponse
@@ -74,18 +75,22 @@ class GroupSafetyController extends Controller
 
         $reports->aboutTopic($group, $topic, $user, self::reportData($request));
 
-        return back()->with('success', __('groups.done.report_sent'));
+        // The conversation is no longer shown to this person, so they go to the list it was in.
+        $event = $topic->event_id === null ? null : $group->events()->find($topic->event_id);
+
+        return redirect($event === null ? route('groups.topics.index', $group->slug) : route('groups.events.show', [$group->slug, $event->uuid]))
+            ->with('success', __('groups.done.report_sent_hidden'));
     }
 
     public function reportReply(Request $request, CommunityGroup $group, string $topic, int $reply, Reports $reports): RedirectResponse
     {
         $user = $this->viewer($request, $group);
-        $reply = Conversations::shown($this->post($group, $topic, $user)->replies(), Blocks::hiddenFrom($user))->findOrFail($reply);
+        $reply = Conversations::shown($this->post($group, $topic, $user)->replies(), Blocks::hiddenFrom($user), ReportedItems::of($user, 'reply'))->findOrFail($reply);
         abort_if($reply->author_id === $user->id, 403);
 
         $reports->aboutReply($group, $reply, $user, self::reportData($request));
 
-        return back()->with('success', __('groups.done.report_sent'));
+        return back()->with('success', __('groups.done.report_sent_hidden'));
     }
 
     public function reportPhoto(Request $request, CommunityGroup $group, string $photo, Reports $reports): RedirectResponse
@@ -98,7 +103,7 @@ class GroupSafetyController extends Controller
 
         $reports->aboutPhoto($group, $photo, $user, self::reportData($request));
 
-        return back()->with('success', __('groups.done.report_sent'));
+        return back()->with('success', __('groups.done.report_sent_hidden'));
     }
 
     /** Only those who run the event read feedback, so only they can report it. */
@@ -137,7 +142,12 @@ class GroupSafetyController extends Controller
 
         $reports->aboutEvent($group, $event, $user, self::reportData($request));
 
-        return back()->with('success', __('groups.done.report_sent'));
+        // The event is no longer shown to this person, except to those who lead the group, who stay on its page.
+        if (GroupRules::for($group, $user)->editsSettings()) {
+            return back()->with('success', __('groups.done.report_sent'));
+        }
+
+        return redirect()->route('groups.show', $group->slug)->with('success', __('groups.done.report_sent_hidden'));
     }
 
     public function block(Request $request, CommunityGroup $group, GroupMembership $membership): RedirectResponse

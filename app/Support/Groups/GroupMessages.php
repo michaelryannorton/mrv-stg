@@ -110,7 +110,8 @@ class GroupMessages
         $sends = self::sends($group, $event, $viewer);
         $hidden = Blocks::hiddenFrom($viewer);
         $messages = GroupMessage::with('author:id,name')->where('community_group_id', $group->id)->where('event_id', $event?->id)
-            ->whereNull('removed_at')->latest('created_at')->latest('id')->limit($event === null ? 5 : 20)->get();
+            ->whereNull('removed_at')->whereNotIn('id', ReportedItems::of($viewer, 'message'))
+            ->latest('created_at')->latest('id')->limit($event === null ? 5 : 20)->get();
         // How the email went, for those who send; counts only, so nobody's choice is shown.
         $delivery = $sends
             ? GroupNotice::whereIn('group_message_id', $messages->pluck('id'))

@@ -220,7 +220,7 @@ class GroupConversationTest extends TestCase
 
     public function test_a_report_about_a_member_reaches_leaders_and_one_about_a_leader_does_not(): void
     {
-        [$owner, $writer, $reporter] = [$this->person('owner'), $this->person('member'), $this->person('member')];
+        [$owner, $writer, $reporter, $second] = [$this->person('owner'), $this->person('member'), $this->person('member'), $this->person('member')];
         $admin = $this->person(account: 'administrator');
         $topic = $this->topic($writer);
         $byOwner = Conversations::reply($topic, $owner, 'From the owner');
@@ -228,7 +228,9 @@ class GroupConversationTest extends TestCase
 
         $this->actingAs($writer)->post("{$base}/report", ['category' => 'spam'])->assertForbidden();
         $this->actingAs($reporter)->post("{$base}/report", ['category' => 'spam'])->assertSessionHas('success');
-        $this->actingAs($reporter)->post("{$base}/replies/{$byOwner->id}/report", ['category' => 'harassment'])->assertSessionHas('success');
+        // Whoever reported the conversation no longer sees it, so a second person reports the reply.
+        $this->actingAs($reporter)->post("{$base}/replies/{$byOwner->id}/report", ['category' => 'harassment'])->assertNotFound();
+        $this->actingAs($second)->post("{$base}/replies/{$byOwner->id}/report", ['category' => 'harassment'])->assertSessionHas('success');
 
         [$aboutTopic, $aboutReply] = Report::orderBy('id')->get()->all();
         $this->assertFalse($aboutTopic->admin_only);

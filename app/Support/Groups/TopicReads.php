@@ -42,7 +42,7 @@ class TopicReads
         $read = GroupTopicRead::where('user_id', $user->id)->whereIn('group_topic_id', $ids)->get()->keyBy('group_topic_id');
         $joined = $group->membershipFor($user)?->joined_at;
         // When a reply was put up, which for one that waited for approval is later than when it was written.
-        $others = Conversations::shown(GroupReply::whereIn('group_topic_id', $ids), Blocks::hiddenFrom($user))
+        $others = Conversations::shown(GroupReply::whereIn('group_topic_id', $ids), Blocks::hiddenFrom($user), ReportedItems::of($user, 'reply'))
             ->where(fn ($any) => $any->whereNull('author_id')->orWhere('author_id', '!=', $user->id))
             ->get(['group_topic_id', 'updated_at'])->groupBy('group_topic_id')->map(fn (Collection $replies) => $replies->max('updated_at'));
 

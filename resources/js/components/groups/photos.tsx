@@ -113,6 +113,7 @@ export function PhotoGrid({ group, photos, categories }: { group: string; photos
                     title={t('photo.report', { name: who(reporting) })}
                     action={route('groups.photos.report', [group, reporting.uuid])}
                     categories={categories}
+                    hides
                     onClose={() => setReporting(null)}
                 />
             )}

@@ -222,6 +222,7 @@ export default function ShowTopic({ group, event, topic, replies, poll, canReact
                         reporting === 'topic' ? route('groups.topics.report', here) : route('groups.topics.replies.report', [...here, reporting.id])
                     }
                     categories={reportCategories}
+                    hides
                     onClose={() => setReporting(null)}
                 />
             )}

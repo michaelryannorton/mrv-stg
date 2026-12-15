@@ -25,7 +25,7 @@ The owner and co-organizers use **Invite people**, under **Manage** on the group
 - **People who are not members can answer public events** is ticked under **Edit page** (in **Manage**) to start with. Untick it to take answers from members only. In the list of who answered, such a person is marked *not a member*. **Remove** takes their answer off; **Block**, for owners and co-organizers, also stops them answering, sending questions and joining until it is lifted on **Members** or by appeal.
 - **Questions**, under **Manage**, holds what people outside the group have asked. Owners and co-organizers are emailed that one is waiting. Each gets one answer, which is emailed to the person. **Report** sends it to the site's administrators.
 - An event's messages reach everyone coming, members or not. Announcements go to members only.
-- **Edit page** changes the description, welcome message, rules, links, picture, who outside the group can see it, the member list setting, and whether moderators can remove and ban. The group's name and web address are changed by an administrator.
+- **Edit page** changes the description, welcome message (also emailed once to each new member, not to leaders), rules, links, picture, who outside the group can see it, the member list setting, and whether moderators can remove and ban. The group's name and web address are changed by an administrator.
 - **Who outside the group can see it** starts as *Public*: anyone who can see the site is shown the name, picture, description, city, topics, links, public events and the details below. *Listed* shows the name, description and city only, though a public event of the group still has its own page and is in the events list. *Hidden* shows nothing, and takes the group's events out of the events list. This does not change who can join, which is by invitation. Check your links and description: a chat or video invitation in them is open to whoever can see the page. Members' names, rules and the welcome message are never shown. **See the public page** shows the result.
 - **On the public page**, under **Edit page**, takes who the group is for, cost, experience needed, accessibility and languages. An empty box shows nothing. The number of members is shown unless you untick it.
 - Owners, co-organizers and hosts are named on public pages only if they agree. Accepting ownership or a request to host says so; anyone can change the choice under **Your settings for this group** on the group's **Overview**.
@@ -158,6 +158,6 @@ Leaders and moderators are not held, slowed or paused by these rules. A person w
 
 - **Reports**, under **Manage** on the group's page, lists reports about your members. It does not say who sent them. Set each one's status as you deal with it.
 - Reports about leaders and about safety go to the site's administrators, and you do not see them.
-- A report about a member's post has **Read it in the conversation**, where you can remove it.
+- A report about a member's post has **Read it in the conversation**, where you can remove it. A person who reported a post, photo or event no longer sees it, so a post you removed after a report stays gone for them either way.
 - Talk with people about the problem, not about who might have reported it.
 - If someone is in danger, call 911 first.
