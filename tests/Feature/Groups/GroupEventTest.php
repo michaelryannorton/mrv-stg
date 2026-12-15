@@ -45,6 +45,16 @@ class GroupEventTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_the_form_is_told_whether_members_are_emailed_at_all(): void
+    {
+        $this->actingAs($this->owner)->get('/groups/walkers/events/new')
+            ->assertInertia(fn (Assert $page) => $page->component('groups/events/form')->where('group.active', true));
+
+        $this->group->update(['status' => 'draft']);
+        $this->actingAs($this->owner)->get('/groups/walkers/events/new')
+            ->assertInertia(fn (Assert $page) => $page->where('group.active', false));
+    }
+
     private function person(string $role = 'resident'): User
     {
         $user = User::factory()->create()->assignRole($role);

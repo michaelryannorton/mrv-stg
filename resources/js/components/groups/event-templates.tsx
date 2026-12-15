@@ -14,7 +14,7 @@ export function TemplatePicker({ group, templates }: { group: string; templates:
     }
 
     return (
-        <div className="border-sidebar-border/70 grid gap-2 rounded-lg border p-3">
+        <div className="bg-tools border-border grid gap-2 rounded-xl border p-4">
             <Label htmlFor="event-template">{t('template.start')}</Label>
             <select
                 id="event-template"

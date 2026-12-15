@@ -35,6 +35,8 @@ The owner and co-organizers use **Invite people**, under **Manage** on the group
 
 The owner and co-organizers use **Schedule an event** at the top of the group's page. Times are Pacific time.
 
+The form is in five parts: **What and when**, **Where**, **Who can see it and come**, **Questions and waiver**, and **Extras** (accessibility, photos and topics). The last two stay closed until you open them or the event already uses them. **Save**, and the draft box, stay at the foot of the screen.
+
 - **Who can see it.** *Group members* is the default: nobody outside the group sees that the event exists. *Everyone* also puts it in the site's public events list, with the group's name, and gives it a public page with its title, time, place name, details, picture, topics, what to know before going and the number going. A street address you type and the online link are not on either. A venue chosen with **Use a place** from the site's venue list shows that venue's address, unless you keep the location to people who are going. **See the public page for this event** shows the result.
 - Do not type a home address as the place name of a public event.
 - **Places** sets a limit. When it is reached, people join a waitlist in order and move up when someone drops out or you raise the limit. Lowering it removes nobody.

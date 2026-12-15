@@ -1,4 +1,6 @@
+import { SaveBar } from '@/components/layout/form-section';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -128,197 +130,196 @@ export default function SettingsScreen({
                     {dirty ? ' You have changes that are not saved.' : ''}
                 </p>
 
-                <section className="grid gap-3" aria-labelledby="s-name">
-                    <h2 id="s-name" className="font-semibold">
-                        Name and description
-                    </h2>
-                    <div className="grid max-w-md gap-1">
-                        <Label htmlFor="site-name">Site name</Label>
-                        <Input
-                            id="site-name"
-                            value={settings.name}
-                            maxLength={60}
-                            aria-describedby="site-name-help"
-                            onChange={(event) => change({ ...settings, name: event.target.value })}
-                        />
-                        <p id="site-name-help" className="text-muted-foreground text-sm">
-                            Used for the name in the header and footer (its last word is in the accent color), the end of page titles, the copyright
-                            line and link previews. It does not change the text of pages.
-                        </p>
-                    </div>
-                    <div className="grid gap-1">
-                        <Label htmlFor="site-description">Description for search engines and link previews</Label>
-                        <Textarea
-                            id="site-description"
-                            rows={3}
-                            maxLength={300}
-                            value={settings.description}
-                            placeholder={builtIn.description}
-                            aria-describedby="site-description-help"
-                            onChange={(event) => change({ ...settings, description: event.target.value })}
-                        />
-                        <p id="site-description-help" className="text-muted-foreground text-sm">
-                            Said for every page that has none of its own (pages made in the editor have their own). Empty: the built-in description
-                            shown above in grey. Up to 300 characters.
-                        </p>
-                    </div>
-                </section>
-
-                <section className="grid gap-3" aria-labelledby="s-image">
-                    <h2 id="s-image" className="font-semibold">
-                        Share picture
-                    </h2>
-                    <div className="grid max-w-md gap-1">
-                        <Label htmlFor="share-image">Picture shown in link previews</Label>
-                        <select
-                            id="share-image"
-                            className={selectClass}
-                            value={settings.share_image ?? ''}
-                            onChange={(event) => change({ ...settings, share_image: event.target.value === '' ? null : Number(event.target.value) })}
-                        >
-                            <option value="">None</option>
-                            {pictures.map((candidate) => (
-                                <option key={candidate.id} value={candidate.id}>
-                                    {candidate.alt || candidate.name}
-                                    {candidate.missing.length > 0 ? ' (details missing)' : ''}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    {picture && (
-                        <div className="grid gap-2">
-                            <img src={picture.thumbnail} alt={picture.alt} className="max-w-xs rounded" />
-                            {picture.missing.length > 0 && (
-                                <p role="alert" className="text-destructive text-sm">
-                                    This picture needs {picture.missing.join(', ')} before it can be used. Add them at Pictures.
-                                </p>
-                            )}
-                            {picture.width < 1200 && (
-                                <p className="text-muted-foreground text-sm">
-                                    This picture is {picture.width} pixels wide. Link previews look best from 1200 pixels (about 1200 by 630).
-                                </p>
-                            )}
-                        </div>
-                    )}
-                    <a href={route('content.media.index')} className="text-sm underline">
-                        Add pictures or edit their details
-                    </a>
-                </section>
-
-                <section className="grid gap-3" aria-labelledby="s-notice">
-                    <h2 id="s-notice" className="font-semibold">
-                        Notice banner
-                    </h2>
-                    <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" checked={notice.show} onChange={(event) => setNotice({ show: event.target.checked })} />
-                        Show the notice
-                    </label>
-                    <div className="grid gap-1">
-                        <Label htmlFor="notice-text">Text</Label>
-                        <Textarea
-                            id="notice-text"
-                            rows={2}
-                            maxLength={300}
-                            value={notice.text}
-                            onChange={(event) => setNotice({ text: event.target.value })}
-                        />
-                    </div>
-                    <div className="flex flex-wrap items-end gap-3">
-                        <div className="grid gap-1">
-                            <Label htmlFor="notice-link-label">Link label (optional)</Label>
+                <Panel title="Name and description">
+                    <div className="grid gap-3">
+                        <div className="grid max-w-md gap-1">
+                            <Label htmlFor="site-name">Site name</Label>
                             <Input
-                                id="notice-link-label"
-                                value={link.label}
-                                maxLength={40}
-                                onChange={(event) => setNotice({ link: { ...link, label: event.target.value } })}
+                                id="site-name"
+                                value={settings.name}
+                                maxLength={60}
+                                aria-describedby="site-name-help"
+                                onChange={(event) => change({ ...settings, name: event.target.value })}
                             />
-                        </div>
-                        <div className="grid min-w-60 flex-1 gap-1">
-                            <Label htmlFor="notice-link-url">Link address (/page or https://…)</Label>
-                            <Input
-                                id="notice-link-url"
-                                value={link.url}
-                                onChange={(event) => setNotice({ link: { ...link, url: event.target.value } })}
-                            />
-                        </div>
-                    </div>
-                    <div className="flex flex-wrap items-end gap-3">
-                        <div className="grid gap-1">
-                            <Label htmlFor="notice-tone">Look</Label>
-                            <select
-                                id="notice-tone"
-                                className={selectClass}
-                                value={notice.tone}
-                                onChange={(event) => setNotice({ tone: event.target.value as 'info' | 'warning' })}
-                            >
-                                <option value="info">Information (blue)</option>
-                                <option value="warning">Warning (amber)</option>
-                            </select>
-                        </div>
-                        <label className="flex items-center gap-2 pb-2 text-sm">
-                            <input
-                                type="checkbox"
-                                checked={notice.dismissible}
-                                onChange={(event) => setNotice({ dismissible: event.target.checked })}
-                            />
-                            Visitors can dismiss it
-                        </label>
-                    </div>
-                    <div className="flex flex-wrap items-end gap-3">
-                        <div className="grid gap-1">
-                            <Label htmlFor="notice-from">Starts (Pacific time, optional)</Label>
-                            <Input
-                                id="notice-from"
-                                type="datetime-local"
-                                value={notice.from ?? ''}
-                                onChange={(event) => setNotice({ from: event.target.value || null })}
-                            />
-                        </div>
-                        <div className="grid gap-1">
-                            <Label htmlFor="notice-until">Ends (Pacific time, optional)</Label>
-                            <Input
-                                id="notice-until"
-                                type="datetime-local"
-                                value={notice.until ?? ''}
-                                onChange={(event) => setNotice({ until: event.target.value || null })}
-                            />
-                        </div>
-                    </div>
-                    <p className="text-muted-foreground text-sm">
-                        With no times, the notice shows while &quot;Show the notice&quot; is on. A dismissed notice stays dismissed for that visitor
-                        until its text or link changes.
-                    </p>
-                    {notice.text.trim() !== '' && (
-                        <div className="grid gap-1">
-                            <p className="text-sm font-medium">How it will read</p>
-                            <p
-                                className={`rounded px-3 py-2 text-center text-sm ${notice.tone === 'warning' ? 'bg-amber-100 text-stone-900' : 'bg-sky-900 text-white'}`}
-                            >
-                                {notice.text}
-                                {link.label && link.url ? <span className="font-semibold underline"> {link.label}</span> : null}
+                            <p id="site-name-help" className="text-muted-foreground text-sm">
+                                Used for the name in the header and footer (its last word is in the accent color), the end of page titles, the
+                                copyright line and link previews. It does not change the text of pages.
                             </p>
                         </div>
-                    )}
-                </section>
+                        <div className="grid gap-1">
+                            <Label htmlFor="site-description">Description for search engines and link previews</Label>
+                            <Textarea
+                                id="site-description"
+                                rows={3}
+                                maxLength={300}
+                                value={settings.description}
+                                placeholder={builtIn.description}
+                                aria-describedby="site-description-help"
+                                onChange={(event) => change({ ...settings, description: event.target.value })}
+                            />
+                            <p id="site-description-help" className="text-muted-foreground text-sm">
+                                Said for every page that has none of its own (pages made in the editor have their own). Empty: the built-in
+                                description shown above in grey. Up to 300 characters.
+                            </p>
+                        </div>
+                    </div>
+                </Panel>
 
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button onClick={save} disabled={busy || !dirty}>
-                        Save the settings
-                    </Button>
+                <Panel title="Share picture">
+                    <div className="grid gap-3">
+                        <div className="grid max-w-md gap-1">
+                            <Label htmlFor="share-image">Picture shown in link previews</Label>
+                            <select
+                                id="share-image"
+                                className={selectClass}
+                                value={settings.share_image ?? ''}
+                                onChange={(event) =>
+                                    change({ ...settings, share_image: event.target.value === '' ? null : Number(event.target.value) })
+                                }
+                            >
+                                <option value="">None</option>
+                                {pictures.map((candidate) => (
+                                    <option key={candidate.id} value={candidate.id}>
+                                        {candidate.alt || candidate.name}
+                                        {candidate.missing.length > 0 ? ' (details missing)' : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        {picture && (
+                            <div className="grid gap-2">
+                                <img src={picture.thumbnail} alt={picture.alt} className="max-w-xs rounded" />
+                                {picture.missing.length > 0 && (
+                                    <p role="alert" className="text-destructive text-sm">
+                                        This picture needs {picture.missing.join(', ')} before it can be used. Add them at Pictures.
+                                    </p>
+                                )}
+                                {picture.width < 1200 && (
+                                    <p className="text-muted-foreground text-sm">
+                                        This picture is {picture.width} pixels wide. Link previews look best from 1200 pixels (about 1200 by 630).
+                                    </p>
+                                )}
+                            </div>
+                        )}
+                        <a href={route('content.media.index')} className="text-sm underline">
+                            Add pictures or edit their details
+                        </a>
+                    </div>
+                </Panel>
+
+                <Panel title="Notice banner">
+                    <div className="grid gap-3">
+                        <label className="flex items-center gap-2 text-sm">
+                            <input type="checkbox" checked={notice.show} onChange={(event) => setNotice({ show: event.target.checked })} />
+                            Show the notice
+                        </label>
+                        <div className="grid gap-1">
+                            <Label htmlFor="notice-text">Text</Label>
+                            <Textarea
+                                id="notice-text"
+                                rows={2}
+                                maxLength={300}
+                                value={notice.text}
+                                onChange={(event) => setNotice({ text: event.target.value })}
+                            />
+                        </div>
+                        <div className="flex flex-wrap items-end gap-3">
+                            <div className="grid gap-1">
+                                <Label htmlFor="notice-link-label">Link label (optional)</Label>
+                                <Input
+                                    id="notice-link-label"
+                                    value={link.label}
+                                    maxLength={40}
+                                    onChange={(event) => setNotice({ link: { ...link, label: event.target.value } })}
+                                />
+                            </div>
+                            <div className="grid min-w-60 flex-1 gap-1">
+                                <Label htmlFor="notice-link-url">Link address (/page or https://…)</Label>
+                                <Input
+                                    id="notice-link-url"
+                                    value={link.url}
+                                    onChange={(event) => setNotice({ link: { ...link, url: event.target.value } })}
+                                />
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap items-end gap-3">
+                            <div className="grid gap-1">
+                                <Label htmlFor="notice-tone">Look</Label>
+                                <select
+                                    id="notice-tone"
+                                    className={selectClass}
+                                    value={notice.tone}
+                                    onChange={(event) => setNotice({ tone: event.target.value as 'info' | 'warning' })}
+                                >
+                                    <option value="info">Information (blue)</option>
+                                    <option value="warning">Warning (amber)</option>
+                                </select>
+                            </div>
+                            <label className="flex items-center gap-2 pb-2 text-sm">
+                                <input
+                                    type="checkbox"
+                                    checked={notice.dismissible}
+                                    onChange={(event) => setNotice({ dismissible: event.target.checked })}
+                                />
+                                Visitors can dismiss it
+                            </label>
+                        </div>
+                        <div className="flex flex-wrap items-end gap-3">
+                            <div className="grid gap-1">
+                                <Label htmlFor="notice-from">Starts (Pacific time, optional)</Label>
+                                <Input
+                                    id="notice-from"
+                                    type="datetime-local"
+                                    value={notice.from ?? ''}
+                                    onChange={(event) => setNotice({ from: event.target.value || null })}
+                                />
+                            </div>
+                            <div className="grid gap-1">
+                                <Label htmlFor="notice-until">Ends (Pacific time, optional)</Label>
+                                <Input
+                                    id="notice-until"
+                                    type="datetime-local"
+                                    value={notice.until ?? ''}
+                                    onChange={(event) => setNotice({ until: event.target.value || null })}
+                                />
+                            </div>
+                        </div>
+                        <p className="text-muted-foreground text-sm">
+                            With no times, the notice shows while &quot;Show the notice&quot; is on. A dismissed notice stays dismissed for that
+                            visitor until its text or link changes.
+                        </p>
+                        {notice.text.trim() !== '' && (
+                            <div className="grid gap-1">
+                                <p className="text-sm font-medium">How it will read</p>
+                                <p
+                                    className={`rounded px-3 py-2 text-center text-sm ${notice.tone === 'warning' ? 'bg-amber-100 text-stone-900' : 'bg-sky-900 text-white'}`}
+                                >
+                                    {notice.text}
+                                    {link.label && link.url ? <span className="font-semibold underline"> {link.label}</span> : null}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </Panel>
+
+                <SaveBar>
+                    {message && (
+                        <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-destructive w-full text-sm' : 'w-full text-sm'}>
+                            {message.text}
+                        </p>
+                    )}
+                    <a href={route('home')} className="mr-auto text-sm underline">
+                        View the site
+                    </a>
                     {custom && (
-                        <Button variant="secondary" disabled={busy} onClick={() => (confirmingReset ? reset() : setConfirmingReset(true))}>
+                        <Button variant="outline" disabled={busy} onClick={() => (confirmingReset ? reset() : setConfirmingReset(true))}>
                             {confirmingReset ? 'Press again to use the built-in settings' : 'Go back to the built-in settings'}
                         </Button>
                     )}
-                    <a href={route('home')} className="text-sm underline">
-                        View the site
-                    </a>
-                </div>
-                {message && (
-                    <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-destructive text-sm' : 'text-sm'}>
-                        {message.text}
-                    </p>
-                )}
+                    <Button onClick={save} disabled={busy || !dirty}>
+                        Save the settings
+                    </Button>
+                </SaveBar>
             </PageBody>
         </AppLayout>
     );

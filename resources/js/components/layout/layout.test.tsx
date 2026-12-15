@@ -100,6 +100,17 @@ describe('a form section', () => {
         expect(open).toMatch(/^<details[^>]* open/);
     });
 
+    it('says when something further up was not accepted', () => {
+        const out = html(
+            <SaveBar problem="Look above">
+                <button>Save</button>
+            </SaveBar>,
+        );
+
+        expect(out).toContain('role="alert"');
+        expect(out).toContain('Look above');
+    });
+
     it('keeps its buttons in view and marks the bar for scroll spacing', () => {
         const out = html(
             <SaveBar note="Members are emailed">

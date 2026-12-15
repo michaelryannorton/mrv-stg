@@ -1,5 +1,7 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
+import { PageBody, PageHeader } from '@/components/layout/page';
+import { Panel, Row, RowList } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -49,34 +51,43 @@ export default function Calendar({ on, mine, groups }: CalendarProps) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('calendar.title')} />
-            <div className="flex w-full max-w-2xl flex-col gap-5 p-4">
+            <PageBody>
                 <Flash />
-                <h1 className="text-2xl font-semibold">{t('calendar.title')}</h1>
-                <p className="text-sm">{t('calendar.about')}</p>
-                <p className="text-muted-foreground text-sm">{t('calendar.private')}</p>
+                <PageHeader title={t('calendar.title')} facts={t('calendar.about')} />
 
-                {!on && (
-                    <div>
-                        <Button onClick={make}>{t('calendar.create')}</Button>
-                    </div>
-                )}
-                {on && mine && (
-                    <>
-                        <Feed id="calendar-mine" title={t('calendar.mine')} help={t('calendar.mineHelp')} url={mine} />
-                        {groups.map((group, index) => (
-                            <Feed key={group.url} id={`calendar-group-${index}`} title={t('calendar.group', { name: group.name })} url={group.url} />
-                        ))}
-                        <div className="flex flex-wrap gap-2 border-t pt-4">
-                            <Button variant="outline" size="sm" onClick={() => setAsking('renew')}>
-                                {t('calendar.renew')}
-                            </Button>
-                            <Button variant="outline" size="sm" onClick={() => setAsking('off')}>
-                                {t('calendar.off')}
-                            </Button>
+                <Panel title={t('calendar.addresses')} description={t('calendar.private')}>
+                    {!on && <Button onClick={make}>{t('calendar.create')}</Button>}
+                    {on && mine && (
+                        <div className="divide-border flex flex-col divide-y">
+                            <div className="pb-4">
+                                <Feed id="calendar-mine" title={t('calendar.mine')} help={t('calendar.mineHelp')} url={mine} />
+                            </div>
+                            {groups.map((group, index) => (
+                                <div key={group.url} className="py-4 last:pb-0">
+                                    <Feed id={`calendar-group-${index}`} title={t('calendar.group', { name: group.name })} url={group.url} />
+                                </div>
+                            ))}
                         </div>
-                    </>
+                    )}
+                </Panel>
+
+                {on && mine && (
+                    <Panel tone="caution" title={t('calendar.change')}>
+                        <RowList>
+                            <Row title={t('calendar.renew')} description={t('calendar.renewWarning')}>
+                                <Button variant="outline" size="sm" onClick={() => setAsking('renew')}>
+                                    {t('calendar.renew')}
+                                </Button>
+                            </Row>
+                            <Row title={t('calendar.off')} description={t('calendar.offWarning')}>
+                                <Button variant="outline" size="sm" onClick={() => setAsking('off')}>
+                                    {t('calendar.off')}
+                                </Button>
+                            </Row>
+                        </RowList>
+                    </Panel>
                 )}
-            </div>
+            </PageBody>
 
             <ConfirmDialog
                 open={asking === 'renew'}

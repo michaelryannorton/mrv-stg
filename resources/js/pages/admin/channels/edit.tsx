@@ -1,4 +1,5 @@
 import ChannelForm, { type CategoryOption } from '@/components/channel-form';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
@@ -32,14 +33,11 @@ export default function EditChannel({ channel, categories, statuses }: EditChann
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`Edit channel: ${channel.name}`} />
 
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold">Edit channel</h1>
-                    <p className="text-muted-foreground text-sm">
-                        {channel.events_count} {channel.events_count === 1 ? 'event' : 'events'} in this channel, {channel.published_events_count}{' '}
-                        published.
-                    </p>
-                </div>
+            <PageBody>
+                <PageHeader
+                    title="Edit channel"
+                    facts={`${channel.events_count} ${channel.events_count === 1 ? 'event' : 'events'} in this channel, ${channel.published_events_count} published.`}
+                />
                 <ChannelForm
                     initial={{
                         name: channel.name,
@@ -56,7 +54,7 @@ export default function EditChannel({ channel, categories, statuses }: EditChann
                     slugEditable
                     onSubmit={(form) => form.put(route('admin.channels.update', channel.id))}
                 />
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

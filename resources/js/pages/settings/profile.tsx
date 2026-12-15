@@ -5,8 +5,8 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
 import { Flash } from '@/components/groups/flash';
-import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -88,10 +88,8 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
 
             <SettingsLayout>
                 <Flash />
-                <div className="space-y-6">
-                    <HeadingSmall title={t('account.information')} description={t('account.informationNote')} />
-
-                    <form onSubmit={submitAccount} className="space-y-6">
+                <Panel title={t('account.information')} description={t('account.informationNote')}>
+                    <form onSubmit={submitAccount} className="space-y-4">
                         <div className="grid gap-2">
                             <Label htmlFor="name">{t('account.name')}</Label>
                             <Input
@@ -143,7 +141,7 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                     </form>
 
                     {pendingEmail && (
-                        <div role="status" className="border-sidebar-border/70 space-y-2 rounded-md border p-3 text-sm">
+                        <div role="status" className="bg-muted mt-4 space-y-2 rounded-lg p-3 text-sm">
                             <p>{t('account.waiting', { pending: pendingEmail, email: auth.user.email })}</p>
                             <Button
                                 variant="outline"
@@ -154,12 +152,10 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                             </Button>
                         </div>
                     )}
-                </div>
+                </Panel>
 
-                <div className="space-y-6">
-                    <HeadingSmall title={t('account.seen')} description={t('account.seenNote')} />
-
-                    <form onSubmit={submitAbout} className="space-y-6">
+                <Panel title={t('account.seen')} description={t('account.seenNote')}>
+                    <form onSubmit={submitAbout} className="space-y-4">
                         <div className="grid gap-2">
                             <Label htmlFor="picture">{t('account.picture')}</Label>
                             {profile.picture && !about.data.remove_picture && (
@@ -217,11 +213,10 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                             <Saved show={about.recentlySuccessful} />
                         </div>
                     </form>
-                </div>
+                </Panel>
 
                 {eventEmail !== null && (
-                    <div className="space-y-4">
-                        <HeadingSmall title={t('account.eventEmail')} description={t('account.eventEmailNote')} />
+                    <Panel title={t('account.eventEmail')} description={t('account.eventEmailNote')}>
                         <label className="flex items-center gap-2 text-sm">
                             <Checkbox
                                 checked={eventEmail}
@@ -231,11 +226,10 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                             />
                             {t('account.eventEmailOn')}
                         </label>
-                    </div>
+                    </Panel>
                 )}
 
-                <div className="space-y-4">
-                    <HeadingSmall title={t('account.data')} description={t('account.dataNote')} />
+                <Panel title={t('account.data')} description={t('account.dataNote')}>
                     <form onSubmit={submitData} className="space-y-4">
                         <div className="grid gap-2">
                             <Label htmlFor="data-password">{t('account.yourPassword')}</Label>
@@ -253,11 +247,10 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                             {t('account.dataButton')}
                         </Button>
                     </form>
-                </div>
+                </Panel>
 
                 {canAskForDeletion && (
-                    <div className="space-y-4">
-                        <HeadingSmall title={t('account.delete')} description={t('account.deleteNote')} />
+                    <Panel tone="danger" title={t('account.delete')} description={t('account.deleteNote')}>
                         {deletionRequested ? (
                             <div role="status" className="space-y-2 text-sm">
                                 <p>{t('account.deleteAsked')}</p>
@@ -288,7 +281,7 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                                 </Button>
                             </form>
                         )}
-                    </div>
+                    </Panel>
                 )}
             </SettingsLayout>
         </AppLayout>

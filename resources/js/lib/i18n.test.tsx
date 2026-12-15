@@ -12,6 +12,7 @@ const sources = import.meta.glob(
         '../components/confirm-dialog.tsx',
         '../pages/settings/profile.tsx',
         '../pages/settings/confirm-email.tsx',
+        '../layouts/settings/layout.tsx',
     ],
     { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;

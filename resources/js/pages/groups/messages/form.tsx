@@ -1,6 +1,8 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
+import { FormSection, SaveBar } from '@/components/layout/form-section';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -32,11 +34,9 @@ export default function MessageForm({ group, event, recipients }: MessageFormPro
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={title} />
-            <div className="flex w-full max-w-2xl flex-col gap-4 p-4">
+            <PageBody className="gap-4 md:gap-5">
                 <Flash />
-                <h1 className="text-2xl font-semibold">{title}</h1>
-                <p className="text-sm">{t(event ? 'message.eventNote' : 'message.announceNote')}</p>
-                <p className="text-muted-foreground text-sm">{plural('message.recipients', recipients)}</p>
+                <PageHeader title={title} facts={t(event ? 'message.eventNote' : 'message.announceNote')} />
                 <form
                     onSubmit={(submitted) => {
                         submitted.preventDefault();
@@ -44,44 +44,46 @@ export default function MessageForm({ group, event, recipients }: MessageFormPro
                     }}
                     className="flex flex-col gap-4"
                 >
-                    <div className="grid gap-2">
-                        <Label htmlFor="message-subject">{t('message.subject')}</Label>
-                        <Input
-                            id="message-subject"
-                            required
-                            maxLength={150}
-                            value={form.data.subject}
-                            onChange={(e) => form.setData('subject', e.target.value)}
-                        />
-                        <InputError message={form.errors.subject} />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="message-body">{t('message.body')}</Label>
-                        <textarea
-                            id="message-body"
-                            required
-                            rows={8}
-                            maxLength={2000}
-                            aria-describedby="message-body-help"
-                            className="border-input bg-card rounded-md border px-3 py-2 text-sm"
-                            value={form.data.body}
-                            onChange={(e) => form.setData('body', e.target.value)}
-                        />
-                        <p id="message-body-help" className="text-muted-foreground text-xs">
-                            {t('message.plain')}
-                        </p>
-                        <InputError message={form.errors.body} />
-                    </div>
-                    <div className="flex gap-2">
+                    <FormSection title={t('message.yours')}>
+                        <div className="grid gap-2">
+                            <Label htmlFor="message-subject">{t('message.subject')}</Label>
+                            <Input
+                                id="message-subject"
+                                required
+                                maxLength={150}
+                                value={form.data.subject}
+                                onChange={(e) => form.setData('subject', e.target.value)}
+                            />
+                            <InputError message={form.errors.subject} />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="message-body">{t('message.body')}</Label>
+                            <textarea
+                                id="message-body"
+                                required
+                                rows={8}
+                                maxLength={2000}
+                                aria-describedby="message-body-help"
+                                className="border-input bg-card rounded-md border px-3 py-2 text-sm"
+                                value={form.data.body}
+                                onChange={(e) => form.setData('body', e.target.value)}
+                            />
+                            <p id="message-body-help" className="text-muted-foreground text-xs">
+                                {t('message.plain')}
+                            </p>
+                            <InputError message={form.errors.body} />
+                        </div>
+                    </FormSection>
+                    <SaveBar note={plural('message.recipients', recipients)}>
+                        <Button variant="outline" asChild>
+                            <Link href={back}>{t('common.cancel')}</Link>
+                        </Button>
                         <Button type="submit" disabled={form.processing}>
                             {t('message.send')}
                         </Button>
-                        <Button type="button" variant="ghost" asChild>
-                            <Link href={back}>{t('common.cancel')}</Link>
-                        </Button>
-                    </div>
+                    </SaveBar>
                 </form>
-            </div>
+            </PageBody>
 
             <ConfirmDialog
                 open={asking}

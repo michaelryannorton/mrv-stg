@@ -1,4 +1,6 @@
+import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageBody, PageHeader } from '@/components/layout/page';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -103,20 +105,19 @@ export default function ClipCreate({ prefilled, sourceUrl, clipUrl, venues, orga
                     <div className="border-success/40 bg-success/10 text-success rounded-md border px-4 py-2 text-sm">{flash.success}</div>
                 )}
 
-                <section className="flex flex-col gap-2 rounded-lg border p-4">
-                    <h2 className="text-muted-foreground text-sm font-semibold uppercase">Bookmarklet</h2>
-                    <p className="text-muted-foreground text-sm">
-                        Drag this link to your bookmarks bar. Clicking it on any event's page sends that page here, pre-filled from whatever it can
-                        find.
-                    </p>
+                <Panel
+                    tone="tools"
+                    title="Bookmarklet"
+                    description="Drag this link to your bookmarks bar. Clicking it on any event's page sends that page here, pre-filled from whatever it can find."
+                >
                     <a
                         ref={bookmarkletRef}
                         onClick={(e) => e.preventDefault()}
-                        className="border-input bg-accent w-fit cursor-grab rounded-md border px-3 py-1.5 text-sm font-medium"
+                        className="border-input bg-card inline-block w-fit cursor-grab rounded-md border px-3 py-1.5 text-sm font-medium"
                     >
                         Clip to Community
                     </a>
-                </section>
+                </Panel>
 
                 {sourceUrl && (
                     <p className="text-muted-foreground text-sm">
@@ -128,10 +129,8 @@ export default function ClipCreate({ prefilled, sourceUrl, clipUrl, venues, orga
                     </p>
                 )}
 
-                <form onSubmit={submit} className="flex flex-col gap-6">
-                    <section className="flex flex-col gap-4 rounded-lg border p-4">
-                        <h2 className="text-muted-foreground text-sm font-semibold uppercase">Basics</h2>
-
+                <form onSubmit={submit} className="flex flex-col gap-4">
+                    <FormSection title="Basics">
                         <div className="flex flex-col gap-1.5">
                             <Label htmlFor="title">Title</Label>
                             <Input id="title" value={data.title} onChange={(e) => setData('title', e.target.value)} />
@@ -142,12 +141,10 @@ export default function ClipCreate({ prefilled, sourceUrl, clipUrl, venues, orga
                             <Label htmlFor="description">Description</Label>
                             <Textarea id="description" rows={5} value={data.description} onChange={(e) => setData('description', e.target.value)} />
                         </div>
-                    </section>
+                    </FormSection>
 
-                    <section className="flex flex-col gap-4 rounded-lg border p-4">
-                        <h2 className="text-muted-foreground text-sm font-semibold uppercase">When & where</h2>
-
-                        <div className="grid grid-cols-2 gap-4">
+                    <FormSection title="When & where">
+                        <div className="grid gap-4 sm:grid-cols-2">
                             <div className="flex flex-col gap-1.5">
                                 <Label htmlFor="start_at">Starts</Label>
                                 <Input
@@ -166,7 +163,7 @@ export default function ClipCreate({ prefilled, sourceUrl, clipUrl, venues, orga
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
                             <div className="flex flex-col gap-1.5">
                                 <Label htmlFor="timezone">Timezone</Label>
                                 <Input id="timezone" value={data.timezone} onChange={(e) => setData('timezone', e.target.value)} />
@@ -218,11 +215,9 @@ export default function ClipCreate({ prefilled, sourceUrl, clipUrl, venues, orga
                                 onChange={(e) => setData('address_override', e.target.value)}
                             />
                         </div>
-                    </section>
+                    </FormSection>
 
-                    <section className="flex flex-col gap-4 rounded-lg border p-4">
-                        <h2 className="text-muted-foreground text-sm font-semibold uppercase">Links & organizer</h2>
-
+                    <FormSection title="Links & organizer">
                         <div className="flex flex-col gap-1.5">
                             <Label htmlFor="canonical_url">Original listing URL</Label>
                             <Input id="canonical_url" value={data.canonical_url} onChange={(e) => setData('canonical_url', e.target.value)} />
@@ -248,17 +243,15 @@ export default function ClipCreate({ prefilled, sourceUrl, clipUrl, venues, orga
                                 </SelectContent>
                             </Select>
                         </div>
-                    </section>
+                    </FormSection>
 
-                    <section className="flex flex-col gap-4 rounded-lg border p-4">
-                        <h2 className="text-muted-foreground text-sm font-semibold uppercase">Cost</h2>
-
+                    <FormSection title="Cost">
                         <div className="flex items-center gap-2">
                             <Checkbox id="is_free" checked={data.is_free} onCheckedChange={(checked) => setData('is_free', checked === true)} />
                             <Label htmlFor="is_free">This event is free</Label>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
                             <div className="flex flex-col gap-1.5">
                                 <Label htmlFor="price_min">Price min</Label>
                                 <Input
@@ -282,11 +275,9 @@ export default function ClipCreate({ prefilled, sourceUrl, clipUrl, venues, orga
                                 />
                             </div>
                         </div>
-                    </section>
+                    </FormSection>
 
-                    <section className="flex flex-col gap-4 rounded-lg border p-4">
-                        <h2 className="text-muted-foreground text-sm font-semibold uppercase">Categorization</h2>
-
+                    <FormSection title="Categorization">
                         <div className="flex flex-col gap-1.5">
                             <Label>Categories</Label>
                             <div className="flex flex-wrap gap-3">
@@ -329,23 +320,20 @@ export default function ClipCreate({ prefilled, sourceUrl, clipUrl, venues, orga
                                 ))}
                             </div>
                         </div>
-                    </section>
+                    </FormSection>
 
-                    <section className="flex items-center justify-between rounded-lg border p-4">
-                        <label className="flex items-center gap-2 text-sm">
+                    <SaveBar problem={Object.keys(errors).length > 0 ? 'Something above was not accepted. Look for the line in red.' : undefined}>
+                        <label className="mr-auto flex items-center gap-2 text-sm">
                             <Checkbox checked={data.publish_now} onCheckedChange={(checked) => setData('publish_now', checked === true)} />
                             Publish now (unchecked saves this as a draft — see "My drafts")
                         </label>
-                    </section>
-
-                    <div className="flex justify-end gap-2">
-                        <Button type="button" variant="ghost" asChild>
+                        <Button variant="outline" asChild>
                             <Link href={route('admin.events.index')}>Cancel</Link>
                         </Button>
                         <Button type="submit" disabled={processing}>
                             {data.publish_now ? 'Publish event' : 'Save as draft'}
                         </Button>
-                    </div>
+                    </SaveBar>
                 </form>
             </PageBody>
         </AppLayout>

@@ -1,6 +1,6 @@
 import { Flash } from '@/components/groups/flash';
 import GroupForm, { type GroupValues } from '@/components/groups/group-form';
-import { GroupPicture } from '@/components/groups/group-picture';
+import { GroupFrame } from '@/components/groups/group-frame';
 import { type Picture } from '@/components/groups/types';
 import AppLayout from '@/layouts/app-layout';
 import { t } from '@/lib/i18n';
@@ -72,25 +72,25 @@ export default function GroupSettings({ group, categories }: SettingsProps) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('settings.title', { group: group.name })} />
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-                <Flash />
-                <h1 className="text-xl font-semibold">{group.name}</h1>
-                <p className="text-muted-foreground text-sm">{t('settings.note')}</p>
-                <GroupPicture picture={group.picture} sizes="(min-width: 768px) 720px, 95vw" className="max-h-56 rounded-md" />
-                <GroupForm
-                    key={group.picture?.src ?? group.slug}
-                    leader
-                    initial={initial}
-                    categories={categories}
-                    submitLabel={t('common.save')}
-                    cancelHref={route('groups.show', group.slug)}
-                    onSubmit={(form) => {
-                        // A file cannot be sent with PUT, so the method travels as a field.
-                        form.transform((data) => ({ ...data, _method: 'put' }));
-                        form.post(route('groups.settings.update', group.slug), { forceFormData: true });
-                    }}
-                />
-            </div>
+            <GroupFrame current="manage" above={<Flash />}>
+                <div className="flex w-full max-w-3xl flex-col gap-4">
+                    <p className="text-muted-foreground text-sm">{t('settings.note')}</p>
+                    <GroupForm
+                        key={group.picture?.src ?? group.slug}
+                        leader
+                        currentPicture={group.picture}
+                        initial={initial}
+                        categories={categories}
+                        submitLabel={t('common.save')}
+                        cancelHref={route('groups.show', group.slug)}
+                        onSubmit={(form) => {
+                            // A file cannot be sent with PUT, so the method travels as a field.
+                            form.transform((data) => ({ ...data, _method: 'put' }));
+                            form.post(route('groups.settings.update', group.slug), { forceFormData: true });
+                        }}
+                    />
+                </div>
+            </GroupFrame>
         </AppLayout>
     );
 }

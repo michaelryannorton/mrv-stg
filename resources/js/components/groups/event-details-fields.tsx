@@ -12,7 +12,7 @@ export const NO_ACCESS: Access = { step_free: '', restroom: '', parking: '', sea
 
 export const accessLabel = (key: keyof Access) => t(`accessItem.${key}` as MessageKey);
 
-const SELECT = 'border-input bg-card h-9 rounded-md border px-3 text-sm';
+const SELECT = 'border-input bg-card h-9 w-full min-w-0 rounded-md border px-3 text-sm';
 
 export interface Places {
     own: { name: string; address: string; venue_id: number | null; access: Access }[];
@@ -46,7 +46,7 @@ export function PlacePicker({ places, onPick }: { places: Places; onPick: (picke
     };
 
     return (
-        <div className="grid gap-2">
+        <div className="grid grid-cols-1 gap-2">
             <Label htmlFor="event-known-place">{t('place.known')}</Label>
             {/* Choosing fills the fields below; the box itself goes back to its first line. */}
             <select id="event-known-place" value="" onChange={(change) => pick(change.target.value)} className={SELECT}>
@@ -76,8 +76,8 @@ export function PlacePicker({ places, onPick }: { places: Places; onPick: (picke
 
 export function AccessFields({ value, onChange }: { value: Access; onChange: (value: Access) => void }) {
     return (
-        <details className="border-sidebar-border/70 rounded-lg border p-3">
-            <summary className="cursor-pointer text-sm font-medium">{t('access.title')}</summary>
+        <fieldset>
+            <legend className="text-sm font-medium">{t('access.title')}</legend>
             <p className="text-muted-foreground mt-2 text-sm">{t('access.help')}</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {YES_NO.map((key) => (
@@ -107,7 +107,7 @@ export function AccessFields({ value, onChange }: { value: Access; onChange: (va
                     </div>
                 ))}
             </div>
-        </details>
+        </fieldset>
     );
 }
 
@@ -125,8 +125,8 @@ export function TopicFields({
     }
 
     return (
-        <details className="border-sidebar-border/70 rounded-lg border p-3">
-            <summary className="cursor-pointer text-sm font-medium">{t('event.topics')}</summary>
+        <fieldset>
+            <legend className="text-sm font-medium">{t('event.topics')}</legend>
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {categories.map((category) => (
                     <label key={category.id} className="flex items-center gap-1.5 text-sm">
@@ -138,6 +138,6 @@ export function TopicFields({
                     </label>
                 ))}
             </div>
-        </details>
+        </fieldset>
     );
 }

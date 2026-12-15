@@ -1,4 +1,5 @@
 import ChannelForm, { type CategoryOption } from '@/components/channel-form';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
@@ -18,8 +19,8 @@ export default function CreateChannel({ categories, statuses }: CreateChannelPro
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="New channel" />
 
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
-                <h1 className="text-xl font-semibold">New channel</h1>
+            <PageBody>
+                <PageHeader title="New channel" />
                 <ChannelForm
                     initial={{ name: '', slug: '', short_description: '', description: '', status: 'draft', sort_order: 0, category_ids: [] }}
                     categories={categories}
@@ -28,7 +29,7 @@ export default function CreateChannel({ categories, statuses }: CreateChannelPro
                     slugEditable={false}
                     onSubmit={(form) => form.post(route('admin.channels.store'))}
                 />
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

@@ -6,7 +6,7 @@ import { Transition } from '@headlessui/react';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
-import HeadingSmall from '@/components/heading-small';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -50,13 +50,11 @@ export default function Password() {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Profile settings" />
+            <Head title="Password settings" />
 
             <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall title="Update password" description="Ensure your account is using a long, random password to stay secure" />
-
-                    <form onSubmit={updatePassword} className="space-y-6">
+                <Panel title="Update password" description="Ensure your account is using a long, random password to stay secure">
+                    <form onSubmit={updatePassword} className="space-y-4">
                         <div className="grid gap-2">
                             <Label htmlFor="current_password">Current password</Label>
 
@@ -121,7 +119,7 @@ export default function Password() {
                             </Transition>
                         </div>
                     </form>
-                </div>
+                </Panel>
             </SettingsLayout>
         </AppLayout>
     );

@@ -1,4 +1,6 @@
 import InputError from '@/components/input-error';
+import { FormSection, SaveBar } from '@/components/layout/form-section';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -36,44 +38,48 @@ export default function GuideForm({ group, guide }: FormProps) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t(guide ? 'guide.edit' : 'guide.write')} />
-            <form onSubmit={submit} className="flex w-full max-w-3xl flex-col gap-4 p-4">
-                <h1 className="text-xl font-semibold">{t(guide ? 'guide.edit' : 'guide.write')}</h1>
-                <div className="grid gap-2">
-                    <Label htmlFor="guide-title">{t('guide.name')}</Label>
-                    <Input
-                        id="guide-title"
-                        maxLength={150}
-                        required
-                        value={form.data.title}
-                        onChange={(e) => form.setData('title', e.target.value)}
-                    />
-                    <InputError message={form.errors.title} />
-                </div>
-                <div className="grid gap-2">
-                    <Label htmlFor="guide-body">{t('guide.body')}</Label>
-                    <Textarea
-                        id="guide-body"
-                        rows={16}
-                        maxLength={20000}
-                        required
-                        value={form.data.body}
-                        onChange={(e) => form.setData('body', e.target.value)}
-                        aria-describedby="guide-help"
-                    />
-                    <p id="guide-help" className="text-muted-foreground text-xs">
-                        {t('guide.help')}
-                    </p>
-                    <InputError message={form.errors.body} />
-                </div>
-                <div className="flex gap-2">
-                    <Button type="submit" size="sm" disabled={form.processing}>
-                        {t('common.save')}
-                    </Button>
-                    <Button variant="outline" size="sm" asChild>
-                        <Link href={back}>{t('common.cancel')}</Link>
-                    </Button>
-                </div>
-            </form>
+            <PageBody className="gap-4 md:gap-5">
+                <PageHeader title={t(guide ? 'guide.edit' : 'guide.write')} facts={group.name} />
+                <form onSubmit={submit} className="flex flex-col gap-4">
+                    <FormSection title={t('guide.title')}>
+                        <div className="grid gap-2">
+                            <Label htmlFor="guide-title">{t('guide.name')}</Label>
+                            <Input
+                                id="guide-title"
+                                maxLength={150}
+                                required
+                                value={form.data.title}
+                                onChange={(e) => form.setData('title', e.target.value)}
+                            />
+                            <InputError message={form.errors.title} />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="guide-body">{t('guide.body')}</Label>
+                            <Textarea
+                                id="guide-body"
+                                rows={16}
+                                maxLength={20000}
+                                required
+                                value={form.data.body}
+                                onChange={(e) => form.setData('body', e.target.value)}
+                                aria-describedby="guide-help"
+                            />
+                            <p id="guide-help" className="text-muted-foreground text-xs">
+                                {t('guide.help')}
+                            </p>
+                            <InputError message={form.errors.body} />
+                        </div>
+                    </FormSection>
+                    <SaveBar>
+                        <Button variant="outline" asChild>
+                            <Link href={back}>{t('common.cancel')}</Link>
+                        </Button>
+                        <Button type="submit" disabled={form.processing}>
+                            {t('common.save')}
+                        </Button>
+                    </SaveBar>
+                </form>
+            </PageBody>
         </AppLayout>
     );
 }

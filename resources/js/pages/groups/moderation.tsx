@@ -1,5 +1,7 @@
 import { Flash } from '@/components/groups/flash';
+import { GroupFrame } from '@/components/groups/group-frame';
 import InputError from '@/components/input-error';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -91,57 +93,58 @@ function PostingRules({ group, rules, slowChoices }: { group: string; rules: Rul
     };
 
     return (
-        <form onSubmit={submit} className="flex flex-col gap-3">
-            <h2 className="text-lg font-medium">{t('mod.rules')}</h2>
-            <Choice
-                id="post-approval"
-                label={t('mod.approval')}
-                value={form.data.post_approval}
-                options={[
-                    ['off', t('mod.approvalOff')],
-                    ['new', t('mod.approvalNew')],
-                    ['all', t('mod.approvalAll')],
-                ]}
-                onChange={(value) => form.setData('post_approval', value)}
-            />
-            <Choice
-                id="slow-mode"
-                label={t('mod.slow')}
-                value={String(form.data.slow_mode_minutes)}
-                options={slowChoices.map((minutes) => [String(minutes), minutes === 0 ? t('mod.slowOff') : plural('mod.slowEvery', minutes)])}
-                onChange={(value) => form.setData('slow_mode_minutes', Number(value))}
-            />
-            <Choice
-                id="event-topics"
-                label={t('mod.eventTopics')}
-                value={form.data.event_topics}
-                options={[
-                    ['members', t('mod.eventTopicsMembers')],
-                    ['hosts', t('mod.eventTopicsHosts')],
-                ]}
-                onChange={(value) => form.setData('event_topics', value)}
-            />
-            <div className="grid gap-2">
-                <Label htmlFor="held-words">{t('mod.words')}</Label>
-                <Textarea
-                    id="held-words"
-                    rows={4}
-                    maxLength={2000}
-                    value={form.data.held_words}
-                    onChange={(e) => form.setData('held_words', e.target.value)}
-                    aria-describedby="held-words-help"
+        <Panel title={t('mod.rules')}>
+            <form onSubmit={submit} className="flex flex-col gap-4">
+                <Choice
+                    id="post-approval"
+                    label={t('mod.approval')}
+                    value={form.data.post_approval}
+                    options={[
+                        ['off', t('mod.approvalOff')],
+                        ['new', t('mod.approvalNew')],
+                        ['all', t('mod.approvalAll')],
+                    ]}
+                    onChange={(value) => form.setData('post_approval', value)}
                 />
-                <p id="held-words-help" className="text-muted-foreground text-xs">
-                    {t('mod.wordsHelp')}
-                </p>
-                <InputError message={form.errors.held_words} />
-            </div>
-            <div>
-                <Button type="submit" size="sm" disabled={form.processing}>
-                    {t('common.save')}
-                </Button>
-            </div>
-        </form>
+                <Choice
+                    id="slow-mode"
+                    label={t('mod.slow')}
+                    value={String(form.data.slow_mode_minutes)}
+                    options={slowChoices.map((minutes) => [String(minutes), minutes === 0 ? t('mod.slowOff') : plural('mod.slowEvery', minutes)])}
+                    onChange={(value) => form.setData('slow_mode_minutes', Number(value))}
+                />
+                <Choice
+                    id="event-topics"
+                    label={t('mod.eventTopics')}
+                    value={form.data.event_topics}
+                    options={[
+                        ['members', t('mod.eventTopicsMembers')],
+                        ['hosts', t('mod.eventTopicsHosts')],
+                    ]}
+                    onChange={(value) => form.setData('event_topics', value)}
+                />
+                <div className="grid gap-2">
+                    <Label htmlFor="held-words">{t('mod.words')}</Label>
+                    <Textarea
+                        id="held-words"
+                        rows={4}
+                        maxLength={2000}
+                        value={form.data.held_words}
+                        onChange={(e) => form.setData('held_words', e.target.value)}
+                        aria-describedby="held-words-help"
+                    />
+                    <p id="held-words-help" className="text-muted-foreground text-xs">
+                        {t('mod.wordsHelp')}
+                    </p>
+                    <InputError message={form.errors.held_words} />
+                </div>
+                <div>
+                    <Button type="submit" size="sm" disabled={form.processing}>
+                        {t('common.save')}
+                    </Button>
+                </div>
+            </form>
+        </Panel>
     );
 }
 
@@ -169,132 +172,149 @@ export default function Moderation({ group, held, paused, pausable, days, rules,
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('mod.title', { group: group.name })} />
-            <div className="flex w-full max-w-3xl flex-col gap-6 p-4">
-                <Flash />
-                <h1 className="text-xl font-semibold">{t('mod.title', { group: group.name })}</h1>
-                {appeals > 0 && (
-                    <p className="text-sm">
-                        <Link href={route('groups.appeals.index')} className="underline underline-offset-4">
-                            {t('appeal.waiting', { count: appeals })}
-                        </Link>
-                    </p>
-                )}
+            <GroupFrame current="manage" above={<Flash />}>
+                <div className="flex w-full max-w-3xl flex-col gap-6">
+                    {appeals > 0 && (
+                        <p className="text-sm">
+                            <Link href={route('groups.appeals.index')} className="underline underline-offset-4">
+                                {t('appeal.waiting', { count: appeals })}
+                            </Link>
+                        </p>
+                    )}
 
-                <section className="flex flex-col gap-3">
-                    <h2 className="text-lg font-medium">{t('mod.held')}</h2>
-                    {held.length === 0 ? (
-                        <p className="text-muted-foreground text-sm">{t('mod.heldNone')}</p>
-                    ) : (
-                        <ul className="flex flex-col gap-3">
-                            {held.map((post) => (
-                                <li key={post.key} className="border-sidebar-border/70 flex flex-col gap-2 rounded-lg border p-3 text-sm">
-                                    <p className="font-medium break-words">
-                                        {post.topic === null ? (
-                                            t('mod.newPhoto')
-                                        ) : (
-                                            <Link
-                                                href={route('groups.topics.show', [group.slug, post.topic])}
-                                                className="underline underline-offset-4"
-                                            >
-                                                {t(post.kind === 'topic' ? 'mod.newTopic' : 'mod.newReply', { title: post.title })}
-                                            </Link>
+                    <Panel tone={held.length > 0 ? 'attention' : 'plain'} title={t('mod.held')}>
+                        {held.length === 0 ? (
+                            <p className="text-muted-foreground text-sm">{t('mod.heldNone')}</p>
+                        ) : (
+                            <ul className="divide-border divide-y">
+                                {held.map((post) => (
+                                    <li key={post.key} className="flex flex-col gap-2 py-3 text-sm first:pt-0 last:pb-0">
+                                        <p className="font-medium break-words">
+                                            {post.topic === null ? (
+                                                t('mod.newPhoto')
+                                            ) : (
+                                                <Link
+                                                    href={route('groups.topics.show', [group.slug, post.topic])}
+                                                    className="underline underline-offset-4"
+                                                >
+                                                    {t(post.kind === 'topic' ? 'mod.newTopic' : 'mod.newReply', { title: post.title })}
+                                                </Link>
+                                            )}
+                                        </p>
+                                        <p className="text-muted-foreground text-xs">
+                                            {[post.author, post.made, post.reason].filter(Boolean).join(' · ')}
+                                        </p>
+                                        {post.picture && (
+                                            <img
+                                                src={post.picture}
+                                                alt={post.title || t('mod.newPhoto')}
+                                                className="max-h-48 self-start rounded-md"
+                                            />
                                         )}
-                                    </p>
-                                    <p className="text-muted-foreground text-xs">
-                                        {[post.author, post.made, post.reason].filter(Boolean).join(' · ')}
-                                    </p>
-                                    {post.picture && (
-                                        <img src={post.picture} alt={post.title || t('mod.newPhoto')} className="max-h-48 self-start rounded-md" />
-                                    )}
-                                    <p className="break-words whitespace-pre-line">{post.picture ? post.title : post.body}</p>
-                                    <div className="flex gap-2">
-                                        <Button size="sm" onClick={() => settle(post, true)}>
-                                            {t('mod.approve')}
-                                            <span className="sr-only"> {post.title}</span>
-                                        </Button>
-                                        <Button variant="outline" size="sm" onClick={() => settle(post, false)}>
-                                            {t('mod.refuse')}
-                                            <span className="sr-only"> {post.title}</span>
+                                        <p className="break-words whitespace-pre-line">{post.picture ? post.title : post.body}</p>
+                                        <div className="flex gap-2">
+                                            <Button size="sm" onClick={() => settle(post, true)}>
+                                                {t('mod.approve')}
+                                                <span className="sr-only"> {post.title}</span>
+                                            </Button>
+                                            <Button variant="outline" size="sm" onClick={() => settle(post, false)}>
+                                                {t('mod.refuse')}
+                                                <span className="sr-only"> {post.title}</span>
+                                            </Button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </Panel>
+
+                    {rules && <PostingRules group={group.slug} rules={rules} slowChoices={slowChoices} />}
+
+                    <Panel tone="caution" title={t('mod.pauses')}>
+                        <div className="flex flex-col gap-5">
+                            <section className="flex flex-col gap-3">
+                                <h3 className="text-sm font-semibold">{t('mod.paused')}</h3>
+                                {paused.length === 0 && <p className="text-muted-foreground text-sm">{t('mod.pausedNone')}</p>}
+                                <ul className="flex flex-col gap-2 text-sm">
+                                    {paused.map((person) => (
+                                        <li key={person.id} className="flex flex-wrap items-center justify-between gap-2">
+                                            <span>
+                                                {person.name}{' '}
+                                                <span className="text-muted-foreground text-xs">{t('mod.until', { date: person.until })}</span>
+                                            </span>
+                                            {person.mayLift && (
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        router.delete(route('groups.moderation.members.resume', [group.slug, person.id]), options)
+                                                    }
+                                                >
+                                                    {t('mod.lift')}
+                                                    <span className="sr-only"> {person.name}</span>
+                                                </Button>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                                {pausable.length > 0 && (
+                                    <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
+                                        <Choice
+                                            id="pause-member"
+                                            label={t('mod.pauseWho')}
+                                            value={member}
+                                            options={pausable.map((person) => [String(person.id), person.name])}
+                                            onChange={setMember}
+                                        />
+                                        <Choice
+                                            id="pause-days"
+                                            label={t('mod.pauseFor')}
+                                            value={length}
+                                            options={days.map((count) => [String(count), plural('mod.days', count)])}
+                                            onChange={setLength}
+                                        />
+                                        <Button
+                                            variant="outline"
+                                            disabled={member === ''}
+                                            onClick={() => {
+                                                router.post(
+                                                    route('groups.moderation.members.pause', [group.slug, member]),
+                                                    { days: Number(length) },
+                                                    options,
+                                                );
+                                                setMember('');
+                                            }}
+                                        >
+                                            {t('mod.pause')}
                                         </Button>
                                     </div>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </section>
-
-                <section className="flex flex-col gap-3">
-                    <h2 className="text-lg font-medium">{t('mod.paused')}</h2>
-                    <ul className="flex flex-col gap-2 text-sm">
-                        {paused.map((person) => (
-                            <li key={person.id} className="flex flex-wrap items-center justify-between gap-2">
-                                <span>
-                                    {person.name} <span className="text-muted-foreground text-xs">{t('mod.until', { date: person.until })}</span>
-                                </span>
-                                {person.mayLift && (
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => router.delete(route('groups.moderation.members.resume', [group.slug, person.id]), options)}
-                                    >
-                                        {t('mod.lift')}
-                                        <span className="sr-only"> {person.name}</span>
-                                    </Button>
                                 )}
-                            </li>
-                        ))}
-                    </ul>
-                    {pausable.length > 0 && (
-                        <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
-                            <Choice
-                                id="pause-member"
-                                label={t('mod.pauseWho')}
-                                value={member}
-                                options={pausable.map((person) => [String(person.id), person.name])}
-                                onChange={setMember}
-                            />
-                            <Choice
-                                id="pause-days"
-                                label={t('mod.pauseFor')}
-                                value={length}
-                                options={days.map((count) => [String(count), plural('mod.days', count)])}
-                                onChange={setLength}
-                            />
-                            <Button
-                                variant="outline"
-                                disabled={member === ''}
-                                onClick={() => {
-                                    router.post(route('groups.moderation.members.pause', [group.slug, member]), { days: Number(length) }, options);
-                                    setMember('');
-                                }}
-                            >
-                                {t('mod.pause')}
-                            </Button>
+                            </section>
+
+                            {groupPause && (
+                                <section className="border-caution-border flex flex-col gap-3 border-t pt-4">
+                                    <h3 className="text-sm font-semibold">{t('mod.groupPause')}</h3>
+                                    <p className="text-muted-foreground text-sm">{t('mod.groupPauseNote')}</p>
+                                    {PAUSES.map(([what, open, paused, pause, resume]) => (
+                                        <div key={what} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                                            <span>{t(groupPause[what] ? paused : open)}</span>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() =>
+                                                    router.put(route('groups.moderation.pause', group.slug), { what, on: !groupPause[what] }, options)
+                                                }
+                                            >
+                                                {t(groupPause[what] ? resume : pause)}
+                                            </Button>
+                                        </div>
+                                    ))}
+                                </section>
+                            )}
                         </div>
-                    )}
-                </section>
-
-                {rules && <PostingRules group={group.slug} rules={rules} slowChoices={slowChoices} />}
-
-                {groupPause && (
-                    <section className="flex flex-col gap-3">
-                        <h2 className="text-lg font-medium">{t('mod.groupPause')}</h2>
-                        <p className="text-muted-foreground text-sm">{t('mod.groupPauseNote')}</p>
-                        {PAUSES.map(([what, open, paused, pause, resume]) => (
-                            <div key={what} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                                <span>{t(groupPause[what] ? paused : open)}</span>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => router.put(route('groups.moderation.pause', group.slug), { what, on: !groupPause[what] }, options)}
-                                >
-                                    {t(groupPause[what] ? resume : pause)}
-                                </Button>
-                            </div>
-                        ))}
-                    </section>
-                )}
-            </div>
+                    </Panel>
+                </div>
+            </GroupFrame>
         </AppLayout>
     );
 }

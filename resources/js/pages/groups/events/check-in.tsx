@@ -1,4 +1,6 @@
 import { guestText } from '@/components/groups/rsvp';
+import { PageBody, PageHeader } from '@/components/layout/page';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,53 +50,54 @@ export default function CheckIn({ group, event, people }: CheckInProps) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`${t('checkin.title')}: ${event.title}`} />
-            <div className="flex w-full max-w-xl flex-col gap-4 p-4">
-                <header className="flex flex-col gap-1">
-                    <h1 className="text-2xl font-semibold">{t('checkin.title')}</h1>
-                    <p>{event.title}</p>
-                    <p className="text-muted-foreground text-sm">{event.when}</p>
-                    <Link href={route('groups.events.show', at)} className="text-sm underline underline-offset-4">
-                        {t('checkin.back')}
-                    </Link>
-                </header>
+            <PageBody className="gap-4 md:gap-5">
+                <PageHeader title={t('checkin.title')} facts={[event.title, event.when].join(' · ')}>
+                    <Button variant="outline" size="sm" asChild>
+                        <Link href={route('groups.events.show', at)}>{t('checkin.back')}</Link>
+                    </Button>
+                </PageHeader>
 
-                <p className="text-sm font-medium" role="status">
-                    {t('checkin.count', { count: people.filter((person) => person.present).length })}
-                </p>
-                <div className="flex flex-col gap-1">
-                    <Label htmlFor="checkin-search">{t('checkin.search')}</Label>
-                    <Input id="checkin-search" type="search" value={search} onChange={(change) => setSearch(change.target.value)} />
-                </div>
+                <Panel tone="tools">
+                    <p className="mb-3 text-base font-semibold" role="status">
+                        {t('checkin.count', { count: people.filter((person) => person.present).length })}
+                    </p>
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="checkin-search">{t('checkin.search')}</Label>
+                        <Input id="checkin-search" type="search" value={search} onChange={(change) => setSearch(change.target.value)} />
+                    </div>
+                </Panel>
 
-                {people.length === 0 && <p className="text-muted-foreground text-sm">{t('checkin.none')}</p>}
-                <ul className="flex flex-col divide-y">
-                    {shown.map((person) => (
-                        <li key={person.id} className="flex items-center justify-between gap-3 py-3">
-                            <span className="flex flex-col">
-                                <span>{person.name}</span>
-                                <span className="text-muted-foreground text-xs">
-                                    {[
-                                        person.answer && answers[person.answer],
-                                        person.guests.length > 0 && guestText(person.guests),
-                                        person.noWaiver && t('checkin.noWaiver'),
-                                        person.openedLink && t('checkin.opened'),
-                                        person.recorded &&
-                                            (person.recorded.by === null
-                                                ? t('checkin.at', { time: person.recorded.at })
-                                                : t('checkin.by', { name: person.recorded.by, time: person.recorded.at })),
-                                    ]
-                                        .filter(Boolean)
-                                        .join(' · ')}
+                <Panel>
+                    {people.length === 0 && <p className="text-muted-foreground text-sm">{t('checkin.none')}</p>}
+                    <ul className="divide-border divide-y">
+                        {shown.map((person) => (
+                            <li key={person.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                                <span className="flex min-w-0 flex-col break-words">
+                                    <span>{person.name}</span>
+                                    <span className="text-muted-foreground text-xs">
+                                        {[
+                                            person.answer && answers[person.answer],
+                                            person.guests.length > 0 && guestText(person.guests),
+                                            person.noWaiver && t('checkin.noWaiver'),
+                                            person.openedLink && t('checkin.opened'),
+                                            person.recorded &&
+                                                (person.recorded.by === null
+                                                    ? t('checkin.at', { time: person.recorded.at })
+                                                    : t('checkin.by', { name: person.recorded.by, time: person.recorded.at })),
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </span>
                                 </span>
-                            </span>
-                            <Button variant={person.present ? 'default' : 'outline'} aria-pressed={person.present} onClick={() => mark(person)}>
-                                {person.present ? t('checkin.here') : t('checkin.mark')}
-                                <span className="sr-only"> {person.name}</span>
-                            </Button>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+                                <Button variant={person.present ? 'default' : 'outline'} aria-pressed={person.present} onClick={() => mark(person)}>
+                                    {person.present ? t('checkin.here') : t('checkin.mark')}
+                                    <span className="sr-only"> {person.name}</span>
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                </Panel>
+            </PageBody>
         </AppLayout>
     );
 }

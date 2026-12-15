@@ -1,4 +1,5 @@
 import GroupForm from '@/components/groups/group-form';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
@@ -17,8 +18,8 @@ export default function CreateGroup({ categories, statuses }: CreateProps) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="New group" />
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
-                <h1 className="text-xl font-semibold">New group</h1>
+            <PageBody>
+                <PageHeader title="New group" />
                 <GroupForm
                     initial={{
                         name: '',
@@ -50,7 +51,7 @@ export default function CreateGroup({ categories, statuses }: CreateProps) {
                     submitLabel="Create group"
                     onSubmit={(form) => form.post(route('admin.groups.store'))}
                 />
-            </div>
+            </PageBody>
         </AppLayout>
     );
 }

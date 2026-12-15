@@ -1,4 +1,4 @@
-import HeadingSmall from '@/components/heading-small';
+import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
@@ -20,8 +20,7 @@ export default function ConfirmEmail({ email, action }: { email: string | null; 
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('account.confirmTitle')} />
             <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall title={t('account.confirmTitle')} />
+                <Panel title={t('account.confirmTitle')}>
                     {email ? (
                         <form onSubmit={submit} className="space-y-4">
                             <p className="text-sm">{t('account.confirmNote', { email })}</p>
@@ -40,7 +39,7 @@ export default function ConfirmEmail({ email, action }: { email: string | null; 
                             })}
                         </p>
                     )}
-                </div>
+                </Panel>
             </SettingsLayout>
         </AppLayout>
     );

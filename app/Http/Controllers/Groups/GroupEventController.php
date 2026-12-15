@@ -387,7 +387,7 @@ class GroupEventController extends Controller
         $canBePublic = GroupEvents::mayBePublic($group, $event, $rules->schedulesEvents());
 
         return Inertia::render('groups/events/form', [
-            'group' => ['name' => $group->name, 'slug' => $group->slug],
+            'group' => ['name' => $group->name, 'slug' => $group->slug, 'active' => $group->status === 'active'],
             'event' => $event ? [...GroupEvents::formValues($event), 'until' => $series?->until?->toDateString() ?? ''] : null,
             // A copy of an event has no date yet, the one thing it must choose; a date poll brings the date.
             'copy' => $copy === null ? null : [

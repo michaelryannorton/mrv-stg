@@ -1,5 +1,7 @@
 import { ArtistSelect } from '@/components/arts/artist-select';
 import InputError from '@/components/input-error';
+import { FormSection, SaveBar } from '@/components/layout/form-section';
+import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -34,66 +36,70 @@ export default function InviteUser({ roles, artists }: { roles: string[]; artist
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Invite user" />
 
-            <form onSubmit={submit} className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold">Invite user</h1>
-                    <p className="text-muted-foreground text-sm">
-                        They receive an email with a link, valid for 7 days, to choose their own password. You never see it.
-                    </p>
-                </div>
+            <PageBody>
+                <PageHeader
+                    title="Invite user"
+                    facts="They receive an email with a link, valid for 7 days, to choose their own password. You never see it."
+                />
 
                 {flash?.error && (
                     <div className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-2 text-sm">{flash.error}</div>
                 )}
 
-                <div className="grid gap-2">
-                    <Label htmlFor="name">Name</Label>
-                    <Input id="name" value={data.name} onChange={(e) => setData('name', e.target.value)} required autoFocus />
-                    <InputError message={errors.name} />
-                </div>
+                <form onSubmit={submit} className="flex flex-col gap-4">
+                    <FormSection title="Person">
+                        <div className="grid gap-2">
+                            <Label htmlFor="name">Name</Label>
+                            <Input id="name" value={data.name} onChange={(e) => setData('name', e.target.value)} required autoFocus />
+                            <InputError message={errors.name} />
+                        </div>
 
-                <div className="grid gap-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input id="email" type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} required />
-                    <InputError message={errors.email} />
-                </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="email">Email</Label>
+                            <Input id="email" type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} required />
+                            <InputError message={errors.email} />
+                        </div>
+                    </FormSection>
 
-                <div className="grid gap-2">
-                    <Label htmlFor="role">Role</Label>
-                    <Select value={data.role} onValueChange={(value) => setData('role', value)}>
-                        <SelectTrigger id="role">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {roles.map((role) => (
-                                <SelectItem key={role} value={role}>
-                                    {role === 'resident' ? 'Community member' : role.charAt(0).toUpperCase() + role.slice(1)}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <p className="text-muted-foreground text-xs">{ROLE_HELP[data.role]}</p>
-                    <InputError message={errors.role} />
-                </div>
+                    <FormSection title="Access">
+                        <div className="grid gap-2">
+                            <Label htmlFor="role">Role</Label>
+                            <Select value={data.role} onValueChange={(value) => setData('role', value)}>
+                                <SelectTrigger id="role">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {roles.map((role) => (
+                                        <SelectItem key={role} value={role}>
+                                            {role === 'resident' ? 'Community member' : role.charAt(0).toUpperCase() + role.slice(1)}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <p className="text-muted-foreground text-xs">{ROLE_HELP[data.role]}</p>
+                            <InputError message={errors.role} />
+                        </div>
 
-                {data.role === 'artist' && (
-                    <ArtistSelect
-                        artists={artists}
-                        value={data.artist_id}
-                        onChange={(value) => setData('artist_id', value)}
-                        error={errors.artist_id}
-                    />
-                )}
+                        {data.role === 'artist' && (
+                            <ArtistSelect
+                                artists={artists}
+                                value={data.artist_id}
+                                onChange={(value) => setData('artist_id', value)}
+                                error={errors.artist_id}
+                            />
+                        )}
+                    </FormSection>
 
-                <div className="flex gap-2">
-                    <Button type="submit" disabled={processing}>
-                        Send invitation
-                    </Button>
-                    <Button type="button" variant="ghost" asChild>
-                        <Link href={route('admin.users.index')}>Cancel</Link>
-                    </Button>
-                </div>
-            </form>
+                    <SaveBar>
+                        <Button variant="outline" asChild>
+                            <Link href={route('admin.users.index')}>Cancel</Link>
+                        </Button>
+                        <Button type="submit" disabled={processing}>
+                            Send invitation
+                        </Button>
+                    </SaveBar>
+                </form>
+            </PageBody>
         </AppLayout>
     );
 }
