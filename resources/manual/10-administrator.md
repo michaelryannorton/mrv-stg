@@ -56,7 +56,7 @@ Administrators and group leaders enter a code sent by email after their password
 
 ## Submissions and your own events {#help-admin-submissions}
 
-**Submissions** holds what the public sent in. **Approving publishes at once.** Rejecting a submission already approved, or marking it as spam, does not take its event down: do that in the review queue. Approving it again publishes the same event, as it now reads. **Clip an event** adds one yourself, published or saved under **My drafts**. That screen also has a bookmarklet: drag it to your bookmarks bar, then click it on an event's page to fill in the form from that page.
+**Submissions** holds what the public sent in. **Approving publishes at once.** Rejecting a submission already approved, or marking it as spam, also takes its event off the public calendar, after asking. Approving it again publishes the same event, as it now reads. **Clip an event** adds one yourself, published or saved under **My drafts**. That screen also has a bookmarklet: drag it to your bookmarks bar, then click it on an event's page to fill in the form from that page.
 
 ## Emails you receive {#help-admin-email}
 

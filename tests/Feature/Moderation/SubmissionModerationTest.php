@@ -194,6 +194,54 @@ class SubmissionModerationTest extends TestCase
         $this->assertEquals($publishedAt, $event->published_at);
     }
 
+    public function test_rejecting_or_spam_after_approval_takes_the_event_off_the_public_calendar(): void
+    {
+        $this->actingAs($this->admin());
+
+        foreach (['reject' => 'rejected', 'spam' => 'marked as spam'] as $action => $verb) {
+            $submission = $this->submission("Taken down by {$action}");
+            $this->post(route('admin.submissions.bulk'), ['action' => 'approve', 'ids' => [$submission->id]]);
+            $event = Event::findOrFail($submission->fresh()->event_id);
+            $this->assertTrue(Event::published()->whereKey($event->id)->exists());
+
+            $this->post(route('admin.submissions.bulk'), ['action' => $action, 'ids' => [$submission->id]])
+                ->assertSessionHas('success', "1 submission {$verb}. 1 event taken off the public calendar.");
+
+            $this->assertFalse(Event::published()->whereKey($event->id)->exists());
+            $this->assertSame('rejected', $event->fresh()->editorial_status);
+        }
+    }
+
+    public function test_an_event_waiting_in_the_review_queue_is_rejected_with_its_submission(): void
+    {
+        $submission = $this->submission();
+        $this->actingAs($this->admin());
+        $this->post(route('admin.submissions.bulk'), ['action' => 'approve', 'ids' => [$submission->id]]);
+        $event = Event::findOrFail($submission->fresh()->event_id);
+        $event->update(['editorial_status' => 'pending_review']);
+
+        // It was not public, so nothing is reported as taken off the calendar.
+        $this->post(route('admin.submissions.bulk'), ['action' => 'reject', 'ids' => [$submission->id]])
+            ->assertSessionHas('success', '1 submission rejected.');
+
+        $this->assertSame('rejected', $event->fresh()->editorial_status);
+    }
+
+    public function test_the_list_says_which_submissions_have_a_public_event(): void
+    {
+        $public = $this->submission('Still public');
+        $down = $this->submission('Taken down');
+        $this->actingAs($this->admin());
+        $this->post(route('admin.submissions.bulk'), ['action' => 'approve', 'ids' => [$public->id, $down->id]]);
+        Event::findOrFail($down->fresh()->event_id)->update(['editorial_status' => 'rejected']);
+
+        $this->get(route('admin.submissions.index', ['status' => 'approved']))->assertInertia(fn (Assert $page) => $page
+            ->where('submissions', fn ($rows) => collect($rows)->pluck('event_public', 'id')->all() == [
+                $public->id => true,
+                $down->id => false,
+            ]));
+    }
+
     public function test_approving_again_makes_a_new_event_when_the_first_one_was_deleted(): void
     {
         $submission = $this->submission();

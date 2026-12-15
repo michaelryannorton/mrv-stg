@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
 import { ListCard, SelectionBar } from '@/components/layout/data-list';
 import { PageBody, PageHeader } from '@/components/layout/page';
@@ -33,6 +34,8 @@ interface Submission {
     submitted_data: SubmittedData;
     status: string;
     created_at: string;
+    /** The event made from it is on the public calendar. */
+    event_public: boolean;
 }
 
 interface Counts {
@@ -78,6 +81,9 @@ function formatWhen(fields: SubmittedData): string {
 export default function SubmissionsIndex({ submissions, status, counts }: SubmissionsIndexProps) {
     const [selected, setSelected] = useState<Set<number>>(new Set());
 
+    // A rejection that would take something off the calendar waits here until confirmed.
+    const [asking, setAsking] = useState<{ action: 'reject' | 'spam'; ids: number[]; events: number } | null>(null);
+
     useEffect(() => setSelected(new Set()), [status]);
 
     function toggleRow(id: number) {
@@ -91,6 +97,14 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
 
     function act(action: 'approve' | 'reject' | 'spam', ids: number[]) {
         if (ids.length === 0) return;
+        if (action !== 'approve') {
+            const events = submissions.filter((submission) => ids.includes(submission.id) && submission.event_public).length;
+            if (events > 0) return setAsking({ action, ids, events });
+        }
+        send(action, ids);
+    }
+
+    function send(action: 'approve' | 'reject' | 'spam', ids: number[]) {
         router.post(route('admin.submissions.bulk'), { action, ids }, { preserveScroll: true, onSuccess: () => setSelected(new Set()) });
     }
 
@@ -111,11 +125,10 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
                     }))}
                 />
 
-                {/* Marking an approved submission changes its label only: the event made from it stays published. */}
                 {status === 'approved' && submissions.length > 0 && (
                     <p className="text-muted-foreground text-sm">
-                        The events made from these are public. Rejecting one here, or marking it as spam, does not take its event down: do that in the
-                        review queue, under Published or Past.
+                        Rejecting one here, or marking it as spam, also takes its event off the public calendar. Approving it again puts the event
+                        back.
                     </p>
                 )}
 
@@ -229,6 +242,25 @@ export default function SubmissionsIndex({ submissions, status, counts }: Submis
                         </table>
                     </ListCard>
                 )}
+
+                <ConfirmDialog
+                    open={asking !== null}
+                    title={asking && asking.events > 1 ? `Take ${asking.events} events off the calendar?` : 'Take the event off the calendar?'}
+                    description={`${
+                        asking && asking.ids.length > 1
+                            ? `${asking.ids.length} submissions are ${asking.action === 'spam' ? 'marked as spam' : 'rejected'}.`
+                            : `The submission is ${asking?.action === 'spam' ? 'marked as spam' : 'rejected'}.`
+                    } ${
+                        asking && asking.events > 1 ? 'The events made from them leave' : 'The event made from it leaves'
+                    } the public calendar. Approving again puts ${asking && asking.events > 1 ? 'them' : 'it'} back.`}
+                    confirmLabel={asking?.action === 'spam' ? 'Mark as spam and take down' : 'Reject and take down'}
+                    destructive
+                    onCancel={() => setAsking(null)}
+                    onConfirm={() => {
+                        if (asking) send(asking.action, asking.ids);
+                        setAsking(null);
+                    }}
+                />
             </PageBody>
         </AppLayout>
     );
