@@ -1,5 +1,6 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
+import { QrCode } from '@/components/groups/qr-code';
 import { GroupFrame } from '@/components/groups/group-frame';
 import InputError from '@/components/input-error';
 import { Panel } from '@/components/layout/panel';
@@ -28,8 +29,12 @@ interface Invitation {
 }
 
 interface Props {
-    group: { name: string; slug: string };
+    group: { name: string; slug: string; url: string };
     roles: Record<string, string>;
+    canMakeCodes: boolean;
+    canBulk: boolean;
+    followUps: boolean;
+    bulkResult: { sent: number; members: number; waiting: number; failed: number } | null;
     newCode: { code: string; url: string; codeUrl: string } | null;
     invitations: Invitation[];
 }
@@ -44,10 +49,11 @@ function Copy({ text, label }: { text: string; label: string }) {
     );
 }
 
-export default function Invitations({ group, roles, newCode, invitations }: Props) {
+export default function Invitations({ group, roles, canMakeCodes, canBulk, followUps, bulkResult, newCode, invitations }: Props) {
     const [withdrawing, setWithdrawing] = useState<Invitation | null>(null);
     const byEmail = useForm({ kind: 'email', email: '', role: 'member' });
     const byCode = useForm({ kind: 'code', uses: 1, days: '7', role: 'member' });
+    const byList = useForm({ emails: '', role: 'member' });
     const choosesRole = Object.keys(roles).length > 1;
 
     const breadcrumbs: BreadcrumbItem[] = [
@@ -64,6 +70,11 @@ export default function Invitations({ group, roles, newCode, invitations }: Prop
     const make: FormEventHandler = (e) => {
         e.preventDefault();
         byCode.post(route('groups.invitations.store', group.slug), { preserveScroll: true });
+    };
+
+    const sendList: FormEventHandler = (e) => {
+        e.preventDefault();
+        byList.post(route('groups.invitations.bulk', group.slug), { preserveScroll: true, onSuccess: () => byList.reset('emails') });
     };
 
     const rolePicker = (id: string, value: string, onChange: (value: string) => void) =>
@@ -98,6 +109,7 @@ export default function Invitations({ group, roles, newCode, invitations }: Prop
                                 <h2 className="font-medium">{t('invite.newCode')}</h2>
                                 <p className="font-mono text-2xl tracking-widest">{newCode.code}</p>
                                 <p className="text-sm break-all">{newCode.url}</p>
+                                <QrCode address={newCode.url} label={t('invite.codeLabel')} filename={`${group.slug}-invitation`} />
                                 <p className="text-muted-foreground text-sm">{t('invite.copyNow', { address: newCode.codeUrl })}</p>
                                 <div className="flex flex-wrap gap-2">
                                     <Copy text={message} label={t('invite.copyMessage')} />
@@ -106,7 +118,11 @@ export default function Invitations({ group, roles, newCode, invitations }: Prop
                             </section>
                         )}
 
+                        {!canMakeCodes && <p className="text-muted-foreground text-sm">{t('invite.memberNote')}</p>}
+                        {followUps && <p className="text-muted-foreground text-sm">{t('invite.followUpNote')}</p>}
+
                         <div className="grid gap-6 md:grid-cols-2">
+                            {canMakeCodes && (
                             <form onSubmit={make} className="flex flex-col gap-3">
                                 <h2 className="text-lg font-medium">{t('invite.makeCode')}</h2>
                                 <p className="text-muted-foreground text-sm">{t('invite.makeCodeNote')}</p>
@@ -143,6 +159,7 @@ export default function Invitations({ group, roles, newCode, invitations }: Prop
                                     </Button>
                                 </div>
                             </form>
+                            )}
 
                             <form onSubmit={send} className="flex flex-col gap-3">
                                 <h2 className="text-lg font-medium">{t('invite.sendEmail')}</h2>
@@ -166,6 +183,41 @@ export default function Invitations({ group, roles, newCode, invitations }: Prop
                                 </div>
                             </form>
                         </div>
+
+                        {canBulk && (
+                            <form onSubmit={sendList} className="flex flex-col gap-3">
+                                <h2 className="text-lg font-medium">{t('invite.bulkTitle')}</h2>
+                                <p className="text-muted-foreground text-sm">{t('invite.bulkNote')}</p>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="emails">{t('invite.bulkEmails')}</Label>
+                                    <textarea
+                                        id="emails"
+                                        rows={5}
+                                        maxLength={5000}
+                                        required
+                                        className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                                        value={byList.data.emails}
+                                        onChange={(e) => byList.setData('emails', e.target.value)}
+                                    />
+                                    <InputError message={byList.errors.emails} />
+                                </div>
+                                {rolePicker('list-role', byList.data.role, (value) => byList.setData('role', value))}
+                                <div>
+                                    <Button type="submit" disabled={byList.processing}>
+                                        {t('invite.bulkButton')}
+                                    </Button>
+                                </div>
+                                {bulkResult && <p className="text-sm">{t('invite.bulkResult', { ...bulkResult })}</p>}
+                            </form>
+                        )}
+
+                        {canMakeCodes && (
+                            <section className="flex flex-col gap-2">
+                                <h2 className="text-lg font-medium">{t('invite.posterTitle')}</h2>
+                                <p className="text-muted-foreground text-sm">{t('invite.posterNote')}</p>
+                                <QrCode address={group.url} label={t('invite.posterLabel', { group: group.name })} filename={group.slug} />
+                            </section>
+                        )}
 
                         <section className="flex flex-col gap-2">
                             <h2 className="text-lg font-medium">{t('invite.soFar')}</h2>

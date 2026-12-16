@@ -10,12 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class GroupInvitation extends Model
 {
     protected $fillable = [
-        'community_group_id', 'kind', 'email', 'code_hash', 'role', 'max_uses', 'uses', 'expires_at', 'revoked_at', 'issued_by',
+        'community_group_id', 'kind', 'email', 'code_hash', 'role', 'max_uses', 'uses', 'expires_at', 'revoked_at', 'issued_by', 'reminded',
     ];
 
     protected $hidden = ['code_hash'];
 
-    protected $casts = ['expires_at' => 'datetime', 'revoked_at' => 'datetime'];
+    protected $casts = ['expires_at' => 'datetime', 'revoked_at' => 'datetime', 'reminded' => 'boolean'];
 
     public function group(): BelongsTo
     {

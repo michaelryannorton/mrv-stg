@@ -17,13 +17,13 @@ class Invitations
     public const EMAIL_DAYS = 7;
 
     /** An invitation to one address. Returns false when the email could not be sent; nothing is kept then. */
-    public function email(CommunityGroup $group, User $issuer, string $email, string $role): bool
+    public function email(CommunityGroup $group, User $issuer, string $email, string $role, bool $reminder = false): bool
     {
         $code = InviteCode::make(InviteCode::LINKED);
-        $invitation = $this->create($group, $issuer, $code, ['kind' => 'email', 'email' => Str::lower($email), 'role' => $role, 'max_uses' => 1], self::EMAIL_DAYS);
+        $invitation = $this->create($group, $issuer, $code, ['kind' => 'email', 'email' => Str::lower($email), 'role' => $role, 'max_uses' => 1, 'reminded' => $reminder], self::EMAIL_DAYS);
 
         try {
-            Notification::route('mail', $invitation->email)->notify(new GroupInvitationMail($group->name, $issuer->name, $code, $invitation->expires_at));
+            Notification::route('mail', $invitation->email)->notify(new GroupInvitationMail($group->name, $issuer->name, $code, $invitation->expires_at, $reminder));
         } catch (\Throwable $e) {
             report($e);
             $invitation->delete();
@@ -36,6 +36,84 @@ class Invitations
             ->whereNull('revoked_at')->update(['revoked_at' => now()]);
 
         return true;
+    }
+
+    /** Most addresses in one pasted list, and most emailed invitations from one group in a day. */
+    public const BULK_AT_ONCE = 25;
+
+    public const GROUP_PER_DAY = 100;
+
+    /** Open emailed invitations one ordinary member may have waiting. */
+    public const MEMBER_OPEN = 10;
+
+    /** Days before an emailed invitation that has not been used is followed up, once. */
+    public const FOLLOW_UP_DAYS = 3;
+
+    /** The email addresses in a pasted list, in any mix of lines, commas and spaces, each once. @return list<string> */
+    public static function addressesIn(string $text): array
+    {
+        preg_match_all('/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/', $text, $found);
+
+        return array_values(array_unique(array_map(Str::lower(...), $found[0])));
+    }
+
+    /** Is a person with this address already in the group? */
+    public static function isMember(CommunityGroup $group, string $email): bool
+    {
+        return $group->activeMemberships()->whereHas('user', fn ($users) => $users->where('email', Str::lower($email)))->exists();
+    }
+
+    /**
+     * Invites each address in a list, skipping those already in the group or already holding an open invitation.
+     *
+     * @param  list<string>  $emails
+     * @return array{sent: int, members: int, waiting: int, failed: int}
+     */
+    public function bulk(CommunityGroup $group, User $issuer, array $emails, string $role): array
+    {
+        $result = ['sent' => 0, 'members' => 0, 'waiting' => 0, 'failed' => 0];
+        $open = $group->invitations()->where('kind', 'email')->whereNull('revoked_at')->where('expires_at', '>', now())->whereColumn('uses', '<', 'max_uses')->pluck('email')->all();
+        foreach ($emails as $email) {
+            if (self::isMember($group, $email)) {
+                $result['members']++;
+            } elseif (in_array($email, $open, true)) {
+                $result['waiting']++;
+            } elseif ($this->email($group, $issuer, $email, $role)) {
+                $result['sent']++;
+            } else {
+                $result['failed']++;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * One reminder, three days after, to each address that has not used an emailed invitation, in groups that turned it
+     * on. The reminder carries a new link and the earlier one stops working. Nobody is reminded twice.
+     *
+     * @return int how many were sent
+     */
+    public function followUps(): int
+    {
+        $sent = 0;
+        $due = GroupInvitation::with(['group', 'issuer'])->where('kind', 'email')->where('reminded', false)->whereNull('revoked_at')
+            ->whereColumn('uses', '<', 'max_uses')->where('expires_at', '>', now())->where('created_at', '<=', now()->subDays(self::FOLLOW_UP_DAYS))
+            ->whereHas('group', fn ($groups) => $groups->where('invite_followups', true)->where('status', 'active'))
+            ->orderBy('id')->limit(100)->get();
+
+        foreach ($due as $invitation) {
+            if (! $invitation->isUsable() || self::isMember($invitation->group, $invitation->email)) {
+                continue;
+            }
+            // The issuer must still be allowed to invite.
+            if (! $invitation->group->maySendInvitations($invitation->issuer)) {
+                continue;
+            }
+            $this->email($invitation->group, $invitation->issuer, $invitation->email, $invitation->role, true) ? $sent++ : null;
+        }
+
+        return $sent;
     }
 
     /** A code for the issuer to pass on. The code is returned here and cannot be read again. */

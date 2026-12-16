@@ -23,6 +23,8 @@ audience: groups
 
 ## Joining a group {#help-groups-join}
 
+If your group allows it, members can invite someone by email from **Invite people** on the group's page. A member sees only the invitations they sent.
+
 - You join by invitation: an email sent to you, or a code or link that a leader of the group gives you.
 - If the group has a welcome message, it is shown at the top of the group's page and emailed to you once when you join, unless you have turned off announcements or email from your groups (see [Email from your groups](#help-groups-email)). It is not sent to leaders.
 - With a code, open the link, or type the code at [the join page](/join). You give your name, email address and a password, state that you are 18 or older, and accept the terms. Unless the invitation was emailed to you, you then confirm your address from a message sent to it.
@@ -63,6 +65,7 @@ audience: groups
 - A record of the waiver text you accepted, your name and the time is kept, also after you cancel. If the waiver changes, you keep your place and are asked to accept the new text.
 - Some events are only for people invited. If you are not invited, you do not see them.
 - An online event's link goes through the site, which records that you opened it. The event's leaders and hosts can see that.
+- **Saved events**, at the foot of the Groups page, is a list of your own. Use **Save this event** on an event's page to add it, and **Remove from saved events** to take it off. Nobody else sees the list. An event leaves it when you leave the group or the event is taken down.
 - **Your attendance**, at the foot of the Groups page, lists the events you were checked in to. Other members do not see your list. A group's leaders and an event's hosts see who attended their own events.
 
 - An event's page may show a picture, who it is for, whether photos will be taken, and access details such as step-free entry and parking. Anything the host did not say is left out. For an event in person it also has short advice on meeting people you do not know.

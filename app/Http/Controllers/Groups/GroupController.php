@@ -110,7 +110,7 @@ class GroupController extends Controller
                     ->values()
                 : null,
             'editUrl' => $user->hasRole('administrator') ? route('admin.groups.edit', $group->id) : null,
-            'inviteUrl' => config('groups.enabled') && $group->mayInvite($user) ? route('groups.invitations.index', $group->slug) : null,
+            'inviteUrl' => config('groups.enabled') && $group->maySendInvitations($user) ? route('groups.invitations.index', $group->slug) : null,
             'manage' => [
                 'members' => $manage->managesMembers(),
                 'settings' => $manage->editsSettings(),

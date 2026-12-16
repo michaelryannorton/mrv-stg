@@ -21,6 +21,7 @@ class PersonalData
         'group_memberships' => ['group_memberships', 'user_id', ['community_group_id', 'role', 'title', 'nickname', 'introduction', 'member_tag', 'status', 'joined_at', 'ended_at', 'event_email', 'announcement_email', 'new_event_email', 'reply_email', 'posting_paused_until', 'named_publicly']],
         'event_answers' => ['event_responses', 'user_id', ['event_id', 'answer', 'hide_name', 'guests', 'answers', 'admission', 'guest_admissions', 'guest_answers', 'waitlisted_at', 'offered_at', 'offer_expires_at', 'approved_at', 'refused_at', 'created_at', 'updated_at']],
         'waivers_accepted' => ['event_waiver_acceptances', 'user_id', ['event_id', 'name', 'version', 'body', 'accepted_at']],
+        'saved_events' => ['saved_events', 'user_id', ['event_id', 'created_at']],
         'check_ins' => ['event_checkins', 'user_id', ['event_id', 'created_at']],
         'guest_check_ins' => ['event_guest_checkins', 'user_id', ['event_id', 'position', 'created_at']],
         'online_events_opened' => ['event_joins', 'user_id', ['event_id', 'created_at']],

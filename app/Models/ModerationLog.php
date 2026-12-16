@@ -25,6 +25,7 @@ class ModerationLog extends Model
         'offer_declined' => 'Declined ownership',
         'report_status' => 'Changed a report',
         'group_archived' => 'Archived the group',
+        'invitations_bulk' => 'Invited several people at once by email',
         'event_published' => 'An event was published on the day set for it',
         'event_guest_added' => 'Added a guest to an event',
         'event_guest_removed' => 'Removed an added guest from an event',

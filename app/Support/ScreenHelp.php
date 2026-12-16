@@ -75,6 +75,7 @@ class ScreenHelp
         'groups.decisions.index' => ['help-groups-appeals'],
         'groups.attendance' => ['help-groups-events'],
         'groups.calendar.index' => ['help-groups-calendar'],
+        'groups.saved' => ['help-groups-events'],
         'groups.blocked.index' => ['help-groups-safety'],
         'groups.profile.edit' => ['help-groups-pages'],
     ];

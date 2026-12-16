@@ -16,6 +16,7 @@ class GroupInvitationMail extends Notification
         public readonly string $inviterName,
         public readonly string $code,
         public readonly CarbonInterface $expiresAt,
+        public readonly bool $reminder = false,
     ) {}
 
     public function via(object $notifiable): array
@@ -28,9 +29,9 @@ class GroupInvitationMail extends Notification
         $group = MailText::plain($this->groupName);
 
         return (new MailMessage)
-            ->subject(__('groups.mail.invitation.subject', ['group' => $group]))
+            ->subject(__($this->reminder ? 'groups.mail.invitation.reminder_subject' : 'groups.mail.invitation.subject', ['group' => $group]))
             ->greeting(__('groups.mail.greeting'))
-            ->line(__('groups.mail.invitation.intro', ['inviter' => MailText::plain($this->inviterName), 'group' => $group]))
+            ->line(__($this->reminder ? 'groups.mail.invitation.reminder_intro' : 'groups.mail.invitation.intro', ['inviter' => MailText::plain($this->inviterName), 'group' => $group]))
             ->action(__('groups.mail.invitation.action'), route('groups.join.show', $this->code))
             ->line(__('groups.mail.invitation.expires', ['date' => $this->expiresAt->toImmutable()->setTimezone(GroupEvents::ZONE)->isoFormat('LL')]))
             ->line(__('groups.mail.invitation.ignore'))

@@ -46,6 +46,7 @@ interface ShowEventProps {
     picture: Picture | null;
     details: Details;
     canReport: boolean;
+    saved: boolean | null;
     canManage: boolean;
     canDuplicate: boolean;
     canPostpone: boolean;
@@ -84,6 +85,7 @@ export default function ShowEvent(props: ShowEventProps) {
         picture,
         details,
         canReport,
+        saved,
         canManage,
         canDuplicate,
         canEndSeries,
@@ -158,13 +160,26 @@ export default function ShowEvent(props: ShowEventProps) {
                     )}
                     {details.inPerson && details.online && <p className="text-sm">{t('event.hybrid')}</p>}
                     {hosts.length > 0 && <p className="text-sm">{t('host.hostedBy', { names: hosts.join(', ') })}</p>}
-                    {(calendarUrl || publicUrl) && (
+                    {(calendarUrl || publicUrl || saved !== null) && (
                         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                             {calendarUrl && (
                                 // A file to download, so a plain link rather than a visit within the site.
                                 <a href={calendarUrl} className={linked}>
                                     {t('calendar.add')}
                                 </a>
+                            )}
+                            {saved !== null && (
+                                <button
+                                    type="button"
+                                    className={linked}
+                                    onClick={() =>
+                                        saved
+                                            ? router.delete(route('groups.events.unsave', [group.slug, event.uuid]), { preserveScroll: true })
+                                            : router.post(route('groups.events.save', [group.slug, event.uuid]), {}, { preserveScroll: true })
+                                    }
+                                >
+                                    {saved ? t('saved.remove') : t('saved.save')}
+                                </button>
                             )}
                             {publicUrl && (
                                 <Link href={publicUrl} className={linked}>

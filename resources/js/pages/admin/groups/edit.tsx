@@ -44,6 +44,9 @@ interface EditProps {
         moderators_can_remove: boolean;
         moderators_can_message: boolean;
         members_can_schedule: boolean;
+        members_may_invite: boolean;
+        bulk_invites: boolean;
+        invite_followups: boolean;
         links: { label: string; url: string }[];
         category_ids: number[];
         picture: Picture | null;
@@ -84,6 +87,9 @@ export default function EditGroup({ group, members, categories, statuses, roles 
         moderators_can_remove: group.moderators_can_remove,
         moderators_can_message: group.moderators_can_message,
         members_can_schedule: group.members_can_schedule,
+        members_may_invite: group.members_may_invite,
+        bulk_invites: group.bulk_invites,
+        invite_followups: group.invite_followups,
         links: group.links,
         category_ids: group.category_ids,
         picture: null,

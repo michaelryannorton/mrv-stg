@@ -154,6 +154,8 @@ export default function GroupsDirectory({ groups, directory, others, appeals, me
                             {' · '}
                             <Link href={route('groups.attendance')}>{t('attendance.title')}</Link>
                             {' · '}
+                            <Link href={route('groups.saved')}>{t('saved.link')}</Link>
+                            {' · '}
                             <Link href={route('groups.decisions.index')}>{t('decisions.title')}</Link>
                             {' · '}
                             <Link href={route('groups.help')}>{t('nav.help')}</Link>

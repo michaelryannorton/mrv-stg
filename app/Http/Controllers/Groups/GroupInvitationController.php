@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\GroupInvitation;
 use App\Models\GroupMembership;
+use App\Models\ModerationLog;
 use App\Models\User;
 use App\Support\Groups\Blocks;
 use App\Support\Groups\GroupEvents;
@@ -24,19 +25,25 @@ class GroupInvitationController extends Controller
     public function index(Request $request, CommunityGroup $group): Response
     {
         $this->authorizeInviter($request->user(), $group);
+        $leader = $group->mayInvite($request->user());
         // Flashed by store(), so it is shown on the next page load only.
         $code = $request->session()->get('new_code');
         $hidden = Blocks::hiddenFrom($request->user());
 
         return Inertia::render('groups/invitations', [
-            'group' => ['name' => $group->name, 'slug' => $group->slug],
+            'group' => ['name' => $group->name, 'slug' => $group->slug, 'url' => route('groups.show', $group->slug)],
             'roles' => $this->rolesFor($request->user()),
+            // Ordinary members, where the group allows it, send to one address at a time and see only their own.
+            'canMakeCodes' => $leader,
+            'canBulk' => $leader && $group->bulk_invites,
+            'followUps' => $group->invite_followups,
+            'bulkResult' => $request->session()->get('bulk_result'),
             'newCode' => $code ? [
                 'code' => InviteCode::display($code),
                 'url' => route('groups.join.show', $code),
                 'codeUrl' => route('groups.join.code'),
             ] : null,
-            'invitations' => $group->invitations()->with(['issuer:id,name', 'memberships.user:id,name'])->latest('id')->limit(100)->get()
+            'invitations' => $group->invitations()->with(['issuer:id,name', 'memberships.user:id,name'])->when(! $leader, fn ($query) => $query->where('issued_by', $request->user()->id))->latest('id')->limit(100)->get()
                 ->map(fn (GroupInvitation $i) => [
                     'id' => $i->id,
                     'kind' => $i->kind,
@@ -66,6 +73,18 @@ class GroupInvitationController extends Controller
             'role' => ['required', Rule::in(array_keys($this->rolesFor($user)))],
         ]);
         abort_if($group->status === 'archived', 403);
+        // A code can be passed to anyone, so it is for leaders. An ordinary member invites one address at a time.
+        abort_if($data['kind'] === 'code' && ! $group->mayInvite($user), 403);
+        if ($data['kind'] === 'email' && ! $group->mayInvite($user)) {
+            $waiting = $group->invitations()->where('issued_by', $user->id)->where('kind', 'email')->whereNull('revoked_at')
+                ->where('expires_at', '>', now())->whereColumn('uses', '<', 'max_uses')->count();
+            if ($waiting >= Invitations::MEMBER_OPEN) {
+                return back()->with('error', __('groups.refused.member_invite_limit'));
+            }
+            if (Invitations::isMember($group, $data['email'])) {
+                return back()->with('success', __('groups.done.invitation_sent', ['email' => $data['email']]));
+            }
+        }
 
         if ($data['kind'] === 'email') {
             return $invitations->email($group, $user, $data['email'], $data['role'])
@@ -76,10 +95,39 @@ class GroupInvitationController extends Controller
         return back()->with('new_code', $invitations->code($group, $user, (int) $data['uses'], (int) $data['days'], $data['role']));
     }
 
+    /** Invites many addresses pasted at once. */
+    public function bulk(Request $request, CommunityGroup $group, Invitations $invitations): RedirectResponse
+    {
+        $user = $request->user();
+        $this->authorizeInviter($user, $group);
+        abort_unless(config('groups.enabled') && $group->bulk_invites && $group->mayInvite($user), 404);
+        abort_if($group->status === 'archived', 403);
+        $data = $request->validate(['emails' => 'required|string|max:5000', 'role' => ['required', Rule::in(array_keys($this->rolesFor($user)))]]);
+
+        $emails = Invitations::addressesIn($data['emails']);
+        if ($emails === []) {
+            return back()->with('error', __('groups.refused.bulk_none'));
+        }
+        if (count($emails) > Invitations::BULK_AT_ONCE) {
+            return back()->with('error', __('groups.refused.bulk_too_many'));
+        }
+        $today = $group->invitations()->where('kind', 'email')->where('created_at', '>=', now()->subDay())->count();
+        if ($today + count($emails) > Invitations::GROUP_PER_DAY) {
+            return back()->with('error', __('groups.refused.bulk_day_limit'));
+        }
+
+        $result = $invitations->bulk($group, $user, $emails, $data['role']);
+        ModerationLog::record('invitations_bulk', $group, $user, null, (string) $result['sent']);
+
+        return back()->with('success', trans_choice('groups.done.bulk_done', $result['sent'], ['count' => $result['sent']]))->with('bulk_result', $result);
+    }
+
     public function destroy(Request $request, CommunityGroup $group, GroupInvitation $invitation): RedirectResponse
     {
         $this->authorizeInviter($request->user(), $group);
         abort_unless($invitation->community_group_id === $group->id, 404);
+        // An ordinary member takes back only what they sent.
+        abort_unless($group->mayInvite($request->user()) || $invitation->issued_by === $request->user()->id, 403);
         $invitation->update(['revoked_at' => $invitation->revoked_at ?? now()]);
 
         return back()->with('success', __('groups.done.invitation_withdrawn'));
@@ -88,7 +136,7 @@ class GroupInvitationController extends Controller
     private function authorizeInviter(User $user, CommunityGroup $group): void
     {
         abort_unless(MemberAccess::maySeeGroups($user) && $group->visibleTo($user), 404);
-        abort_unless($group->mayInvite($user), 403);
+        abort_unless($group->maySendInvitations($user), 403);
     }
 
     /** @return array<string, string> */

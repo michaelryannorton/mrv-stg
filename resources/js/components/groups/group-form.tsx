@@ -33,6 +33,9 @@ export type GroupValues = {
     moderators_can_remove: boolean;
     moderators_can_message: boolean;
     members_can_schedule: boolean;
+    members_may_invite: boolean;
+    bulk_invites: boolean;
+    invite_followups: boolean;
     links: { label: string; url: string }[];
     category_ids: number[];
     picture: File | null;
@@ -80,7 +83,10 @@ export default function GroupForm({
             | 'outsiders_can_answer'
             | 'moderators_can_remove'
             | 'moderators_can_message'
-            | 'members_can_schedule',
+            | 'members_can_schedule'
+            | 'members_may_invite'
+            | 'bulk_invites'
+            | 'invite_followups',
         label: string,
     ) => (
         <label className="flex items-center gap-2 text-sm">
@@ -276,6 +282,9 @@ export default function GroupForm({
                 {tick('moderators_can_remove', t('form.moderatorsRemove'))}
                 {tick('moderators_can_message', t('form.moderatorsMessage'))}
                 {tick('members_can_schedule', t('form.membersSchedule'))}
+                {tick('members_may_invite', t('form.membersInvite'))}
+                {tick('bulk_invites', t('form.bulkInvites'))}
+                {tick('invite_followups', t('form.inviteFollowups'))}
             </FormSection>
 
             <SaveBar problem={form.hasErrors ? t('common.checkFields') : undefined}>

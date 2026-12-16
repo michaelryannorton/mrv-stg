@@ -65,6 +65,7 @@ use App\Http\Controllers\Groups\JoinController;
 use App\Http\Controllers\Groups\ModerationController;
 use App\Http\Controllers\Groups\PhotoController;
 use App\Http\Controllers\Groups\PublicEventController;
+use App\Http\Controllers\Groups\SavedEventController;
 use App\Http\Controllers\Groups\TopicController;
 use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
@@ -211,6 +212,7 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('groups/blocked/{block}', [GroupSafetyController::class, 'unblock'])->whereNumber('block')->name('groups.blocked.destroy');
         Route::post('groups/blocked/hidden/{report}/show', [GroupSafetyController::class, 'showAgain'])->whereNumber('report')->name('groups.hidden.show');
         Route::get('groups/attendance', [EventAttendanceController::class, 'history'])->name('groups.attendance');
+        Route::get('groups/saved', [SavedEventController::class, 'index'])->name('groups.saved');
         Route::get('groups/calendar', [CalendarController::class, 'index'])->name('groups.calendar.index');
         Route::post('groups/calendar', [CalendarController::class, 'store'])->name('groups.calendar.store');
         Route::delete('groups/calendar', [CalendarController::class, 'destroy'])->name('groups.calendar.destroy');
@@ -340,6 +342,8 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('offer', [EventResponseController::class, 'claim'])->name('offer.claim');
                 Route::post('responses/{response}/admit', [EventResponseController::class, 'admit'])->whereNumber('response')->name('responses.admit');
                 Route::post('responses/{response}/move', [EventResponseController::class, 'move'])->whereNumber('response')->name('responses.move');
+                Route::post('save', [SavedEventController::class, 'store'])->name('save');
+                Route::delete('save', [SavedEventController::class, 'destroy'])->name('unsave');
                 Route::post('guests', [EventGuestController::class, 'store'])->name('guests.store');
                 Route::delete('guests/{guest}', [EventGuestController::class, 'destroy'])->whereNumber('guest')->name('guests.destroy');
                 Route::post('invites', [EventInviteController::class, 'store'])->name('invites.store');
@@ -367,6 +371,7 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('groups/{group:slug}/templates/{template}', [EventTemplateController::class, 'destroy'])->whereNumber('template')->name('groups.templates.destroy');
         Route::get('groups/{group:slug}/invitations', [GroupInvitationController::class, 'index'])->name('groups.invitations.index');
         Route::post('groups/{group:slug}/invitations', [GroupInvitationController::class, 'store'])->middleware('throttle:group-invite')->name('groups.invitations.store');
+        Route::post('groups/{group:slug}/invitations/bulk', [GroupInvitationController::class, 'bulk'])->middleware('throttle:group-invite')->name('groups.invitations.bulk');
         Route::delete('groups/{group:slug}/invitations/{invitation}', [GroupInvitationController::class, 'destroy'])->whereNumber('invitation')->name('groups.invitations.destroy');
     });
 

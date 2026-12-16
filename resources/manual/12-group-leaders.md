@@ -18,6 +18,11 @@ The owner and co-organizers use **Invite people**, under **Manage** on the group
 - **Send an email** invites one address, once, for 7 days.
 - **Withdraw** stops an invitation that has not been used up. People who already joined stay.
 - Invite people you know. The list of invitations shows who joined with each one.
+- **A picture code (QR code)** appears with each new code, and a poster code for the group's page is further down the same screen. Both are drawn in your browser, and the address is not sent to any other site. **Download the picture** saves it for a flyer. The poster code opens the group's page, which shows what the public sees. A person joins only with an invitation.
+- Three group settings, under **Manage**, **Settings**, are off until the owner turns them on:
+  - **Members can invite people by email**: any member may invite one address at a time, up to 10 waiting at once. A member sees and withdraws only their own invitations, and cannot make codes. Leaders see who sent each invitation. A member who is removed or banned loses their waiting invitations.
+  - **Leaders can invite many people at once**: **Invite many at once** takes up to 25 pasted addresses at a time, and the group sends at most 100 emailed invitations in a day. People already in the group and people holding an open invitation are skipped. The screen shows how many were sent and how many skipped.
+  - **Send one reminder**: an emailed invitation not used after 3 days gets one reminder, with a new link that replaces the first. Nobody is reminded twice.
 
 ## Running the group {#help-leaders-run}
 

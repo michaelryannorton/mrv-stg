@@ -14,6 +14,7 @@ use App\Models\GroupMembership;
 use App\Models\GroupPhoto;
 use App\Models\ModerationLog;
 use App\Models\Report;
+use App\Models\SavedEvent;
 use App\Models\User;
 use App\Models\Venue;
 use App\Support\ExternalUrl;
@@ -118,6 +119,8 @@ class GroupEventController extends Controller
                 'online' => filled($event->join_url),
             ],
             'canReport' => $event->created_by_user_id !== $user->id,
+            // Whether this member has kept the event in their own list; null for someone who is not a member.
+            'saved' => $group->membershipFor($user) !== null && $event->status !== 'draft' ? SavedEvent::where('user_id', $user->id)->where('event_id', $event->id)->exists() : null,
             'calendarUrl' => $event->status === 'scheduled' && $event->start_at->isFuture()
                 ? route('groups.events.calendar', [$group->slug, $event->uuid])
                 : null,
