@@ -136,6 +136,8 @@ class ReportController extends Controller
             abort_unless($profile !== null, 422);
             app(ProfilePictures::class)->remove($profile);
             $profile->update(['bio' => null]);
+            // What they said about themselves in the group the report is from goes too.
+            $report->group?->memberships()->where('user_id', $report->subject_user_id)->update(['nickname' => null, 'introduction' => null, 'member_tag' => null]);
             ModerationLog::record('profile_cleared', $report->group, $admin, $report->subject_user_id, null, $report->id);
         } elseif ($action === 'suspend') {
             $person = $this->suspendable($report);

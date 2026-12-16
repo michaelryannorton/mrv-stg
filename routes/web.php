@@ -44,6 +44,7 @@ use App\Http\Controllers\Groups\EventPrintController;
 use App\Http\Controllers\Groups\EventResponseController;
 use App\Http\Controllers\Groups\EventTemplateController;
 use App\Http\Controllers\Groups\FileController;
+use App\Http\Controllers\Groups\GroupClosingController;
 use App\Http\Controllers\Groups\GroupConcernController;
 use App\Http\Controllers\Groups\GroupController;
 use App\Http\Controllers\Groups\GroupEventController;
@@ -52,6 +53,7 @@ use App\Http\Controllers\Groups\GroupHelpController;
 use App\Http\Controllers\Groups\GroupInvitationController;
 use App\Http\Controllers\Groups\GroupMemberController;
 use App\Http\Controllers\Groups\GroupMessageController;
+use App\Http\Controllers\Groups\GroupProfileController;
 use App\Http\Controllers\Groups\GroupQuestionController;
 use App\Http\Controllers\Groups\GroupSafetyController;
 use App\Http\Controllers\Groups\GroupSettingsController;
@@ -217,6 +219,9 @@ Route::middleware(['auth'])->group(function () {
         Route::put('groups/appeals/{appeal}', [AppealController::class, 'update'])->whereNumber('appeal')->name('groups.appeals.update');
         Route::get('groups/{group:slug}/settings', [GroupSettingsController::class, 'edit'])->name('groups.settings.edit');
         Route::put('groups/{group:slug}/settings', [GroupSettingsController::class, 'update'])->name('groups.settings.update');
+        Route::post('groups/{group:slug}/closing', [GroupClosingController::class, 'store'])->name('groups.closing.store');
+        Route::delete('groups/{group:slug}/closing', [GroupClosingController::class, 'destroy'])->name('groups.closing.destroy');
+        Route::put('groups/{group:slug}/members/{membership}/title', [GroupMemberController::class, 'title'])->whereNumber('membership')->name('groups.members.title');
         Route::prefix('groups/{group:slug}')->name('groups.')->group(function () {
             Route::get('members', [GroupMemberController::class, 'index'])->name('members.index');
             Route::get('members/export', [GroupExportController::class, 'members'])->name('members.export');
@@ -224,6 +229,8 @@ Route::middleware(['auth'])->group(function () {
             Route::put('email', [EventEmailController::class, 'update'])->name('email.update');
             Route::post('ownership', [GroupMemberController::class, 'respondToOffer'])->name('ownership.respond');
             Route::put('naming', [GroupMemberController::class, 'naming'])->name('naming');
+            Route::get('profile', [GroupProfileController::class, 'edit'])->name('profile.edit');
+            Route::put('profile', [GroupProfileController::class, 'update'])->name('profile.update');
             Route::post('questions', [GroupQuestionController::class, 'store'])->middleware('throttle:group-report')->name('questions.store');
             Route::get('questions', [GroupQuestionController::class, 'index'])->name('questions.index');
             Route::put('questions/{question}', [GroupQuestionController::class, 'update'])->whereNumber('question')->name('questions.update');

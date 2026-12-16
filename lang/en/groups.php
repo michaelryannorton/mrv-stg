@@ -107,6 +107,20 @@ return [
         ],
     ],
 
+    'closing' => [
+        'subject_set' => ':group will close on :day',
+        'body_set' => ':group will close on :day. Until then it stays as it is. After that its pages stay readable, and nothing new can be posted or scheduled.',
+        'subject_kept' => ':group will stay open',
+        'body_kept' => 'The day set for :group to close has been withdrawn. The group stays open.',
+        'subject_week' => ':group closes in a week',
+        'body_week' => ':group closes on :day.',
+        'subject_closed' => ':group has closed',
+        'body_closed' => ':group has closed. Its pages stay readable, and nothing new can be posted or scheduled.',
+        'set' => 'The group will close on :day. Its members have been told.',
+        'kept' => 'The group stays open. Its members have been told.',
+        'too_soon' => 'Choose a day at least two weeks ahead, so that members have notice.',
+    ],
+
     'done' => [
         'feedback_saved' => 'Thank you. Your feedback was saved.',
         'feedback_withdrawn' => 'Your feedback was withdrawn.',
@@ -149,6 +163,8 @@ return [
         'report_updated' => 'Report updated.',
         'blocked' => 'You blocked :name. You will not see each other in member lists.',
         'unblocked' => 'Unblocked.',
+        'title_saved' => 'The title was saved.',
+        'profile_saved' => 'Your profile in this group was saved.',
         'shown_again' => 'Shown again. Your report stays as it was.',
         'saved' => 'Saved.',
         'event_scheduled' => 'The event is scheduled.',

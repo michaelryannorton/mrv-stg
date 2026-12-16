@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\MemberActivity;
 use App\Support\Groups\PublicHosts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,8 +29,10 @@ class GroupMemberController extends Controller
         $rules = $this->rules($user, $group);
         abort_unless($rules->managesMembers(), 403);
         $order = array_flip(GroupMembership::ROLES);
+        $inactive = MemberActivity::inactiveUserIds($group);
 
         return Inertia::render('groups/members', [
+            'inactiveDays' => MemberActivity::DAYS,
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'assignsRoles' => $rules->assignsRoles(),
             'offeredTo' => $group->ownership_offered_to,
@@ -51,6 +54,10 @@ class GroupMemberController extends Controller
                     'id' => $m->id,
                     'name' => $m->user->name,
                     'role' => $m->role,
+                    'title' => $m->title,
+                    'nickname' => $m->nickname,
+                    'tag' => $m->member_tag,
+                    'inactive' => in_array($m->user_id, $inactive, true),
                     'joined' => $m->joined_at?->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('ll'),
                     'you' => $m->user_id === $user->id,
                     'removable' => $rules->canRemove($m),
@@ -75,6 +82,21 @@ class GroupMemberController extends Controller
         ModerationLog::record('role', $group, $request->user(), $membership->user_id, GroupMembership::roleLabel($role, 'en'));
 
         return back()->with('success', __('groups.done.role_changed', ['name' => $membership->user->name, 'role' => Str::lower(GroupMembership::roleLabel($role))]));
+    }
+
+    /** A name for what a person does in the group, such as Treasurer. It gives no access. The owner and administrators set it. */
+    public function title(Request $request, CommunityGroup $group, GroupMembership $membership): RedirectResponse
+    {
+        $rules = $this->rules($request->user(), $group);
+        $this->belongs($membership, $group);
+        abort_unless($rules->assignsRoles() && $membership->status === 'active', 403);
+
+        $title = $request->validate(['title' => ['nullable', 'string', 'max:60']])['title'] ?? null;
+        $title = $title === null || trim($title) === '' ? null : trim($title);
+        $membership->update(['title' => $title]);
+        ModerationLog::record('title_set', $group, $request->user(), $membership->user_id, $title);
+
+        return back()->with('success', __('groups.done.title_saved'));
     }
 
     public function remove(Request $request, CommunityGroup $group, GroupMembership $membership): RedirectResponse

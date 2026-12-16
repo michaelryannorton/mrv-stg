@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Groups;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\CommunityGroup;
+use App\Support\Groups\GroupClosing;
 use App\Support\Groups\GroupDetails;
+use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupPictures;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
@@ -27,6 +29,15 @@ class GroupSettingsController extends Controller
         return Inertia::render('groups/settings', [
             'group' => GroupDetails::formValues($group),
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            // The closing day, for the owner and administrators, who alone may set or withdraw it.
+            'closing' => [
+                'may' => GroupClosing::mayClose($group, $request->user()) || ($group->closing_at !== null && GroupRules::for($group, $request->user())->assignsRoles()),
+                'day' => $group->closing_at?->copy()->setTimezone(GroupEvents::ZONE)->toDateString(),
+                'dayText' => GroupClosing::dayText($group),
+                'note' => $group->closing_note,
+                'earliest' => GroupClosing::earliest()->toDateString(),
+                'latest' => GroupClosing::latest()->toDateString(),
+            ],
         ]);
     }
 

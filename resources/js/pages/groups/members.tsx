@@ -5,6 +5,7 @@ import { Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { t } from '@/lib/i18n';
@@ -17,6 +18,10 @@ interface Member {
     id: number;
     name: string;
     role: string;
+    title: string | null;
+    nickname: string | null;
+    tag: string | null;
+    inactive: boolean;
     joined: string | null;
     you: boolean;
     removable: boolean;
@@ -29,14 +34,32 @@ interface MembersProps {
     offeredTo: number | null;
     roles: Record<string, string>;
     members: Member[];
+    inactiveDays: number;
     banned: { id: number; name: string; when: string | null }[];
     exportUrl: string | null;
     downloads: { id: number; name: string | null; kind: 'members' | 'event'; when: string }[];
 }
 
+/** The name of what a person does in the group, which gives no access. */
+function TitleField({ name, value, onSave }: { name: string; value: string; onSave: (title: string) => void }) {
+    const [text, setText] = useState(value);
+
+    return (
+        <Input
+            className="mt-1 h-8 w-36 text-xs sm:w-40"
+            value={text}
+            maxLength={60}
+            placeholder={t('manage.titlePlaceholder')}
+            aria-label={t('manage.titleOf', { name })}
+            onChange={(event) => setText(event.target.value)}
+            onBlur={() => text !== value && onSave(text)}
+        />
+    );
+}
+
 type Pending = { kind: 'remove' | 'ban' | 'offer'; member: Member };
 
-export default function Members({ group, assignsRoles, offeredTo, roles, members, banned, exportUrl, downloads }: MembersProps) {
+export default function Members({ group, assignsRoles, offeredTo, roles, members, inactiveDays, banned, exportUrl, downloads }: MembersProps) {
     const [pending, setPending] = useState<Pending | null>(null);
     const options = { preserveScroll: true };
     const youOwnIt = members.some((m) => m.you && m.role === 'owner');
@@ -66,6 +89,9 @@ export default function Members({ group, assignsRoles, offeredTo, roles, members
             <Head title={t('manage.title', { group: group.name })} />
             <GroupFrame current="members" above={<Flash />}>
                 <Panel title={t('group.members')}>
+                    {members.some((m) => m.inactive) && (
+                        <p className="text-muted-foreground mb-3 text-xs">{t('manage.inactiveNote', { days: inactiveDays })}</p>
+                    )}
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="text-muted-foreground border-border border-b text-left text-xs">
@@ -96,6 +122,25 @@ export default function Members({ group, assignsRoles, offeredTo, roles, members
                                                 <Badge variant="outline" className="ml-2">
                                                     {t('manage.offered')}
                                                 </Badge>
+                                            )}
+                                            {member.nickname && (
+                                                <span className="text-muted-foreground font-normal">
+                                                    {' '}
+                                                    {t('profile.knownAs', { nickname: member.nickname })}
+                                                </span>
+                                            )}
+                                            {member.tag && (
+                                                <Badge variant="outline" className="ml-2">
+                                                    {member.tag}
+                                                </Badge>
+                                            )}
+                                            {member.inactive && (
+                                                <Badge variant="outline" className="ml-2">
+                                                    {t('manage.inactive')}
+                                                </Badge>
+                                            )}
+                                            {!assignsRoles && member.title && (
+                                                <span className="text-muted-foreground block text-xs font-normal">{member.title}</span>
                                             )}
                                             {member.joined && (
                                                 <span className="text-muted-foreground block text-xs font-normal sm:hidden">
@@ -128,6 +173,16 @@ export default function Members({ group, assignsRoles, offeredTo, roles, members
                                                 </Select>
                                             ) : (
                                                 roles[member.role]
+                                            )}
+                                            {assignsRoles && (
+                                                <TitleField
+                                                    key={`${member.id}-${member.title ?? ''}`}
+                                                    name={member.name}
+                                                    value={member.title ?? ''}
+                                                    onSave={(title) =>
+                                                        router.put(route('groups.members.title', [group.slug, member.id]), { title }, options)
+                                                    }
+                                                />
                                             )}
                                         </td>
                                         <td className="py-2 text-right">

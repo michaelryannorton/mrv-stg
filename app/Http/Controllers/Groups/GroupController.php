@@ -101,6 +101,10 @@ class GroupController extends Controller
                         'bio' => $m->user->profile?->bio,
                         'city' => $m->user->profile?->city,
                         'role' => $m->role === 'member' ? null : GroupMembership::roleLabel($m->role),
+                        'title' => $m->title,
+                        'nickname' => $m->nickname,
+                        'introduction' => $m->introduction,
+                        'tag' => $m->member_tag,
                         'you' => $m->user_id === $user->id,
                     ])
                     ->values()

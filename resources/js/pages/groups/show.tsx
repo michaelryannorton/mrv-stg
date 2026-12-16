@@ -11,6 +11,7 @@ import { ReportDialog } from '@/components/groups/report-dialog';
 import { NewTopic, TopicList, type TopicCard } from '@/components/groups/topics';
 import { memberCount, type Picture } from '@/components/groups/types';
 import { Panel } from '@/components/layout/panel';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { plural, t, type MessageKey } from '@/lib/i18n';
@@ -36,6 +37,10 @@ interface Member {
     id: number;
     name: string;
     role: string | null;
+    title: string | null;
+    nickname: string | null;
+    introduction: string | null;
+    tag: string | null;
     you: boolean;
     picture: string | null;
     bio: string | null;
@@ -357,6 +362,11 @@ export default function ShowGroup({
                                                 </details>
                                             )}
                                             {naming && <Naming slug={group.slug} answer={naming.answer} />}
+                                            {emailLevel !== null && (
+                                                <Link className={linked} href={route('groups.profile.edit', group.slug)}>
+                                                    {t('profile.link')}
+                                                </Link>
+                                            )}
                                         </div>
                                     </Panel>
                                 )}
@@ -447,10 +457,28 @@ export default function ShowGroup({
                                                 {member.picture && (
                                                     <img src={member.picture} alt="" className="size-8 shrink-0 rounded-full object-cover" />
                                                 )}
-                                                <span className="font-medium break-words">{member.name}</span>
+                                                <span className="font-medium break-words">
+                                                    {member.name}
+                                                    {member.nickname && (
+                                                        <span className="text-muted-foreground font-normal">
+                                                            {' '}
+                                                            {t('profile.knownAs', { nickname: member.nickname })}
+                                                        </span>
+                                                    )}
+                                                </span>
                                             </span>
-                                            {member.role && <span className="text-muted-foreground text-xs">{member.role}</span>}
+                                            {(member.title || member.role) && (
+                                                <span className="text-muted-foreground text-xs">
+                                                    {[member.title, member.role].filter(Boolean).join(' · ')}
+                                                </span>
+                                            )}
                                         </div>
+                                        {member.tag && (
+                                            <p>
+                                                <Badge variant="outline">{member.tag}</Badge>
+                                            </p>
+                                        )}
+                                        {member.introduction && <p className="text-xs break-words whitespace-pre-line">{member.introduction}</p>}
                                         {(member.city || member.bio) && (
                                             <p className="text-muted-foreground text-xs break-words">
                                                 {[member.city, member.bio].filter(Boolean).join(' · ')}

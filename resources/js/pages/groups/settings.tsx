@@ -2,10 +2,15 @@ import { Flash } from '@/components/groups/flash';
 import GroupForm, { type GroupValues } from '@/components/groups/group-form';
 import { GroupFrame } from '@/components/groups/group-frame';
 import { type Picture } from '@/components/groups/types';
+import { Panel } from '@/components/layout/panel';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 
 interface SettingsProps {
     group: {
@@ -34,9 +39,10 @@ interface SettingsProps {
         picture: Picture | null;
     };
     categories: { id: number; name: string }[];
+    closing: { may: boolean; day: string | null; dayText: string | null; note: string | null; earliest: string; latest: string };
 }
 
-export default function GroupSettings({ group, categories }: SettingsProps) {
+export default function GroupSettings({ group, categories, closing }: SettingsProps) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('nav.groups'), href: '/groups' },
         { title: group.name, href: `/groups/${group.slug}` },
@@ -89,8 +95,71 @@ export default function GroupSettings({ group, categories }: SettingsProps) {
                             form.post(route('groups.settings.update', group.slug), { forceFormData: true });
                         }}
                     />
+                    {closing.may && <ClosingPanel slug={group.slug} closing={closing} />}
                 </div>
             </GroupFrame>
         </AppLayout>
+    );
+}
+
+/** Set the day the group closes, or take it back. For the owner and administrators. */
+function ClosingPanel({ slug, closing }: { slug: string; closing: SettingsProps['closing'] }) {
+    const form = useForm({ day: closing.day ?? '', note: closing.note ?? '' });
+
+    return (
+        <Panel title={t('closing.title')}>
+            <div className="flex flex-col gap-3">
+                <p className="text-muted-foreground text-sm">{t('closing.help')}</p>
+                {closing.dayText ? (
+                    <div className="flex flex-wrap items-center gap-3">
+                        <p className="text-sm font-medium">{t('closing.planned', { day: closing.dayText })}</p>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => router.delete(route('groups.closing.destroy', slug), { preserveScroll: true })}
+                        >
+                            {t('closing.keep')}
+                        </Button>
+                    </div>
+                ) : (
+                    <form
+                        className="flex flex-col gap-3"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            form.post(route('groups.closing.store', slug), { preserveScroll: true });
+                        }}
+                    >
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="closing-day">{t('closing.day')}</Label>
+                            <Input
+                                id="closing-day"
+                                type="date"
+                                min={closing.earliest}
+                                max={closing.latest}
+                                value={form.data.day}
+                                onChange={(event) => form.setData('day', event.target.value)}
+                                className="w-48"
+                            />
+                            {form.errors.day && <p className="text-destructive text-sm">{form.errors.day}</p>}
+                        </div>
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="closing-note">{t('closing.note')}</Label>
+                            <Textarea
+                                id="closing-note"
+                                rows={3}
+                                maxLength={1000}
+                                value={form.data.note}
+                                onChange={(event) => form.setData('note', event.target.value)}
+                            />
+                        </div>
+                        <div>
+                            <Button type="submit" size="sm" disabled={form.processing || form.data.day === ''}>
+                                {t('closing.set')}
+                            </Button>
+                        </div>
+                    </form>
+                )}
+            </div>
+        </Panel>
     );
 }

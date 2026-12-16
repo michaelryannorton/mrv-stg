@@ -45,6 +45,9 @@ class Reports
                 'group' => $membership->group->name,
                 'city' => $membership->user->profile?->city,
                 'description' => $membership->user->profile?->bio,
+                'nickname' => $membership->nickname,
+                'introduction' => $membership->introduction,
+                'tag' => $membership->member_tag,
                 'picture' => $membership->user->profile?->pictureUrl(),
             ]),
         ]);

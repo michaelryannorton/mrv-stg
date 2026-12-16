@@ -37,6 +37,7 @@ audience: groups
 - If you run a group or host one of its events, **Named on public pages**, under **Your settings for this group** on the group's **Overview**, lets you choose whether public pages name you. You can change it at any time.
 - **See the public page**, under **About** on a group's **Overview**, shows what a person outside the group sees. **See the public directory**, at the foot of the Groups page, does the same for the list.
 - The member list never shows an email address. It shows each person's name, role, and whatever they added to their profile.
+- **Your profile in this group**, under **Your settings for this group** on a group's **Overview**, holds a name you go by, a tag of your own such as "new to hiking", and a short introduction of up to 500 characters. Other members of that group see them in the member list, with your name beside them, and leaders can always see who you are. Your name still shows beside what you write, and people outside the group are never sent any of it. Leaving the group clears it. A leader's title, if the owner gave you one, shows in the member list too and gives no access.
 - **Leave this group** is at the foot of the group's **Overview**. To come back you need a new invitation. The owner of a group hands it to someone else before leaving.
 
 ## Events {#help-groups-events}
@@ -107,7 +108,7 @@ audience: groups
 - A new topic in a group is emailed to its owner and co-organizers; a new topic on an event, to its hosts, or to whoever scheduled it where it has none.
 - What you post is plain text. It cannot be edited: **Remove** takes your own topic or reply down, and you can post again. Removing a topic takes its replies with it.
 - A leader can pin a topic to the top, close it to new replies, or remove a post.
-- In an archived group you can read but not post.
+- In an archived group you can read but not post. A group that will close shows its closing day under its name, and you are emailed when it is set, a week before, and on the day.
 - A group may hold some posts until a leader or moderator approves them. Yours shows **Waiting for approval**, and only you and they can see it.
 - A leader can slow a group down, or pause posting by one person or by everyone. Where you would write, the page then says so and when you can post again. While your posting is paused you can still vote in polls, but not react.
 

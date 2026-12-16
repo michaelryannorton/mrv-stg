@@ -76,6 +76,7 @@ class ScreenHelp
         'groups.attendance' => ['help-groups-events'],
         'groups.calendar.index' => ['help-groups-calendar'],
         'groups.blocked.index' => ['help-groups-safety'],
+        'groups.profile.edit' => ['help-groups-pages'],
     ];
 
     public function __construct(private Manual $manual) {}

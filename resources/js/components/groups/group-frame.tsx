@@ -16,6 +16,7 @@ export interface GroupFrameData {
     memberCount: number;
     role: string | null;
     status: string;
+    closing: string | null;
     scheduleUrl: string | null;
     announceUrl: string | null;
     inviteUrl: string | null;
@@ -87,6 +88,11 @@ export function GroupFrame({ current, above, children }: { current: GroupTab; ab
                     )
                 )}
             </PageHeader>
+            {group.closing && (
+                <p role="status" className="bg-muted rounded-md px-3 py-2 text-sm">
+                    {t('closing.banner', { day: group.closing })}
+                </p>
+            )}
             <TabNav label={t('tabs.group')} tabs={tabs} />
             {children}
         </PageBody>

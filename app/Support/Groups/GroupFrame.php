@@ -57,6 +57,7 @@ class GroupFrame
             'memberCount' => $group->activeMemberships()->count(),
             'role' => $membership ? GroupMembership::roleLabel($membership->role) : null,
             'status' => $group->status,
+            'closing' => $group->status === 'active' ? GroupClosing::dayText($group) : null,
             'scheduleUrl' => $rules->createsEvents() ? route('groups.events.create', $group->slug) : null,
             'announceUrl' => $rules->sendsMessages() ? route('groups.messages.create', $group->slug) : null,
             'inviteUrl' => config('groups.enabled') && $group->mayInvite($user) ? route('groups.invitations.index', $group->slug) : null,

@@ -7,6 +7,7 @@ use App\Support\Groups\EventInvites;
 use App\Support\Groups\EventResponses;
 use App\Support\Groups\GroupNotices;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
@@ -23,12 +24,12 @@ class CommunityGroup extends Model
     public const RESERVED_SLUGS = ['join', 'new', 'create', 'settings', 'blocked', 'accept', 'help', 'attendance', 'calendar', 'decisions', 'appeals'];
 
     protected $fillable = [
-        'name', 'slug', 'summary', 'description', 'welcome_message', 'rules', 'city', 'links',
+        'closing_at', 'closing_note', 'closing_by', 'closing_reminded_at', 'name', 'slug', 'summary', 'description', 'welcome_message', 'rules', 'city', 'links',
         'picture_key', 'picture_widths', 'status', 'show_member_list', 'source_url', 'created_by', 'moderators_can_remove', 'moderators_can_message', 'members_can_schedule', 'ownership_offered_to',
         'visibility', 'show_member_count', 'outsiders_can_answer', 'who_for', 'cost_note', 'experience_note', 'access_note', 'languages', 'post_approval', 'held_words', 'slow_mode_minutes', 'event_topics', 'joins_paused_at', 'posting_paused_at', 'messages_paused_at',
     ];
 
-    protected $casts = ['links' => 'array', 'picture_widths' => 'array', 'show_member_list' => 'boolean', 'show_member_count' => 'boolean', 'outsiders_can_answer' => 'boolean', 'moderators_can_remove' => 'boolean', 'moderators_can_message' => 'boolean', 'members_can_schedule' => 'boolean', 'slow_mode_minutes' => 'integer', 'joins_paused_at' => 'datetime', 'posting_paused_at' => 'datetime', 'messages_paused_at' => 'datetime'];
+    protected $casts = ['closing_at' => 'datetime', 'closing_reminded_at' => 'datetime', 'links' => 'array', 'picture_widths' => 'array', 'show_member_list' => 'boolean', 'show_member_count' => 'boolean', 'outsiders_can_answer' => 'boolean', 'moderators_can_remove' => 'boolean', 'moderators_can_message' => 'boolean', 'members_can_schedule' => 'boolean', 'slow_mode_minutes' => 'integer', 'joins_paused_at' => 'datetime', 'posting_paused_at' => 'datetime', 'messages_paused_at' => 'datetime'];
 
     protected $attributes = ['status' => 'draft', 'visibility' => 'public', 'show_member_count' => true, 'outsiders_can_answer' => true, 'show_member_list' => true, 'moderators_can_remove' => false, 'moderators_can_message' => false, 'members_can_schedule' => false, 'post_approval' => 'off', 'slow_mode_minutes' => 0, 'event_topics' => 'members'];
 
@@ -41,6 +42,12 @@ class CommunityGroup extends Model
     public function events(): HasMany
     {
         return $this->hasMany(Event::class)->withoutGlobalScope(Event::PUBLIC_ONLY);
+    }
+
+    /** The person who set the closing day. */
+    public function closer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'closing_by');
     }
 
     public function memberships(): HasMany
@@ -149,7 +156,8 @@ class CommunityGroup extends Model
         if ($membership->role === 'owner' || $this->ownership_offered_to === $membership->user_id) {
             $this->update(['ownership_offered_to' => null]);
         }
-        $membership->update(['status' => $status, 'ended_at' => now(), 'named_publicly' => null]);
+        // What the person said about themselves here, and any title, leave with them.
+        $membership->update(['status' => $status, 'ended_at' => now(), 'named_publicly' => null, 'nickname' => null, 'introduction' => null, 'member_tag' => null, 'title' => null]);
         $this->revokeInvitationsFrom($membership->user_id);
         EventResponses::withdraw($membership->user_id, $this->id);
         EventHosts::withdraw($membership->user_id, $this);

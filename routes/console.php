@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\StatusHealthController;
+use App\Support\Groups\GroupClosing;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\RepeatingEvents;
 use App\Support\ScheduleMinutes;
@@ -59,6 +60,9 @@ Schedule::command('groups:send-mail')->cron('4-59/5 * * * *')->withoutOverlappin
     ->when(fn () => config('groups.enabled') && GroupNotices::hasWaiting());
 
 // Repeating group events: once a day, the dates that have come within reach are made, in the scheduler's own process.
+Schedule::call(fn () => GroupClosing::run())
+    ->hourlyAt(37)->name('group-closing')->withoutOverlapping(10);
+
 Schedule::call(fn () => RepeatingEvents::extendAll())
     ->dailyAt('03:26')->timezone('America/Los_Angeles')->name('group-series')->withoutOverlapping(30)
     ->when(fn () => config('groups.enabled'));
