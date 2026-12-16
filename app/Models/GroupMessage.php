@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A message a leader wrote: an announcement to the group, or one about an event. */
 class GroupMessage extends Model
 {
-    protected $fillable = ['community_group_id', 'event_id', 'author_id', 'subject', 'body', 'send_at', 'queued_at', 'cancelled_at', 'cancel_reason', 'removed_at'];
+    protected $fillable = ['community_group_id', 'event_id', 'author_id', 'subject', 'body', 'send_at', 'queued_at', 'cancelled_at', 'cancel_reason', 'removed_at', 'pinned_at', 'audience'];
 
-    protected $casts = ['send_at' => 'datetime', 'queued_at' => 'datetime', 'cancelled_at' => 'datetime', 'removed_at' => 'datetime'];
+    protected $casts = ['send_at' => 'datetime', 'queued_at' => 'datetime', 'cancelled_at' => 'datetime', 'removed_at' => 'datetime', 'pinned_at' => 'datetime'];
 
     /** What the group has been shown: not one still waiting for its send time. */
     public function scopeReleased(Builder $query): void

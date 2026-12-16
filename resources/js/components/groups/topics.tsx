@@ -2,8 +2,10 @@ import { NO_POLL, PollDraft, PollFields, pollData } from '@/components/groups/po
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { plural, t } from '@/lib/i18n';
 import { Link, useForm } from '@inertiajs/react';
@@ -20,6 +22,15 @@ export interface TopicCard {
     waiting: boolean;
     poll: boolean;
     unread: boolean;
+    tag: string | null;
+}
+
+/** What a form for a new topic or a reply offers the person. */
+export interface PostOptions {
+    tags: string[];
+    requireTag: boolean;
+    anonymous: boolean;
+    everyone: boolean;
 }
 
 export function TopicList({ group, topics }: { group: string; topics: TopicCard[] }) {
@@ -35,6 +46,7 @@ export function TopicList({ group, topics }: { group: string; topics: TopicCard[
                             {topic.title}
                         </Link>
                         {topic.unread && <Badge>{t('topic.unread')}</Badge>}
+                        {topic.tag && <Badge variant="outline">{topic.tag}</Badge>}
                         {topic.poll && <Badge variant="secondary">{t('poll.badge')}</Badge>}
                         {topic.pinned && <Badge variant="secondary">{t('topic.pinned')}</Badge>}
                         {topic.closed && <Badge variant="outline">{t('topic.closed')}</Badge>}
@@ -50,10 +62,10 @@ export function TopicList({ group, topics }: { group: string; topics: TopicCard[
 }
 
 /** A button that opens the form for a new topic, in the group or about one event. */
-export function NewTopic({ group, event }: { group: string; event?: string }) {
+export function NewTopic({ group, event, options }: { group: string; event?: string; options: PostOptions }) {
     const [open, setOpen] = useState(false);
     const [poll, setPoll] = useState<PollDraft>(NO_POLL);
-    const form = useForm({ title: '', body: '', event: event ?? null });
+    const form = useForm({ title: '', body: '', event: event ?? null, tag: '', anonymous: false as boolean });
     // The server names a poll's errors by their place in it; the first is enough to show.
     const pollError = Object.entries(form.errors).find(([field]) => field.startsWith('poll'))?.[1];
 
@@ -99,7 +111,28 @@ export function NewTopic({ group, event }: { group: string; event?: string }) {
                 />
                 <InputError message={form.errors.body} />
             </div>
+            {options.tags.length > 0 && (
+                <div className="grid gap-2">
+                    <Label htmlFor="topic-tag">{t(options.requireTag ? 'topic.tagRequired' : 'topic.tag')}</Label>
+                    <Select value={form.data.tag} onValueChange={(value) => form.setData('tag', value === '-' ? '' : value)}>
+                        <SelectTrigger id="topic-tag">
+                            <SelectValue placeholder={t('topic.tagChoose')} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {!options.requireTag && <SelectItem value="-">{t('topic.tagNone')}</SelectItem>}
+                            {options.tags.map((tag) => (
+                                <SelectItem key={tag} value={tag}>
+                                    {tag}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <InputError message={form.errors.tag} />
+                </div>
+            )}
             <PollFields draft={poll} dates={!event} onChange={setPoll} />
+            {options.anonymous && <AnonymousTick checked={form.data.anonymous} onChange={(on) => form.setData('anonymous', on)} />}
+            {options.everyone && <p className="text-muted-foreground text-xs">{t('topic.everyoneHint')}</p>}
             <InputError message={pollError} />
             <p className="text-muted-foreground text-xs">{event ? t('topic.whoSeesEvent') : t('topic.whoSees')}</p>
             <div className="flex gap-2">
@@ -111,5 +144,18 @@ export function NewTopic({ group, event }: { group: string; event?: string }) {
                 </Button>
             </div>
         </form>
+    );
+}
+
+/** The choice to post without a name. Moderators can still see who wrote. */
+export function AnonymousTick({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
+    return (
+        <label className="flex items-start gap-2 text-sm">
+            <Checkbox checked={checked} onCheckedChange={(on) => onChange(on === true)} className="mt-0.5" />
+            <span>
+                {t('topic.anonymous')}
+                <span className="text-muted-foreground block text-xs">{t('topic.anonymousHelp')}</span>
+            </span>
+        </label>
     );
 }

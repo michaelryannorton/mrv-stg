@@ -32,6 +32,7 @@ class PersonalData
         'event_templates_created' => ['group_event_templates', 'created_by', ['community_group_id', 'name', 'created_at']],
         'messages_sent' => ['group_messages', 'author_id', ['community_group_id', 'event_id', 'subject', 'body', 'created_at', 'cancelled_at', 'removed_at']],
         'topics' => ['group_topics', 'author_id', ['community_group_id', 'event_id', 'title', 'body', 'created_at', 'removed_at']],
+        'scheduled_topics' => ['group_topic_schedules', 'author_id', ['community_group_id', 'title', 'body', 'tag', 'frequency', 'next_at', 'ends_on', 'active', 'created_at']],
         'replies' => ['group_replies', 'author_id', ['group_topic_id', 'body', 'created_at', 'removed_at']],
         'reactions' => ['group_reactions', 'user_id', ['group_topic_id', 'group_reply_id', 'kind', 'created_at']],
         'poll_votes' => ['group_poll_votes', 'user_id', ['group_poll_option_id', 'created_at']],

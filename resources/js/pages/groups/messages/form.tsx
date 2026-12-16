@@ -20,15 +20,21 @@ interface MessageFormProps {
     mayPutOff: boolean;
     putOff: { from: string; to: string };
     copy: { subject: string; body: string } | null;
+    followUp?: boolean;
 }
 
-export default function MessageForm({ group, event, recipients, mayPutOff, putOff, copy }: MessageFormProps) {
+export default function MessageForm({ group, event, recipients, mayPutOff, putOff, copy, followUp = false }: MessageFormProps) {
     const form = useForm({ subject: copy?.subject ?? '', body: copy?.body ?? '', send_at: '' });
     const [later, setLater] = useState(false);
     const [asking, setAsking] = useState(false);
     const title = event ? t('message.eventTitle', { title: event.title }) : t('message.announceTitle', { group: group.name });
     const back = event ? route('groups.events.show', [group.slug, event.uuid]) : route('groups.show', group.slug);
-    const action = event ? route('groups.events.messages.store', [group.slug, event.uuid]) : route('groups.messages.store', group.slug);
+    const action =
+        event && followUp
+            ? route('groups.events.follow-up.store', [group.slug, event.uuid])
+            : event
+              ? route('groups.events.messages.store', [group.slug, event.uuid])
+              : route('groups.messages.store', group.slug);
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('nav.groups'), href: '/groups' },
@@ -41,12 +47,12 @@ export default function MessageForm({ group, event, recipients, mayPutOff, putOf
             <Head title={title} />
             <PageBody className="gap-4 md:gap-5">
                 <Flash />
-                {copy && (
+                {copy && !followUp && (
                     <p role="status" className="text-muted-foreground text-sm">
                         {t('message.copied')}
                     </p>
                 )}
-                <PageHeader title={title} facts={t(event ? 'message.eventNote' : 'message.announceNote')} />
+                <PageHeader title={title} facts={t(followUp ? 'message.followUpNote' : event ? 'message.eventNote' : 'message.announceNote')} />
                 <form
                     onSubmit={(submitted) => {
                         submitted.preventDefault();

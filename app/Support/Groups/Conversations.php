@@ -121,6 +121,114 @@ class Conversations
         return $group->post_approval === 'all' || ($group->post_approval === 'new' && $new) ? 'approval' : null;
     }
 
+    /** Most tags a group may name, and the longest one. */
+    public const TAGS_MOST = 12;
+
+    public const TAG_LENGTH = 30;
+
+    /** Days after an event ends when its conversation is closed by the site. */
+    public const ARCHIVE_DAYS = 30;
+
+    /** @return list<string> the group's topic tags, one for each line, once each */
+    public static function tags(CommunityGroup $group): array
+    {
+        $lines = array_map(fn (string $line) => Str::limit(trim($line), self::TAG_LENGTH, ''), preg_split('/\R/u', (string) $group->topic_tags) ?: []);
+
+        return array_slice(array_values(array_unique(array_filter($lines, fn (string $line) => $line !== ''))), 0, self::TAGS_MOST);
+    }
+
+    /** What a form for a new topic offers this person. A tag belongs to the group's own conversation, not an event's. */
+    public static function options(CommunityGroup $group, ?Event $event, User $user): array
+    {
+        $tags = $event === null ? self::tags($group) : [];
+
+        return [
+            'tags' => $tags,
+            'requireTag' => $tags !== [] && $group->require_topic_tag,
+            'anonymous' => self::mayBeAnonymous($group, $user),
+            'everyone' => $event === null && self::mayMentionAll($group, $user),
+        ];
+    }
+
+    /** Anonymous posting is for members; those who moderate write under their own names. */
+    public static function mayBeAnonymous(CommunityGroup $group, User $user): bool
+    {
+        return $group->anonymous_posting && ! self::moderates($group, $user) && $group->membershipFor($user) !== null;
+    }
+
+    /** Who may write to everyone in the group's own conversation. */
+    public static function mayMentionAll(CommunityGroup $group, User $user): bool
+    {
+        if ($group->status !== 'active' || $group->everyone_mention === 'off') {
+            return false;
+        }
+        if ($user->hasRole('administrator')) {
+            return true;
+        }
+        $rules = GroupRules::for($group, $user);
+
+        return $group->everyone_mention === 'owners' ? $rules->editsSettings() : $rules->handlesReports();
+    }
+
+    public static function mentionsAll(string $text): bool
+    {
+        return (bool) preg_match('/(?<![\p{L}\p{N}@])@everyone(?![\p{L}\p{N}])/iu', $text);
+    }
+
+    /** Hours between two writes to everyone in one group. */
+    public const EVERYONE_HOURS = 24;
+
+    /**
+     * Writes to everyone when a leader's new topic or reply says so, once a day for a group. Returns whether it did.
+     * Nothing is sent for a post that waits for approval.
+     */
+    public static function mention(CommunityGroup $group, GroupTopic $topic, User $author, string $text): bool
+    {
+        if ($topic->event_id !== null || ! self::mentionsAll($text) || ! self::mayMentionAll($group, $author)) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($group, $topic, $author) {
+            $locked = CommunityGroup::whereKey($group->id)->lockForUpdate()->first();
+            if ($locked->everyone_mentioned_at !== null && $locked->everyone_mentioned_at->gt(now()->subHours(self::EVERYONE_HOURS))) {
+                return false;
+            }
+            $locked->update(['everyone_mentioned_at' => now()]);
+            GroupNotices::queueMention($topic, $author);
+            ModerationLog::record('everyone_mentioned', $group, $author, null, $topic->title, topicId: $topic->id);
+
+            return true;
+        });
+    }
+
+    /** The name shown for a post. An anonymous one shows its author only to them and to those who moderate. */
+    public static function authorName(CommunityGroup $group, GroupTopic|GroupReply $post, User $viewer): ?string
+    {
+        $name = $post->author?->name;
+        if (! $post->anonymous) {
+            return $name;
+        }
+        if ($post->author_id === $viewer->id) {
+            return __('groups.anonymous.you');
+        }
+        if ($name !== null && self::moderates($group, $viewer)) {
+            return __('groups.anonymous.moderator_sees', ['name' => $name]);
+        }
+
+        return __('groups.anonymous.member');
+    }
+
+    /** The earliest a topic may have been made for this person to read it, or null when they may read it all. */
+    public static function historyCutoff(CommunityGroup $group, User $user): ?Carbon
+    {
+        if ($group->history_days === null || self::moderates($group, $user) || $user->hasRole('administrator')) {
+            return null;
+        }
+        $joined = $group->membershipFor($user)?->joined_at;
+
+        return $joined?->copy()->subDays($group->history_days);
+    }
+
     /** One answer from the person's topics in the group, and one from their replies there. */
     private static function postsBy(CommunityGroup $group, User $user, callable $ask): Collection
     {
@@ -160,6 +268,13 @@ class Conversations
             return false;
         }
 
+        // A group's own conversation may keep its earlier topics from those who joined after them; a pinned topic and
+        // one the person wrote stay.
+        if ($post instanceof GroupTopic && $post->event_id === null && $post->pinned_at === null && $post->author_id !== $viewer->id
+            && ($cutoff = self::historyCutoff($group, $viewer)) !== null && $post->created_at->lt($cutoff)) {
+            return false;
+        }
+
         return $post->held_at === null || $post->author_id === $viewer->id || self::moderates($group, $viewer);
     }
 
@@ -168,7 +283,7 @@ class Conversations
      *
      * @return Builder<GroupTopic>
      */
-    public static function topics(CommunityGroup $group, ?Event $event, User $viewer): Builder
+    public static function topics(CommunityGroup $group, ?Event $event, User $viewer, ?string $tag = null): Builder
     {
         $hidden = Blocks::hiddenFrom($viewer);
         $reportedReplies = ReportedItems::of($viewer, 'reply');
@@ -183,6 +298,9 @@ class Conversations
             ->whereNotIn('id', ReportedItems::of($viewer, 'topic'))
             ->when(! $moderates, fn ($query) => $query->where(fn ($any) => $any->whereNull('held_at')->orWhere('author_id', $viewer->id)))
             ->where(fn ($any) => $any->whereNull('author_id')->orWhereNotIn('author_id', $hidden))
+            ->when($event === null && ($cutoff = self::historyCutoff($group, $viewer)) !== null,
+                fn ($query) => $query->where(fn ($any) => $any->where('created_at', '>=', $cutoff)->orWhereNotNull('pinned_at')->orWhere('author_id', $viewer->id)))
+            ->when($tag !== null, fn ($query) => $query->where('tag', $tag))
             ->orderByRaw('case when pinned_at is null then 1 else 0 end')
             ->orderByDesc('last_post_at')->orderByDesc('id');
     }
@@ -219,17 +337,18 @@ class Conversations
         $topics = collect($topics)->values();
         $unread = TopicReads::unread($group, $topics, $viewer);
 
-        return $topics->map(fn (GroupTopic $topic) => self::card($topic, in_array($topic->id, $unread, true)));
+        return $topics->map(fn (GroupTopic $topic) => self::card($group, $topic, $viewer, in_array($topic->id, $unread, true)));
     }
 
     /** One topic as a line in a list. */
-    private static function card(GroupTopic $topic, bool $unread): array
+    private static function card(CommunityGroup $group, GroupTopic $topic, User $viewer, bool $unread): array
     {
         return [
             'unread' => $unread,
             'uuid' => $topic->uuid,
             'title' => $topic->title,
-            'author' => $topic->author?->name,
+            'author' => self::authorName($group, $topic, $viewer),
+            'tag' => $topic->tag,
             'last' => self::when($topic->last_post_at ?? $topic->created_at),
             'replies' => (int) $topic->replies_count,
             'pinned' => $topic->pinned_at !== null,
@@ -258,6 +377,8 @@ class Conversations
             'author_id' => $author->id,
             'title' => $data['title'],
             'body' => $data['body'],
+            'tag' => $data['tag'] ?? null,
+            'anonymous' => ! empty($data['anonymous']) && self::mayBeAnonymous($group, $author),
             'last_post_at' => now(),
             'held_at' => $reason === null ? null : now(),
             'held_reason' => $reason,
@@ -267,24 +388,27 @@ class Conversations
         }
         if ($reason === null) {
             GroupNotices::queueNewTopic($topic);
+            self::mention($group, $topic, $author, $data['title']."\n".$data['body']);
         }
 
         return $topic;
     }
 
-    public static function reply(GroupTopic $topic, User $author, string $body): GroupReply
+    public static function reply(GroupTopic $topic, User $author, string $body, bool $anonymous = false): GroupReply
     {
         $reason = self::holdReason($topic->group, $author, $body);
 
-        return DB::transaction(function () use ($topic, $author, $body, $reason) {
+        return DB::transaction(function () use ($topic, $author, $body, $reason, $anonymous) {
             $reply = $topic->replies()->create([
                 'author_id' => $author->id, 'body' => $body,
+                'anonymous' => $anonymous && self::mayBeAnonymous($topic->group, $author),
                 'held_at' => $reason === null ? null : now(), 'held_reason' => $reason,
             ]);
             // A reply that waits does not move the topic up.
             if ($reason === null) {
                 $topic->update(['last_post_at' => now()]);
                 GroupNotices::queueReply($topic, $author->id);
+                self::mention($topic->group, $topic, $author, $body);
             }
 
             return $reply;

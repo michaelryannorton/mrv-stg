@@ -22,6 +22,7 @@ use App\Support\Groups\GroupPictures;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\Invitations;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\PinnedEvents;
 use App\Support\Groups\PublicGroup;
 use App\Support\Groups\PublicHosts;
 use App\Support\Groups\Questions;
@@ -136,6 +137,8 @@ class GroupController extends Controller
             'cancelledMessages' => GroupMessages::cancelled($group, $user),
             'putOff' => ['from' => now(GroupEvents::ZONE)->addMinutes(GroupMessages::SCHEDULE_FROM_MINUTES)->format('Y-m-d\TH:i'), 'to' => now(GroupEvents::ZONE)->addDays(GroupMessages::SCHEDULE_TO_DAYS)->format('Y-m-d\TH:i')],
             'topics' => Conversations::cards($group, Conversations::topics($group, null, $user)->limit(5)->get(), $user),
+            'pinnedEvents' => PinnedEvents::for($group, $user),
+            'topicOptions' => Conversations::options($group, null, $user),
             'canStartTopic' => Conversations::mayStart($group, null, $user) && Conversations::pausedNote($group, $user) === null,
             'topicPausedNote' => Conversations::mayStart($group, null, $user) ? Conversations::pausedNote($group, $user) : null,
             'announceUrl' => $manage->sendsMessages() ? route('groups.messages.create', $group->slug) : null,

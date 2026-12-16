@@ -21,6 +21,11 @@ class Moderation
 
     public const SLOW_MINUTES = [0, 1, 5, 15, 60];
 
+    /** Days of earlier conversation a new member may read, with null (all of it) as the other choice. */
+    public const HISTORY_DAYS = [0, 30, 90];
+
+    public const EVERYONE = ['off', 'owners', 'leaders'];
+
     public const EVENT_TOPICS = ['members', 'hosts'];
 
     /** Puts a waiting post up, or, after an appeal, a removed one back. */

@@ -121,6 +121,12 @@ return [
         'too_soon' => 'Choose a day at least two weeks ahead, so that members have notice.',
     ],
 
+    'follow_up' => ['subject' => 'Thank you for coming to :title'],
+    'anonymous' => [
+        'member' => 'A member',
+        'you' => 'You, unnamed to others',
+        'moderator_sees' => ':name, unnamed to others',
+    ],
     'done' => [
         'feedback_saved' => 'Thank you. Your feedback was saved.',
         'feedback_withdrawn' => 'Your feedback was withdrawn.',
@@ -149,6 +155,9 @@ return [
         'welcome' => 'Welcome. You joined :group.',
         'event_saved' => 'The event is in your saved list.',
         'event_unsaved' => 'The event is off your saved list.',
+        'everyone_mentioned' => 'Everyone in the group is told by email.',
+        'topic_scheduled' => 'The topic is scheduled.',
+        'topic_schedule_removed' => 'The scheduled topic is taken back.',
         'bulk_done' => '{0} No invitations were sent.|{1} 1 invitation was sent.|[2,*] :count invitations were sent.',
         'invitation_sent' => 'Invitation sent to :email.',
         'invitation_withdrawn' => 'Invitation withdrawn.',
@@ -256,6 +265,10 @@ return [
         'posting_fast' => 'You have posted many times in a short while. Try again in :minutes min.',
         'picture_agreement' => 'Say that the people in the picture agreed to it being shown.',
         'bad_code' => 'That code cannot be used. Check it, or ask the person who gave it to you for a new one.',
+        'pinned_most' => 'Three can be pinned at a time. Unpin one first.',
+        'schedule_range' => 'Choose a time at least :minutes minutes from now and within a year.',
+        'schedule_most' => 'A group can have :most scheduled topics at a time. Take one back first.',
+        'tags' => 'Give at most :most tags, one on each line, each no longer than :length characters.',
         'bulk_too_many' => 'Paste at most 25 addresses at a time.',
         'bulk_none' => 'No email addresses were found in what you pasted.',
         'bulk_day_limit' => 'This group has sent a great many invitations in the last day. Try again tomorrow.',
@@ -326,6 +339,11 @@ return [
             'intro' => 'Someone started a conversation in :group.',
             'action' => 'Read it',
         ],
+        'mention' => [
+            'subject' => 'For everyone in the group: :title',
+            'intro' => 'A leader of :group wrote to everyone in a conversation.',
+            'action' => 'Read it',
+        ],
         'reply' => [
             'subject' => 'New reply: :title',
             'intro' => 'Someone replied in a conversation of :group that you are part of.',
@@ -336,6 +354,7 @@ return [
             'intro' => 'This is what is new in your groups since the last summary. What was written stays on the site.',
             'new_event' => 'New event',
             'new_topic' => 'New conversation',
+            'mention' => 'For everyone, in',
             'reply' => 'New reply in',
             'announcement' => 'Announcement',
             'account' => '[Change when you get a summary, or stop it](:link)',

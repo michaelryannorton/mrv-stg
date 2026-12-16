@@ -51,6 +51,11 @@ class ModerationController extends Controller
                 'event_topics' => $group->event_topics,
                 'slow_mode_minutes' => $group->slow_mode_minutes,
                 'held_words' => (string) $group->held_words,
+                'topic_tags' => (string) $group->topic_tags,
+                'require_topic_tag' => $group->require_topic_tag,
+                'history_days' => $group->history_days === null ? 'all' : (string) $group->history_days,
+                'anonymous_posting' => $group->anonymous_posting,
+                'everyone_mention' => $group->everyone_mention,
             ] : null,
             'slowChoices' => Moderation::SLOW_MINUTES,
             'groupPause' => $runs ? ['joins' => $group->joins_paused_at !== null, 'posting' => $group->posting_paused_at !== null, 'messages' => $group->messages_paused_at !== null] : null,
@@ -66,7 +71,20 @@ class ModerationController extends Controller
             'event_topics' => ['required', Rule::in(Moderation::EVENT_TOPICS)],
             'slow_mode_minutes' => ['required', 'integer', Rule::in(Moderation::SLOW_MINUTES)],
             'held_words' => 'nullable|string|max:2000',
+            'topic_tags' => ['nullable', 'string', 'max:600', function (string $attribute, mixed $value, callable $fail) {
+                $lines = array_filter(array_map('trim', preg_split('/\R/u', (string) $value) ?: []), fn (string $line) => $line !== '');
+                if (count($lines) > Conversations::TAGS_MOST || collect($lines)->contains(fn (string $line) => mb_strlen($line) > Conversations::TAG_LENGTH)) {
+                    $fail(__('groups.refused.tags', ['most' => Conversations::TAGS_MOST, 'length' => Conversations::TAG_LENGTH]));
+                }
+            }],
+            'require_topic_tag' => 'boolean',
+            'history_days' => ['sometimes', 'required', Rule::in(['all', ...array_map('strval', Moderation::HISTORY_DAYS)])],
+            'anonymous_posting' => 'boolean',
+            'everyone_mention' => ['sometimes', 'required', Rule::in(Moderation::EVERYONE)],
         ]);
+        if (array_key_exists('history_days', $data)) {
+            $data['history_days'] = $data['history_days'] === 'all' ? null : (int) $data['history_days'];
+        }
         $group->fill($data);
         if ($group->isDirty()) {
             $group->save();

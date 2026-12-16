@@ -8,6 +8,7 @@ use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\Invitations;
 use App\Support\Groups\RepeatingEvents;
+use App\Support\Groups\TopicSchedules;
 use App\Support\ScheduleMinutes;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -73,6 +74,12 @@ Schedule::call(fn () => GroupEvents::publishDue())
     ->when(fn () => config('groups.enabled'));
 Schedule::call(fn () => app(Invitations::class)->followUps())
     ->dailyAt('09:17')->timezone('America/Los_Angeles')->name('group-invite-followups')->withoutOverlapping(30)
+    ->when(fn () => config('groups.enabled'));
+Schedule::call(fn () => TopicSchedules::publishDue())
+    ->everyTenMinutes()->timezone('America/Los_Angeles')->name('group-topic-schedules')->withoutOverlapping(30)
+    ->when(fn () => config('groups.enabled'));
+Schedule::call(fn () => TopicSchedules::archiveOld())
+    ->dailyAt('03:53')->timezone('America/Los_Angeles')->name('group-archive-event-topics')->withoutOverlapping(60)
     ->when(fn () => config('groups.enabled'));
 Schedule::call(fn () => EventResponses::expireOffers())
     ->everyTenMinutes()->name('group-offers')->withoutOverlapping(10)

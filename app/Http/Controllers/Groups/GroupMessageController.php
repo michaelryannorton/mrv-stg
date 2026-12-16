@@ -80,6 +80,72 @@ class GroupMessageController extends Controller
         return back()->with('success', __($waiting ? 'groups.done.message_cancelled' : 'groups.done.message_removed'));
     }
 
+    /** A message to those who came, after the event. */
+    public function followUp(Request $request, CommunityGroup $group, string $uuid): Response|RedirectResponse
+    {
+        $event = $this->authorizeFollowUp($request, $group, $uuid);
+        if ($group->messages_paused_at !== null) {
+            return redirect()->route('groups.events.show', [$group->slug, $event->uuid])->with('error', __('groups.refused.messages_paused'));
+        }
+
+        return Inertia::render('groups/messages/form', [
+            'group' => ['name' => $group->name, 'slug' => $group->slug],
+            'event' => ['uuid' => $event->uuid, 'title' => $event->title],
+            'recipients' => count(GroupMessages::recipients($group, $event, $request->user(), 'attended')),
+            'mayPutOff' => false,
+            'copy' => ['subject' => __('groups.follow_up.subject', ['title' => $event->title]), 'body' => ''],
+            'putOff' => ['from' => '', 'to' => ''],
+            'followUp' => true,
+        ]);
+    }
+
+    public function followUpStore(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
+    {
+        $event = $this->authorizeFollowUp($request, $group, $uuid);
+        $data = $request->validate(GroupMessages::rules());
+        if ($group->messages_paused_at !== null) {
+            throw ValidationException::withMessages(['body' => __('groups.refused.messages_paused')]);
+        }
+        if (GroupMessages::send($group, $request->user(), $event, $data, null, 'attended') === null) {
+            $when = GroupMessages::nextAllowed($group, $event)?->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('MMMM D, h:mm A');
+            throw ValidationException::withMessages(['body' => __('groups.refused.messaged_event', ['when' => $when])]);
+        }
+        ModerationLog::record('follow_up_sent', $group, $request->user(), null, $data['subject']);
+
+        return redirect()->route('groups.events.show', [$group->slug, $event->uuid])->with('success', __('groups.done.message_sent'));
+    }
+
+    private function authorizeFollowUp(Request $request, CommunityGroup $group, string $uuid): Event
+    {
+        $user = $request->user();
+        abort_unless(MemberAccess::maySeeGroups($user) && $group->visibleTo($user), 404);
+        $event = $group->events()->where('uuid', $uuid)->firstOrFail();
+        abort_unless(EventInvites::sees($group, $event, $user), 404);
+        abort_unless(GroupRules::for($group, $user)->messagesEvent($event), 403);
+        abort_unless(GroupMessages::takesFollowUp($event), 404);
+
+        return $event;
+    }
+
+    /** Keeps an announcement at the top of the group's page, or lets it go back in order. */
+    public function pin(Request $request, CommunityGroup $group, GroupMessage $message): RedirectResponse
+    {
+        abort_unless($message->community_group_id === $group->id && $message->event_id === null && $message->removed_at === null && GroupMessages::isReleased($message) && $message->cancelled_at === null, 404);
+        abort_unless(MemberAccess::maySeeGroups($request->user()) && $group->visibleTo($request->user()), 404);
+        abort_unless(GroupRules::for($group, $request->user())->sendsMessages(), 403);
+        $on = (bool) $request->validate(['pinned' => 'required|boolean'])['pinned'];
+        if ($on && $message->pinned_at === null
+            && GroupMessage::where('community_group_id', $group->id)->whereNull('event_id')->whereNotNull('pinned_at')->whereNull('removed_at')->count() >= GroupMessages::PINNED_MOST) {
+            return back()->with('error', __('groups.refused.pinned_most', ['most' => GroupMessages::PINNED_MOST]));
+        }
+        if (($message->pinned_at !== null) !== $on) {
+            $message->update(['pinned_at' => $on ? now() : null]);
+            ModerationLog::record($on ? 'message_pinned' : 'message_unpinned', $group, $request->user(), $message->author_id, $message->subject);
+        }
+
+        return back();
+    }
+
     /** Puts a cancelled announcement back to wait for a new time. */
     public function resume(Request $request, CommunityGroup $group, GroupMessage $message): RedirectResponse
     {

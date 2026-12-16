@@ -8,7 +8,7 @@ import { GroupPicture } from '@/components/groups/group-picture';
 import { GroupText } from '@/components/groups/group-text';
 import { MessageList, ScheduledList, type CancelledMessage, type Message, type ScheduledMessage } from '@/components/groups/messages';
 import { ReportDialog } from '@/components/groups/report-dialog';
-import { NewTopic, TopicList, type TopicCard } from '@/components/groups/topics';
+import { NewTopic, TopicList, type PostOptions, type TopicCard } from '@/components/groups/topics';
 import { memberCount, type Picture } from '@/components/groups/types';
 import { Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
@@ -75,6 +75,8 @@ interface ShowProps {
     cancelledMessages: CancelledMessage[];
     putOff: { from: string; to: string };
     topics: TopicCard[];
+    topicOptions: PostOptions;
+    pinnedEvents: { uuid: string; title: string; when: string }[];
     canStartTopic: boolean;
     topicPausedNote: string | null;
     announceUrl: string | null;
@@ -156,6 +158,8 @@ export default function ShowGroup({
     cancelledMessages,
     putOff,
     topics,
+    topicOptions,
+    pinnedEvents,
     canStartTopic,
     topicPausedNote,
     announceUrl,
@@ -263,6 +267,20 @@ export default function ShowGroup({
                                         </ul>
                                     </Panel>
                                 )}
+                                {pinnedEvents.length > 0 && (
+                                    <Panel title={t('event.pinnedTitle')}>
+                                        <ul className="flex flex-col gap-2 text-sm">
+                                            {pinnedEvents.map((pinned) => (
+                                                <li key={pinned.uuid}>
+                                                    <Link href={route('groups.events.show', [group.slug, pinned.uuid])} className={linked}>
+                                                        {pinned.title}
+                                                    </Link>
+                                                    <span className="text-muted-foreground"> · {pinned.when}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </Panel>
+                                )}
                                 <Panel title={t('event.upcoming')}>
                                     {events.upcoming.length > 0 ? (
                                         <EventList group={group.slug} events={events.upcoming.slice(0, 3)} />
@@ -272,6 +290,10 @@ export default function ShowGroup({
                                     <p className="mt-3">
                                         <Link href={route('groups.show', { group: group.slug, tab: 'events' })} className={linked}>
                                             {t('overview.allEvents')}
+                                        </Link>
+                                        {' · '}
+                                        <Link href={route('groups.activity', group.slug)} className={linked}>
+                                            {t('activity.title')}
                                         </Link>
                                     </p>
                                 </Panel>
@@ -283,7 +305,7 @@ export default function ShowGroup({
                                         ) : (
                                             <p className="text-muted-foreground text-sm">{t('topic.none')}</p>
                                         )}
-                                        {canStartTopic && <NewTopic group={group.slug} />}
+                                        {canStartTopic && <NewTopic group={group.slug} options={topicOptions} />}
                                         <p>
                                             <Link href={route('groups.topics.index', group.slug)} className={linked}>
                                                 {t('topic.all')}

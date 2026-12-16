@@ -51,7 +51,7 @@ class GroupNotices
     private const FAILURES_IN_A_ROW = 3;
 
     /** What a person who chose the summary gets in it, and not alone. What changes their own plans always comes alone. */
-    private const DIGEST_KINDS = ['new_event', 'new_topic', 'reply', 'announcement'];
+    private const DIGEST_KINDS = ['new_event', 'new_topic', 'reply', 'announcement', 'mention'];
 
     /** The summary goes out from this hour of the Pacific day. */
     private const DIGEST_HOUR = 8;
@@ -144,6 +144,21 @@ class GroupNotices
 
         foreach ($people as $userId) {
             GroupNotice::firstOrCreate(['group_topic_id' => $topic->id, 'user_id' => $userId, 'kind' => 'new_topic']);
+        }
+    }
+
+    /**
+     * Tells every other member that a leader wrote to everyone in a conversation. The notice stands for the topic, and
+     * a member who has opened the topic since is not sent it. Those blocked either way with the writer are left out.
+     */
+    public static function queueMention(GroupTopic $topic, User $author): void
+    {
+        $skip = Blocks::hiddenFrom($author);
+        $people = $topic->group->activeMemberships()->where('user_id', '!=', $author->id)->pluck('user_id')
+            ->reject(fn (int $id) => in_array($id, $skip, true));
+
+        foreach ($people as $userId) {
+            GroupNotice::firstOrCreate(['group_topic_id' => $topic->id, 'user_id' => $userId, 'kind' => 'mention']);
         }
     }
 
@@ -358,7 +373,7 @@ class GroupNotices
 
         // What changes a person's plans goes first, so that a limit holds back confirmations and reminders before it.
         $waiting = self::due()
-            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'offered' then 2 when 'offer_lapsed' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'new_event' then 7 when 'new_topic' then 8 when 'reply' then 8 else 9 end")
+            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'offered' then 2 when 'offer_lapsed' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'new_event' then 7 when 'new_topic' then 8 when 'mention' then 7 when 'reply' then 8 else 9 end")
             ->orderBy('id')
             ->limit($limit * 5)
             ->with('user.profile')
@@ -676,11 +691,14 @@ class GroupNotices
             return null;
         }
         $opened = TopicReads::readAt($topic, $notice->user);
-        $unread = $notice->kind === 'new_topic'
+        $unread = $notice->kind === 'mention'
+            // Written to everyone: still a member, and they have not been to look.
+            ? $opened === null
+            : ($notice->kind === 'new_topic'
             // Still one of those who run it, and they have not been to look.
             ? $opened === null && self::runners($topic)->contains($notice->user_id)
             : Conversations::shown($topic->replies(), $hidden, ReportedItems::of($notice->user, 'reply'))->where('author_id', '!=', $notice->user_id)
-                ->when($opened, fn ($query) => $query->where('updated_at', '>', $opened))->exists();
+                ->when($opened, fn ($query) => $query->where('updated_at', '>', $opened))->exists());
 
         return $unread ? new GroupReplyMail(
             $group->name,
@@ -707,9 +725,11 @@ class GroupNotices
         $event = null;
         if ($message->event_id !== null) {
             $event = Event::withoutGlobalScope(Event::PUBLIC_ONLY)->find($message->event_id);
-            if ($event === null || ! GroupMessages::takesMessages($event)
-                || ($outside && PublicGroupEvent::find($group, $event->uuid) === null)
-                || ! $event->responses()->where('user_id', $notice->user_id)->whereIn('answer', self::COMING)->exists()) {
+            $followUp = $message->audience === 'attended';
+            if ($event === null || ($followUp ? ! GroupMessages::takesFollowUp($event) || $outside || ! GroupMessages::attendees($event)->contains($notice->user_id)
+                : (! GroupMessages::takesMessages($event)
+                    || ($outside && PublicGroupEvent::find($group, $event->uuid) === null)
+                    || ! $event->responses()->where('user_id', $notice->user_id)->whereIn('answer', self::COMING)->exists()))) {
                 return null;
             }
         } elseif (($message->queued_at ?? $message->created_at)->lt(now()->subDays(self::ANNOUNCEMENT_DAYS))) {

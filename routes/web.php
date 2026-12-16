@@ -45,6 +45,7 @@ use App\Http\Controllers\Groups\EventPrintController;
 use App\Http\Controllers\Groups\EventResponseController;
 use App\Http\Controllers\Groups\EventTemplateController;
 use App\Http\Controllers\Groups\FileController;
+use App\Http\Controllers\Groups\GroupActivityController;
 use App\Http\Controllers\Groups\GroupClosingController;
 use App\Http\Controllers\Groups\GroupConcernController;
 use App\Http\Controllers\Groups\GroupController;
@@ -67,6 +68,7 @@ use App\Http\Controllers\Groups\PhotoController;
 use App\Http\Controllers\Groups\PublicEventController;
 use App\Http\Controllers\Groups\SavedEventController;
 use App\Http\Controllers\Groups\TopicController;
+use App\Http\Controllers\Groups\TopicScheduleController;
 use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
 use App\Http\Controllers\ManualController;
@@ -286,6 +288,9 @@ Route::middleware(['auth'])->group(function () {
 
             Route::prefix('topics')->name('topics.')->group(function () {
                 Route::get('/', [TopicController::class, 'index'])->name('index');
+                Route::get('scheduled', [TopicScheduleController::class, 'index'])->name('scheduled.index');
+                Route::post('scheduled', [TopicScheduleController::class, 'store'])->name('scheduled.store');
+                Route::delete('scheduled/{schedule}', [TopicScheduleController::class, 'destroy'])->whereNumber('schedule')->name('scheduled.destroy');
                 Route::post('/', [TopicController::class, 'store'])->name('store');
                 Route::prefix('{topic}')->whereUuid('topic')->group(function () {
                     Route::get('/', [TopicController::class, 'show'])->name('show');
@@ -304,9 +309,11 @@ Route::middleware(['auth'])->group(function () {
                 });
             });
 
+            Route::get('activity', [GroupActivityController::class, 'index'])->name('activity');
             Route::get('announce', [GroupMessageController::class, 'create'])->name('messages.create');
             Route::post('announce', [GroupMessageController::class, 'store'])->name('messages.store');
             Route::delete('messages/{message}', [GroupMessageController::class, 'destroy'])->whereNumber('message')->name('messages.destroy');
+            Route::put('messages/{message}/pin', [GroupMessageController::class, 'pin'])->whereNumber('message')->name('messages.pin');
             Route::post('messages/{message}/resume', [GroupMessageController::class, 'resume'])->whereNumber('message')->name('messages.resume');
             Route::post('messages/{message}/report', [GroupSafetyController::class, 'reportMessage'])->whereNumber('message')->middleware('throttle:group-report')->name('messages.report');
 
@@ -334,6 +341,8 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('template', [EventTemplateController::class, 'store'])->name('template');
                 Route::post('cancel', [GroupEventController::class, 'cancel'])->name('cancel');
                 Route::delete('cancel', [GroupEventController::class, 'restore'])->name('restore');
+                Route::get('follow-up', [GroupMessageController::class, 'followUp'])->name('follow-up.create');
+                Route::post('follow-up', [GroupMessageController::class, 'followUpStore'])->name('follow-up.store');
                 Route::get('message', [GroupMessageController::class, 'create'])->name('messages.create');
                 Route::post('message', [GroupMessageController::class, 'store'])->name('messages.store');
                 Route::post('response', [EventResponseController::class, 'store'])->name('respond');
@@ -342,6 +351,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('offer', [EventResponseController::class, 'claim'])->name('offer.claim');
                 Route::post('responses/{response}/admit', [EventResponseController::class, 'admit'])->whereNumber('response')->name('responses.admit');
                 Route::post('responses/{response}/move', [EventResponseController::class, 'move'])->whereNumber('response')->name('responses.move');
+                Route::put('pin', [GroupEventController::class, 'pin'])->name('pin');
                 Route::post('save', [SavedEventController::class, 'store'])->name('save');
                 Route::delete('save', [SavedEventController::class, 'destroy'])->name('unsave');
                 Route::post('guests', [EventGuestController::class, 'store'])->name('guests.store');

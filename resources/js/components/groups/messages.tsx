@@ -17,6 +17,8 @@ export interface Message {
     made: string;
     delivery: { sent: number; waiting: number } | null;
     canRemove: boolean;
+    pinned: boolean;
+    canPin: boolean;
     canReport: boolean;
 }
 
@@ -30,12 +32,31 @@ export function MessageList({ group, messages, categories }: { group: string; me
             <ul className="divide-border divide-y">
                 {messages.map((message) => (
                     <li key={message.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
-                        <h3 className="font-medium break-words">{message.subject}</h3>
+                        <h3 className="font-medium break-words">
+                            {message.pinned && <span className="text-muted-foreground mr-2 text-xs font-normal">{t('message.pinned')}</span>}
+                            {message.subject}
+                        </h3>
                         <p className="text-muted-foreground text-xs">{[message.author, message.made].filter(Boolean).join(' · ')}</p>
                         <p className="text-sm break-words whitespace-pre-line">{message.body}</p>
                         {message.delivery && <p className="text-muted-foreground text-xs">{t('message.delivery', message.delivery)}</p>}
-                        {(message.canReport || message.canRemove) && (
+                        {(message.canReport || message.canRemove || message.canPin) && (
                             <div className="text-muted-foreground flex gap-3 text-xs">
+                                {message.canPin && (
+                                    <button
+                                        type="button"
+                                        className="underline underline-offset-4"
+                                        onClick={() =>
+                                            router.put(
+                                                route('groups.messages.pin', [group, message.id]),
+                                                { pinned: !message.pinned },
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        {t(message.pinned ? 'message.unpin' : 'message.pin')}
+                                        <span className="sr-only"> {message.subject}</span>
+                                    </button>
+                                )}
                                 {message.canReport && (
                                     <button type="button" className="underline underline-offset-4" onClick={() => setReporting(message)}>
                                         {t('group.report')}

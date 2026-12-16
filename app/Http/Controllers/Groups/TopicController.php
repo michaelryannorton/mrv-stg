@@ -29,11 +29,18 @@ class TopicController extends Controller
     {
         $user = $request->user();
         abort_unless(Conversations::maySee($group, null, $user), 404);
-        $topics = Conversations::topics($group, null, $user)->paginate(20);
+        $tags = Conversations::tags($group);
+        $tag = $request->query('tag');
+        $tag = is_string($tag) && in_array($tag, $tags, true) ? $tag : null;
+        $topics = Conversations::topics($group, null, $user, $tag)->paginate(20)->withQueryString();
 
         return Inertia::render('groups/topics/index', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'topics' => Conversations::cards($group, $topics->items(), $user),
+            'tags' => $tags,
+            'tag' => $tag,
+            'options' => Conversations::options($group, null, $user),
+            'scheduleUrl' => Conversations::moderates($group, $user) ? route('groups.topics.scheduled.index', $group->slug) : null,
             'newer' => $topics->previousPageUrl(),
             'older' => $topics->nextPageUrl(),
             ...$this->postingProps($group, null, $user),
@@ -49,7 +56,7 @@ class TopicController extends Controller
         abort_if($uuid !== null && $event === null, 404);
         $this->authorizePost($group, $event, $user);
         abort_unless(Conversations::mayStart($group, $event, $user), 403);
-        $data = $this->topicData($request, $event);
+        $data = $this->topicData($request, $event, $group);
         if ($refusal = Conversations::refusal($group, $user)) {
             return back()->with('error', $refusal);
         }
@@ -82,7 +89,8 @@ class TopicController extends Controller
                 'uuid' => $topic->uuid,
                 'title' => $topic->title,
                 'body' => $topic->body,
-                'author' => $topic->author?->name,
+                'author' => Conversations::authorName($group, $topic, $user),
+                'tag' => $topic->tag,
                 'made' => Conversations::when($topic->created_at),
                 'pinned' => $topic->pinned_at !== null,
                 'closed' => $topic->closed_at !== null,
@@ -97,13 +105,14 @@ class TopicController extends Controller
             'replies' => $replies->map(fn (GroupReply $reply) => [
                 'id' => $reply->id,
                 'body' => $reply->body,
-                'author' => $reply->author?->name,
+                'author' => Conversations::authorName($group, $reply, $user),
                 'made' => Conversations::when($reply->created_at),
                 'canRemove' => Conversations::mayRemove($group, $user, $reply->author_id),
                 'canReport' => $reply->author_id !== $user->id && $reply->held_at === null,
                 'waiting' => $reply->held_at !== null,
                 'reactions' => $reactions->get($reply->id, []),
             ]),
+            'options' => Conversations::options($group, $event, $user),
             'canReply' => $open && $mayPost && $paused === null,
             'pausedNote' => $open ? $paused : null,
             'moderates' => Conversations::moderates($group, $user),
@@ -118,11 +127,11 @@ class TopicController extends Controller
         abort_if(in_array($topic->author_id, Blocks::hiddenFrom($user), true), 404);
         $this->authorizePost($group, $event, $user);
         abort_if($topic->closed_at !== null || $topic->held_at !== null, 403);
-        $data = $request->validate(['body' => 'required|string|max:4000']);
+        $data = $request->validate(['body' => 'required|string|max:4000', 'anonymous' => 'sometimes|boolean']);
         if ($refusal = Conversations::refusal($group, $user)) {
             return back()->with('error', $refusal);
         }
-        $reply = Conversations::reply($topic, $user, $data['body']);
+        $reply = Conversations::reply($topic, $user, $data['body'], (bool) ($data['anonymous'] ?? false));
 
         return $reply->held_at === null ? back() : back()->with('success', __('groups.done.post_waiting'));
     }
@@ -254,7 +263,7 @@ class TopicController extends Controller
      *
      * @return array{title: string, body: string, poll?: array<string, mixed>}
      */
-    private function topicData(Request $request, ?Event $event): array
+    private function topicData(Request $request, ?Event $event, CommunityGroup $group): array
     {
         $kind = $request->input('poll.kind');
         // Without a kind there is no poll, and nothing of one is kept.
@@ -263,6 +272,8 @@ class TopicController extends Controller
         }
         $data = $request->validate([
             'title' => 'required|string|max:150',
+            'tag' => $event === null ? [Conversations::tags($group) !== [] && $group->require_topic_tag ? 'required' : 'nullable', 'string', Rule::in(Conversations::tags($group))] : 'prohibited',
+            'anonymous' => 'sometimes|boolean',
             'body' => $kind === null ? 'required|string|max:4000' : 'nullable|string|max:4000',
             ...$kind === null ? [] : [
                 'poll.kind' => ['required', Rule::in($event === null ? Polls::KINDS : ['choice'])],

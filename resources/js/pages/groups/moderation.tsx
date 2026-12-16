@@ -3,6 +3,7 @@ import { GroupFrame } from '@/components/groups/group-frame';
 import InputError from '@/components/input-error';
 import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -31,6 +32,11 @@ type Rules = {
     event_topics: string;
     slow_mode_minutes: number;
     held_words: string;
+    topic_tags: string;
+    require_topic_tag: boolean;
+    history_days: string;
+    anonymous_posting: boolean;
+    everyone_mention: string;
 };
 
 interface ModerationProps {
@@ -138,6 +144,59 @@ function PostingRules({ group, rules, slowChoices }: { group: string; rules: Rul
                     </p>
                     <InputError message={form.errors.held_words} />
                 </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="topic-tags">{t('mod.tags')}</Label>
+                    <Textarea
+                        id="topic-tags"
+                        rows={3}
+                        maxLength={600}
+                        value={form.data.topic_tags}
+                        onChange={(e) => form.setData('topic_tags', e.target.value)}
+                        aria-describedby="topic-tags-help"
+                    />
+                    <p id="topic-tags-help" className="text-muted-foreground text-xs">
+                        {t('mod.tagsHelp')}
+                    </p>
+                    <InputError message={form.errors.topic_tags} />
+                    <label className="flex items-center gap-2 text-sm">
+                        <Checkbox checked={form.data.require_topic_tag} onCheckedChange={(on) => form.setData('require_topic_tag', on === true)} />
+                        {t('mod.tagRequired')}
+                    </label>
+                </div>
+                <Choice
+                    id="history-days"
+                    label={t('mod.history')}
+                    value={form.data.history_days}
+                    options={[
+                        ['all', t('mod.historyAll')],
+                        ['90', t('mod.history90')],
+                        ['30', t('mod.history30')],
+                        ['0', t('mod.history0')],
+                    ]}
+                    onChange={(value) => form.setData('history_days', value)}
+                />
+                <Choice
+                    id="everyone-mention"
+                    label={t('mod.everyone')}
+                    value={form.data.everyone_mention}
+                    options={[
+                        ['off', t('mod.everyoneOff')],
+                        ['owners', t('mod.everyoneOwners')],
+                        ['leaders', t('mod.everyoneLeaders')],
+                    ]}
+                    onChange={(value) => form.setData('everyone_mention', value)}
+                />
+                <label className="flex items-start gap-2 text-sm">
+                    <Checkbox
+                        className="mt-0.5"
+                        checked={form.data.anonymous_posting}
+                        onCheckedChange={(on) => form.setData('anonymous_posting', on === true)}
+                    />
+                    <span>
+                        {t('mod.anonymous')}
+                        <span className="text-muted-foreground block text-xs">{t('mod.anonymousHelp')}</span>
+                    </span>
+                </label>
                 <div>
                     <Button type="submit" size="sm" disabled={form.processing}>
                         {t('common.save')}

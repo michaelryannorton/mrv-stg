@@ -35,6 +35,7 @@ use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
 use App\Support\Groups\OutdoorWeather;
 use App\Support\Groups\Photos;
+use App\Support\Groups\PinnedEvents;
 use App\Support\Groups\Polls;
 use App\Support\Groups\PublicGroupEvent;
 use App\Support\Groups\RepeatingEvents;
@@ -126,6 +127,7 @@ class GroupEventController extends Controller
                 : null,
             'canManage' => $manages,
             'canDuplicate' => $rules->createsEvents(),
+            'pin' => ['pinned' => $event->settings?->pinned_at !== null, 'can' => PinnedEvents::mayPin($group, $event, $user)],
             'canPostpone' => $manages && $event->status === 'scheduled' && $event->lastMoment()->isFuture(),
             'canSaveTemplate' => $rules->schedulesEvents(),
             'canEndSeries' => $rules->changesSeries($event),
@@ -166,6 +168,7 @@ class GroupEventController extends Controller
             'conversation' => Conversations::maySee($group, $event, $user) ? [
                 'topics' => Conversations::cards($group, Conversations::topics($group, $event, $user)->limit(50)->get(), $user),
                 'canPost' => Conversations::mayStart($group, $event, $user) && Conversations::pausedNote($group, $user) === null,
+                'options' => Conversations::options($group, $event, $user),
                 'pausedNote' => Conversations::mayStart($group, $event, $user) ? Conversations::pausedNote($group, $user) : null,
             ] : null,
             'album' => Conversations::maySee($group, $event, $user) ? $this->album($group, $event, $user) : null,
@@ -178,6 +181,9 @@ class GroupEventController extends Controller
             ],
             'messageUrl' => $rules->messagesEvent($event) && GroupMessages::takesMessages($event)
                 ? route('groups.events.messages.create', [$group->slug, $event->uuid])
+                : null,
+            'followUpUrl' => $rules->messagesEvent($event) && GroupMessages::takesFollowUp($event)
+                ? route('groups.events.follow-up.create', [$group->slug, $event->uuid])
                 : null,
             'reportCategories' => Report::categoryLabels(),
         ]);
@@ -430,6 +436,21 @@ class GroupEventController extends Controller
     }
 
     /** @return array{Event, GroupRules} the event, for a leader or one of its hosts */
+    /** Keeps the event at the top of the group's page, or lets it go back in order. */
+    public function pin(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless(MemberAccess::maySeeGroups($user) && $group->visibleTo($user), 404);
+        $event = $group->events()->with('settings')->where('events.uuid', $uuid)->firstOrFail();
+        abort_unless(EventInvites::sees($group, $event, $user), 404);
+        $on = (bool) $request->validate(['pinned' => 'required|boolean'])['pinned'];
+        abort_unless(PinnedEvents::mayPin($group, $event, $user) || (! $on && Conversations::moderates($group, $user)), 403);
+
+        return PinnedEvents::set($group, $event, $user, $on)
+            ? back()
+            : back()->with('error', __('groups.refused.pinned_most', ['most' => PinnedEvents::MOST]));
+    }
+
     private function authorizeManager(Request $request, CommunityGroup $group, string $uuid): array
     {
         $user = $request->user();

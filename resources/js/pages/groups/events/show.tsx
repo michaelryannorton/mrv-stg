@@ -14,7 +14,7 @@ import { MessageList, type Message } from '@/components/groups/messages';
 import { AddPhoto, Photo, PhotoGrid } from '@/components/groups/photos';
 import { ReportDialog } from '@/components/groups/report-dialog';
 import { RsvpSection, type Rsvp } from '@/components/groups/rsvp';
-import { NewTopic, TopicList, type TopicCard } from '@/components/groups/topics';
+import { NewTopic, TopicList, type PostOptions, type TopicCard } from '@/components/groups/topics';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { Panel } from '@/components/layout/panel';
 import { TabNav } from '@/components/layout/tab-nav';
@@ -50,6 +50,7 @@ interface ShowEventProps {
     canManage: boolean;
     canDuplicate: boolean;
     canPostpone: boolean;
+    pin: { pinned: boolean; can: boolean };
     canSaveTemplate: boolean;
     canEndSeries: boolean;
     hosts: string[];
@@ -67,9 +68,10 @@ interface ShowEventProps {
         others: { uuid: string; when: string; cancelled: boolean }[];
     } | null;
     messages: Message[];
-    conversation: { topics: TopicCard[]; canPost: boolean; pausedNote: string | null } | null;
+    conversation: { topics: TopicCard[]; canPost: boolean; pausedNote: string | null; options: PostOptions } | null;
     album: { photos: Photo[]; maxBytes: number; more: boolean; canAdd: boolean; pausedNote: string | null } | null;
     messageUrl: string | null;
+    followUpUrl: string | null;
     reportCategories: Record<string, string>;
     weather: Weather | null;
     feedback: FeedbackData | null;
@@ -95,7 +97,21 @@ export default function ShowEvent(props: ShowEventProps) {
         attended,
         checkInUrl,
     } = props;
-    const { rsvp, inviteOnly, invites, series, messages, conversation, album, messageUrl, reportCategories, canPostpone, canSaveTemplate } = props;
+    const {
+        rsvp,
+        inviteOnly,
+        invites,
+        series,
+        messages,
+        conversation,
+        album,
+        messageUrl,
+        followUpUrl,
+        reportCategories,
+        canPostpone,
+        canSaveTemplate,
+        pin,
+    } = props;
     const { weather, feedback, printUrls } = props;
     const [asking, setAsking] = useState<'cancel' | 'delete' | 'end' | 'postpone' | null>(null);
     const [reporting, setReporting] = useState(false);
@@ -120,6 +136,7 @@ export default function ShowEvent(props: ShowEventProps) {
             invites !== null ||
             checkInUrl !== null ||
             messageUrl !== null ||
+            followUpUrl !== null ||
             printUrls.flyer !== null ||
             printUrls.sheet !== null ||
             printUrls.export !== null,
@@ -160,7 +177,7 @@ export default function ShowEvent(props: ShowEventProps) {
                     )}
                     {details.inPerson && details.online && <p className="text-sm">{t('event.hybrid')}</p>}
                     {hosts.length > 0 && <p className="text-sm">{t('host.hostedBy', { names: hosts.join(', ') })}</p>}
-                    {(calendarUrl || publicUrl || saved !== null) && (
+                    {(calendarUrl || publicUrl || saved !== null || pin.can) && (
                         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                             {calendarUrl && (
                                 // A file to download, so a plain link rather than a visit within the site.
@@ -179,6 +196,21 @@ export default function ShowEvent(props: ShowEventProps) {
                                     }
                                 >
                                     {saved ? t('saved.remove') : t('saved.save')}
+                                </button>
+                            )}
+                            {pin.can && (
+                                <button
+                                    type="button"
+                                    className={linked}
+                                    onClick={() =>
+                                        router.put(
+                                            route('groups.events.pin', [group.slug, event.uuid]),
+                                            { pinned: !pin.pinned },
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    {pin.pinned ? t('event.unpin') : t('event.pin')}
                                 </button>
                             )}
                             {publicUrl && (
@@ -336,7 +368,9 @@ export default function ShowEvent(props: ShowEventProps) {
                             ) : (
                                 <p className="text-muted-foreground text-sm">{t('topic.none')}</p>
                             )}
-                            {conversation.canPost && <NewTopic key={event.uuid} group={group.slug} event={event.uuid} />}
+                            {conversation.canPost && (
+                                <NewTopic key={event.uuid} group={group.slug} event={event.uuid} options={conversation.options} />
+                            )}
                             {conversation.pausedNote && <p className="text-muted-foreground text-sm">{conversation.pausedNote}</p>}
                         </div>
                     </Panel>
@@ -379,6 +413,11 @@ export default function ShowEvent(props: ShowEventProps) {
                                     {messageUrl && (
                                         <Button variant="outline" size="sm" asChild>
                                             <Link href={messageUrl}>{t('message.writeEvent')}</Link>
+                                        </Button>
+                                    )}
+                                    {followUpUrl && (
+                                        <Button variant="outline" size="sm" asChild>
+                                            <Link href={followUpUrl}>{t('message.followUp')}</Link>
                                         </Button>
                                     )}
                                     {printUrls.flyer && (

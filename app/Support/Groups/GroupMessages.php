@@ -4,11 +4,13 @@ namespace App\Support\Groups;
 
 use App\Models\CommunityGroup;
 use App\Models\Event;
+use App\Models\EventCheckin;
 use App\Models\GroupMessage;
 use App\Models\GroupNotice;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -34,15 +36,42 @@ class GroupMessages
      *
      * @return list<int>
      */
-    public static function recipients(CommunityGroup $group, ?Event $event, User $author): array
+    public static function recipients(CommunityGroup $group, ?Event $event, User $author, string $audience = 'coming'): array
     {
-        // An event's message reaches everyone coming, members or not. An announcement is for members.
-        $people = $event !== null
-            ? $event->responses()->whereIn('answer', GroupNotices::COMING)->where('user_id', '!=', $author->id)->pluck('user_id')
-            : $group->activeMemberships()->where('user_id', '!=', $author->id)->pluck('user_id');
+        // An event's message reaches everyone coming, members or not. A follow-up reaches those who came. An
+        // announcement is for members.
+        $people = match (true) {
+            $event !== null && $audience === 'attended' => self::attendees($event)->reject(fn (int $id) => $id === $author->id),
+            $event !== null => $event->responses()->whereIn('answer', GroupNotices::COMING)->where('user_id', '!=', $author->id)->pluck('user_id'),
+            default => $group->activeMemberships()->where('user_id', '!=', $author->id)->pluck('user_id'),
+        };
 
         return $people->values()->all();
     }
+
+    /** Days after an event when its people may be sent a follow-up. */
+    public const FOLLOW_UP_DAYS = 14;
+
+    /** An event that has ended, within two weeks, and was not cancelled. */
+    public static function takesFollowUp(Event $event): bool
+    {
+        return $event->status === 'scheduled' && $event->lastMoment()->isPast() && $event->lastMoment()->gt(now()->subDays(self::FOLLOW_UP_DAYS));
+    }
+
+    /**
+     * Those checked in to the event; where nobody was, those who said they were going.
+     *
+     * @return Collection<int, int>
+     */
+    public static function attendees(Event $event): Collection
+    {
+        $came = EventCheckin::where('event_id', $event->id)->pluck('user_id');
+
+        return $came->isNotEmpty() ? $came : $event->responses()->where('answer', 'going')->pluck('user_id');
+    }
+
+    /** Most announcements a group keeps at the top. */
+    public const PINNED_MOST = 3;
 
     /** The soonest and the latest a message may be put off to. */
     public const SCHEDULE_FROM_MINUTES = 10;
@@ -64,9 +93,9 @@ class GroupMessages
      * Null when the limit has been reached; the caller has already asked whether this person may send. With a time, an
      * announcement waits: its email is queued when the time comes (GroupNotices::releaseScheduled()).
      */
-    public static function send(CommunityGroup $group, User $author, ?Event $event, array $data, ?CarbonInterface $at = null): ?GroupMessage
+    public static function send(CommunityGroup $group, User $author, ?Event $event, array $data, ?CarbonInterface $at = null, string $audience = 'coming'): ?GroupMessage
     {
-        return DB::transaction(function () use ($group, $author, $event, $data, $at) {
+        return DB::transaction(function () use ($group, $author, $event, $data, $at, $audience) {
             $locked = CommunityGroup::whereKey($group->id)->lockForUpdate()->first();
             if ($locked->messages_paused_at !== null || self::nextAllowed($group, $event) !== null) {
                 return null;
@@ -80,9 +109,10 @@ class GroupMessages
                 'body' => $data['body'],
                 'send_at' => $at,
                 'queued_at' => $at === null ? now() : null,
+                'audience' => $audience,
             ]);
             if ($at === null) {
-                GroupNotices::queueMessage($message, self::recipients($group, $event, $author));
+                GroupNotices::queueMessage($message, self::recipients($group, $event, $author, $audience));
             }
 
             return $message;
@@ -234,6 +264,7 @@ class GroupMessages
         $hidden = Blocks::hiddenFrom($viewer);
         $messages = GroupMessage::with('author:id,name')->where('community_group_id', $group->id)->where('event_id', $event?->id)
             ->released()->whereNull('removed_at')->whereNotIn('id', ReportedItems::of($viewer, 'message'))
+            ->orderByRaw('case when pinned_at is null then 1 else 0 end')
             ->orderByRaw('coalesce(queued_at, created_at) desc')->latest('id')->limit($event === null ? 5 : 20)->get();
         // How the email went, for those who send; counts only, so nobody's choice is shown.
         $delivery = $sends
@@ -255,6 +286,8 @@ class GroupMessages
                     'waiting' => (int) $mine->whereNull('outcome')->sum('total'),
                 ] : null,
                 'canRemove' => $sends,
+                'pinned' => $message->pinned_at !== null,
+                'canPin' => $sends && $message->event_id === null,
                 'canReport' => $message->author_id !== $viewer->id,
             ];
         })->all();

@@ -112,7 +112,13 @@ If your group allows it, members can invite someone by email from **Invite peopl
 - If you started a conversation or replied in it, you are emailed when someone else replies: once, until you open it again. The email has its title and a link, not the reply.
 - A new topic in a group is emailed to its owner and co-organizers; a new topic on an event, to its hosts, or to whoever scheduled it where it has none.
 - What you post is plain text. It cannot be edited: **Remove** takes your own topic or reply down, and you can post again. Removing a topic takes its replies with it.
-- A leader can pin a topic to the top, close it to new replies, or remove a post.
+- A leader can pin a topic to the top, close it to new replies, or remove a post. Leaders can also pin up to three announcements and three upcoming events, which show first on the group's **Overview** under **Pinned**.
+- A group may name **tags**. Choose one when you start a topic, and use the tag links above the list to see only the topics with that tag. Where tags are required, a topic needs one.
+- A group may keep its earlier conversations from members who join later: all of it, the last 90 or 30 days before you joined, or only what is written after. A pinned topic and your own topics stay. Conversations about an event are not held back.
+- Where the group allows it, **Post without my name** shows you as “A member” to other members. The group's leaders and moderators can still see who wrote. Your own posts show to you as yours.
+- A leader may write **@everyone** in a topic or reply of the group. Every member of the group is then emailed the topic's title and a link, whatever its writer, and a group can do this once a day.
+- **Recent activity**, on the **Overview**, lists the last 30 days: topics, events, announcements and, where the group shows its member list to you, who joined. You see only what you could open yourself.
+- A conversation about an event is closed to replies 30 days after the event ends. A leader can reopen it.
 - In an archived group you can read but not post. A group that will close shows its closing day under its name, and you are emailed when it is set, a week before, and on the day.
 - A group may hold some posts until a leader or moderator approves them. Yours shows **Waiting for approval**, and only you and they can see it.
 - A leader can slow a group down, or pause posting by one person or by everyone. Where you would write, the page then says so and when you can post again. While your posting is paused you can still vote in polls, but not react.

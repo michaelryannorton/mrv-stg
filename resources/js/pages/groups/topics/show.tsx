@@ -3,6 +3,7 @@ import { Flash } from '@/components/groups/flash';
 import { Poll, PollData } from '@/components/groups/poll';
 import { Reaction, Reactions } from '@/components/groups/reactions';
 import { ReportDialog } from '@/components/groups/report-dialog';
+import { AnonymousTick, type PostOptions } from '@/components/groups/topics';
 import InputError from '@/components/input-error';
 import { PageBody } from '@/components/layout/page';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +31,7 @@ interface Topic extends Post {
     body: string | null;
     pinned: boolean;
     closed: boolean;
+    tag: string | null;
 }
 
 interface Reply extends Post {
@@ -45,6 +47,7 @@ interface TopicProps {
     poll: PollData | null;
     canReact: boolean;
     canReply: boolean;
+    options: PostOptions;
     pausedNote: string | null;
     moderates: boolean;
     reportCategories: Record<string, string>;
@@ -53,10 +56,22 @@ interface TopicProps {
 /** The post a dialog is about: the topic itself, or one reply. */
 type Target = 'topic' | Reply;
 
-export default function ShowTopic({ group, event, topic, replies, poll, canReact, canReply, pausedNote, moderates, reportCategories }: TopicProps) {
+export default function ShowTopic({
+    group,
+    event,
+    topic,
+    replies,
+    poll,
+    canReact,
+    canReply,
+    options: postOptions,
+    pausedNote,
+    moderates,
+    reportCategories,
+}: TopicProps) {
     const [reporting, setReporting] = useState<Target | null>(null);
     const [removing, setRemoving] = useState<Target | null>(null);
-    const form = useForm({ body: '' });
+    const form = useForm({ body: '', anonymous: false as boolean });
     const options = { preserveScroll: true };
     const here = [group.slug, topic.uuid];
     const name = (target: Target) => (target === 'topic' ? topic.author : target.author) ?? t('topic.someone');
@@ -72,7 +87,7 @@ export default function ShowTopic({ group, event, topic, replies, poll, canReact
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        form.post(route('groups.topics.replies.store', here), { ...options, onSuccess: () => form.reset() });
+        form.post(route('groups.topics.replies.store', here), { ...options, onSuccess: () => form.reset('body') });
     };
 
     const settle = (target: Target, approve: boolean) =>
@@ -137,6 +152,7 @@ export default function ShowTopic({ group, event, topic, replies, poll, canReact
                     <div className="flex flex-wrap items-center gap-2">
                         <h1 className="text-xl font-semibold break-words">{topic.title}</h1>
                         {topic.pinned && <Badge variant="secondary">{t('topic.pinned')}</Badge>}
+                        {topic.tag && <Badge variant="outline">{topic.tag}</Badge>}
                         {topic.closed && <Badge variant="outline">{t('topic.closed')}</Badge>}
                     </div>
                     <p className="text-muted-foreground text-xs">{[topic.author, topic.made].filter(Boolean).join(' · ')}</p>
@@ -202,6 +218,8 @@ export default function ShowTopic({ group, event, topic, replies, poll, canReact
                             onChange={(e) => form.setData('body', e.target.value)}
                         />
                         <InputError message={form.errors.body} />
+                        {postOptions.anonymous && <AnonymousTick checked={form.data.anonymous} onChange={(on) => form.setData('anonymous', on)} />}
+                        {postOptions.everyone && !event && <p className="text-muted-foreground text-xs">{t('topic.everyoneHint')}</p>}
                         <div>
                             <Button type="submit" size="sm" disabled={form.processing}>
                                 {t('topic.reply')}
