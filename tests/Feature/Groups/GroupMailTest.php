@@ -217,7 +217,23 @@ class GroupMailTest extends TestCase
         $this->actingAs($this->owner)->post("/groups/walkers/events/{$event->uuid}/cancel");
 
         $this->assertSame(['cancelled'], $this->sentTo($this->ana));
-        $this->assertSame([], $this->sentTo($this->ben));
+        // Someone who chose no event email is still told when an event they answered is cancelled.
+        $this->assertSame(['cancelled'], $this->sentTo($this->ben));
+    }
+
+    public function test_the_choice_of_no_event_email_does_not_stop_a_cancellation_but_the_choice_for_all_groups_does(): void
+    {
+        $event = $this->event();
+        $this->actingAs($this->ben)->put('/groups/walkers/email', ['level' => 'none'])->assertSessionHasNoErrors();
+        $this->actingAs($this->ana)->put('/groups/walkers/email', ['level' => 'none'])->assertSessionHasNoErrors();
+        $this->actingAs($this->ana)->put('/settings/event-email', ['event_email' => false])->assertSessionHasNoErrors();
+        $this->answer($this->ana, $event);
+        $this->answer($this->ben, $event);
+        GroupNotices::send();
+        $this->actingAs($this->owner)->post("/groups/walkers/events/{$event->uuid}/cancel");
+
+        $this->assertSame(['cancelled'], $this->sentTo($this->ben));
+        $this->assertSame([], $this->sentTo($this->ana));
     }
 
     public function test_the_choice_for_all_groups_and_leaving_both_stop_what_is_waiting(): void

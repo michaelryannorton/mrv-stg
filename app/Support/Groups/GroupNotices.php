@@ -760,8 +760,10 @@ class GroupNotices
             return $membership->announcement_email;
         }
 
+        // A cancellation is the one message that keeps a person from travelling to an event that is not happening, so it
+        // reaches someone who chose no event email too. Only the switch for all group email stops it.
         return match ($membership->event_email) {
-            'none' => false,
+            'none' => in_array($kind, ['cancelled', 'cancelled_series'], true),
             'changes' => in_array($kind, self::CHANGE_KINDS, true),
             default => true,
         };

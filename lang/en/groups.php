@@ -149,6 +149,7 @@ return [
         'report_updated' => 'Report updated.',
         'blocked' => 'You blocked :name. You will not see each other in member lists.',
         'unblocked' => 'Unblocked.',
+        'shown_again' => 'Shown again. Your report stays as it was.',
         'saved' => 'Saved.',
         'event_scheduled' => 'The event is scheduled.',
         'event_draft_saved' => 'Saved as a draft. Members cannot see it yet.',
@@ -199,6 +200,7 @@ return [
     'postponed_was' => 'Postponed, new date to come (was :when)',
 
     'refused' => [
+        'file_contents' => 'That file is not what its ending says, or it holds a macro or a program. Save it again as a plain PDF, text, spreadsheet or document and try once more.',
         'concern_too_fast' => 'That was sent very quickly. Wait a few seconds and send it again.',
         'concern_reload' => 'This form has expired. Reload the page and send it again.',
         'too_many_questions' => 'You have sent this group several questions today. Try again tomorrow.',

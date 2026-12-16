@@ -239,7 +239,7 @@ class GroupLibraryTest extends TestCase
     public function test_leaders_add_files_and_members_download_them(): void
     {
         [$moderator, $member] = [$this->person('moderator'), $this->person('member')];
-        $pdf = fn (string $name = 'Release form.pdf') => ['file' => UploadedFile::fake()->create($name, 20, 'application/pdf')];
+        $pdf = fn (string $name = 'Release form.pdf') => ['file' => UploadedFile::fake()->createWithContent($name, "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n")];
 
         $this->actingAs($member)->post('/groups/walkers/files', $pdf())->assertForbidden();
         $this->actingAs($moderator)->post('/groups/walkers/files', ['file' => UploadedFile::fake()->create('run.php', 2, 'text/x-php')])
@@ -256,6 +256,47 @@ class GroupLibraryTest extends TestCase
         $this->actingAs($moderator)->delete("/groups/walkers/files/{$file->uuid}")->assertSessionHas('success');
         $this->assertDatabaseCount('group_files', 0);
         $this->assertSame([], Storage::disk('local')->allFiles("groups/{$this->group->id}/files"));
+    }
+
+    /** A real file on disk, so that its kind is read from its contents and not from its name. */
+    private function plainFile(string $name, string $content): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'txt');
+        file_put_contents($path, $content);
+
+        return new UploadedFile($path, $name, null, null, true);
+    }
+
+    /** @param array<string, string> $parts */
+    private function zipFile(string $name, array $parts): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'zip');
+        $zip = new \ZipArchive;
+        $zip->open($path, \ZipArchive::OVERWRITE);
+        foreach ($parts as $part => $content) {
+            $zip->addFromString($part, $content);
+        }
+        $zip->close();
+
+        return new UploadedFile($path, $name, null, null, true);
+    }
+
+    public function test_a_file_must_be_what_its_ending_says_and_hold_no_macro(): void
+    {
+        $moderator = $this->person('moderator');
+        $upload = fn (UploadedFile $file) => $this->actingAs($moderator)->post('/groups/walkers/files', ['file' => $file]);
+
+        // A zip renamed to .pdf, plain text renamed to .docx, and a program renamed to .txt are refused.
+        $upload($this->zipFile('plan.pdf', ['a.txt' => 'x']))->assertSessionHasErrors('file');
+        $upload($this->plainFile('plan.docx', 'just words'))->assertSessionHasErrors('file');
+        $upload($this->plainFile('notes.txt', "MZ\x90\x00\x03\x00\x00\x00\x04\x00\x00\x00\xff\xff\x00\x00"))->assertSessionHasErrors('file');
+        // A document that holds a macro project is refused; one without is taken.
+        $upload($this->zipFile('plan.docx', ['[Content_Types].xml' => '<Types/>', 'word/vbaProject.bin' => 'x']))->assertSessionHasErrors('file');
+        $this->assertDatabaseCount('group_files', 0);
+
+        $upload($this->zipFile('plan.docx', ['[Content_Types].xml' => '<Types/>', 'word/document.xml' => '<w/>']))->assertSessionHas('success');
+        $upload($this->plainFile('list.txt', "milk\neggs\n"))->assertSessionHas('success');
+        $this->assertDatabaseCount('group_files', 2);
     }
 
     public function test_guides_are_written_by_those_who_run_the_group_and_read_by_members(): void

@@ -119,7 +119,7 @@ They are under **Library** on your group's page. Only the group's members see wh
 - An event's photos are seen by those who can see the event.
 - A second, optional box lets the group show the photo on its public page, which anyone can see. Leave it unticked and only members see the photo. Press **Take off the public page** under your photo to change your mind.
 - If you are in a photo and want it gone, use **Report** under it and choose **A photo of me**. **Remove** takes down your own.
-- **Files** are documents your leaders share. Click a name to download it. Files are not checked for viruses, so open only what you expect.
+- **Files** are documents your leaders share. Click a name to download it. Files are checked only for their kind, and for macros in office files, not for viruses, so open only what you expect.
 - **Guides** are how-to pages your leaders write.
 
 ## Decisions and appeals {#help-groups-appeals}
@@ -132,7 +132,7 @@ They are under **Library** on your group's page. Only the group's members see wh
 
 - **New events:** you are emailed when an event is added to your group, once for a repeating one. Events that only invited people may see send an invitation instead.
 - **About events you answered, Everything:** you are emailed when you are going to an event, the day before it, when its time, place, address or online link changes, when it is cancelled or put back on, when a place opens for you, and when a leader writes about it.
-- **Changes only** leaves out the confirmation and the reminder. **Nothing** stops all of it, cancellations included.
+- **Changes only** leaves out the confirmation and the reminder. **Nothing** stops the rest, but you are still told when an event you answered is cancelled, so that you do not travel to it. Only **Email me from my groups**, unticked in your settings, stops cancellations too.
 - **Announcements**, **new events** and **replies** each have their own tick box. The welcome message a group sends new members follows the **Announcements** box.
 - Choose under **Your settings for this group** on a group's **Overview**, or with the link at the foot of any of these messages, which needs no sign-in.
 - To stop email from all your groups, untick **Email me from my groups** in your settings.
@@ -154,7 +154,7 @@ Select your name at the foot of the menu, then **Settings**.
 ## Reporting and blocking {#help-groups-safety}
 
 - **Report** beside a person's name under **Members**, or **Report this group** at the foot of the group's **Overview**, sends what is wrong to the people who handle it. **Report this event** is on an event's page. A copy of what you reported is kept as it was at that moment.
-- After you report a topic, a reply, a photo, an announcement or an event, you are not shown it again, and it no longer appears in your calendar or emails. Everyone else still sees it until the people who handle the report decide. If you lead the group, you still see a reported event, since you run it. There is no way to bring back what you hid yourself; ask an administrator.
+- After you report a topic, a reply, a photo, an announcement or an event, you are not shown it again, and it no longer appears in your calendar or emails. Everyone else still sees it until the people who handle the report decide. If you lead the group, you still see a reported event, since you run it. To see something again, open **People you have blocked**, at the foot of a group's **Overview**, and press **Show again** beside it under **Items you reported and hid**. Your report stays as it was.
 - A report about a group's leader or moderator, about an event a leader made or hosts, about the group's page, or about a threat or a child goes to the site's administrators only. Other reports about a member are also shown to the group's leaders and moderators, without your name.
 - **Report** under a topic or reply sends it, with a copy of its text, to the people who handle it. A post by a leader or moderator goes to the site's administrators only.
 - **Block** beside a person's name under **Members** hides you from each other in member lists and in conversations. They are not told. **People you have blocked**, at the foot of a group's **Overview**, undoes it.

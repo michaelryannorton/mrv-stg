@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * The second sign-in step: a six-digit code emailed to administrators and to those who run or moderate a group.
+ * The second sign-in step: a six-digit code emailed to administrators, editors and curators, and to those who run or moderate a group.
  * A device can be remembered; a change of password ends that.
  */
 class SecondStep
@@ -26,7 +26,7 @@ class SecondStep
             return false;
         }
 
-        return $user->hasRole('administrator') || GroupMembership::where('user_id', $user->id)->where('status', 'active')
+        return $user->hasAnyRole(['administrator', 'editor', 'curator']) || GroupMembership::where('user_id', $user->id)->where('status', 'active')
             ->whereIn('role', ['owner', 'co_organizer', 'moderator'])->exists();
     }
 

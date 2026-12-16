@@ -7,7 +7,20 @@ import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
 
-export default function Blocked({ blocked }: { blocked: { id: number; name: string }[] }) {
+const kindLabel = (kind: string): string =>
+    kind === 'topic'
+        ? t('blocked.kind.topic')
+        : kind === 'reply'
+          ? t('blocked.kind.reply')
+          : kind === 'photo'
+            ? t('blocked.kind.photo')
+            : kind === 'message'
+              ? t('blocked.kind.message')
+              : t('blocked.kind.event');
+
+type Hidden = { id: number; kind: string; text: string; group: string | null; reported: string };
+
+export default function Blocked({ blocked, hidden }: { blocked: { id: number; name: string }[]; hidden: Hidden[] }) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('nav.groups'), href: '/groups' },
         { title: t('blocked.breadcrumb'), href: '/groups/blocked' },
@@ -34,6 +47,34 @@ export default function Blocked({ blocked }: { blocked: { id: number; name: stri
                                             onClick={() => router.delete(route('groups.blocked.destroy', person.id), { preserveScroll: true })}
                                         >
                                             {t('blocked.unblock')}
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                </Panel>
+                <PageHeader title={t('blocked.hiddenTitle')} />
+                <Panel>
+                    <div className="flex flex-col gap-4">
+                        <p className="text-muted-foreground text-sm">{t('blocked.hiddenNote')}</p>
+                        {hidden.length === 0 ? (
+                            <p className="text-muted-foreground text-sm">{t('blocked.hiddenNone')}</p>
+                        ) : (
+                            <ul className="divide-border divide-y text-sm">
+                                {hidden.map((item) => (
+                                    <li key={item.id} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                                        <span>
+                                            {kindLabel(item.kind)}
+                                            {item.group ? `, ${item.group}` : ''}
+                                            {item.text ? `: ${item.text}` : ''}
+                                        </span>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => router.post(route('groups.hidden.show', item.id), {}, { preserveScroll: true })}
+                                        >
+                                            {t('blocked.showAgain')}
                                         </Button>
                                     </li>
                                 ))}

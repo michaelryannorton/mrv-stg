@@ -206,6 +206,7 @@ Route::middleware(['auth'])->group(function () {
         // Before the group's own address, which would otherwise take "blocked" for a group.
         Route::get('groups/blocked', [GroupSafetyController::class, 'blocked'])->name('groups.blocked.index');
         Route::delete('groups/blocked/{block}', [GroupSafetyController::class, 'unblock'])->whereNumber('block')->name('groups.blocked.destroy');
+        Route::post('groups/blocked/hidden/{report}/show', [GroupSafetyController::class, 'showAgain'])->whereNumber('report')->name('groups.hidden.show');
         Route::get('groups/attendance', [EventAttendanceController::class, 'history'])->name('groups.attendance');
         Route::get('groups/calendar', [CalendarController::class, 'index'])->name('groups.calendar.index');
         Route::post('groups/calendar', [CalendarController::class, 'store'])->name('groups.calendar.store');

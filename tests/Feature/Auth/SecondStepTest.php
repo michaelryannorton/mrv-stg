@@ -22,7 +22,7 @@ class SecondStepTest extends TestCase
     {
         parent::setUp();
         config(['auth.second_step.enabled' => true, 'app.invite_only' => true, 'groups.enabled' => true]);
-        foreach (['administrator', 'resident'] as $role) {
+        foreach (['administrator', 'editor', 'curator', 'market_manager', 'resident'] as $role) {
             Role::findOrCreate($role);
         }
         Notification::fake();
@@ -112,6 +112,15 @@ class SecondStepTest extends TestCase
         // A community-only account can reach the step itself while the site is private.
         $this->get('/two-step')->assertOk();
         $this->post('/logout')->assertRedirect('/');
+    }
+
+    public function test_editors_and_curators_are_asked_and_other_staff_roles_are_not(): void
+    {
+        foreach (['editor' => true, 'curator' => true, 'market_manager' => false, 'resident' => false] as $role => $asked) {
+            $person = User::factory()->create()->assignRole($role);
+
+            $this->assertSame($asked, SecondStep::requiredFor($person), $role);
+        }
     }
 
     public function test_it_can_be_turned_off(): void

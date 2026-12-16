@@ -12,7 +12,8 @@ use Illuminate\Support\Str;
 
 /**
  * Documents a group's leaders and moderators share with its members. They are stored where the web server cannot reach
- * them, under a name of our own, and only ever downloaded. Nothing scans them.
+ * them, under a name of our own, and only ever downloaded. Nothing scans them for viruses; instead only a short list
+ * of kinds is taken, the contents must be the kind the ending says, and a word-processor file must hold no macros.
  */
 class GroupFiles
 {
@@ -34,7 +35,60 @@ class GroupFiles
         return [
             'required', 'file', 'max:'.self::MAX_KILOBYTES,
             'extensions:'.implode(',', self::TYPES), 'mimes:'.implode(',', [...self::TYPES, 'zip']),
+            function (string $attribute, mixed $value, \Closure $fail): void {
+                if ($value instanceof UploadedFile && ! self::contentsMatch($value)) {
+                    $fail(__('groups.refused.file_contents'));
+                }
+            },
         ];
+    }
+
+    /** What a file's contents must be for each ending: a plain kind, or a zip holding the named part. */
+    private const ZIP_PART = [
+        'docx' => '[Content_Types].xml', 'xlsx' => '[Content_Types].xml', 'pptx' => '[Content_Types].xml',
+        'odt' => 'mimetype', 'ods' => 'mimetype',
+    ];
+
+    /**
+     * Is the file what its ending says? A PDF must be read as a PDF, text as text, and the office kinds as a zip that
+     * holds the part such a file always has and no macro project. A zip renamed to .pdf, or a program renamed to .docx, fails.
+     */
+    public static function contentsMatch(UploadedFile $file): bool
+    {
+        $ending = Str::lower($file->getClientOriginalExtension());
+        $found = Str::lower((string) $file->guessExtension());
+
+        if ($ending === 'pdf') {
+            return $found === 'pdf';
+        }
+        if ($ending === 'txt' || $ending === 'csv') {
+            return in_array($found, ['txt', 'csv'], true);
+        }
+        // The type library names an office file a zip or by its own kind, depending on its version.
+        if (! isset(self::ZIP_PART[$ending]) || ! in_array($found, ['zip', ...array_keys(self::ZIP_PART)], true)) {
+            return false;
+        }
+        if (! class_exists(\ZipArchive::class)) {
+            return true;
+        }
+        $zip = new \ZipArchive;
+        if ($zip->open($file->getRealPath()) !== true) {
+            return false;
+        }
+        try {
+            if ($zip->locateName(self::ZIP_PART[$ending]) === false) {
+                return false;
+            }
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                if (preg_match('/vbaProject\.bin$|\.(exe|dll|js|vbs|bat|cmd|scr)$/i', (string) $zip->getNameIndex($i))) {
+                    return false;
+                }
+            }
+        } finally {
+            $zip->close();
+        }
+
+        return true;
     }
 
     public static function add(CommunityGroup $group, User $by, UploadedFile $file): GroupFile

@@ -163,6 +163,34 @@ class GroupReportHidingTest extends TestCase
         Notification::assertSentToTimes($this->reporter, GroupReplyMail::class, 1);
     }
 
+    public function test_a_person_can_show_a_hidden_conversation_again_without_withdrawing_the_report(): void
+    {
+        $topic = Conversations::start($this->group, null, $this->writer, ['title' => 'Buy my thing', 'body' => 'Cheap.']);
+        $this->actingAs($this->reporter)->post("/groups/walkers/topics/{$topic->uuid}/report", ['category' => 'spam'])->assertSessionHas('success');
+
+        $this->get('/groups/blocked')->assertInertia(fn (Assert $page) => $page->has('hidden', 1)->where('hidden.0.kind', 'topic')->where('hidden.0.text', 'Buy my thing'));
+        $report = Report::where('reporter_id', $this->reporter->id)->firstOrFail();
+
+        $this->post("/groups/blocked/hidden/{$report->id}/show")->assertRedirect()->assertSessionHas('success');
+
+        $this->get('/groups/blocked')->assertInertia(fn (Assert $page) => $page->has('hidden', 0));
+        $this->get("/groups/walkers/topics/{$topic->uuid}")->assertOk();
+        $this->assertSame('open', $report->fresh()->status);
+        $this->assertNotNull($report->fresh()->hide_withdrawn_at);
+    }
+
+    public function test_only_ones_own_hidden_item_can_be_shown_again(): void
+    {
+        $topic = Conversations::start($this->group, null, $this->writer, ['title' => 'Buy my thing', 'body' => 'Cheap.']);
+        $this->actingAs($this->reporter)->post("/groups/walkers/topics/{$topic->uuid}/report", ['category' => 'spam']);
+        $report = Report::where('reporter_id', $this->reporter->id)->firstOrFail();
+
+        $this->actingAs($this->bystander)->post("/groups/blocked/hidden/{$report->id}/show")->assertRedirect();
+
+        $this->assertNull($report->fresh()->hide_withdrawn_at);
+        $this->actingAs($this->reporter)->get("/groups/walkers/topics/{$topic->uuid}")->assertNotFound();
+    }
+
     public function test_a_report_about_a_member_does_not_hide_them(): void
     {
         $seat = $this->group->memberships()->where('user_id', $this->writer->id)->firstOrFail();

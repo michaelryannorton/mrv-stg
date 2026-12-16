@@ -167,7 +167,17 @@ class GroupSafetyController extends Controller
             'blocked' => DB::table('user_blocks')->join('users', 'users.id', '=', 'user_blocks.blocked_id')
                 ->where('blocker_id', $request->user()->id)->orderBy('users.name')
                 ->get(['user_blocks.id', 'users.name']),
+            'hidden' => ReportedItems::hidden($request->user()),
         ]);
+    }
+
+    /** Only one's own hidden item comes back; anyone else's is left alone and reported as done. */
+    public function showAgain(Request $request, int $report): RedirectResponse
+    {
+        abort_unless(MemberAccess::maySeeGroups($request->user()), 404);
+        ReportedItems::showAgain($request->user(), $report);
+
+        return back()->with('success', __('groups.done.shown_again'));
     }
 
     public function unblock(Request $request, int $block): RedirectResponse
