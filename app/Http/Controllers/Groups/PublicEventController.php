@@ -71,6 +71,7 @@ class PublicEventController extends Controller
                 : null,
             // For the tags a link preview reads.
             'title' => $event->title,
+            'shareUrl' => route('groups.events.show', [$group->slug, $event->uuid]),
             'description' => $page['excerpt'],
             'shareImage' => SharePicture::of($page['picture'], $page['picture']['alt'] ?? ''),
         ]);

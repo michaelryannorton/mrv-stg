@@ -96,7 +96,7 @@ class PublicGroupEvent
                 'phone' => $venue->phone,
             ],
             'topics' => $event->categories()->orderBy('name')->pluck('name')->all(),
-            'access' => $settings?->access ?? [],
+            'access' => EventDetails::accessOf($event),
             'ages' => $settings?->ages,
             'photos' => (bool) $settings?->photos,
             // A number, never who. A leader who keeps the guest list to leaders keeps its size too.

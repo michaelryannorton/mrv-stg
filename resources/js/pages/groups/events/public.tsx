@@ -6,6 +6,7 @@ import { Flash } from '@/components/groups/flash';
 import { GroupText } from '@/components/groups/group-text';
 import { PublicHosts, type PublicHost } from '@/components/groups/public-hosts';
 import { RsvpSection, type Rsvp } from '@/components/groups/rsvp';
+import { ShareLinks } from '@/components/groups/share-links';
 import { DirectoryHero } from '@/components/mrv/directory-hero';
 import PublicLayout from '@/layouts/public-layout';
 import { formatWhen } from '@/lib/event-formatting';
@@ -50,6 +51,7 @@ interface PublicEventProps {
     /** False for a group with no page of its own to link to. */
     groupLinked: boolean;
     calendarUrl: string | null;
+    shareUrl: string;
 }
 
 export default function PublicEventPage({
@@ -64,6 +66,7 @@ export default function PublicEventPage({
     preview,
     groupLinked,
     calendarUrl,
+    shareUrl,
 }: PublicEventProps) {
     const said = [...YES_NO, ...WORDS].filter((key) => event.access[key]);
     const answer = (value: string) => (value === 'yes' ? t('access.yes') : value === 'no' ? t('access.no') : value);
@@ -189,6 +192,8 @@ export default function PublicEventPage({
                     )}
 
                     <PublicHosts title={t('publicEvent.hosts')} hosts={hosts} />
+
+                    {!preview && <ShareLinks url={shareUrl} title={event.title} />}
                     {contact && <AskOrganizers group={group.slug} event={event.uuid} contact={contact} />}
 
                     <p className="card-note" style={{ marginTop: '28px' }}>

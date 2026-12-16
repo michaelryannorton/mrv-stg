@@ -1,4 +1,7 @@
+import { Link } from '@inertiajs/react';
+
 export interface PublicHost {
+    key: string;
     name: string;
     picture: string | null;
     role: string | null;
@@ -17,10 +20,10 @@ export function PublicHosts({ title, hosts }: { title: string; hosts: PublicHost
             </div>
             <ul style={{ listStyle: 'none', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '18px' }}>
                 {hosts.map((host) => (
-                    <li key={host.name} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <li key={host.key} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         {host.picture && <img src={host.picture} alt="" width={48} height={48} style={{ borderRadius: '50%' }} />}
                         <span>
-                            {host.name}
+                            <Link href={route('groups.host', host.key)}>{host.name}</Link>
                             {host.role && (
                                 <span className="card-note" style={{ display: 'block' }}>
                                     {host.role}

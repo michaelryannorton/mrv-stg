@@ -108,7 +108,7 @@ class GroupEventController extends Controller
             ],
             'picture' => EventPictures::sources($event->settings),
             'details' => [
-                'access' => $event->settings?->access ?? [],
+                'access' => EventDetails::accessOf($event),
                 'ages' => $event->settings?->ages,
                 'photos' => (bool) $event->settings?->photos,
                 'topics' => $event->categories()->orderBy('name')->pluck('name'),
@@ -116,6 +116,8 @@ class GroupEventController extends Controller
                 'venue' => ($venue = $event->settings?->venue_id ? Venue::find($event->settings->venue_id) : null)
                     ? ['website' => ExternalUrl::web($venue->website_url), 'phone' => $venue->phone]
                     : null,
+                // Where a typed address was found (groups:locate-events); told only to those who are told the address.
+                'point' => $told && $event->latitude !== null && $event->longitude !== null ? [(float) $event->latitude, (float) $event->longitude] : null,
                 'inPerson' => filled($event->location_name_override) || filled($event->address_override),
                 'online' => filled($event->join_url),
             ],

@@ -72,7 +72,7 @@ The form is in five parts: **What and when**, **Where**, **Who can see it and co
 - **Save as a template**, under **Run this event** on an event's page, keeps everything but its date. Choose it under **Start from a template** when you schedule the next one. Templates are for the owner and co-organizers. **Remove templates**, in the same place, deletes one you no longer want.
 - **Sign-up link on another site** is for an event that also needs a sign-up elsewhere, such as a race entry. Members see it; the public list does not. Answers on this site do not sign anyone up there.
 
-- **Use a place** fills the place from one your group has used before, or from the site's venue list. Choosing from the list keeps the venue's phone and website with the event; renaming the place drops them. Members who schedule events are not offered places whose address was kept for those going.
+- **Use a place** fills the place from one your group has used before, or from the site's venue list. A venue that the site knows access details of fills those too, replacing access words already typed; a venue with none leaves yours as they are. An event that says nothing about access shows its venue's. Choosing from the list keeps the venue's phone and website with the event; renaming the place drops them. Members who schedule events are not offered places whose address was kept for those going.
 - **Access and facilities:** step-free entry, restrooms, parking, seating and shade take Yes, No or Not said; noise, languages and other notes are free text. Say what you know.
 - **Ages** can be Adults only or Families welcome, which shows the rules for children. Tick **Photos will be taken** if they will.
 - **Topics** start as the group's and can be changed for one event.

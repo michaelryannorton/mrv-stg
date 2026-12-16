@@ -16,7 +16,7 @@ class Venue extends Model
     protected $fillable = [
         'uuid', 'legacy_entity_id', 'organization_id', 'name', 'slug', 'description', 'address_line_1',
         'address_line_2', 'city', 'state', 'postal_code', 'country_code', 'latitude',
-        'longitude', 'timezone', 'website_url', 'phone', 'venue_type', 'verification_status',
+        'longitude', 'timezone', 'website_url', 'phone', 'venue_type', 'verification_status', 'access',
     ];
 
     protected function casts(): array
@@ -24,6 +24,7 @@ class Venue extends Model
         return [
             'latitude' => 'decimal:6',
             'longitude' => 'decimal:6',
+            'access' => 'array',
         ];
     }
 

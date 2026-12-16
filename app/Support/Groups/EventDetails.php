@@ -60,6 +60,23 @@ class EventDetails
         ];
     }
 
+    /**
+     * What the event says of access, or where it says nothing, what is known of its venue record.
+     *
+     * @return array<string, string>
+     */
+    public static function accessOf(Event $event): array
+    {
+        $own = $event->settings?->access;
+        if (filled($own)) {
+            return $own;
+        }
+
+        $venue = $event->settings?->venue_id ? Venue::find($event->settings->venue_id) : null;
+
+        return $venue === null || $venue->venue_type === 'online' || $event->settings?->hide_location ? [] : array_filter($venue->access ?? [], filled(...));
+    }
+
     /** @return array<string, string> every access field, for a form to start from */
     public static function accessForm(?array $access): array
     {
@@ -103,7 +120,7 @@ class EventDetails
 
         $venues = Venue::where(fn ($query) => $query->whereNull('venue_type')->orWhere('venue_type', '!=', 'online'))
             ->orderBy('name')->get()
-            ->map(fn (Venue $venue) => ['id' => $venue->id, 'name' => $venue->name, 'address' => self::address($venue)])
+            ->map(fn (Venue $venue) => ['id' => $venue->id, 'name' => $venue->name, 'address' => self::address($venue), 'access' => self::accessForm($venue->access)])
             ->values()->all();
 
         return ['own' => $own, 'venues' => $venues];

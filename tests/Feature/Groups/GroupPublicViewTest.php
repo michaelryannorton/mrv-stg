@@ -9,6 +9,7 @@ use App\Models\Venue;
 use App\Support\Groups\EventHosts;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\Invitations;
+use App\Support\Groups\PublicHosts;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -167,7 +168,7 @@ class GroupPublicViewTest extends TestCase
         $host = $this->person('Hana Host');
         EventHosts::ask($event, $this->owner, $host, 'host', false);
         $named = fn (array $names) => $this->get($this->path($event))->assertInertia(fn (Assert $page) => $page
-            ->where('hosts', array_map(fn (string $name) => ['name' => $name, 'picture' => null, 'role' => null], $names)));
+            ->where('hosts', array_map(fn (string $name) => ['key' => PublicHosts::key($host), 'name' => $name, 'picture' => null, 'role' => null], $names)));
 
         $named([]);
         auth()->logout();

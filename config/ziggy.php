@@ -73,6 +73,7 @@ return [
             'groups.concern.store',
             'groups.public-calendar',
             'groups.events.public-calendar',
+            'groups.host',
         ],
     ],
 ];

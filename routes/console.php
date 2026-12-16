@@ -75,6 +75,9 @@ Schedule::call(fn () => GroupEvents::publishDue())
 Schedule::call(fn () => app(Invitations::class)->followUps())
     ->dailyAt('09:17')->timezone('America/Los_Angeles')->name('group-invite-followups')->withoutOverlapping(30)
     ->when(fn () => config('groups.enabled'));
+Schedule::command('groups:locate-events')
+    ->everyThirtyMinutes()->name('group-locate-events')->withoutOverlapping(30)
+    ->when(fn () => config('groups.enabled') && config('groups.locate_typed_places'));
 Schedule::call(fn () => TopicSchedules::publishDue())
     ->everyTenMinutes()->timezone('America/Los_Angeles')->name('group-topic-schedules')->withoutOverlapping(30)
     ->when(fn () => config('groups.enabled'));

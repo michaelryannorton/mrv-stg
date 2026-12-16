@@ -1,3 +1,4 @@
+import { AccessFields, NO_ACCESS, type Access } from '@/components/groups/event-details-fields';
 import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { PageBody, PageHeader } from '@/components/layout/page';
@@ -19,6 +20,7 @@ interface Place {
     postal_code: string | null;
     latitude: string | null;
     longitude: string | null;
+    access: Partial<Access>;
     upcoming_count: number;
     state_of_map: 'mapped' | 'no_street' | 'not_found' | 'waiting';
 }
@@ -49,6 +51,7 @@ function PlaceForm({ place, onSaved }: { place: Place; onSaved: () => void }) {
         postal_code: place.postal_code ?? '',
         latitude: place.latitude ?? '',
         longitude: place.longitude ?? '',
+        access: { ...NO_ACCESS, ...place.access } as Access,
     });
 
     function save(e: FormEvent) {
@@ -68,6 +71,13 @@ function PlaceForm({ place, onSaved }: { place: Place; onSaved: () => void }) {
             <p className="text-muted-foreground text-xs sm:col-span-3">
                 Change the address and leave the two numbers, and the point is looked up again. Type the numbers to set it yourself.
             </p>
+            <div className="sm:col-span-4">
+                <AccessFields value={data.access} onChange={(access) => setData('access', access)} />
+                <p className="text-muted-foreground mt-2 text-xs">
+                    Shown on a group's event at this place when the event says nothing about access itself, and offered to a group that picks the
+                    place.
+                </p>
+            </div>
             <Button type="submit" size="sm" disabled={processing || !isDirty} className="self-end justify-self-end">
                 Save
             </Button>

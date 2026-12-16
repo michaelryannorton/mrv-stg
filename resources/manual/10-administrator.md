@@ -79,7 +79,7 @@ Administrators and group leaders enter a code sent by email after their password
 
 ## Places, feeds and channels {#help-admin-places}
 
-- **Places:** change an address and leave the two numbers, and the map point is looked up again.
+- **Places:** change an address and leave the two numbers, and the map point is looked up again. The access boxes (step-free entrance, restrooms, parking, seating, shade, noise, languages, notes) record what is known of the place. A group's event at this place shows them when the event says nothing about access itself, and a group that picks the place with **Use a place** starts from them.
 - **Feeds:** each row shows the feed's kind, how many events are upcoming and how often it is collected, or "not collected automatically". **Web page** is the address used for "Source calendar" links; change it and choose **Save**, and it applies to the feed's events at once. **Open** shows the saved address in a new tab. A feed with no usable web page says so: its events show no link unless they carry their own address.
 - **Channels:** only an active channel is public. **Status** is Draft (being set up), Active (listed on the public Channels page), Inactive (temporarily hidden) or Archived (retired, kept for history); **Sort order** lists lower numbers first. Events in its ticked categories belong to it automatically; curators add or remove single events.
 

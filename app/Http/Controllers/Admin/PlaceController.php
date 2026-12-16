@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PlaceLookup;
 use App\Models\Venue;
 use App\Services\Places\Address;
+use App\Support\Groups\EventDetails;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -40,6 +41,7 @@ class PlaceController extends Controller
                 'postal_code' => $venue->postal_code,
                 'latitude' => $venue->latitude,
                 'longitude' => $venue->longitude,
+                'access' => EventDetails::accessForm($venue->access),
                 'upcoming_count' => $venue->upcoming_count,
                 'state_of_map' => match (true) {
                     $venue->latitude !== null => 'mapped',
@@ -63,6 +65,7 @@ class PlaceController extends Controller
                 'postal_code' => 'nullable|string|max:20',
                 'latitude' => 'nullable|required_with:longitude|numeric|between:-90,90',
                 'longitude' => 'nullable|required_with:latitude|numeric|between:-180,180',
+                ...array_filter(EventDetails::rules(), fn (string $key) => str_starts_with($key, 'access'), ARRAY_FILTER_USE_KEY),
             ],
             [
                 'latitude.required_with' => 'Give both numbers, or neither.',
@@ -82,6 +85,9 @@ class PlaceController extends Controller
         $before = $venue->latitude === null ? [null, null] : [(float) $venue->latitude, (float) $venue->longitude];
 
         $venue->fill($address);
+        if ($request->has('access')) {
+            $venue->access = EventDetails::settings(['access' => $data['access'] ?? []])['access'];
+        }
         // A new address makes the old point wrong, unless a point was typed along with it.
         if ($venue->isDirty(['address_line_1', 'city', 'state', 'postal_code']) && $point === $before) {
             $point = [null, null];

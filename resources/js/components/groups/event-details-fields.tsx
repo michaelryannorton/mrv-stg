@@ -16,7 +16,7 @@ const SELECT = 'border-input bg-card h-9 w-full min-w-0 rounded-md border px-3 t
 
 export interface Places {
     own: { name: string; address: string; venue_id: number | null; access: Access }[];
-    venues: { id: number; name: string; address: string }[];
+    venues: { id: number; name: string; address: string; access: Access }[];
 }
 
 export interface Picked {
@@ -40,7 +40,12 @@ export function PlacePicker({ places, onPick }: { places: Places; onPick: (picke
         } else if (kind === 'venue') {
             const venue = places.venues.find((one) => one.id === Number(key));
             if (venue) {
-                onPick({ place: venue.name, address: venue.address, venue_id: venue.id });
+                onPick({
+                    place: venue.name,
+                    address: venue.address,
+                    venue_id: venue.id,
+                    ...(Object.values(venue.access ?? {}).some(Boolean) ? { access: { ...NO_ACCESS, ...venue.access } } : {}),
+                });
             }
         }
     };

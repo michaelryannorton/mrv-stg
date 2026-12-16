@@ -9,6 +9,10 @@ audience: groups
 - Each public event has its own page: time, place name, description, picture, what to know before going, and how many people are going unless the guest list is for leaders only. A street address a leader typed and the online link are not on it. A venue chosen from the site's list shows that venue's address.
 - These pages never name a group's members. Leaders and hosts are named, with their profile picture, only if they agree. Membership is by invitation.
 - Once the site is open, a Public group's page offers a calendar subscription to its public events.
+- **Search groups**, above the list, looks in each group's name, summary and town, and in the topics of Public groups. **Topic** narrows the list to one topic. **Clear the search** shows every group again.
+- Each Public group has a short address, `/g/` followed by its name in the address, which leads to its page. A public group's page and a public event's page end with **Copy link**, **Share** (where your phone or browser offers it) and **Email a link**. Nothing is sent anywhere until you press one.
+- A host or leader who agreed to be named has a page, reached by their name on a group's or event's page. It shows their name and picture, the Public groups that name them and the public events they will host. Nothing else of them is shown.
+- Search engines are given a list of the Public groups and their coming public events at `/sitemap-groups.xml`. It is read only once the site is open to the public.
 
 ## If you are not a member {#help-groups-outside}
 
@@ -113,6 +117,7 @@ If your group allows it, members can invite someone by email from **Invite peopl
 - A new topic in a group is emailed to its owner and co-organizers; a new topic on an event, to its hosts, or to whoever scheduled it where it has none.
 - What you post is plain text. It cannot be edited: **Remove** takes your own topic or reply down, and you can post again. Removing a topic takes its replies with it.
 - A leader can pin a topic to the top, close it to new replies, or remove a post. Leaders can also pin up to three announcements and three upcoming events, which show first on the group's **Overview** under **Pinned**.
+- If the group's leaders typed the address and the site is set to look it up, the event's page for those who are told the address has **Show where this is on a map**, a link to OpenStreetMap. Where the group picked a venue from the site's list, the venue's access details (step-free entrance, restrooms, parking, seating, shade, noise) show under **What to know before going** unless the event says its own.
 - A group may name **tags**. Choose one when you start a topic, and use the tag links above the list to see only the topics with that tag. Where tags are required, a topic needs one.
 - A group may keep its earlier conversations from members who join later: all of it, the last 90 or 30 days before you joined, or only what is written after. A pinned topic and your own topics stay. Conversations about an event are not held back.
 - Where the group allows it, **Post without my name** shows you as “A member” to other members. The group's leaders and moderators can still see who wrote. Your own posts show to you as yours.

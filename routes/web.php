@@ -60,12 +60,14 @@ use App\Http\Controllers\Groups\GroupQuestionController;
 use App\Http\Controllers\Groups\GroupSafetyController;
 use App\Http\Controllers\Groups\GroupSettingsController;
 use App\Http\Controllers\Groups\GroupsHomeController;
+use App\Http\Controllers\Groups\GroupSitemapController;
 use App\Http\Controllers\Groups\GroupTermsController;
 use App\Http\Controllers\Groups\GuideController;
 use App\Http\Controllers\Groups\JoinController;
 use App\Http\Controllers\Groups\ModerationController;
 use App\Http\Controllers\Groups\PhotoController;
 use App\Http\Controllers\Groups\PublicEventController;
+use App\Http\Controllers\Groups\PublicHostController;
 use App\Http\Controllers\Groups\SavedEventController;
 use App\Http\Controllers\Groups\TopicController;
 use App\Http\Controllers\Groups\TopicScheduleController;
@@ -595,6 +597,10 @@ Route::middleware(['auth'])->group(function () {
 // invite-only gate still applies. Registered after the signed-in routes, so that words such as "calendar" are
 // not taken for a group.
 Route::get('groups', GroupsHomeController::class)->name('groups.index');
+// The short address that goes in print and messages, and the list of public pages for search engines.
+Route::get('g/{slug}', fn (string $slug) => redirect()->route('groups.show', $slug))->where('slug', '[a-z0-9-]+')->name('groups.short');
+Route::get('sitemap-groups.xml', GroupSitemapController::class)->name('groups.sitemap');
+Route::get('hosts/{key}', PublicHostController::class)->where('key', '[a-f0-9]{20}')->name('groups.host');
 Route::get('groups/{group}', [GroupController::class, 'show'])->name('groups.show');
 Route::get('groups/{group}/calendar.ics', [PublicEventController::class, 'feed'])->name('groups.public-calendar');
 Route::get('groups/{group}/events/{uuid}', [GroupEventController::class, 'show'])->whereUuid('uuid')->name('groups.events.show');

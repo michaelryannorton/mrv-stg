@@ -2,6 +2,7 @@ import { type TextNode } from '@/blocks/rich-text';
 import { GroupText } from '@/components/groups/group-text';
 import { PublicEventList, type PublicEventLine } from '@/components/groups/public-event-list';
 import { PublicHosts, type PublicHost } from '@/components/groups/public-hosts';
+import { ShareLinks } from '@/components/groups/share-links';
 import { type Picture } from '@/components/groups/types';
 import { DirectoryHero } from '@/components/mrv/directory-hero';
 import PublicLayout from '@/layouts/public-layout';
@@ -11,6 +12,7 @@ import { Head, Link } from '@inertiajs/react';
 interface PublicGroupProps {
     group: {
         slug: string;
+        shareUrl: string;
         name: string;
         summary: string | null;
         description: TextNode[];
@@ -153,6 +155,8 @@ export default function PublicGroupPage({ group, preview, calendarUrl }: PublicG
                     )}
 
                     <PublicHosts title={t('public.hosts')} hosts={group.hosts} />
+
+                    {!preview && <ShareLinks url={group.shareUrl} title={group.name} />}
 
                     {group.events && (
                         <>

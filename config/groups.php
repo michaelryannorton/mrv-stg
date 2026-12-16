@@ -19,6 +19,10 @@ return [
     // where real people can join until it is replaced.
     'terms_version' => 'placeholder-2026-12-13',
 
+    // Whether the address a leader typed for an event is sent to the geocoding service (Geocodio) so the event can show
+    // a map link to the members who are told the address. Off until Michael decides it: a typed address can be a home.
+    'locate_typed_places' => (bool) env('GROUPS_LOCATE_TYPED_PLACES', false),
+
     // Email about events. A run sends at most this many, and no more than the daily limit goes out in a Pacific day,
     // so that a mistake or a very large group cannot use up what the mail service allows.
     'mail_per_run' => 20,

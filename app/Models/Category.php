@@ -34,6 +34,11 @@ class Category extends Model
         return $this->belongsToMany(Event::class, 'event_categories');
     }
 
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(CommunityGroup::class, 'community_group_categories');
+    }
+
     public function channels(): BelongsToMany
     {
         return $this->belongsToMany(Channel::class, 'channel_categories');

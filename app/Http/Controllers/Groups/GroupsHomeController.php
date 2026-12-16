@@ -52,7 +52,9 @@ class GroupsHomeController extends Controller
             // A draft is shown to its leaders and to administrators only.
             ->filter(fn (CommunityGroup $g) => $isAdmin || $g->status !== 'draft' || in_array($roles->get($g->id), GroupMembership::LEADERS, true));
 
-        $directory = PublicGroup::listed()->whereNotIn('id', $roles->keys())->with('categories')->orderBy('name')->get();
+        $words = mb_substr(trim((string) $request->query('q')), 0, 100);
+        $topic = mb_substr(trim((string) $request->query('topic')), 0, 100);
+        $directory = PublicGroup::search(PublicGroup::listed()->whereNotIn('id', $roles->keys()), $words, $topic)->with('categories')->orderBy('name')->get();
 
         $others = $isAdmin
             ? $load(CommunityGroup::whereNotIn('id', $roles->keys()->merge($directory->pluck('id'))))
@@ -69,6 +71,8 @@ class GroupsHomeController extends Controller
             // Coming events a person answered in groups they are not in, so that they can find them again.
             'answered' => $viewer ? self::answered($viewer, $roles->keys()->all()) : [],
             'preview' => $preview,
+            'search' => ['q' => $words, 'topic' => $topic],
+            'topics' => PublicGroup::topics(),
         ]);
     }
 

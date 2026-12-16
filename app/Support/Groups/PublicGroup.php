@@ -2,6 +2,7 @@
 
 namespace App\Support\Groups;
 
+use App\Models\Category;
 use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Support\Content\MarkdownTree;
@@ -21,6 +22,38 @@ class PublicGroup
     public static function listed(): Builder
     {
         return CommunityGroup::query()->where('status', 'active')->whereIn('visibility', ['public', 'listed']);
+    }
+
+    /**
+     * The directory narrowed by what a visitor typed and a topic they chose. Only what the directory shows is
+     * searched: the name, the summary and the town of any listed group, and the topics of a public one.
+     */
+    public static function search(Builder $groups, ?string $words, ?string $topic): Builder
+    {
+        $words = trim(preg_replace('/\s+/u', ' ', (string) $words));
+        foreach (array_slice(array_filter(explode(' ', mb_substr($words, 0, 100))), 0, 5) as $word) {
+            $like = '%'.addcslashes($word, '\\%_').'%';
+            $groups->where(fn (Builder $any) => $any->where('name', 'like', $like)->orWhere('summary', 'like', $like)->orWhere('city', 'like', $like)
+                ->orWhere(fn (Builder $public) => $public->where('visibility', 'public')->whereHas('categories', fn ($category) => $category->where('name', 'like', $like))));
+        }
+        if (filled($topic)) {
+            $groups->where('visibility', 'public')->whereHas('categories', fn ($category) => $category->where('name', $topic));
+        }
+
+        return $groups;
+    }
+
+    /** The topics a visitor can narrow the directory by: those of the public groups listed. */
+    public static function topics(): array
+    {
+        return Category::query()->whereHas('groups', fn ($groups) => $groups->where('status', 'active')->where('visibility', 'public'))
+            ->orderBy('name')->pluck('name')->all();
+    }
+
+    /** The short address that goes in print and messages; it leads to the group's page. */
+    public static function shortUrl(CommunityGroup $group): string
+    {
+        return url('/g/'.$group->slug);
     }
 
     public static function isListed(CommunityGroup $group): bool
@@ -50,6 +83,7 @@ class PublicGroup
 
         return [
             'slug' => $group->slug,
+            'shareUrl' => self::shortUrl($group),
             'name' => $group->name,
             'summary' => $group->summary,
             'description' => MarkdownTree::make((string) $group->description),

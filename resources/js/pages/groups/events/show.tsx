@@ -175,6 +175,17 @@ export default function ShowEvent(props: ShowEventProps) {
                             {event.address && <span className="text-muted-foreground"> · {event.address}</span>}
                         </p>
                     )}
+                    {details.point && (
+                        <p className="text-sm">
+                            <a
+                                href={`https://www.openstreetmap.org/?mlat=${details.point[0]}&mlon=${details.point[1]}#map=17/${details.point[0]}/${details.point[1]}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {t('event.mapLink')}
+                            </a>
+                        </p>
+                    )}
                     {details.inPerson && details.online && <p className="text-sm">{t('event.hybrid')}</p>}
                     {hosts.length > 0 && <p className="text-sm">{t('host.hostedBy', { names: hosts.join(', ') })}</p>}
                     {(calendarUrl || publicUrl || saved !== null || pin.can) && (

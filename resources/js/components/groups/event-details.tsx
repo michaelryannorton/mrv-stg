@@ -22,6 +22,8 @@ export interface Details {
     venue: { website: string | null; phone: string | null } | null;
     inPerson: boolean;
     online: boolean;
+    /** Latitude and longitude of a typed address that was found; only for those told the address. */
+    point?: [number, number] | null;
 }
 
 export function EventCover({ picture, className = 'w-full rounded-lg' }: { picture: Picture; className?: string }) {

@@ -4,7 +4,8 @@ import { DirectoryHero } from '@/components/mrv/directory-hero';
 import PublicLayout from '@/layouts/public-layout';
 import { plural, t } from '@/lib/i18n';
 import { type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useState, type FormEvent } from 'react';
 
 interface GroupsProps {
     /** The viewer's own groups; empty for a visitor. */
@@ -20,6 +21,8 @@ interface GroupsProps {
     answered: { uuid: string; title: string; when: string; group: string; slug: string }[];
     /** Coming events in the person's own groups that they answered or are hosting. */
     next: NextEvent[];
+    search: { q: string; topic: string };
+    topics: string[];
 }
 
 function Heading({ title, note }: { title: string; note?: string }) {
@@ -46,8 +49,19 @@ function Own({ groups }: { groups: GroupCardData[] }) {
     );
 }
 
-export default function GroupsDirectory({ groups, directory, others, appeals, member, preview, answered, next }: GroupsProps) {
+export default function GroupsDirectory({ groups, directory, others, appeals, member, preview, answered, next, search, topics }: GroupsProps) {
     const { flash } = usePage<SharedData>().props;
+    const [words, setWords] = useState(search.q);
+    const [topic, setTopic] = useState(search.topic);
+    const searching = search.q !== '' || search.topic !== '';
+    const find = (event: FormEvent) => {
+        event.preventDefault();
+        router.get(
+            route('groups.index'),
+            { q: words || undefined, topic: topic || undefined, view: preview ? 'public' : undefined },
+            { preserveScroll: true },
+        );
+    };
 
     return (
         <PublicLayout activeId="groups">
@@ -121,12 +135,53 @@ export default function GroupsDirectory({ groups, directory, others, appeals, me
                         </>
                     )}
 
-                    {(!member || directory.length > 0) && (
+                    {(!member || directory.length > 0 || searching) && (
                         <>
                             <Heading title={member ? t('directory.more') : t('directory.all')} />
+                            <form
+                                onSubmit={find}
+                                role="search"
+                                style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'end', marginBottom: '18px' }}
+                            >
+                                <label>
+                                    <span className="card-note" style={{ display: 'block' }}>
+                                        {t('directory.search')}
+                                    </span>
+                                    <input
+                                        type="search"
+                                        className="select"
+                                        value={words}
+                                        maxLength={100}
+                                        onChange={(change) => setWords(change.target.value)}
+                                    />
+                                </label>
+                                {topics.length > 0 && (
+                                    <label>
+                                        <span className="card-note" style={{ display: 'block' }}>
+                                            {t('directory.topic')}
+                                        </span>
+                                        <select className="select" value={topic} onChange={(change) => setTopic(change.target.value)}>
+                                            <option value="">{t('directory.anyTopic')}</option>
+                                            {topics.map((name) => (
+                                                <option key={name} value={name}>
+                                                    {name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                )}
+                                <button type="submit" className="btn-toggle">
+                                    {t('directory.find')}
+                                </button>
+                                {searching && (
+                                    <Link href={preview ? `${route('groups.index')}?view=public` : route('groups.index')}>
+                                        {t('directory.clear')}
+                                    </Link>
+                                )}
+                            </form>
                             {directory.length === 0 ? (
                                 <div className="card empty-card">
-                                    <p className="card-note">{t('directory.none')}</p>
+                                    <p className="card-note">{t(searching ? 'directory.noMatch' : 'directory.none')}</p>
                                 </div>
                             ) : (
                                 <div className="grid-markets grid">
