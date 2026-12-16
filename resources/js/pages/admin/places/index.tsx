@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 
 interface Place {
@@ -85,7 +85,7 @@ function PlaceForm({ place, onSaved }: { place: Place; onSaved: () => void }) {
     );
 }
 
-export default function PlacesIndex({ places }: { places: Place[] }) {
+export default function PlacesIndex({ places, all }: { places: Place[]; all: boolean }) {
     const [missingOnly, setMissingOnly] = useState(places.some((p) => p.state_of_map !== 'mapped'));
     const [editing, setEditing] = useState<number | null>(null);
     const [search, setSearch] = useState('');
@@ -102,7 +102,10 @@ export default function PlacesIndex({ places }: { places: Place[] }) {
             <Head title="Places" />
 
             <PageBody width="wide">
-                <PageHeader title="Places" facts={`Where upcoming events are held. ${places.length} places, ${missing} without a map point.`} />
+                <PageHeader
+                    title="Places"
+                    facts={`Where upcoming events, a group's too, are held. ${places.length} places, ${missing} without a map point.`}
+                />
 
                 <Flash />
 
@@ -114,6 +117,14 @@ export default function PlacesIndex({ places }: { places: Place[] }) {
                         aria-label="Search places"
                         className="bg-card max-w-xs"
                     />
+                    <label className="flex items-center gap-1.5 text-sm">
+                        <input
+                            type="checkbox"
+                            checked={all}
+                            onChange={(e) => router.get(route('admin.places.index'), e.target.checked ? { all: 1 } : {}, { preserveState: true })}
+                        />
+                        Every place, including those with no coming event
+                    </label>
                     <label className="flex items-center gap-1.5 text-sm">
                         <input type="checkbox" checked={missingOnly} onChange={(e) => setMissingOnly(e.target.checked)} />
                         Only those without a map point

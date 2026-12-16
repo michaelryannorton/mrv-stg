@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Event;
+use App\Models\EventSetting;
 use App\Models\PlaceLookup;
 use App\Models\Venue;
 use App\Services\Places\Address;
@@ -13,16 +15,24 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Administrator-only: the venues of upcoming events, for correcting an address or a map point. A
+ * Administrator-only: the venues of upcoming events, a group's included, and those with access details, for correcting
+ * an address or a map point or saying what is known of the place; `?all=1` lists every venue. A
  * venue saved here is marked verified, so a feed that writes the address differently still matches it.
  */
 class PlaceController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        // A group's event keeps its venue in its settings, and a group's event is not one the public list counts.
+        $groupVenues = EventSetting::query()->whereNotNull('venue_id')
+            ->whereIn('event_id', Event::withoutGlobalScope(Event::PUBLIC_ONLY)->whereNotNull('community_group_id')->upcoming()->select('events.id'))
+            ->selectRaw('venue_id, count(*) as total')->groupBy('venue_id')->pluck('total', 'venue_id');
+        $all = $request->boolean('all');
+
         $places = Venue::query()
             ->where(fn ($q) => $q->whereNull('venue_type')->orWhere('venue_type', '!=', 'online'))
-            ->whereHas('events', fn ($q) => $q->upcoming())
+            ->unless($all, fn ($q) => $q->where(fn ($any) => $any->whereHas('events', fn ($events) => $events->upcoming())
+                ->orWhereIn('id', $groupVenues->keys())->orWhereNotNull('access')))
             ->withCount(['events as upcoming_count' => fn ($q) => $q->upcoming()])
             ->orderByRaw('latitude IS NOT NULL')
             ->orderBy('city')
@@ -32,6 +42,7 @@ class PlaceController extends Controller
         $unmatched = PlaceLookup::where('status', 'not_matched')->pluck('street')->map(fn ($street) => Address::compare($street))->flip();
 
         return Inertia::render('admin/places/index', [
+            'all' => $all,
             'places' => $places->map(fn (Venue $venue) => [
                 'id' => $venue->id,
                 'name' => $venue->name,
@@ -42,7 +53,7 @@ class PlaceController extends Controller
                 'latitude' => $venue->latitude,
                 'longitude' => $venue->longitude,
                 'access' => EventDetails::accessForm($venue->access),
-                'upcoming_count' => $venue->upcoming_count,
+                'upcoming_count' => $venue->upcoming_count + (int) $groupVenues->get($venue->id, 0),
                 'state_of_map' => match (true) {
                     $venue->latitude !== null => 'mapped',
                     ! Address::hasNumber($venue->address_line_1) => 'no_street',

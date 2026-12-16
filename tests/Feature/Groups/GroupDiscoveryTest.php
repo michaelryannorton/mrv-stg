@@ -185,6 +185,20 @@ class GroupDiscoveryTest extends TestCase
         $this->get("/groups/walkers/events/{$kept->uuid}")->assertInertia(fn (Assert $page) => $page->where('event.access', []));
     }
 
+    public function test_the_places_screen_lists_the_venues_a_groups_events_use(): void
+    {
+        $used = Venue::create(['name' => 'Town park', 'slug' => 'town-park', 'city' => 'Victorville']);
+        $spoken = Venue::create(['name' => 'Old hall', 'slug' => 'old-hall', 'city' => 'Hesperia', 'access' => ['parking' => 'yes']]);
+        Venue::create(['name' => 'Unused room', 'slug' => 'unused', 'city' => 'Adelanto']);
+        $this->event('Ridge walk', 'group', ['venue_id' => $used->id]);
+        $admin = User::factory()->create()->assignRole('administrator');
+        $names = fn (string $query) => collect($this->actingAs($admin)->get('/admin/places'.$query)->original->getData()['page']['props']['places'])->pluck('name')->sort()->values()->all();
+
+        $this->assertSame(['Old hall', 'Town park'], $names(''));
+        $this->assertSame(['Old hall', 'Town park', 'Unused room'], $names('?all=1'));
+        $this->assertNotNull($spoken);
+    }
+
     public function test_an_administrator_sets_what_is_known_of_a_place(): void
     {
         $venue = Venue::create(['name' => 'Town park', 'slug' => 'town-park', 'address_line_1' => '1 Main St', 'city' => 'Victorville', 'state' => 'CA']);
