@@ -241,6 +241,12 @@ class Event extends Model
         return $this->hasMany(EventResponse::class);
     }
 
+    /** People a leader or host put on the list by name. */
+    public function addedGuests(): HasMany
+    {
+        return $this->hasMany(EventGuest::class);
+    }
+
     public function settings(): HasOne
     {
         return $this->hasOne(EventSetting::class);

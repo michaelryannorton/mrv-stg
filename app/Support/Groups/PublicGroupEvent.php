@@ -84,6 +84,7 @@ class PublicGroupEvent
 
         return [
             ...Arr::only(PublicEventCard::make($event), ['uuid', 'title', 'start_at', 'end_at', 'timezone', 'all_day', 'place', 'excerpt', 'description']),
+            'descriptionNodes' => GroupEvents::descriptionNodes($event, (string) (PublicEventCard::make($event)['description'] ?? '')),
             'cancelled' => $event->status === 'cancelled',
             'postponed' => $event->status === 'postponed',
             'over' => $event->lastMoment()->isPast(),

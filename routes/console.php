@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\StatusHealthController;
+use App\Support\Groups\EventGuests;
+use App\Support\Groups\EventResponses;
 use App\Support\Groups\GroupClosing;
+use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\RepeatingEvents;
 use App\Support\ScheduleMinutes;
@@ -62,6 +65,16 @@ Schedule::command('groups:send-mail')->cron('4-59/5 * * * *')->withoutOverlappin
 // Repeating group events: once a day, the dates that have come within reach are made, in the scheduler's own process.
 Schedule::call(fn () => GroupClosing::run())
     ->hourlyAt(37)->name('group-closing')->withoutOverlapping(10);
+
+// Drafts that were given a day to go out are published, and the names of guests a leader added are deleted after ninety days.
+Schedule::call(fn () => GroupEvents::publishDue())
+    ->everyTenMinutes()->name('group-publish')->withoutOverlapping(10)
+    ->when(fn () => config('groups.enabled'));
+Schedule::call(fn () => EventResponses::expireOffers())
+    ->everyTenMinutes()->name('group-offers')->withoutOverlapping(10)
+    ->when(fn () => config('groups.enabled'));
+Schedule::call(fn () => EventGuests::purge())
+    ->dailyAt('03:41')->timezone('America/Los_Angeles')->name('group-guest-names')->withoutOverlapping(10);
 
 Schedule::call(fn () => RepeatingEvents::extendAll())
     ->dailyAt('03:26')->timezone('America/Los_Angeles')->name('group-series')->withoutOverlapping(30)

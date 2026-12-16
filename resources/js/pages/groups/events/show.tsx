@@ -1,3 +1,4 @@
+import { type TextNode } from '@/blocks/rich-text';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EventCover, GoodToKnow, PictureManager, type Details, type Picture } from '@/components/groups/event-details';
 import { EventFeedback, type FeedbackData } from '@/components/groups/event-feedback';
@@ -7,6 +8,7 @@ import { SaveTemplate } from '@/components/groups/event-templates';
 import { EventWeather, type Weather } from '@/components/groups/event-weather';
 import { Flash } from '@/components/groups/flash';
 import { useTab } from '@/components/groups/group-frame';
+import { GroupText } from '@/components/groups/group-text';
 import { HostManager, MyHosting, type MyPart, type Staff } from '@/components/groups/hosting';
 import { MessageList, type Message } from '@/components/groups/messages';
 import { AddPhoto, Photo, PhotoGrid } from '@/components/groups/photos';
@@ -27,6 +29,7 @@ interface ShowEventProps {
     group: { name: string; slug: string };
     event: EventCard & {
         description: string | null;
+        descriptionNodes: TextNode[] | null;
         address: string | null;
         joinUrl: string | null;
         joinSite: string | null;
@@ -227,7 +230,11 @@ export default function ShowEvent(props: ShowEventProps) {
                                     {event.description && (
                                         <section className="flex flex-col gap-1">
                                             <h2 className="text-base font-semibold">{t('event.about')}</h2>
-                                            <p className="break-words whitespace-pre-line">{event.description}</p>
+                                            {event.descriptionNodes ? (
+                                                <GroupText nodes={event.descriptionNodes} />
+                                            ) : (
+                                                <p className="break-words whitespace-pre-line">{event.description}</p>
+                                            )}
                                         </section>
                                     )}
                                     {(event.place || event.address) && (

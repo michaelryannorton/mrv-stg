@@ -4,6 +4,7 @@ namespace App\Support\Groups;
 
 use App\Models\CommunityGroup;
 use App\Models\Event;
+use App\Models\EventCheckin;
 use App\Models\EventResponse;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -57,20 +58,26 @@ class EventResponses
      * @param  list<array{id: string, question: string, answer: string}>|null  $answers  null leaves them as they are
      * @return EventResponse|null null when there is not room for that many more, and nothing was changed
      */
-    public static function answer(Event $event, User $user, string $choice, bool $hideName, ?array $guests = null, ?array $answers = null): ?EventResponse
+    public static function answer(Event $event, User $user, string $choice, bool $hideName, ?array $guests = null, ?array $answers = null, ?string $admission = null, ?array $guestAdmissions = null, ?array $guestAnswers = null): ?EventResponse
     {
-        return DB::transaction(function () use ($event, $user, $choice, $hideName, $guests, $answers) {
+        return DB::transaction(function () use ($event, $user, $choice, $hideName, $guests, $answers, $admission, $guestAdmissions, $guestAnswers) {
             self::lock($event);
             $response = $event->responses()->firstOrNew(['user_id' => $user->id]);
             $before = $response->answer;
-            $had = count($response->guests ?? []);
             $guests = $choice === 'going' ? array_values($guests ?? $response->guests ?? []) : [];
-            $party = 1 + count($guests);
             $approval = (bool) $event->settings()->value('approval');
+            // The kind of place for the person and each guest, and the guests' answers, line up with the guests' names.
+            $admission = $choice === 'going' ? ($admission ?? $response->admission) : null;
+            $kinds = $choice === 'going' ? self::aligned($guestAdmissions ?? $response->guest_admissions, count($guests)) : [];
+            $guestAnswers = $choice === 'going' ? self::aligned($guestAnswers ?? $response->guest_answers, count($guests)) : [];
+            $needs = EventAdmissions::needs($admission, $guests, $kinds);
 
-            // Someone already going who asks to bring more is told there is no room, and keeps what they had.
-            if ($choice === 'going' && $before === 'going' && count($guests) > $had && self::room($event) < count($guests) - $had) {
-                return null;
+            // Someone already going who asks for more places, or for another kind, is told there is no room, and keeps what they had.
+            if ($choice === 'going' && $before === 'going') {
+                $more = EventAdmissions::added($needs, $response->needs());
+                if ($more !== [] && ! EventAdmissions::fits($event, $more)) {
+                    return null;
+                }
             }
 
             // Saying "going" again keeps the place, or the turn on the waitlist, that the person already has.
@@ -78,16 +85,21 @@ class EventResponses
                 $choice !== 'going' => $choice,
                 in_array($before, ['going', 'waitlisted'], true) => $before,
                 $approval && $response->approved_at === null => $response->refused_at === null ? 'requested' : 'not_approved',
-                self::room($event) < $party => 'waitlisted',
+                ! EventAdmissions::fits($event, $needs, $response) => 'waitlisted',
                 default => 'going',
             };
             $response->fill([
                 'answer' => $answer,
                 'hide_name' => $hideName,
                 'guests' => $guests === [] ? null : $guests,
+                'admission' => $admission,
+                'guest_admissions' => $guests === [] || array_filter($kinds) === [] ? null : $kinds,
+                'guest_answers' => $guests === [] || array_filter($guestAnswers) === [] ? null : $guestAnswers,
                 // Asked of those signing up, and not kept for anyone else.
                 'answers' => $choice === 'going' ? ($answers ?? $response->answers) : null,
                 'waitlisted_at' => $answer === 'waitlisted' ? ($response->waitlisted_at ?? now()) : null,
+                'offered_at' => $answer === 'waitlisted' ? $response->offered_at : null,
+                'offer_expires_at' => $answer === 'waitlisted' ? $response->offer_expires_at : null,
             ])->save();
 
             if ($answer === 'going' && $before !== 'going') {
@@ -107,7 +119,7 @@ class EventResponses
     {
         return DB::transaction(function () use ($event, $response) {
             self::lock($event);
-            $answer = self::room($event) < $response->party() ? 'waitlisted' : 'going';
+            $answer = ! EventAdmissions::fits($event, $response->needs(), $response) ? 'waitlisted' : 'going';
             $response->fill([
                 'answer' => $answer,
                 'approved_at' => now(),
@@ -135,20 +147,122 @@ class EventResponses
         });
     }
 
-    /** Gives open places to the people who have waited longest, passing over a party too big for what is left. */
+    /**
+     * What happens when a place is open, by the event's setting: the people who have waited longest are moved up, or
+     * are each offered a place for a time, or nothing happens and a leader chooses. A party too big for what is left
+     * is passed over.
+     */
     public static function moveUp(Event $event): void
     {
-        $room = self::room($event);
+        $mode = $event->settings?->waitlist_mode ?? 'auto';
+        if ($mode === 'manual') {
+            return;
+        }
         $moved = collect();
-        foreach ($event->responses()->where('answer', 'waitlisted')->orderBy('waitlisted_at')->orderBy('id')->get() as $waiting) {
-            if ($waiting->party() <= $room) {
-                $waiting->update(['answer' => 'going', 'waitlisted_at' => null]);
-                $moved->push($waiting);
-                $room -= $waiting->party();
+        $hours = max(1, (int) ($event->settings?->offer_hours ?? 24));
+        foreach ($event->responses()->where('answer', 'waitlisted')->whereNull('offered_at')->orderBy('waitlisted_at')->orderBy('id')->get() as $waiting) {
+            if (! EventAdmissions::fits($event, $waiting->needs(), $waiting)) {
+                continue;
             }
+            if ($mode === 'offer') {
+                // Held for them until the time is up, or the event starts.
+                $waiting->update(['offered_at' => now(), 'offer_expires_at' => min(now()->addHours($hours), $event->start_at)]);
+            } else {
+                $waiting->update(['answer' => 'going', 'waitlisted_at' => null]);
+            }
+            $moved->push($waiting);
         }
 
-        GroupNotices::queue($event, $moved->pluck('user_id'), 'moved_up');
+        GroupNotices::queue($event, $moved->pluck('user_id'), $mode === 'offer' ? 'offered' : 'moved_up');
+    }
+
+    /** The person takes the place held for them. */
+    public static function claim(Event $event, User $user): bool
+    {
+        return DB::transaction(function () use ($event, $user) {
+            self::lock($event);
+            $response = $event->responses()->where('user_id', $user->id)->where('answer', 'waitlisted')->whereNotNull('offered_at')->first();
+            if ($response === null) {
+                return false;
+            }
+            if ($response->offer_expires_at !== null && $response->offer_expires_at->isPast()) {
+                self::lapse($event, $response);
+
+                return false;
+            }
+            $response->update(['answer' => 'going', 'waitlisted_at' => null, 'offered_at' => null, 'offer_expires_at' => null]);
+            GroupNotices::queue($event, [$user->id], 'confirmed');
+
+            return true;
+        });
+    }
+
+    /** A leader lets a waiting person in now, if there is room for them and those they bring. */
+    public static function admit(Event $event, EventResponse $response): bool
+    {
+        return DB::transaction(function () use ($event, $response) {
+            self::lock($event);
+            $response->refresh();
+            // A place held for this person is theirs to use.
+            if ($response->answer !== 'waitlisted' || ! EventAdmissions::fits($event, $response->needs(), $response)) {
+                return false;
+            }
+            $response->update(['answer' => 'going', 'waitlisted_at' => null, 'offered_at' => null, 'offer_expires_at' => null]);
+            GroupNotices::queue($event, [$response->user_id], 'moved_up');
+
+            return true;
+        });
+    }
+
+    /** Puts a waiting person one place higher or lower, or first. Those waiting keep the order they are left in. */
+    public static function reorder(Event $event, EventResponse $response, string $move): void
+    {
+        DB::transaction(function () use ($event, $response, $move) {
+            self::lock($event);
+            $line = $event->responses()->where('answer', 'waitlisted')->orderBy('waitlisted_at')->orderBy('id')->get();
+            $at = $line->search(fn (EventResponse $r) => $r->id === $response->id);
+            if ($at === false) {
+                return;
+            }
+            $order = $line->values()->all();
+            $to = match ($move) {
+                'up' => max(0, $at - 1),
+                'down' => min(count($order) - 1, $at + 1),
+                default => 0,
+            };
+            array_splice($order, $at, 1);
+            array_splice($order, $to, 0, [$response]);
+            $base = ($line->first()->waitlisted_at ?? now())->copy();
+            foreach ($order as $index => $row) {
+                $row->update(['waitlisted_at' => $base->copy()->addSeconds($index)]);
+            }
+        });
+    }
+
+    /** An offer that was not taken in time: the person is off the waitlist and told, and the next is offered the place. */
+    public static function lapse(Event $event, EventResponse $response): void
+    {
+        $response->update(['answer' => 'declined', 'waitlisted_at' => null, 'offered_at' => null, 'offer_expires_at' => null]);
+        GroupNotices::queue($event, [$response->user_id], 'offer_lapsed');
+        self::moveUp($event);
+    }
+
+    /** Ends the offers whose time is up. */
+    public static function expireOffers(): int
+    {
+        $lapsed = 0;
+        $events = EventResponse::whereNotNull('offered_at')->where('offer_expires_at', '<=', now())->pluck('event_id')->unique();
+        foreach (Event::withoutGlobalScope(Event::PUBLIC_ONLY)->whereIn('id', $events)->get() as $event) {
+            DB::transaction(function () use ($event, &$lapsed) {
+                self::lock($event);
+                foreach ($event->responses()->whereNotNull('offered_at')->where('offer_expires_at', '<=', now())->orderBy('offer_expires_at')->get() as $response) {
+                    self::lapse($event, $response);
+                    $lapsed++;
+                }
+            });
+        }
+
+        return $lapsed;
     }
 
     /** Where approval is turned off, the people who were waiting for it are in, in the order they asked. */
@@ -207,12 +321,17 @@ class EventResponses
         // Guests' names and answers go to those who run the event, and back to the person who gave them.
         $rows = fn (Collection $responses) => $shown($responses)
             ->map(fn (EventResponse $r) => [
-                'id' => $r->id, 'name' => $r->user->name, 'nameHidden' => $r->hide_name, 'guests' => $r->guests ?? [],
+                'id' => $r->id, 'name' => $r->user->name, 'nameHidden' => $r->hide_name,
+                'admission' => EventAdmissions::name($event, $r->admission),
+                'guests' => collect($r->guests ?? [])->map(fn ($guest, $at) => trim($guest.(($kind = EventAdmissions::name($event, ($r->guest_admissions[$at] ?? null) ?: $r->admission)) ? ' ('.$kind.')' : '')))->all(),
+                'guestAnswers' => collect($r->guest_answers ?? [])->map(fn ($given) => array_map(fn (array $a) => ['question' => $a['question'], 'answer' => $a['answer']], $given ?? []))->all(),
                 'member' => isset($members[$r->user_id]),
+                'offeredUntil' => $r->answer === 'waitlisted' && $r->offered_at !== null ? self::local($r->offer_expires_at) : null,
                 'answers' => array_map(fn (array $a) => ['question' => $a['question'], 'answer' => $a['answer']], $r->answers ?? []),
                 'waiver' => $signed === null ? null : in_array($r->user_id, $signed, true),
             ])->all();
-        $heads = $going->sum(fn (EventResponse $r) => $r->party());
+        $added = $event->addedGuests()->orderBy('id')->get(['id', 'name', 'walk_in']);
+        $heads = $going->sum(fn (EventResponse $r) => $r->party()) + $added->count();
         $window = self::window($event);
         $waitingAt = $waiting->search(fn (EventResponse $r) => $r->user_id === $user->id);
 
@@ -226,6 +345,13 @@ class EventResponses
             'onlyDecline' => $leaves,
             'mine' => $mine?->answer,
             'hideName' => (bool) $mine?->hide_name,
+            'admissions' => EventAdmissions::status($event),
+            'admission' => $mine?->admission,
+            'guestAdmissions' => array_values($mine?->guest_admissions ?? []),
+            'guestQuestions' => (bool) $event->settings?->guest_questions && ! empty($event->settings?->questions),
+            'guestAnswers' => array_values($mine?->guest_answers ?? []),
+            'waitlistMode' => $event->settings?->waitlist_mode ?? 'auto',
+            'offer' => $mine?->answer === 'waitlisted' && $mine->offered_at !== null ? ['until' => self::local($mine->offer_expires_at)] : null,
             'waitlistPlace' => $waitingAt === false ? null : $waitingAt + 1,
             'capacity' => $capacity,
             'full' => $capacity !== null && $heads >= $capacity,
@@ -252,6 +378,10 @@ class EventResponses
                 'interested' => $rows($of('interested')),
                 'declined' => $rows($of('declined')),
             ] : null,
+            'added' => $leads ? $added->map(fn ($g) => ['id' => $g->id, 'name' => $g->name, 'walkIn' => $g->walk_in])->all() : null,
+            'selfCheckIn' => $member && $event->settings?->self_check_in && $mine?->answer === 'going' && CheckIns::isOpen($event)
+                ? ['done' => EventCheckin::where('event_id', $event->id)->where('user_id', $user->id)->exists()]
+                : null,
             'canRemove' => $rules->managesEvent($event),
             'canBlock' => $rules->editsSettings(),
         ];
@@ -262,15 +392,21 @@ class EventResponses
         return $at->copy()->setTimezone(GroupEvents::ZONE)->isoFormat('LLL');
     }
 
-    /** Places left; a number with no practical end where there is no limit. */
-    private static function room(Event $event): int
+    /** The places in use: those going and the people they bring, and those a leader added by name. */
+    public static function placesTaken(Event $event): int
     {
-        $capacity = $event->settings()->value('capacity');
-        if ($capacity === null) {
-            return PHP_INT_MAX;
-        }
+        return $event->responses()->where('answer', 'going')->get()->sum(fn (EventResponse $r) => $r->party())
+            + $event->addedGuests()->count();
+    }
 
-        return max(0, $capacity - $event->responses()->where('answer', 'going')->get()->sum(fn (EventResponse $r) => $r->party()));
+    /**
+     * A list kept in the order of the guests' names: cut or padded with nothing to the number of guests.
+     *
+     * @return list<mixed>
+     */
+    private static function aligned(?array $list, int $count): array
+    {
+        return array_slice(array_pad(array_values($list ?? []), $count, null), 0, $count);
     }
 
     private static function lock(Event $event): void

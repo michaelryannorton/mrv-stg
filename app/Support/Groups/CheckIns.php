@@ -5,6 +5,7 @@ namespace App\Support\Groups;
 use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Models\EventCheckin;
+use App\Models\EventGuestCheckin;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -34,6 +35,9 @@ class CheckIns
         $answers = $event->responses()->whereIn('answer', GroupNotices::COMING)->pluck('answer', 'user_id');
         $guests = $event->responses()->where('answer', 'going')->whereNotNull('guests')->pluck('guests', 'user_id');
         $present = EventCheckin::with('checkedBy:id,name')->where('event_id', $event->id)->get()->keyBy('user_id');
+        $guestsHere = $event->settings?->guest_check_in
+            ? EventGuestCheckin::where('event_id', $event->id)->get()->groupBy('user_id')->map(fn ($rows) => $rows->pluck('position')->all())
+            : collect();
         $opened = $sees ? DB::table('event_joins')->where('event_id', $event->id)->pluck('user_id')->all() : [];
 
         // Whoever lets people in can ask for a waiver that is still missing.
@@ -54,6 +58,7 @@ class CheckIns
                 'present' => $present->has($user->id),
                 // A helper needs these to let people in; guests are not checked in one by one.
                 'guests' => $guests[$user->id] ?? [],
+                'guestsHere' => $guestsHere[$user->id] ?? [],
                 'recorded' => $sees && $present->has($user->id)
                     ? [
                         'by' => $present[$user->id]->checkedBy?->name,
@@ -82,5 +87,103 @@ class CheckIns
                 'group' => $event->group?->name,
                 'slug' => $event->group?->membershipFor($user) !== null && $event->group->visibleTo($user) ? $event->group->slug : null,
             ])->all();
+    }
+
+    /**
+     * People put on the list by name, and those who came to the door.
+     *
+     * @return list<array{id: int, name: string, walkIn: bool, present: bool}>
+     */
+    public static function added(Event $event): array
+    {
+        return $event->addedGuests()->orderBy('id')->get()
+            ->map(fn ($guest) => ['id' => $guest->id, 'name' => $guest->name, 'walkIn' => $guest->walk_in, 'present' => $guest->checked_in_at !== null])->all();
+    }
+
+    /** A member going to the event marks themselves present, where the event allows it. */
+    public static function checkInSelf(Event $event, User $user): bool
+    {
+        $going = $event->responses()->where('user_id', $user->id)->where('answer', 'going')->exists();
+        if (! $event->settings?->self_check_in || ! $going || ! self::isOpen($event)) {
+            return false;
+        }
+        EventCheckin::firstOrCreate(['event_id' => $event->id, 'user_id' => $user->id], ['checked_by' => null]);
+
+        return true;
+    }
+
+    /** One of the guests a member named, checked in or out; the member is not changed. */
+    public static function markGuest(Event $event, int $userId, int $position, bool $present, User $by): bool
+    {
+        $named = $event->responses()->where('user_id', $userId)->where('answer', 'going')->value('guests');
+        if (! $event->settings?->guest_check_in || $named === null || ! array_key_exists($position, $named)) {
+            return false;
+        }
+        $present
+            ? EventGuestCheckin::firstOrCreate(['event_id' => $event->id, 'user_id' => $userId, 'position' => $position], ['checked_by' => $by->id])
+            : EventGuestCheckin::where(['event_id' => $event->id, 'user_id' => $userId, 'position' => $position])->delete();
+
+        return true;
+    }
+
+    public static function markAdded(Event $event, int $guestId, bool $present, User $by): bool
+    {
+        return $event->addedGuests()->whereKey($guestId)->update(
+            $present ? ['checked_in_at' => now(), 'checked_by' => $by->id] : ['checked_in_at' => null, 'checked_by' => null],
+        ) > 0;
+    }
+
+    /** Someone who came to the door: put on the list and marked present. */
+    public static function walkIn(Event $event, User $by, string $name): void
+    {
+        $guest = EventGuests::add($event, $by, $name, true);
+        $guest?->update(['checked_in_at' => now(), 'checked_by' => $by->id]);
+    }
+
+    /**
+     * Everyone who answered going, with the guests they named where guests are checked in one by one, and everyone
+     * added by name, marked present. Those already recorded keep their record.
+     *
+     * @return int how many were newly marked
+     */
+    public static function checkInAll(Event $event, User $by): int
+    {
+        $new = 0;
+        $withGuests = (bool) $event->settings?->guest_check_in;
+        foreach ($event->responses()->where('answer', 'going')->get() as $response) {
+            $new += EventCheckin::firstOrCreate(['event_id' => $event->id, 'user_id' => $response->user_id], ['checked_by' => $by->id])->wasRecentlyCreated ? 1 : 0;
+            if ($withGuests) {
+                foreach (array_keys($response->guests ?? []) as $position) {
+                    $new += EventGuestCheckin::firstOrCreate(['event_id' => $event->id, 'user_id' => $response->user_id, 'position' => $position], ['checked_by' => $by->id])->wasRecentlyCreated ? 1 : 0;
+                }
+            }
+        }
+        $new += $event->addedGuests()->whereNull('checked_in_at')->update(['checked_in_at' => now(), 'checked_by' => $by->id]);
+
+        return $new;
+    }
+
+    /**
+     * Who came and who did not, once the event is over and anyone was recorded. For those who run the event only.
+     *
+     * @return array{present: int, going: int, walkIns: int, absent: list<string>}|null
+     */
+    public static function summary(Event $event): ?array
+    {
+        $recorded = EventCheckin::where('event_id', $event->id)->pluck('user_id');
+        $added = $event->addedGuests()->get();
+        if ($event->lastMoment()->isFuture() || ($recorded->isEmpty() && $added->whereNotNull('checked_in_at')->isEmpty())) {
+            return null;
+        }
+        $going = $event->responses()->where('answer', 'going')->with('user:id,name')->get();
+        $guestRows = EventGuestCheckin::where('event_id', $event->id)->count();
+
+        return [
+            'present' => $recorded->count() + $guestRows + $added->whereNotNull('checked_in_at')->count(),
+            'going' => $going->sum(fn ($response) => 1 + ($event->settings?->guest_check_in ? count($response->guests ?? []) : 0)) + $added->where('walk_in', false)->count(),
+            'walkIns' => $added->where('walk_in', true)->count(),
+            'absent' => $going->reject(fn ($response) => $recorded->contains($response->user_id))
+                ->map(fn ($response) => $response->user->name)->sort()->values()->all(),
+        ];
     }
 }

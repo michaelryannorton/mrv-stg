@@ -49,11 +49,13 @@ audience: groups
 - An event over several days takes one answer for all of them.
 - A repeating event is answered one date at a time. Its page lists the other dates.
 - Answer with **Going**, **Interested** or **Can’t go**. You can change your answer until the event starts.
-- If the event is full, **Going** puts you on a waitlist. You move up when a place opens, and are emailed.
+- If the event is full, **Going** puts you on a waitlist. You move up when a place opens, and are emailed. Some events hold the place for you instead: you are emailed, and the event's page shows **Take the place** and **No thanks** until the time shown. If you do not take it in time you come off the waitlist, and can answer Going again to rejoin at the back. Some events leave it to a leader to let people in.
+- Where the event allows it, **I am here** appears on its page from two hours before the start, if you answered Going. It marks you present. The person running the event can also mark you, or someone you named as a guest.
 - Where the event shows who is going, tick **Hide my name from other members** to be left off that list. The group’s leaders still see it.
 - A leader may choose to show the street address and online link only to people who are going.
 - If you leave the group, your answers to events still to come are removed.
 - Where an event takes guests, **Add a guest** before you choose **Going**, or add one later and **Save guests**. A first name is optional, and only the people who run the event see it. Each guest takes a place.
+- Some events offer kinds of place, such as Adult or Child, each with its own limit. Choose one for yourself and, if you like, for each guest; a guest with none chosen takes yours. The list shows how many places are left in each kind. If the kind you need is full you join the waitlist, even if another kind has room. Some events also ask each guest the same questions as you; the leaders and hosts see the answers, and other members do not.
 - Where a leader or host approves who comes, **Going** sends a request. You are emailed if it is not approved, or when you are on the list.
 - Some events open sign-up a set number of days ahead, or close it before they start. After it closes you can still give up your place or bring fewer people.
 - Some events ask questions, or have a waiver to accept. Answer the ones marked required and tick the waiver before you choose **Going**. **Interested** and **Can’t go** ask nothing.

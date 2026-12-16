@@ -1,7 +1,9 @@
+import { type TextNode } from '@/blocks/rich-text';
 import EventDescription from '@/components/event-description';
 import { AskOrganizers, type Contact } from '@/components/groups/ask-organizers';
 import { accessLabel, WORDS, YES_NO, type Access } from '@/components/groups/event-details-fields';
 import { Flash } from '@/components/groups/flash';
+import { GroupText } from '@/components/groups/group-text';
 import { PublicHosts, type PublicHost } from '@/components/groups/public-hosts';
 import { RsvpSection, type Rsvp } from '@/components/groups/rsvp';
 import { DirectoryHero } from '@/components/mrv/directory-hero';
@@ -21,6 +23,7 @@ interface PublicEventProps {
         all_day: boolean;
         place: string | null;
         description: string | null;
+        descriptionNodes: TextNode[] | null;
         cancelled: boolean;
         postponed: boolean;
         over: boolean;
@@ -123,7 +126,11 @@ export default function PublicEventPage({
                         ) : (
                             event.online && <p>{t('publicEvent.online')}</p>
                         )}
-                        {event.description && <EventDescription text={event.description} />}
+                        {event.descriptionNodes ? (
+                            <GroupText nodes={event.descriptionNodes} />
+                        ) : (
+                            event.description && <EventDescription text={event.description} />
+                        )}
                         {event.topics.length > 0 && <p className="card-note">{event.topics.join(' · ')}</p>}
                         {calendarUrl && (
                             // A file to download, so a plain link rather than a visit within the site.

@@ -1,3 +1,4 @@
+import { AdmissionFields, type Admission } from '@/components/groups/event-admissions';
 import { AccessFields, NO_ACCESS, PlacePicker, TopicFields, type Access, type Places } from '@/components/groups/event-details-fields';
 import { QuestionFields, type Question } from '@/components/groups/event-questions';
 import { TemplatePicker, type Template } from '@/components/groups/event-templates';
@@ -18,6 +19,12 @@ import { Head, Link, useForm } from '@inertiajs/react';
 type Values = {
     title: string;
     description: string;
+    formatted: boolean;
+    publish_at: string;
+    waitlist_mode: string;
+    offer_hours: string;
+    self_check_in: boolean;
+    guest_check_in: boolean;
     date: string;
     days: string;
     start_time: string;
@@ -45,6 +52,8 @@ type Values = {
     photos: boolean;
     category_ids: number[];
     questions: Question[];
+    admissions: Admission[];
+    guest_questions: boolean;
     waiver: string;
     outdoors: boolean;
     weather_city_id: string;
@@ -74,6 +83,12 @@ interface FormProps {
 const BLANK: Values = {
     title: '',
     description: '',
+    formatted: false,
+    publish_at: '',
+    waitlist_mode: 'auto',
+    offer_hours: '24',
+    self_check_in: false,
+    guest_check_in: false,
     date: '',
     days: '',
     start_time: '',
@@ -101,6 +116,8 @@ const BLANK: Values = {
     photos: false,
     category_ids: [],
     questions: [],
+    admissions: [],
+    guest_questions: false,
     waiver: '',
     outdoors: false,
     weather_city_id: '',
@@ -129,6 +146,7 @@ export default function EventForm(props: FormProps) {
         // A blank line between choices is not a choice.
         form.transform((data) => ({
             ...data,
+            admissions: data.admissions.map((kind) => ({ ...kind, capacity: kind.capacity })),
             questions: data.questions.map((question) => ({ ...question, options: question.options.filter((option) => option.trim() !== '') })),
         }));
         if (event) {
@@ -151,7 +169,8 @@ export default function EventForm(props: FormProps) {
             | 'capacity'
             | 'until'
             | 'opens_days'
-            | 'closes_hours',
+            | 'closes_hours'
+            | 'offer_hours',
         label: string,
         type = 'text',
         help?: string,
@@ -273,6 +292,11 @@ export default function EventForm(props: FormProps) {
                                 onChange={(change) => form.setData('description', change.target.value)}
                             />
                             <InputError message={form.errors.description} />
+                            <label className="flex items-center gap-2 text-sm">
+                                <Checkbox checked={form.data.formatted} onCheckedChange={(on) => form.setData('formatted', on === true)} />
+                                {t('event.formatted')}
+                            </label>
+                            <p className="text-muted-foreground text-xs">{t('event.formattedHelp')}</p>
                         </div>
                     </FormSection>
 
@@ -364,6 +388,34 @@ export default function EventForm(props: FormProps) {
                             <Checkbox checked={form.data.approval} onCheckedChange={(on) => form.setData('approval', on === true)} />
                             {t('event.approval')}
                         </label>
+                        <AdmissionFields value={form.data.admissions} onChange={(kinds) => form.setData('admissions', kinds)} errors={form.errors} />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid content-start gap-2">
+                                <Label htmlFor="event-waitlist-mode">{t('event.waitlistMode')}</Label>
+                                <select
+                                    id="event-waitlist-mode"
+                                    value={form.data.waitlist_mode}
+                                    onChange={(change) => form.setData('waitlist_mode', change.target.value)}
+                                    className="border-input bg-card h-9 w-full min-w-0 rounded-md border px-3 text-sm"
+                                >
+                                    <option value="auto">{t('event.waitlistAuto')}</option>
+                                    <option value="offer">{t('event.waitlistOffer')}</option>
+                                    <option value="manual">{t('event.waitlistManual')}</option>
+                                </select>
+                                <InputError message={form.errors.waitlist_mode} />
+                            </div>
+                            {form.data.waitlist_mode === 'offer' && field('offer_hours', t('event.offerHours'), 'number', t('event.offerHoursHelp'))}
+                        </div>
+                        <label className="flex items-center gap-2 text-sm">
+                            <Checkbox checked={form.data.self_check_in} onCheckedChange={(on) => form.setData('self_check_in', on === true)} />
+                            {t('event.selfCheckIn')}
+                        </label>
+                        <p className="text-muted-foreground -mt-2 text-xs">{t('event.selfCheckInHelp')}</p>
+                        <label className="flex items-center gap-2 text-sm">
+                            <Checkbox checked={form.data.guest_check_in} onCheckedChange={(on) => form.setData('guest_check_in', on === true)} />
+                            {t('event.guestCheckIn')}
+                        </label>
+                        <p className="text-muted-foreground -mt-2 text-xs">{t('event.guestCheckInHelp')}</p>
                         <div className="grid gap-4 sm:grid-cols-2">
                             {field('opens_days', t('event.opensDays'), 'number', t('event.opensHelp'))}
                             {field('closes_hours', t('event.closesHours'), 'number', t('event.closesHelp'))}
@@ -403,6 +455,15 @@ export default function EventForm(props: FormProps) {
                             onChange={(questions) => form.setData('questions', questions)}
                             errors={form.errors}
                         />
+                        {form.data.questions.length > 0 && (
+                            <label className="flex items-center gap-2 text-sm">
+                                <Checkbox
+                                    checked={form.data.guest_questions}
+                                    onCheckedChange={(on) => form.setData('guest_questions', on === true)}
+                                />
+                                {t('event.guestQuestions')}
+                            </label>
+                        )}
                         {canSetWaiver ? (
                             <div className="grid gap-2">
                                 <Label htmlFor="event-waiver">{t('event.waiver')}</Label>
@@ -438,6 +499,21 @@ export default function EventForm(props: FormProps) {
                         </label>
                         <TopicFields categories={categories} value={form.data.category_ids} onChange={(ids) => form.setData('category_ids', ids)} />
                     </FormSection>
+
+                    {form.data.draft && (
+                        <div className="grid gap-1">
+                            <Label htmlFor="event-publish-at">{t('event.publishAt')}</Label>
+                            <Input
+                                id="event-publish-at"
+                                type="datetime-local"
+                                value={form.data.publish_at}
+                                onChange={(change) => form.setData('publish_at', change.target.value)}
+                                className="max-w-xs"
+                            />
+                            <p className="text-muted-foreground text-xs">{t('event.publishAtHelp')}</p>
+                            <InputError message={form.errors.publish_at} />
+                        </div>
+                    )}
 
                     <SaveBar note={emailsMembers ? t('event.emailNote') : undefined} problem={form.hasErrors ? t('common.checkFields') : undefined}>
                         <label className="mr-auto flex min-w-0 flex-1 basis-32 items-center gap-2 text-sm">

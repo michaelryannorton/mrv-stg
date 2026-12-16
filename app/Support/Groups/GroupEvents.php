@@ -7,7 +7,9 @@ use App\Models\Event;
 use App\Models\EventHost;
 use App\Models\EventSetting;
 use App\Models\GroupEventSeries;
+use App\Models\ModerationLog;
 use App\Models\User;
+use App\Support\Content\MarkdownTree;
 use App\Support\ExternalUrl;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -45,6 +47,8 @@ class GroupEvents
         return [
             ...EventDetails::rules(),
             ...EventQuestions::rules(),
+            ...EventAdmissions::rules(),
+            'guest_questions' => 'boolean',
             'outdoors' => ['boolean'],
             // Not checked against the list while the weather database is away, so an event can still be saved.
             'weather_city_id' => ['nullable', 'integer', ...($towns = OutdoorWeather::towns()) === [] ? [] : [Rule::in(array_keys($towns))]],
@@ -85,6 +89,28 @@ class GroupEvents
                 if ($value && $existing !== null && $existing->status !== 'draft'
                     && $existing->responses()->whereIn('answer', GroupNotices::TOLD_OF_CHANGES)->exists()) {
                     $fail(__('groups.refused.event_has_answers'));
+                }
+            }],
+            'formatted' => 'boolean',
+            'self_check_in' => 'boolean',
+            'waitlist_mode' => ['nullable', Rule::in(EventSetting::WAITLIST_MODES)],
+            'offer_hours' => 'nullable|integer|min:1|max:168',
+            'guest_check_in' => 'boolean',
+            // The day a draft goes out by itself; read as the valley's time.
+            'publish_at' => ['nullable', 'date_format:Y-m-d\\TH:i', function (string $attribute, mixed $value, callable $fail) {
+                if (blank($value) || ! request()->boolean('draft')) {
+                    return;
+                }
+                $at = CarbonImmutable::createFromFormat('Y-m-d\\TH:i', $value, self::ZONE);
+                $start = filled(request()->input('date')) && filled(request()->input('start_time'))
+                    ? CarbonImmutable::createFromFormat('Y-m-d H:i', request()->input('date').' '.request()->input('start_time'), self::ZONE)
+                    : null;
+                if ($at->isPast()) {
+                    $fail(__('groups.refused.publish_past'));
+                } elseif ($at->gt(now()->addYear())) {
+                    $fail(__('groups.refused.publish_far'));
+                } elseif ($start !== null && $at->gte($start)) {
+                    $fail(__('groups.refused.publish_after_start'));
                 }
             }],
             'capacity' => 'nullable|integer|min:1|max:1000',
@@ -192,6 +218,16 @@ class GroupEvents
             'signup_url' => $data['signup_url'] ?? null,
             'questions' => EventQuestions::clean($data['questions'] ?? null),
             'waiver' => trim((string) ($data['waiver'] ?? '')) ?: null,
+            'formatted' => (bool) ($data['formatted'] ?? false),
+            'self_check_in' => (bool) ($data['self_check_in'] ?? false),
+            'admissions' => EventAdmissions::clean($data['admissions'] ?? null),
+            'guest_questions' => (bool) ($data['guest_questions'] ?? false),
+            'waitlist_mode' => $data['waitlist_mode'] ?? 'auto',
+            'offer_hours' => $number('offer_hours') ?? 24,
+            'guest_check_in' => (bool) ($data['guest_check_in'] ?? false),
+            'publish_at' => $draft && filled($data['publish_at'] ?? null)
+                ? CarbonImmutable::createFromFormat('Y-m-d\\TH:i', $data['publish_at'], self::ZONE)->utc()
+                : null,
             'outdoors' => (bool) ($data['outdoors'] ?? false),
             'weather_city_id' => ($data['outdoors'] ?? false) ? $number('weather_city_id') : null,
             ...EventDetails::settings($data),
@@ -207,6 +243,10 @@ class GroupEvents
             $event->settings()->update(['postponed_at' => null]);
             $event->unsetRelation('settings');
         }
+        // Offers are only made where the event gives them; going back to another way ends those outstanding.
+        if (($event->settings?->waitlist_mode ?? 'auto') !== 'offer') {
+            $event->responses()->whereNotNull('offered_at')->update(['offered_at' => null, 'offer_expires_at' => null]);
+        }
         // A higher limit, or none, lets the people waiting in.
         EventResponses::moveUp($event);
         if (! $isNew && $event->group_audience !== 'public') {
@@ -219,6 +259,59 @@ class GroupEvents
         }
 
         return $event;
+    }
+
+    /**
+     * Publishes the drafts whose day has come, and tells the members as publishing by hand would. A draft whose start
+     * has passed, or whose group is no longer active, stays a draft and loses its day.
+     *
+     * @return int how many were published
+     */
+    public static function publishDue(): int
+    {
+        $published = 0;
+        $due = Event::withoutGlobalScope(Event::PUBLIC_ONLY)->whereNotNull('community_group_id')->where('status', 'draft')
+            ->whereHas('settings', fn ($settings) => $settings->whereNotNull('publish_at')->where('publish_at', '<=', now()))
+            ->with('group')->get();
+
+        foreach ($due as $event) {
+            $event->settings()->update(['publish_at' => null]);
+            $group = $event->group;
+            if ($group === null || $group->status !== 'active' || $event->start_at->isPast()) {
+                continue;
+            }
+            $event->forceFill([
+                'status' => 'scheduled',
+                'editorial_status' => $event->editorial_status === 'rejected' ? 'rejected' : 'published',
+                'published_at' => now(),
+            ])->save();
+            $by = User::find($event->created_by_user_id);
+            if ($by !== null) {
+                GroupNotices::announceNew($group, $event->refresh(), $by);
+            }
+            ModerationLog::record('event_published', $group, null, null, $event->title);
+            $published++;
+        }
+
+        return $published;
+    }
+
+    /**
+     * The description as elements, for an event whose leader asked for it to be read as formatted text; null otherwise.
+     * Pictures are left out, since a picture would be fetched from wherever it was said to be.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    public static function descriptionNodes(Event $event, ?string $text = null): ?array
+    {
+        $text ??= (string) $event->description;
+        if (! $event->settings?->formatted || trim($text) === '') {
+            return null;
+        }
+        $text = preg_replace('/!\[([^\]]*)\]\([^)]*\)/u', '$1', $text);
+        $text = preg_replace('/!\[([^\]]*)\]\[[^\]]*\]/u', '$1', $text);
+
+        return MarkdownTree::make($text);
     }
 
     /** @return array<string, mixed> what the form starts from */
@@ -250,6 +343,14 @@ class GroupEvents
             'signup_url' => $event->settings?->signup_url ?? '',
             'questions' => $event->settings?->questions ?? [],
             'waiver' => $event->settings?->waiver ?? '',
+            'formatted' => (bool) $event->settings?->formatted,
+            'self_check_in' => (bool) $event->settings?->self_check_in,
+            'admissions' => $event->settings?->admissions ?? [],
+            'guest_questions' => (bool) $event->settings?->guest_questions,
+            'waitlist_mode' => $event->settings?->waitlist_mode ?? 'auto',
+            'offer_hours' => (string) ($event->settings?->offer_hours ?? 24),
+            'guest_check_in' => (bool) $event->settings?->guest_check_in,
+            'publish_at' => $event->settings?->publish_at?->copy()->timezone(self::ZONE)->format('Y-m-d\\TH:i') ?? '',
             'outdoors' => (bool) $event->settings?->outdoors,
             'weather_city_id' => (string) $event->settings?->weather_city_id,
             'venue_id' => $event->settings?->venue_id,

@@ -125,3 +125,12 @@ describe('showing text', () => {
         expect(markup).toBe('<p>That link is for an earlier request. <a href="/x">Go to your settings</a>.</p>');
     });
 });
+
+describe('placeholders in lang/en.ts', () => {
+    it('are written as {name}; the server-side :name style is not read here', () => {
+        const wrong = Object.entries(en as Record<string, string>)
+            .filter(([, text]) => /(^|[\s“(]):[a-z]+\b/.test(text))
+            .map(([key]) => key);
+        expect(wrong).toEqual([]);
+    });
+});

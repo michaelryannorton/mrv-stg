@@ -4,6 +4,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { t } from '@/lib/i18n';
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -18,6 +19,11 @@ interface Row {
     waiver: boolean | null;
     /** False for a person who answered without being in the group. */
     member: boolean;
+    /** On the waitlist with a place held until this time. */
+    offeredUntil: string | null;
+    /** The kind of place, where the event has kinds. */
+    admission: string | null;
+    guestAnswers: { question: string; answer: string }[][];
 }
 
 export interface Rsvp {
@@ -28,11 +34,24 @@ export interface Rsvp {
     mine: 'going' | 'waitlisted' | 'requested' | 'not_approved' | 'interested' | 'declined' | null;
     hideName: boolean;
     waitlistPlace: number | null;
+    waitlistMode: 'auto' | 'offer' | 'manual';
+    /** Kinds of place, with the places left in each; empty where the event has none. */
+    admissions: { id: string; name: string; left: number | null; full: boolean }[];
+    admission: string | null;
+    guestAdmissions: (string | null)[];
+    guestQuestions: boolean;
+    guestAnswers: Record<string, string>[];
+    /** A place held for this person, and until when. */
+    offer: { until: string } | null;
     capacity: number | null;
     full: boolean;
     goingCount: number | null;
     names: string[] | null;
     roster: { requested: Row[]; notApproved: Row[]; going: Row[]; waiting: Row[]; interested: Row[]; declined: Row[] } | null;
+    /** People a leader put on the list by name; null for anyone who is not a leader of the event. */
+    added: { id: number; name: string; walkIn: boolean }[] | null;
+    /** Where the event lets a member mark themselves present and check-in is open. */
+    selfCheckIn: { done: boolean } | null;
     canRemove: boolean;
     guestLimit: number;
     guests: string[];
@@ -73,6 +92,9 @@ export function RsvpSection({
 }) {
     const [hide, setHide] = useState(rsvp.hideName);
     const [guests, setGuests] = useState(rsvp.guests);
+    const [admission, setAdmission] = useState(rsvp.admission ?? '');
+    const [guestKinds, setGuestKinds] = useState<string[]>(rsvp.guests.map((_, at) => rsvp.guestAdmissions[at] ?? ''));
+    const [guestAnswers, setGuestAnswers] = useState<Record<string, string>[]>(rsvp.guests.map((_, at) => rsvp.guestAnswers[at] ?? {}));
     const [removing, setRemoving] = useState<Row | null>(null);
     const [blocking, setBlocking] = useState<Row | null>(null);
     const [answers, setAnswers] = useState(rsvp.answers);
@@ -90,6 +112,8 @@ export function RsvpSection({
                 answer: choice,
                 hide_name: hideName,
                 guests: withGuests,
+                ...(rsvp.admissions.length > 0 && choice === 'going' ? { admission, guest_admissions: guestKinds } : {}),
+                ...(rsvp.guestQuestions && choice === 'going' ? { guest_answers: guestAnswers } : {}),
                 ...(withForm && rsvp.questions.length > 0 ? { answers } : {}),
                 ...(choice === 'going' && accepts && rsvp.waiver ? { waiver: rsvp.waiver.version } : {}),
             },
@@ -98,6 +122,21 @@ export function RsvpSection({
     // The questions go with signing up; someone already signed up saves changes to them with their own button.
     const answer = (choice: string, hideName: boolean, withGuests: string[] = guests) =>
         send(choice, hideName, withGuests, choice === 'going' && !holds);
+    const [newGuest, setNewGuest] = useState('');
+    const [newKind, setNewKind] = useState('');
+    const addGuest = () => {
+        if (newGuest.trim() === '') {
+            return;
+        }
+        router.post(
+            route('groups.events.guests.store', [group, uuid]),
+            { name: newGuest, admission: newKind },
+            { ...options, onSuccess: () => setNewGuest('') },
+        );
+    };
+    const move = (row: Row, how: 'up' | 'down' | 'top') =>
+        router.post(route('groups.events.responses.move', [group, uuid, row.id]), { move: how }, options);
+    const admit = (row: Row) => router.post(route('groups.events.responses.admit', [group, uuid, row.id]), {}, options);
     const approve = (row: Row, approved: boolean) =>
         router.put(route('groups.events.responses.update', [group, uuid, row.id]), { approve: approved }, options);
 
@@ -116,7 +155,18 @@ export function RsvpSection({
               ];
     // Once sign-up has closed a person can bring fewer people, and no more.
     const addsGuests = rsvp.window === 'open' && guests.length < rsvp.guestLimit;
-    const guestsChanged = JSON.stringify(guests) !== JSON.stringify(rsvp.guests);
+    const guestsChanged =
+        JSON.stringify(guests) !== JSON.stringify(rsvp.guests) ||
+        (rsvp.admissions.length > 0 &&
+            (admission !== (rsvp.admission ?? '') ||
+                JSON.stringify(guestKinds) !== JSON.stringify(rsvp.guests.map((_, at) => rsvp.guestAdmissions[at] ?? '')))) ||
+        (rsvp.guestQuestions && JSON.stringify(guestAnswers) !== JSON.stringify(rsvp.guests.map((_, at) => rsvp.guestAnswers[at] ?? {})));
+    const placeLabel = (kind: Rsvp['admissions'][number]) =>
+        kind.left === null
+            ? kind.name
+            : kind.full
+              ? t('rsvp.admissionFull', { name: kind.name })
+              : t('rsvp.admissionLeft', { name: kind.name, left: kind.left });
 
     const count =
         rsvp.goingCount === null
@@ -131,7 +181,7 @@ export function RsvpSection({
         ? [
               { heading: t('rsvp.rosterRequested'), rows: rsvp.roster.requested, approves: ['yes', 'no'], signs: true },
               { heading: t('rsvp.rosterGoing'), rows: rsvp.roster.going, signs: true },
-              { heading: t('rsvp.rosterWaiting'), rows: rsvp.roster.waiting, signs: true },
+              { heading: t('rsvp.rosterWaiting'), rows: rsvp.roster.waiting, signs: true, line: true },
               { heading: t('rsvp.rosterInterested'), rows: rsvp.roster.interested },
               { heading: t('rsvp.rosterDeclined'), rows: rsvp.roster.declined },
               { heading: t('rsvp.rosterNotApproved'), rows: rsvp.roster.notApproved, approves: ['yes'] },
@@ -140,6 +190,41 @@ export function RsvpSection({
 
     return (
         <>
+            {part !== 'people' && rsvp.offer !== null && (
+                <section className="bg-card border-border flex flex-col gap-2 rounded-xl border p-4" role="status">
+                    <h2 className="text-lg font-medium">{t('rsvp.offerTitle')}</h2>
+                    <p className="text-sm">{t('rsvp.offerText', { until: rsvp.offer.until })}</p>
+                    <div className="flex gap-2">
+                        <Button type="button" onClick={() => router.post(route('groups.events.offer.claim', [group, uuid]), {}, options)}>
+                            {t('rsvp.offerTake')}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => router.post(route('groups.events.respond', [group, uuid]), { answer: 'declined' }, options)}
+                        >
+                            {t('rsvp.offerLeave')}
+                        </Button>
+                    </div>
+                </section>
+            )}
+
+            {part !== 'people' && rsvp.selfCheckIn !== null && (
+                <section className="bg-card border-border flex flex-col gap-2 rounded-xl border p-4">
+                    {rsvp.selfCheckIn.done ? (
+                        <p className="text-sm" role="status">
+                            {t('checkin.youAreHere')}
+                        </p>
+                    ) : (
+                        <div>
+                            <Button type="button" onClick={() => router.post(route('groups.events.check-in.self', [group, uuid]), {}, options)}>
+                                {t('checkin.imHere')}
+                            </Button>
+                        </div>
+                    )}
+                </section>
+            )}
+
             {part !== 'people' && rsvp.canAnswer && (
                 <section className="bg-card border-border flex flex-col gap-3 rounded-xl border p-4">
                     <h2 className="text-lg font-medium">{t('rsvp.title')}</h2>
@@ -147,27 +232,138 @@ export function RsvpSection({
                     {rsvp.window === 'after' && <p className="text-sm">{t('rsvp.closed', { when: rsvp.closes ?? '' })}</p>}
                     {rsvp.window === 'open' && rsvp.closes !== null && <p className="text-sm">{t('rsvp.closes', { when: rsvp.closes })}</p>}
                     {rsvp.approval && !holds && rsvp.mine !== 'not_approved' && <p className="text-sm">{t('rsvp.approvalNote')}</p>}
+                    {rsvp.window !== 'before' && rsvp.admissions.length > 0 && asks && (
+                        <div className="grid gap-1">
+                            <Label htmlFor="admission-own">{t('rsvp.admission')}</Label>
+                            <select
+                                id="admission-own"
+                                value={admission}
+                                onChange={(picked) => setAdmission(picked.target.value)}
+                                className="border-input bg-card h-9 rounded-md border px-3 text-sm"
+                            >
+                                <option value="">{t('rsvp.choose')}</option>
+                                {rsvp.admissions.map((kind) => (
+                                    <option key={kind.id} value={kind.id} disabled={kind.full && kind.id !== rsvp.admission}>
+                                        {placeLabel(kind)}
+                                    </option>
+                                ))}
+                            </select>
+                            <InputError message={errors.admission} />
+                            {holds && guests.length === 0 && admission !== (rsvp.admission ?? '') && (
+                                <div>
+                                    <Button type="button" size="sm" onClick={() => answer('going', hide)}>
+                                        {t('rsvp.saveGuests')}
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    )}
                     {rsvp.window !== 'before' && (rsvp.guestLimit > 0 || guests.length > 0) && asks && (
                         <fieldset className="grid gap-2">
                             <legend className="mb-1 text-sm font-medium">{t('rsvp.guests')}</legend>
                             {guests.map((name, index) => (
-                                <div key={index} className="flex items-center gap-2">
-                                    <Input
-                                        value={name}
-                                        maxLength={80}
-                                        aria-label={t('rsvp.guestName', { number: index + 1 })}
-                                        placeholder={t('rsvp.guestName', { number: index + 1 })}
-                                        onChange={(change) => setGuests(guests.map((was, at) => (at === index ? change.target.value : was)))}
-                                    />
-                                    <Button type="button" variant="ghost" size="sm" onClick={() => setGuests(guests.filter((_, at) => at !== index))}>
-                                        {t('common.remove')}
-                                        <span className="sr-only"> {t('rsvp.guestName', { number: index + 1 })}</span>
-                                    </Button>
+                                <div key={index} className="grid gap-2">
+                                    <div className="flex items-center gap-2">
+                                        <Input
+                                            value={name}
+                                            maxLength={80}
+                                            aria-label={t('rsvp.guestName', { number: index + 1 })}
+                                            placeholder={t('rsvp.guestName', { number: index + 1 })}
+                                            onChange={(change) => setGuests(guests.map((was, at) => (at === index ? change.target.value : was)))}
+                                        />
+                                        {rsvp.admissions.length > 0 && (
+                                            <select
+                                                value={guestKinds[index] ?? ''}
+                                                aria-label={t('rsvp.admissionFor', { name: name || t('rsvp.guestName', { number: index + 1 }) })}
+                                                onChange={(picked) =>
+                                                    setGuestKinds(guestKinds.map((was, at) => (at === index ? picked.target.value : was)))
+                                                }
+                                                className="border-input bg-card h-9 rounded-md border px-2 text-sm"
+                                            >
+                                                <option value="">{t('rsvp.guestOwnKind')}</option>
+                                                {rsvp.admissions.map((kind) => (
+                                                    <option
+                                                        key={kind.id}
+                                                        value={kind.id}
+                                                        disabled={kind.full && kind.id !== rsvp.guestAdmissions[index]}
+                                                    >
+                                                        {placeLabel(kind)}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        )}
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => {
+                                                setGuests(guests.filter((_, at) => at !== index));
+                                                setGuestKinds(guestKinds.filter((_, at) => at !== index));
+                                                setGuestAnswers(guestAnswers.filter((_, at) => at !== index));
+                                            }}
+                                        >
+                                            {t('common.remove')}
+                                            <span className="sr-only"> {t('rsvp.guestName', { number: index + 1 })}</span>
+                                        </Button>
+                                    </div>
+                                    {rsvp.guestQuestions &&
+                                        rsvp.questions.map((question) => {
+                                            const id = question.id ?? '';
+                                            const set = (typed: string) =>
+                                                setGuestAnswers(guestAnswers.map((was, at) => (at === index ? { ...was, [id]: typed } : was)));
+                                            const value = guestAnswers[index]?.[id] ?? '';
+
+                                            return (
+                                                <div key={id} className="grid gap-1 pl-3">
+                                                    <label htmlFor={`guest-${index}-answer-${id}`} className="text-sm">
+                                                        {question.label}
+                                                        {question.required && <span className="text-muted-foreground"> ({t('rsvp.required')})</span>}
+                                                        <span className="sr-only">
+                                                            {' '}
+                                                            {t('rsvp.guestAnswers', { name: name || t('rsvp.guestName', { number: index + 1 }) })}
+                                                        </span>
+                                                    </label>
+                                                    {question.kind === 'choice' ? (
+                                                        <select
+                                                            id={`guest-${index}-answer-${id}`}
+                                                            value={value}
+                                                            onChange={(picked) => set(picked.target.value)}
+                                                            className="border-input bg-card h-9 rounded-md border px-3 text-sm"
+                                                        >
+                                                            <option value="">{t('rsvp.choose')}</option>
+                                                            {question.options.map((option) => (
+                                                                <option key={option} value={option}>
+                                                                    {option}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    ) : (
+                                                        <Input
+                                                            id={`guest-${index}-answer-${id}`}
+                                                            value={value}
+                                                            maxLength={500}
+                                                            onChange={(typed) => set(typed.target.value)}
+                                                        />
+                                                    )}
+                                                    <InputError message={errors[`guest_answers.${index}.${id}`]} />
+                                                </div>
+                                            );
+                                        })}
+                                    <InputError message={errors[`guest_admissions.${index}`]} />
                                 </div>
                             ))}
                             {addsGuests && (
                                 <div>
-                                    <Button type="button" variant="outline" size="sm" onClick={() => setGuests([...guests, ''])}>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => {
+                                            setGuests([...guests, '']);
+                                            setGuestKinds([...guestKinds, '']);
+                                            setGuestAnswers([...guestAnswers, {}]);
+                                        }}
+                                    >
                                         {t('rsvp.addGuest')}
                                     </Button>
                                 </div>
@@ -312,17 +508,89 @@ export function RsvpSection({
                         <p className="text-muted-foreground text-sm">{t('rsvp.more', { count: rsvp.goingCount - rsvp.names.length })}</p>
                     )}
                     {rsvp.roster !== null && rosterParts.length === 0 && <p className="text-muted-foreground text-sm">{t('rsvp.rosterNone')}</p>}
+                    {rsvp.added !== null && (
+                        <div className="flex flex-col gap-1">
+                            <h3 className="text-sm font-medium">{t('rsvp.added')}</h3>
+                            {rsvp.added.length > 0 && (
+                                <ul className="flex flex-col gap-1 text-sm">
+                                    {rsvp.added.map((guest) => (
+                                        <li key={guest.id} className="flex items-center justify-between gap-3">
+                                            <span>
+                                                {guest.name}
+                                                {guest.walkIn && <span className="text-muted-foreground"> ({t('rsvp.walkIn')})</span>}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                className="text-muted-foreground text-xs underline underline-offset-4"
+                                                onClick={() => router.delete(route('groups.events.guests.destroy', [group, uuid, guest.id]), options)}
+                                            >
+                                                {t('common.remove')}
+                                                <span className="sr-only"> {guest.name}</span>
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            <form
+                                className="flex items-end gap-2"
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    addGuest();
+                                }}
+                            >
+                                <div className="grid flex-1 gap-1">
+                                    <label htmlFor="added-guest" className="text-muted-foreground text-xs">
+                                        {t('rsvp.addedName')}
+                                    </label>
+                                    <Input id="added-guest" maxLength={80} value={newGuest} onChange={(change) => setNewGuest(change.target.value)} />
+                                </div>
+                                {rsvp.admissions.length > 0 && (
+                                    <select
+                                        value={newKind}
+                                        aria-label={t('rsvp.admission')}
+                                        onChange={(picked) => setNewKind(picked.target.value)}
+                                        className="border-input bg-card h-9 rounded-md border px-2 text-sm"
+                                    >
+                                        <option value="">{t('rsvp.admission')}</option>
+                                        {rsvp.admissions.map((kind) => (
+                                            <option key={kind.id} value={kind.id}>
+                                                {placeLabel(kind)}
+                                            </option>
+                                        ))}
+                                    </select>
+                                )}
+                                <Button type="submit" variant="outline" size="sm">
+                                    {t('rsvp.addByName')}
+                                </Button>
+                            </form>
+                            <p className="text-muted-foreground text-xs">{t('rsvp.addedHelp')}</p>
+                        </div>
+                    )}
                     {rosterParts.map((part) => (
                         <div key={part.heading} className="flex flex-col gap-1">
                             <h3 className="text-sm font-medium">{part.heading}</h3>
                             <ul className="flex flex-col gap-1 text-sm">
-                                {part.rows.map((row) => (
+                                {part.rows.map((row, place) => (
                                     <li key={row.id} className="flex items-center justify-between gap-3">
                                         <span>
+                                            {part.line && <span className="text-muted-foreground">{place + 1}. </span>}
                                             {row.name}
+                                            {row.offeredUntil && (
+                                                <span className="text-muted-foreground block">
+                                                    {t('rsvp.offeredUntil', { until: row.offeredUntil })}
+                                                </span>
+                                            )}
                                             {!row.member && <span className="text-muted-foreground"> ({t('rsvp.notMember')})</span>}
                                             {row.nameHidden && <span className="text-muted-foreground"> ({t('rsvp.nameHidden')})</span>}
+                                            {row.admission && <span className="text-muted-foreground"> ({row.admission})</span>}
                                             {row.guests.length > 0 && <span className="text-muted-foreground block">{guestText(row.guests)}</span>}
+                                            {row.guestAnswers.map((given, at) =>
+                                                given.map((line) => (
+                                                    <span key={`${at}-${line.question}`} className="text-muted-foreground block">
+                                                        {row.guests[at] || t('rsvp.unnamed')} · {line.question}: {line.answer}
+                                                    </span>
+                                                )),
+                                            )}
                                             {row.answers.map((given) => (
                                                 <span key={given.question} className="text-muted-foreground block">
                                                     {given.question}: {given.answer}
@@ -335,6 +603,34 @@ export function RsvpSection({
                                         </span>
                                         {rsvp.canRemove && (
                                             <span className="flex shrink-0 items-center gap-2">
+                                                {part.line && (
+                                                    <>
+                                                        <Button type="button" variant="outline" size="sm" onClick={() => admit(row)}>
+                                                            {t('rsvp.letIn')}
+                                                            <span className="sr-only"> {row.name}</span>
+                                                        </Button>
+                                                        {place > 0 && (
+                                                            <button
+                                                                type="button"
+                                                                className="text-muted-foreground text-xs underline underline-offset-4"
+                                                                onClick={() => move(row, 'up')}
+                                                            >
+                                                                {t('rsvp.moveUp')}
+                                                                <span className="sr-only"> {row.name}</span>
+                                                            </button>
+                                                        )}
+                                                        {place < part.rows.length - 1 && (
+                                                            <button
+                                                                type="button"
+                                                                className="text-muted-foreground text-xs underline underline-offset-4"
+                                                                onClick={() => move(row, 'down')}
+                                                            >
+                                                                {t('rsvp.moveDown')}
+                                                                <span className="sr-only"> {row.name}</span>
+                                                            </button>
+                                                        )}
+                                                    </>
+                                                )}
                                                 {part.approves?.includes('yes') && (
                                                     <Button type="button" variant="outline" size="sm" onClick={() => approve(row, true)}>
                                                         {t('rsvp.approve')}

@@ -33,7 +33,7 @@ class GroupNotices
     public const LEVELS = ['all', 'changes', 'none'];
 
     /** What still goes to someone who chose changes only: anything that alters their plans. */
-    private const CHANGE_KINDS = ['moved_up', 'approved_waiting', 'not_approved', 'postponed', 'rescheduled', 'changed', 'changed_series', 'cancelled', 'cancelled_series', 'restored', 'message'];
+    private const CHANGE_KINDS = ['moved_up', 'offered', 'offer_lapsed', 'approved_waiting', 'not_approved', 'postponed', 'rescheduled', 'changed', 'changed_series', 'cancelled', 'cancelled_series', 'restored', 'message'];
 
     /** An announcement still unsent after this long is old news and is dropped. */
     private const ANNOUNCEMENT_DAYS = 7;
@@ -358,7 +358,7 @@ class GroupNotices
 
         // What changes a person's plans goes first, so that a limit holds back confirmations and reminders before it.
         $waiting = self::due()
-            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'new_event' then 7 when 'new_topic' then 8 when 'reply' then 8 else 9 end")
+            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'offered' then 2 when 'offer_lapsed' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'new_event' then 7 when 'new_topic' then 8 when 'reply' then 8 else 9 end")
             ->orderBy('id')
             ->limit($limit * 5)
             ->with('user.profile')
@@ -543,6 +543,8 @@ class GroupNotices
         $applies = match ($notice->kind) {
             'confirmed', 'moved_up', 'reminder' => $answer === 'going',
             'approved_waiting' => $answer === 'waitlisted',
+            'offer_lapsed' => $answer === 'declined',
+            'offered' => $answer === 'waitlisted' && $event->responses()->where('user_id', $notice->user_id)->whereNotNull('offered_at')->exists(),
             'not_approved' => $answer === 'not_approved',
             default => in_array($answer, self::TOLD_OF_CHANGES, true),
         };

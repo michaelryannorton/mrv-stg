@@ -29,21 +29,68 @@ class EventAttendanceController extends Controller
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'event' => ['uuid' => $event->uuid, 'title' => $event->title, 'when' => GroupEvents::when($event)],
             'people' => CheckIns::people($group, $event, $request->user()),
+            'added' => CheckIns::added($event),
+            'guestByGuest' => (bool) $event->settings?->guest_check_in,
+            // Who did not come, for those who run the event, once it is over.
+            'summary' => GroupRules::for($group, $request->user())->managesEvent($event) ? CheckIns::summary($event) : null,
         ]);
     }
 
     public function store(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
     {
         $event = $this->forChecking($request, $group, $uuid);
-        $data = $request->validate(['person' => 'required|integer', 'present' => 'required|boolean']);
+        $data = $request->validate(['person' => 'nullable|integer', 'added' => 'nullable|integer', 'guest' => 'nullable|integer|min:0|max:20', 'present' => 'required|boolean']);
+        abort_if(blank($data['person'] ?? null) && blank($data['added'] ?? null), 422);
+        // A guest added by name, or one of the guests a member named.
+        if (filled($data['added'] ?? null)) {
+            abort_unless(CheckIns::markAdded($event, $data['added'], $data['present'], $request->user()), 404);
+
+            return back();
+        }
         // Only someone on this person's own list can be marked.
         abort_unless(in_array($data['person'], array_column(CheckIns::people($group, $event, $request->user()), 'id'), true), 404);
+        if (filled($data['guest'] ?? null) || $request->has('guest')) {
+            abort_unless(CheckIns::markGuest($event, $data['person'], (int) $data['guest'], $data['present'], $request->user()), 404);
+
+            return back();
+        }
 
         $data['present']
             ? EventCheckin::firstOrCreate(['event_id' => $event->id, 'user_id' => $data['person']], ['checked_by' => $request->user()->id])
             : EventCheckin::where('event_id', $event->id)->where('user_id', $data['person'])->delete();
 
         return back();
+    }
+
+    /** Everyone going, and those added by name, marked present at once. */
+    public function all(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
+    {
+        $event = $this->forChecking($request, $group, $uuid);
+        $count = CheckIns::checkInAll($event, $request->user());
+
+        return back()->with('success', trans_choice('groups.done.checked_in_all', $count, ['count' => $count]));
+    }
+
+    /** Someone who came to the door and was not on the list. */
+    public function walkIn(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
+    {
+        $event = $this->forChecking($request, $group, $uuid);
+        $data = $request->validate(['name' => 'required|string|max:80']);
+        CheckIns::walkIn($event, $request->user(), $data['name']);
+
+        return back()->with('success', __('groups.done.walked_in'));
+    }
+
+    /** A member going to the event marks themselves present, where the event allows it. */
+    public function self(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
+    {
+        $event = $this->find($request, $group, $uuid);
+        abort_unless($group->membershipFor($request->user()) !== null, 403);
+        if (! CheckIns::checkInSelf($event, $request->user())) {
+            return back()->with('error', __('groups.refused.self_check_in'));
+        }
+
+        return back()->with('success', __('groups.done.self_checked_in'));
     }
 
     /** Sends a member on to the event's online link, noting that they opened it. */

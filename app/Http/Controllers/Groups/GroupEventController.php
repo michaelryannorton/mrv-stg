@@ -90,6 +90,7 @@ class GroupEventController extends Controller
             'event' => [
                 ...GroupEvents::card($event),
                 'description' => $event->description,
+                'descriptionNodes' => GroupEvents::descriptionNodes($event),
                 'address' => $told ? $event->address_override : null,
                 // Through the site, which records that the person opened it.
                 'joinUrl' => $told && ExternalUrl::web($event->join_url) !== null && $event->status === 'scheduled'
@@ -391,7 +392,7 @@ class GroupEventController extends Controller
             'event' => $event ? [...GroupEvents::formValues($event), 'until' => $series?->until?->toDateString() ?? ''] : null,
             // A copy of an event has no date yet, the one thing it must choose; a date poll brings the date.
             'copy' => $copy === null ? null : [
-                ...$copy, 'uuid' => null, 'date' => $date ?? '', 'draft' => false,
+                ...$copy, 'uuid' => null, 'date' => $date ?? '', 'draft' => false, 'publish_at' => '',
                 ...$canBePublic ? [] : ['audience' => 'group'],
             ],
             'templates' => $event === null && $rules->schedulesEvents() ? EventTemplates::names($group) : [],
