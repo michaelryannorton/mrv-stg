@@ -71,7 +71,9 @@ class GroupController extends Controller
 
     public function update(Request $request, CommunityGroup $group, GroupPictures $pictures): RedirectResponse
     {
+        $admissionBefore = $group->admission;
         $group->update($this->validated($request, $group));
+        GroupDetails::logAdmission($group, $admissionBefore, $request->user());
         GroupDetails::saveExtras($request, $group, $pictures);
 
         return redirect()->route('admin.groups.edit', $group->id)->with('success', "Group \"{$group->name}\" saved.");
@@ -127,6 +129,6 @@ class GroupController extends Controller
         unset($data['category_ids'], $data['picture']);
         $data['links'] = array_values($data['links'] ?? []);
 
-        return $data;
+        return GroupDetails::settleAdmission($data, $group);
     }
 }

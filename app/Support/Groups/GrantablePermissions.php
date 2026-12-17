@@ -8,5 +8,5 @@ namespace App\Support\Groups;
  */
 class GrantablePermissions
 {
-    public const NAMES = [GroupRules::SET_VISIBILITY];
+    public const NAMES = [GroupRules::SET_ACCESS];
 }

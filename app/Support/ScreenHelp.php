@@ -55,6 +55,7 @@ class ScreenHelp
         'curate.profile.edit' => ['help-curator-profile'],
 
         'groups.show' => ['help-groups-pages'],
+        'groups.open-join.show' => ['help-groups-join'],
         'groups.events.show' => ['help-groups-events'],
         'groups.events.create' => ['help-leaders-events', 'help-groups-hosting'],
         'groups.events.edit' => ['help-leaders-events', 'help-groups-hosting'],

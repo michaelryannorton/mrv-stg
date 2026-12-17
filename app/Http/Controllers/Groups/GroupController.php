@@ -149,6 +149,26 @@ class GroupController extends Controller
         ]);
     }
 
+    /**
+     * What the public page offers about joining: null while membership is by invitation, otherwise one word. A person
+     * who cannot join (paused, removed, banned, suspended) is given the same word as a paused group, never a reason.
+     */
+    private function joining(CommunityGroup $group, bool $preview): ?string
+    {
+        if ($group->admission !== 'open' || $group->visibility !== 'public') {
+            return null;
+        }
+        $user = request()->user();
+
+        return match (true) {
+            $preview => 'preview',
+            $group->joins_paused_at !== null => 'closed',
+            $user === null => 'sign-in',
+            Invitations::maysJoinOpen($group, $user) => 'join',
+            default => 'closed',
+        };
+    }
+
     private function publicPage(CommunityGroup $group, bool $preview): Response
     {
         // A preview of a hidden group shows what choosing Public would show.
@@ -167,6 +187,7 @@ class GroupController extends Controller
                 : null,
             'shareImage' => $as === 'public' ? SharePicture::of(GroupPictures::sources($group), '') : null,
             'preview' => $preview ? ['visibility' => $group->visibility, 'status' => $group->status] : null,
+            'joining' => $this->joining($group, $preview),
             'structuredData' => $as === 'public' && ! $preview && $group->visibility === 'public'
                 ? StructuredData::group($group, SharePicture::of(GroupPictures::sources($group), ''))
                 : null,

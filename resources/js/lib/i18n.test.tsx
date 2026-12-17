@@ -92,6 +92,8 @@ describe('screen text', () => {
             'form.statusHelp.',
             'form.visibility.',
             'form.visibilityHelp.',
+            'form.admission.',
+            'form.admissionHelp.',
             'invite.state.',
             'members.count.',
             'message.recipients.',

@@ -41,6 +41,7 @@ interface EditProps {
         access_note: string | null;
         languages: string | null;
         visibility: string;
+        admission: string;
         moderators_can_remove: boolean;
         moderators_can_message: boolean;
         members_can_schedule: boolean;
@@ -84,6 +85,7 @@ export default function EditGroup({ group, members, categories, statuses, roles 
         access_note: group.access_note ?? '',
         languages: group.languages ?? '',
         visibility: group.visibility,
+        admission: group.admission,
         moderators_can_remove: group.moderators_can_remove,
         moderators_can_message: group.moderators_can_message,
         members_can_schedule: group.members_can_schedule,

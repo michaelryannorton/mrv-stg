@@ -29,6 +29,8 @@ interface PublicGroupProps {
         about: Partial<Record<'who_for' | 'cost' | 'experience' | 'access' | 'languages', string>>;
     };
     calendarUrl: string | null;
+    /** What is offered about joining on one's own; null while membership is by invitation. */
+    joining: 'join' | 'sign-in' | 'closed' | 'preview' | null;
     /** Set when a member is looking at what a person outside sees. */
     preview: { visibility: string; status: string } | null;
 }
@@ -41,7 +43,7 @@ const ABOUT = [
     ['languages', 'public.languages'],
 ] as const;
 
-export default function PublicGroupPage({ group, preview, calendarUrl }: PublicGroupProps) {
+export default function PublicGroupPage({ group, preview, calendarUrl, joining }: PublicGroupProps) {
     const hidden = preview !== null && (preview.visibility === 'hidden' || preview.status !== 'active');
 
     return (
@@ -185,9 +187,29 @@ export default function PublicGroupPage({ group, preview, calendarUrl }: PublicG
                         </>
                     )}
 
-                    <p style={{ marginTop: '28px' }}>
-                        {t('public.byInvitation')} <Link href={route('groups.join.code')}>{t('public.haveCode')}</Link>
-                    </p>
+                    {joining === null ? (
+                        <p style={{ marginTop: '28px' }}>
+                            {t('public.byInvitation')} <Link href={route('groups.join.code')}>{t('public.haveCode')}</Link>
+                        </p>
+                    ) : (
+                        <div className="card" style={{ maxWidth: '720px', marginTop: '28px' }}>
+                            {joining === 'closed' && <p>{t('public.joinClosed')}</p>}
+                            {joining === 'preview' && <p>{t('public.openPreview')}</p>}
+                            {(joining === 'join' || joining === 'sign-in') && (
+                                <>
+                                    <p>{t('public.openJoin')}</p>
+                                    <p>
+                                        <Link href={route('groups.open-join.show', group.slug)} className="btn-primary">
+                                            {t(joining === 'join' ? 'public.openJoinButton' : 'public.openJoinSignIn')}
+                                        </Link>
+                                    </p>
+                                </>
+                            )}
+                            <p className="card-note">
+                                <Link href={route('groups.join.code')}>{t('public.haveCode')}</Link>
+                            </p>
+                        </div>
+                    )}
                     <p className="card-note">
                         <Link href={preview ? `${route('groups.index')}?view=public` : route('groups.index')}>{t('public.allGroups')}</Link>
                         {!preview && (

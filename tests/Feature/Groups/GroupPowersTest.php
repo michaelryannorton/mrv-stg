@@ -47,18 +47,18 @@ class GroupPowersTest extends TestCase
 
     public function test_an_administrator_gives_and_takes_back_the_power_and_it_is_logged(): void
     {
-        $this->assertFalse(Permission::where('name', GroupRules::SET_VISIBILITY)->exists());
+        $this->assertFalse(Permission::where('name', GroupRules::SET_ACCESS)->exists());
 
-        $this->save($this->admin, $this->leader, [GroupRules::SET_VISIBILITY])->assertRedirect()->assertSessionHasNoErrors();
-        $this->assertTrue($this->leader->fresh()->hasPermissionTo(GroupRules::SET_VISIBILITY));
-        $this->assertSame(1, ModerationLog::where('action', 'permission_granted')->where('target_user_id', $this->leader->id)->where('actor_id', $this->admin->id)->whereNull('community_group_id')->where('note', GroupRules::SET_VISIBILITY)->count());
+        $this->save($this->admin, $this->leader, [GroupRules::SET_ACCESS])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertTrue($this->leader->fresh()->hasPermissionTo(GroupRules::SET_ACCESS));
+        $this->assertSame(1, ModerationLog::where('action', 'permission_granted')->where('target_user_id', $this->leader->id)->where('actor_id', $this->admin->id)->whereNull('community_group_id')->where('note', GroupRules::SET_ACCESS)->count());
 
         // Saving the same thing again changes nothing and adds no entry.
-        $this->save($this->admin, $this->leader, [GroupRules::SET_VISIBILITY])->assertRedirect();
+        $this->save($this->admin, $this->leader, [GroupRules::SET_ACCESS])->assertRedirect();
         $this->assertSame(1, ModerationLog::where('action', 'permission_granted')->count());
 
         $this->save($this->admin, $this->leader, [])->assertRedirect()->assertSessionHasNoErrors();
-        $this->assertFalse($this->leader->fresh()->hasPermissionTo(GroupRules::SET_VISIBILITY));
+        $this->assertFalse($this->leader->fresh()->hasPermissionTo(GroupRules::SET_ACCESS));
         $this->assertSame(1, ModerationLog::where('action', 'permission_revoked')->where('target_user_id', $this->leader->id)->count());
     }
 
@@ -68,7 +68,7 @@ class GroupPowersTest extends TestCase
 
         $this->actingAs($this->leader)->put('/groups/walkers/settings', $values('hidden'))->assertSessionHasErrors('visibility');
 
-        $this->save($this->admin, $this->leader, [GroupRules::SET_VISIBILITY]);
+        $this->save($this->admin, $this->leader, [GroupRules::SET_ACCESS]);
         $this->actingAs($this->leader->fresh())->put('/groups/walkers/settings', $values('hidden'))->assertSessionHasNoErrors();
         $this->assertSame('hidden', $this->group->fresh()->visibility);
 
@@ -83,27 +83,27 @@ class GroupPowersTest extends TestCase
         $this->leader->givePermissionTo('channels.curate');
 
         $this->save($this->admin, $this->leader, ['channels.curate'])->assertSessionHasErrors('permissions.0');
-        $this->save($this->admin, $this->leader, [GroupRules::SET_VISIBILITY, GroupRules::SET_VISIBILITY])->assertSessionHasErrors('permissions.0');
+        $this->save($this->admin, $this->leader, [GroupRules::SET_ACCESS, GroupRules::SET_ACCESS])->assertSessionHasErrors('permissions.0');
 
-        $this->save($this->admin, $this->leader, [GroupRules::SET_VISIBILITY])->assertSessionHasNoErrors();
+        $this->save($this->admin, $this->leader, [GroupRules::SET_ACCESS])->assertSessionHasNoErrors();
         $this->save($this->admin, $this->leader, [])->assertSessionHasNoErrors();
         $this->assertTrue($this->leader->fresh()->hasPermissionTo('channels.curate'));
     }
 
     public function test_only_an_administrator_may_and_an_administrator_account_is_not_managed(): void
     {
-        $this->save($this->leader, $this->leader, [GroupRules::SET_VISIBILITY])->assertForbidden();
-        $this->assertFalse(Permission::where('name', GroupRules::SET_VISIBILITY)->exists());
+        $this->save($this->leader, $this->leader, [GroupRules::SET_ACCESS])->assertForbidden();
+        $this->assertFalse(Permission::where('name', GroupRules::SET_ACCESS)->exists());
 
         $other = User::factory()->create()->assignRole('administrator');
-        $this->save($this->admin, $other, [GroupRules::SET_VISIBILITY])->assertNotFound();
+        $this->save($this->admin, $other, [GroupRules::SET_ACCESS])->assertNotFound();
     }
 
     public function test_the_screen_shows_what_the_person_holds_and_which_groups_they_lead(): void
     {
         $member = User::factory()->create()->assignRole('resident');
         $this->group->appoint($member, 'member');
-        $this->save($this->admin, $this->leader, [GroupRules::SET_VISIBILITY]);
+        $this->save($this->admin, $this->leader, [GroupRules::SET_ACCESS]);
 
         $this->actingAs($this->admin)->get(route('admin.users.edit', $this->leader->id))->assertInertia(fn (Assert $page) => $page
             ->where('group_powers.granted', GrantablePermissions::NAMES)

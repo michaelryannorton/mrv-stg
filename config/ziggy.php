@@ -68,6 +68,7 @@ return [
             'activities.geocaching',
             'groups.index',
             'groups.show',
+            'groups.open-join.show',
             'groups.events.show',
             'groups.concern.create',
             'groups.concern.store',

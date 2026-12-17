@@ -14,6 +14,7 @@ class ModerationLog extends Model
 
     public const LABELS = [
         'role' => 'Changed a role',
+        'admission_changed' => 'Changed how people join the group',
         'removed' => 'Removed from the group',
         'banned' => 'Banned from the group',
         'blocked' => 'Blocked a person outside the group',

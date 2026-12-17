@@ -30,6 +30,7 @@ export type GroupValues = {
     access_note: string;
     languages: string;
     visibility: string;
+    admission: string;
     moderators_can_remove: boolean;
     moderators_can_message: boolean;
     members_can_schedule: boolean;
@@ -49,7 +50,7 @@ interface GroupFormProps {
     /** A group's own leaders do not change its name, address or status. */
     leader?: boolean;
     /** A group's leaders choose who outside can see it only when they have been allowed to. */
-    mayChooseVisibility?: boolean;
+    mayChooseAccess?: boolean;
     cancelHref?: string;
     /** The picture the group has now, shown above the box that replaces it. */
     currentPicture?: Picture | null;
@@ -62,7 +63,7 @@ export default function GroupForm({
     statuses = [],
     submitLabel,
     leader = false,
-    mayChooseVisibility = true,
+    mayChooseAccess = true,
     cancelHref,
     currentPicture,
     onSubmit,
@@ -243,8 +244,17 @@ export default function GroupForm({
 
                 <div className="grid gap-2">
                     <Label htmlFor="visibility">{t('form.visibility')}</Label>
-                    {mayChooseVisibility ? (
-                        <Select value={data.visibility} onValueChange={(value) => setData('visibility', value)}>
+                    {mayChooseAccess ? (
+                        <Select
+                            value={data.visibility}
+                            onValueChange={(value) =>
+                                setData((values) => ({
+                                    ...values,
+                                    visibility: value,
+                                    admission: value === 'public' ? values.admission : 'invitation',
+                                }))
+                            }
+                        >
                             <SelectTrigger id="visibility">
                                 <SelectValue />
                             </SelectTrigger>
@@ -262,8 +272,35 @@ export default function GroupForm({
                         </p>
                     )}
                     <p className="text-muted-foreground text-xs">{t(`form.visibilityHelp.${data.visibility}` as MessageKey)}</p>
-                    {!mayChooseVisibility && <p className="text-muted-foreground text-xs">{t('form.visibilityLocked')}</p>}
+                    {!mayChooseAccess && <p className="text-muted-foreground text-xs">{t('form.visibilityLocked')}</p>}
                     <InputError message={errors.visibility} />
+                </div>
+
+                <div className="grid gap-2">
+                    <Label htmlFor="admission">{t('form.admission')}</Label>
+                    {mayChooseAccess && data.visibility === 'public' ? (
+                        <Select value={data.admission} onValueChange={(value) => setData('admission', value)}>
+                            <SelectTrigger id="admission">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {['invitation', 'open'].map((value) => (
+                                    <SelectItem key={value} value={value}>
+                                        {t(`form.admission.${value}` as MessageKey)}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    ) : (
+                        <p id="admission" className="text-sm font-medium">
+                            {t(`form.admission.${data.admission}` as MessageKey)}
+                        </p>
+                    )}
+                    <p className="text-muted-foreground text-xs">{t(`form.admissionHelp.${data.admission}` as MessageKey)}</p>
+                    {data.admission === 'open' && <p className="text-muted-foreground text-xs">{t('form.admissionMembersOnly')}</p>}
+                    {data.visibility !== 'public' && <p className="text-muted-foreground text-xs">{t('form.admissionNeedsPublic')}</p>}
+                    {!mayChooseAccess && <p className="text-muted-foreground text-xs">{t('form.visibilityLocked')}</p>}
+                    <InputError message={errors.admission} />
                 </div>
 
                 {tick('show_member_count', t('form.showMemberCount'))}

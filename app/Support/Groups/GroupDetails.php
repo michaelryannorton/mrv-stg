@@ -3,6 +3,8 @@
 namespace App\Support\Groups;
 
 use App\Models\CommunityGroup;
+use App\Models\ModerationLog;
+use App\Models\User;
 use App\Support\Content\ContentException;
 use App\Support\ExternalUrl;
 use Illuminate\Http\Request;
@@ -29,6 +31,7 @@ class GroupDetails
             'access_note' => 'nullable|string|max:500',
             'languages' => 'nullable|string|max:100',
             'visibility' => ['sometimes', 'required', Rule::in(CommunityGroup::VISIBILITIES)],
+            'admission' => ['sometimes', 'required', Rule::in(CommunityGroup::ADMISSIONS)],
             'moderators_can_remove' => 'boolean',
             'moderators_can_message' => 'boolean',
             'members_can_schedule' => 'boolean',
@@ -46,6 +49,34 @@ class GroupDetails
             'category_ids.*' => 'integer|exists:categories,id',
             'picture' => 'nullable|file|max:10240',
         ];
+    }
+
+    /**
+     * Joining on their own is open only to a Public group. Asked for a group that is not Public, it is refused; a group
+     * moved away from Public goes back to invitation in the same save. Returns the values to save.
+     *
+     * @param  array<string, mixed>  $data  the validated values
+     * @return array<string, mixed>
+     */
+    public static function settleAdmission(array $data, ?CommunityGroup $group): array
+    {
+        if (($data['visibility'] ?? $group?->visibility ?? 'public') === 'public') {
+            return $data;
+        }
+        if (($data['admission'] ?? null) === 'open') {
+            throw ValidationException::withMessages(['admission' => __('groups.refused.open_needs_public')]);
+        }
+        $data['admission'] = 'invitation';
+
+        return $data;
+    }
+
+    /** Writes down a change in how people join, whoever made it. */
+    public static function logAdmission(CommunityGroup $group, string $before, ?User $actor): void
+    {
+        if ($group->admission !== $before) {
+            ModerationLog::record('admission_changed', $group, $actor, null, $group->admission);
+        }
     }
 
     /** Stores the topics and, when one was sent, the picture. */
@@ -88,6 +119,7 @@ class GroupDetails
             'access_note' => $group->access_note,
             'languages' => $group->languages,
             'visibility' => $group->visibility,
+            'admission' => $group->admission,
             'moderators_can_remove' => $group->moderators_can_remove,
             'moderators_can_message' => $group->moderators_can_message,
             'members_can_schedule' => $group->members_can_schedule,

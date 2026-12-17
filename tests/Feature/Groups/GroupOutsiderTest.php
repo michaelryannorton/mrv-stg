@@ -216,8 +216,8 @@ class GroupOutsiderTest extends TestCase
         $this->respond($this->olly, $event);
 
         // Hiding a group is for an administrator or a leader the administrators allowed.
-        Permission::findOrCreate(GroupRules::SET_VISIBILITY);
-        $this->owner->givePermissionTo(GroupRules::SET_VISIBILITY);
+        Permission::findOrCreate(GroupRules::SET_ACCESS);
+        $this->owner->givePermissionTo(GroupRules::SET_ACCESS);
         $this->actingAs($this->owner)
             ->put('/groups/walkers/settings', [...GroupDetails::formValues($this->group->fresh()), 'category_ids' => [], 'visibility' => 'hidden'])
             ->assertSessionHasNoErrors();

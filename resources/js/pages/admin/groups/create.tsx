@@ -39,6 +39,7 @@ export default function CreateGroup({ categories, statuses }: CreateProps) {
                         access_note: '',
                         languages: '',
                         visibility: 'public',
+                        admission: 'open',
                         moderators_can_remove: false,
                         moderators_can_message: false,
                         members_can_schedule: false,

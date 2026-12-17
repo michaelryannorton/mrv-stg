@@ -162,6 +162,49 @@ class Invitations
         });
     }
 
+    /** What a person joining a group on their own can be told: they are in, or they are not and no reason is given. */
+    public const JOINED = 'joined';
+
+    public const REFUSED = 'refused';
+
+    /**
+     * Whether a person may join this group on their own now, as far as the group and the person's history in it allow.
+     * A person who left may join again. A person who was removed or banned may not, and is not told why.
+     */
+    public static function maysJoinOpen(CommunityGroup $group, User $user): bool
+    {
+        return $group->takesOpenJoins()
+            && $user->suspended_at === null
+            && ! $group->memberships()->where('user_id', $user->id)->whereIn('status', ['banned', 'removed'])->exists();
+    }
+
+    /**
+     * Puts a person in a group that lets people join on their own. Done under a lock on the group, so a pause or a
+     * change of setting made at the same moment is respected. A person already in the group stays as they are.
+     *
+     * @return self::JOINED|self::REFUSED
+     */
+    public function joinOpen(CommunityGroup $group, User $user): string
+    {
+        return DB::transaction(function () use ($group, $user) {
+            $locked = CommunityGroup::lockForUpdate()->findOrFail($group->id);
+
+            if ($locked->membershipFor($user)) {
+                return self::JOINED;
+            }
+            if (! self::maysJoinOpen($locked, $user)) {
+                return self::REFUSED;
+            }
+
+            $locked->appoint($user, 'member');
+            if ($user->roles()->doesntExist()) {
+                $user->assignRole('resident');
+            }
+
+            return self::JOINED;
+        });
+    }
+
     public static function hasAcceptedTerms(User $user): bool
     {
         return TermsAcceptance::where('user_id', $user->id)->where('version', config('groups.terms_version'))->exists();

@@ -66,6 +66,7 @@ use App\Http\Controllers\Groups\GroupTermsController;
 use App\Http\Controllers\Groups\GuideController;
 use App\Http\Controllers\Groups\JoinController;
 use App\Http\Controllers\Groups\ModerationController;
+use App\Http\Controllers\Groups\OpenJoinController;
 use App\Http\Controllers\Groups\PhotoController;
 use App\Http\Controllers\Groups\PublicEventController;
 use App\Http\Controllers\Groups\PublicHostController;
@@ -209,6 +210,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('groups/accept', [GroupTermsController::class, 'show'])->name('groups.accept');
     Route::post('groups/accept', [GroupTermsController::class, 'store'])->name('groups.accept.store');
     Route::get('groups/help', GroupHelpController::class)->name('groups.help');
+    // A person with an account joining a Public group that lets people join on their own. Before the terms are asked for: the page asks for them.
+    Route::get('groups/{group:slug}/join', [OpenJoinController::class, 'show'])->name('groups.open-join.show');
+    Route::post('groups/{group:slug}/join', [OpenJoinController::class, 'store'])->middleware('throttle:group-open-join')->name('groups.open-join.store');
 
     // Everything else asks for the current terms first.
     Route::middleware(RequireGroupTerms::class)->group(function () {

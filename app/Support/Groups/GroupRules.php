@@ -45,16 +45,17 @@ class GroupRules
         return $this->admin || $this->isLeader() || ($this->role === 'moderator' && $this->group->moderators_can_remove);
     }
 
-    /** The permission an administrator gives a leader so that they may change who outside the group can see it. */
-    public const SET_VISIBILITY = 'groups.set-visibility';
+    /** The permission an administrator gives a leader so that they may change who outside the group can see it and who can join. */
+    public const SET_ACCESS = 'groups.set-access';
 
     /**
-     * Change who outside the group can see it, in either direction (Hidden, Listed, Public). Organizers do not have
-     * this by default: an administrator, or a leader the administrators gave the permission to.
+     * Change who outside the group can see it, in either direction (Hidden, Listed, Public), and whether people join by
+     * invitation or on their own. Organizers do not have this by default: an administrator, or a leader the
+     * administrators gave the permission to.
      */
-    public function setsVisibility(): bool
+    public function setsAccess(): bool
     {
-        return $this->admin || ($this->isLeader() && $this->actor->can(self::SET_VISIBILITY));
+        return $this->admin || ($this->isLeader() && $this->actor->can(self::SET_ACCESS));
     }
 
     public function editsSettings(): bool

@@ -40,9 +40,9 @@ interface Assignment {
 /** What an administrator can give a person on top of their roles. The box text is here; the names are the server's. */
 const GROUP_POWERS: { name: string; label: string; help: string }[] = [
     {
-        name: 'groups.set-visibility',
-        label: 'May change who outside a group can see it',
-        help: 'Hidden, Listed or Public. Without this, a group leader sees the setting but cannot change it.',
+        name: 'groups.set-access',
+        label: 'May change who can see a group and who can join it',
+        help: 'Hidden, Listed or Public, and whether people join by invitation or on their own. Without this, a group leader sees these settings but cannot change them.',
     },
 ];
 

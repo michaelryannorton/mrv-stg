@@ -4,10 +4,10 @@ audience: groups
 ---
 ## The directory {#help-groups-directory}
 
-- **Groups** at [/groups](/groups) lists the groups. It is in the Community menu on the public pages, and in the sidebar once you are signed in. An invitation is needed to join a group, not to see it. While the site is private, you have to be signed in; after that no account is needed.
+- **Groups** at [/groups](/groups) lists the groups. It is in the Community menu on the public pages, and in the sidebar once you are signed in. A group may be joined by invitation or, if it is set that way, on your own; neither is needed to see it. While the site is private, you have to be signed in; after that no account is needed.
 - A group is **Public** unless an administrator chooses otherwise. Its leaders cannot change this unless the administrators have allowed them. A Public group has a page showing what it is about, its links, who it is for and what to expect, its coming and past public events, and how many members it has unless the group hides that. A **Listed** group shows its name, description and city. A group set to **Hidden** is not mentioned at all.
 - Each public event has its own page: time, place name, description, picture, what to know before going, and how many people are going unless the guest list is for leaders only. A street address a leader typed and the online link are not on it. A venue chosen from the site's list shows that venue's address.
-- These pages never name a group's members. Leaders and hosts are named, with their profile picture, only if they agree. Membership is by invitation.
+- These pages never name a group's members. Leaders and hosts are named, with their profile picture, only if they agree. How a person joins depends on the group: some are by invitation only, and a Public group may let anyone with an account join (see [Joining a group](#help-groups-join)).
 - Once the site is open, a Public group's page offers a calendar subscription to its public events.
 - **Search groups**, above the list, looks in each group's name, summary and town, and in the topics of Public groups. **Topic** narrows the list to one topic. **Clear the search** shows every group again.
 - Each Public group has a short address, `/g/` followed by its name in the address, which leads to its page. A public group's page and a public event's page end with **Copy link**, **Share** (where your phone or browser offers it) and **Email a link**. Nothing is sent anywhere until you press one.
@@ -29,7 +29,10 @@ audience: groups
 
 If your group allows it, members can invite someone by email from **Invite people** on the group's page. A member sees only the invitations they sent.
 
-- You join by invitation: an email sent to you, or a code or link that a leader of the group gives you.
+- You join in one of two ways. Some groups are **by invitation**: an email sent to you, or a code or link that a leader of the group gives you. A Public group can instead let **anyone with an account** join: its page then has a **Join this group** button (if you are signed out, **Log in to join this group**).
+- **Joining on your own** takes two steps. The button opens a page with the group's rules, where you press **Join group**; if you have not accepted the current terms you tick that you are 18 or older and accept them there. Nothing is sent to the group's leaders for each person who joins. You are welcomed in the group's own words if it has a welcome message. You can leave from the group's page, and join again later if the group still lets people join.
+- A group can stop taking new members for a while, and a leader can remove or ban a person. When you cannot join, the page says the group is not taking new members right now, whatever the reason. A person who was removed or banned cannot join again on their own.
+- Anyone who joins a group on their own sees what its members see, including events and posts meant for members only. Read the rules before you join.
 - If the group has a welcome message, it is shown at the top of the group's page and emailed to you once when you join, unless you have turned off announcements or email from your groups (see [Email from your groups](#help-groups-email)). It is not sent to leaders.
 - With a code, open the link, or type the code at [the join page](/join). You give your name, email address and a password, state that you are 18 or older, and accept the terms. Unless the invitation was emailed to you, you then confirm your address from a message sent to it.
 - If you already have an account, sign in and then open the invitation again.

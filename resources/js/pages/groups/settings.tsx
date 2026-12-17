@@ -31,6 +31,7 @@ interface SettingsProps {
         access_note: string | null;
         languages: string | null;
         visibility: string;
+        admission: string;
         moderators_can_remove: boolean;
         moderators_can_message: boolean;
         members_can_schedule: boolean;
@@ -41,12 +42,12 @@ interface SettingsProps {
         category_ids: number[];
         picture: Picture | null;
     };
-    mayChooseVisibility: boolean;
+    mayChooseAccess: boolean;
     categories: { id: number; name: string }[];
     closing: { may: boolean; day: string | null; dayText: string | null; note: string | null; earliest: string; latest: string };
 }
 
-export default function GroupSettings({ group, mayChooseVisibility, categories, closing }: SettingsProps) {
+export default function GroupSettings({ group, mayChooseAccess, categories, closing }: SettingsProps) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('nav.groups'), href: '/groups' },
         { title: group.name, href: `/groups/${group.slug}` },
@@ -71,6 +72,7 @@ export default function GroupSettings({ group, mayChooseVisibility, categories, 
         access_note: group.access_note ?? '',
         languages: group.languages ?? '',
         visibility: group.visibility,
+        admission: group.admission,
         moderators_can_remove: group.moderators_can_remove,
         moderators_can_message: group.moderators_can_message,
         members_can_schedule: group.members_can_schedule,
@@ -91,7 +93,7 @@ export default function GroupSettings({ group, mayChooseVisibility, categories, 
                     <GroupForm
                         key={group.picture?.src ?? group.slug}
                         leader
-                        mayChooseVisibility={mayChooseVisibility}
+                        mayChooseAccess={mayChooseAccess}
                         currentPicture={group.picture}
                         initial={initial}
                         categories={categories}

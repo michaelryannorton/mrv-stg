@@ -29,7 +29,7 @@ class GroupSettingsController extends Controller
 
         return Inertia::render('groups/settings', [
             'group' => GroupDetails::formValues($group),
-            'mayChooseVisibility' => GroupRules::for($group, $request->user())->setsVisibility(),
+            'mayChooseAccess' => GroupRules::for($group, $request->user())->setsAccess(),
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
             // The closing day, for the owner and administrators, who alone may set or withdraw it.
             'closing' => [
@@ -48,13 +48,20 @@ class GroupSettingsController extends Controller
         $this->authorizeLeader($request, $group);
 
         $data = $request->validate(GroupDetails::rules());
-        // Who outside can see the group is changed only by an administrator or a leader allowed to; sending the value it already has is not a change.
-        if (isset($data['visibility']) && $data['visibility'] !== $group->visibility && ! GroupRules::for($group, $request->user())->setsVisibility()) {
+        // Who outside can see the group, and how people join it, are changed only by an administrator or a leader allowed to; sending the value it already has is not a change.
+        $mayChange = GroupRules::for($group, $request->user())->setsAccess();
+        if (isset($data['visibility']) && $data['visibility'] !== $group->visibility && ! $mayChange) {
             throw ValidationException::withMessages(['visibility' => __('groups.refused.visibility_not_allowed')]);
         }
+        if (isset($data['admission']) && $data['admission'] !== $group->admission && ! $mayChange) {
+            throw ValidationException::withMessages(['admission' => __('groups.refused.admission_not_allowed')]);
+        }
+        $data = GroupDetails::settleAdmission($data, $group);
+        $admissionBefore = $group->admission;
         unset($data['category_ids'], $data['picture']);
         $data['links'] = array_values($data['links'] ?? []);
         $group->update($data);
+        GroupDetails::logAdmission($group, $admissionBefore, $request->user());
         GroupDetails::saveExtras($request, $group, $pictures);
 
         return redirect()->route('groups.settings.edit', $group->slug)->with('success', __('groups.done.saved'));
