@@ -120,6 +120,16 @@ class GroupMailTest extends TestCase
         });
     }
 
+    public function test_a_title_keeps_its_parentheses_in_the_message_but_cannot_make_a_link(): void
+    {
+        $mail = new GroupEventMail('confirmed', 'Walkers (north)', 'Coffee (bring a mug) [click](https://evil.example/x) <https://evil.example/y>', 'Saturday', null, 'https://example.org/e', 'https://example.org/s');
+        $text = (string) $mail->toMail($this->ana)->render();
+
+        $this->assertStringContainsString('Coffee (bring a mug)', $text);
+        $this->assertStringContainsString('Walkers (north)', $text);
+        $this->assertDoesNotMatchRegularExpression('/href="[^"]*evil\.example/', $text);
+    }
+
     public function test_a_place_opening_is_told_to_the_person_who_moves_up(): void
     {
         $event = $this->event(['capacity' => 1]);
