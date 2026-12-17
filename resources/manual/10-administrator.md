@@ -41,7 +41,7 @@ This is a draft of the steps for a threat, an assault, a child at risk, or anyth
 1. **If someone is in danger now, call 911.** For a child being exploited, also report to the CyberTipline of the National Center for Missing & Exploited Children, at report.cybertip.org or 1-800-843-5678.
 2. Open the report under **Reports** (urgent ones are at the top) and set it to **Under review**.
 3. **Keep what was reported.** The report holds a copy. Do not remove the account yet: removing it deletes that person’s replies and photos, except a photo a report is holding. Never download, copy or forward an image of child abuse.
-4. **Stop it going on.** To stop the person using the site at all, **suspend their account**, from the report or under **Users**. To act in one group, remove or ban them, from the report. A leader or you can also **Pause new members**, **Pause posting** and **Pause announcements** under **Moderation**, set **Who outside the group can see it** to **Hidden**, or archive it.
+4. **Stop it going on.** To stop the person using the site at all, **suspend their account**, from the report or under **Users**. To act in one group, remove or ban them, from the report. A leader or you can also **Pause new members**, **Pause posting** and **Pause announcements** under **Moderation**, set **Who outside the group can see it** to **Hidden** (a leader can change this setting only if you have allowed them), or archive it.
 5. **Ask before acting further** where police or a lawyer are involved: what to keep, what to take down, and what you must report.
 6. Tell the person who reported it that you have it, if they asked to be contacted. Do not promise secrecy you cannot keep.
 7. Write what happened and what you did, with times, in the report’s notes.

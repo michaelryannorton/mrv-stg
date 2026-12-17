@@ -20,11 +20,13 @@ use App\Support\Groups\Appeals;
 use App\Support\Groups\GroupDetails;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupNotices;
+use App\Support\Groups\GroupRules;
 use App\Support\Groups\Invitations;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -213,6 +215,9 @@ class GroupOutsiderTest extends TestCase
         $event = $this->event();
         $this->respond($this->olly, $event);
 
+        // Hiding a group is for an administrator or a leader the administrators allowed.
+        Permission::findOrCreate(GroupRules::SET_VISIBILITY);
+        $this->owner->givePermissionTo(GroupRules::SET_VISIBILITY);
         $this->actingAs($this->owner)
             ->put('/groups/walkers/settings', [...GroupDetails::formValues($this->group->fresh()), 'category_ids' => [], 'visibility' => 'hidden'])
             ->assertSessionHasNoErrors();

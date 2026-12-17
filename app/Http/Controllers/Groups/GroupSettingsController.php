@@ -13,6 +13,7 @@ use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,6 +29,7 @@ class GroupSettingsController extends Controller
 
         return Inertia::render('groups/settings', [
             'group' => GroupDetails::formValues($group),
+            'mayChooseVisibility' => GroupRules::for($group, $request->user())->setsVisibility(),
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
             // The closing day, for the owner and administrators, who alone may set or withdraw it.
             'closing' => [
@@ -46,6 +48,10 @@ class GroupSettingsController extends Controller
         $this->authorizeLeader($request, $group);
 
         $data = $request->validate(GroupDetails::rules());
+        // Who outside can see the group is changed only by an administrator or a leader allowed to; sending the value it already has is not a change.
+        if (isset($data['visibility']) && $data['visibility'] !== $group->visibility && ! GroupRules::for($group, $request->user())->setsVisibility()) {
+            throw ValidationException::withMessages(['visibility' => __('groups.refused.visibility_not_allowed')]);
+        }
         unset($data['category_ids'], $data['picture']);
         $data['links'] = array_values($data['links'] ?? []);
         $group->update($data);

@@ -48,6 +48,8 @@ interface GroupFormProps {
     submitLabel: string;
     /** A group's own leaders do not change its name, address or status. */
     leader?: boolean;
+    /** A group's leaders choose who outside can see it only when they have been allowed to. */
+    mayChooseVisibility?: boolean;
     cancelHref?: string;
     /** The picture the group has now, shown above the box that replaces it. */
     currentPicture?: Picture | null;
@@ -60,6 +62,7 @@ export default function GroupForm({
     statuses = [],
     submitLabel,
     leader = false,
+    mayChooseVisibility = true,
     cancelHref,
     currentPicture,
     onSubmit,
@@ -240,19 +243,26 @@ export default function GroupForm({
 
                 <div className="grid gap-2">
                     <Label htmlFor="visibility">{t('form.visibility')}</Label>
-                    <Select value={data.visibility} onValueChange={(value) => setData('visibility', value)}>
-                        <SelectTrigger id="visibility">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {['hidden', 'listed', 'public'].map((value) => (
-                                <SelectItem key={value} value={value}>
-                                    {t(`form.visibility.${value}` as MessageKey)}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    {mayChooseVisibility ? (
+                        <Select value={data.visibility} onValueChange={(value) => setData('visibility', value)}>
+                            <SelectTrigger id="visibility">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {['hidden', 'listed', 'public'].map((value) => (
+                                    <SelectItem key={value} value={value}>
+                                        {t(`form.visibility.${value}` as MessageKey)}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    ) : (
+                        <p id="visibility" className="text-sm font-medium">
+                            {t(`form.visibility.${data.visibility}` as MessageKey)}
+                        </p>
+                    )}
                     <p className="text-muted-foreground text-xs">{t(`form.visibilityHelp.${data.visibility}` as MessageKey)}</p>
+                    {!mayChooseVisibility && <p className="text-muted-foreground text-xs">{t('form.visibilityLocked')}</p>}
                     <InputError message={errors.visibility} />
                 </div>
 

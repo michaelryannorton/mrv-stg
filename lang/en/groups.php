@@ -291,6 +291,7 @@ return [
         'answer_not_offered' => 'Choose one of the answers offered.',
         'waiver_required' => 'To sign up, read the waiver and tick that you accept it.',
         'no_room' => 'There is not room for that many. You still have your place.',
+        'visibility_not_allowed' => 'Only a site administrator, or a leader the administrators have allowed, can change who outside the group can see it.',
         'everyone_owner_only' => 'Only the owner can change who may write to everyone.',
         'no_room_for_name' => 'There is no room for that person, or none left in that kind of place.',
         'too_many_guests' => 'That is more guests than this event allows.',

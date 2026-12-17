@@ -41,11 +41,12 @@ interface SettingsProps {
         category_ids: number[];
         picture: Picture | null;
     };
+    mayChooseVisibility: boolean;
     categories: { id: number; name: string }[];
     closing: { may: boolean; day: string | null; dayText: string | null; note: string | null; earliest: string; latest: string };
 }
 
-export default function GroupSettings({ group, categories, closing }: SettingsProps) {
+export default function GroupSettings({ group, mayChooseVisibility, categories, closing }: SettingsProps) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('nav.groups'), href: '/groups' },
         { title: group.name, href: `/groups/${group.slug}` },
@@ -90,6 +91,7 @@ export default function GroupSettings({ group, categories, closing }: SettingsPr
                     <GroupForm
                         key={group.picture?.src ?? group.slug}
                         leader
+                        mayChooseVisibility={mayChooseVisibility}
                         currentPicture={group.picture}
                         initial={initial}
                         categories={categories}

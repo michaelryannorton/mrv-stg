@@ -1,1 +1,0 @@
-import{j as o}from"./app-CVANblx3.js";import{c as n}from"./index-DflY0NCL.js";function i({message:r,className:t="",...e}){return r?o.jsx("p",{role:"alert",...e,className:n("text-destructive text-sm",t),children:r}):null}export{i as I};

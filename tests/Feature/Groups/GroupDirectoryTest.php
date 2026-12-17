@@ -4,11 +4,14 @@ namespace Tests\Feature\Groups;
 
 use App\Models\CommunityGroup;
 use App\Models\User;
+use App\Support\Groups\GroupDetails;
 use App\Support\Groups\GroupEvents;
+use App\Support\Groups\GroupRules;
 use App\Support\Groups\Invitations;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -201,15 +204,50 @@ class GroupDirectoryTest extends TestCase
         $this->get('/groups')->assertInertia(fn (Assert $page) => $page->where('public_groups', false));
     }
 
-    public function test_leaders_and_administrators_set_who_outside_sees_it(): void
+    public function test_only_an_administrator_or_an_allowed_leader_sets_who_outside_sees_it(): void
     {
+        $values = fn (string $visibility) => [...GroupDetails::formValues($this->group->fresh()), 'category_ids' => [], 'visibility' => $visibility];
+
+        // An owner has no such power by default, in either direction.
+        $this->actingAs($this->owner)->put('/groups/walkers/settings', $values('hidden'))->assertSessionHasErrors('visibility');
+        $this->assertSame('public', $this->group->fresh()->visibility);
         $this->group->update(['visibility' => 'hidden']);
+        $this->actingAs($this->owner)->put('/groups/walkers/settings', $values('public'))->assertSessionHasErrors('visibility');
+        $this->assertSame('hidden', $this->group->fresh()->visibility);
 
-        $this->actingAs($this->owner)->put('/groups/walkers/settings', ['visibility' => 'listed'])->assertRedirect();
+        // Sending the value it already has, with other changes, is not a change of visibility.
+        $this->actingAs($this->owner)->put('/groups/walkers/settings', [...$values('hidden'), 'summary' => 'We walk on Saturdays.'])->assertSessionHasNoErrors();
+        $this->assertSame('We walk on Saturdays.', $this->group->fresh()->summary);
+
+        // A leader the administrators allowed may.
+        Permission::findOrCreate(GroupRules::SET_VISIBILITY);
+        $this->owner->givePermissionTo(GroupRules::SET_VISIBILITY);
+        $this->actingAs($this->owner)->put('/groups/walkers/settings', $values('listed'))->assertSessionHasNoErrors();
+        $this->assertSame('listed', $this->group->fresh()->visibility);
+        $this->actingAs($this->owner)->put('/groups/walkers/settings', $values('everyone'))->assertSessionHasErrors('visibility');
+
+        // A member is not a leader, whatever they were given.
+        $member = $this->person('Manny Member');
+        $member->givePermissionTo(GroupRules::SET_VISIBILITY);
+        $this->actingAs($member)->put('/groups/walkers/settings', ['visibility' => 'public'])->assertForbidden();
         $this->assertSame('listed', $this->group->fresh()->visibility);
 
-        $this->actingAs($this->owner)->put('/groups/walkers/settings', ['visibility' => 'everyone'])->assertSessionHasErrors('visibility');
-        $this->actingAs($this->person('Manny Member'))->put('/groups/walkers/settings', ['visibility' => 'public'])->assertForbidden();
-        $this->assertSame('listed', $this->group->fresh()->visibility);
+        // An administrator may, with no permission given.
+        $admin = User::factory()->create()->assignRole('administrator');
+        Invitations::recordTerms($admin);
+        $this->actingAs($admin)->put('/groups/walkers/settings', $values('public'))->assertSessionHasNoErrors();
+        $this->assertSame('public', $this->group->fresh()->visibility);
+    }
+
+    public function test_a_co_organizer_is_held_to_the_same_rule_and_the_settings_screen_says_who_may_choose(): void
+    {
+        $co = $this->person('Cory Co', 'co_organizer');
+        $this->actingAs($co)->get('/groups/walkers/settings')->assertInertia(fn (Assert $page) => $page->where('mayChooseVisibility', false));
+        $this->actingAs($co)->put('/groups/walkers/settings', [...GroupDetails::formValues($this->group->fresh()), 'category_ids' => [], 'visibility' => 'hidden'])->assertSessionHasErrors('visibility');
+
+        Permission::findOrCreate(GroupRules::SET_VISIBILITY);
+        $co->givePermissionTo(GroupRules::SET_VISIBILITY);
+        $this->actingAs($co->fresh())->get('/groups/walkers/settings')->assertInertia(fn (Assert $page) => $page->where('mayChooseVisibility', true));
+        $this->assertFalse(GroupRules::for($this->group, $this->owner)->setsVisibility());
     }
 }
