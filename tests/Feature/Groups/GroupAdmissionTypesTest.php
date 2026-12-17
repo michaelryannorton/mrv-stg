@@ -181,7 +181,7 @@ class GroupAdmissionTypesTest extends TestCase
         $event = $this->event();
         $child = $this->kind($event, 'Child');
         $this->actingAs($this->owner)->post($this->url($event, '/guests'), ['name' => 'Joe', 'admission' => $child])->assertSessionHas('success');
-        $this->actingAs($this->owner)->post($this->url($event, '/guests'), ['name' => 'Ann', 'admission' => $child])->assertSessionHas('error');
+        $this->actingAs($this->owner)->post($this->url($event, '/guests'), ['name' => 'Ann', 'admission' => $child])->assertSessionHas('error', __('groups.refused.no_room_for_name'));
         $this->assertSame($child, EventGuest::firstOrFail()->admission);
         $this->actingAs($this->owner)->post($this->url($event, '/guests'), ['name' => 'Ann'])->assertSessionHas('success');
     }

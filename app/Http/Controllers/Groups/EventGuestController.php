@@ -23,7 +23,7 @@ class EventGuestController extends Controller
         $data = $request->validate(['name' => 'required|string|max:80', 'admission' => 'nullable|string|max:8']);
 
         if (EventGuests::add($event, $request->user(), $data['name'], false, $data['admission'] ?? null) === null) {
-            return back()->with('error', __('groups.refused.no_room'));
+            return back()->with('error', __('groups.refused.no_room_for_name'));
         }
         ModerationLog::record('event_guest_added', $group, $request->user(), null, $event->title);
 

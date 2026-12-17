@@ -24,7 +24,8 @@ class Moderation
     /** Days of earlier conversation a new member may read, with null (all of it) as the other choice. */
     public const HISTORY_DAYS = [0, 30, 90];
 
-    public const EVERYONE = ['off', 'owners', 'leaders'];
+    /** No one, the owner alone, the owner and co-organizers, or all leaders. Only the owner changes this. */
+    public const EVERYONE = ['off', 'owner', 'owners', 'leaders'];
 
     public const EVENT_TOPICS = ['members', 'hosts'];
 

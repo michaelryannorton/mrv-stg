@@ -191,6 +191,38 @@ class GroupConversationOptionsTest extends TestCase
         $this->assertTrue(ModerationLog::where('action', 'everyone_mentioned')->exists());
     }
 
+    public function test_the_owner_decides_whether_co_organizers_may_write_to_everyone(): void
+    {
+        $co = $this->person('co_organizer');
+        $topic = fn (User $by, string $title) => $this->actingAs($by)->post('/groups/walkers/topics', ['title' => $title, 'body' => 'Hello @everyone']);
+        $rules = fn (array $over = []) => [...['post_approval' => 'off', 'event_topics' => 'members', 'slow_mode_minutes' => 0, 'held_words' => '', 'topic_tags' => '',
+            'require_topic_tag' => false, 'history_days' => 'all', 'anonymous_posting' => false, 'everyone_mention' => 'off'], ...$over];
+
+        $this->actingAs($co)->put('/groups/walkers/moderation/rules', $rules(['everyone_mention' => 'owners']))->assertSessionHas('error', __('groups.refused.everyone_owner_only'));
+        $this->assertSame('off', $this->group->fresh()->everyone_mention);
+
+        $this->actingAs($this->owner)->put('/groups/walkers/moderation/rules', $rules(['everyone_mention' => 'owner']))->assertSessionHasNoErrors();
+        $this->assertSame('owner', $this->group->fresh()->everyone_mention);
+
+        $topic($co, 'Co-organizer');
+        $this->assertSame(0, GroupNotice::where('kind', 'mention')->count());
+        $topic($this->owner, 'Owner');
+        $this->assertSame(4, GroupNotice::where('kind', 'mention')->count(), 'every member but the writer');
+
+        $this->actingAs($co)->put('/groups/walkers/moderation/rules', $rules(['everyone_mention' => 'owner', 'slow_mode_minutes' => 5]))->assertSessionHasNoErrors();
+        $fresh = $this->group->fresh();
+        $this->assertSame(5, $fresh->slow_mode_minutes);
+        $this->assertSame('owner', $fresh->everyone_mention, 'a co-organizer may save the other rules');
+
+        $this->actingAs($co)->get('/groups/walkers/moderation')->assertInertia(fn ($page) => $page->where('mayChooseEveryone', false));
+        $this->actingAs($this->owner)->get('/groups/walkers/moderation')->assertInertia(fn ($page) => $page->where('mayChooseEveryone', true));
+
+        $this->actingAs($this->owner)->put('/groups/walkers/moderation/rules', $rules(['everyone_mention' => 'owners']))->assertSessionHasNoErrors();
+        CarbonImmutable::setTestNow('2026-12-16 13:00:00');
+        $topic($co, 'Allowed now');
+        $this->assertSame(8, GroupNotice::where('kind', 'mention')->count());
+    }
+
     public function test_a_mention_in_an_event_conversation_notifies_nobody(): void
     {
         $this->group->update(['everyone_mention' => 'leaders']);

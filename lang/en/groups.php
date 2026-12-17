@@ -291,6 +291,8 @@ return [
         'answer_not_offered' => 'Choose one of the answers offered.',
         'waiver_required' => 'To sign up, read the waiver and tick that you accept it.',
         'no_room' => 'There is not room for that many. You still have your place.',
+        'everyone_owner_only' => 'Only the owner can change who may write to everyone.',
+        'no_room_for_name' => 'There is no room for that person, or none left in that kind of place.',
         'too_many_guests' => 'That is more guests than this event allows.',
         'repeat_too_long' => 'A repeating event can run for six days at most.',
         'too_many_templates' => 'This group has as many templates as it can keep. Remove one first.',

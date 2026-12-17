@@ -46,6 +46,7 @@ interface ModerationProps {
     pausable: { id: number; name: string }[];
     days: number[];
     rules: Rules | null;
+    mayChooseEveryone: boolean;
     slowChoices: number[];
     groupPause: { joins: boolean; posting: boolean; messages: boolean } | null;
     appeals: number;
@@ -57,17 +58,21 @@ function Choice({
     value,
     options,
     onChange,
+    disabled = false,
+    note,
 }: {
     id: string;
     label: string;
     value: string;
     options: [string, string][];
     onChange: (value: string) => void;
+    disabled?: boolean;
+    note?: string;
 }) {
     return (
         <div className="grid gap-2">
             <Label htmlFor={id}>{label}</Label>
-            <Select value={value} onValueChange={onChange}>
+            <Select value={value} onValueChange={onChange} disabled={disabled}>
                 <SelectTrigger id={id}>
                     <SelectValue placeholder={t('mod.choose')} />
                 </SelectTrigger>
@@ -79,6 +84,7 @@ function Choice({
                     ))}
                 </SelectContent>
             </Select>
+            {note && <p className="text-muted-foreground text-sm">{note}</p>}
         </div>
     );
 }
@@ -90,7 +96,7 @@ const PAUSES = [
     ['messages', 'mod.messagesOpen', 'mod.messagesPaused', 'mod.pauseMessages', 'mod.resumeMessages'],
 ] as const;
 
-function PostingRules({ group, rules, slowChoices }: { group: string; rules: Rules; slowChoices: number[] }) {
+function PostingRules({ group, rules, slowChoices, mayChooseEveryone }: { group: string; rules: Rules; slowChoices: number[]; mayChooseEveryone: boolean }) {
     const form = useForm(rules);
 
     const submit: FormEventHandler = (e) => {
@@ -181,10 +187,13 @@ function PostingRules({ group, rules, slowChoices }: { group: string; rules: Rul
                     value={form.data.everyone_mention}
                     options={[
                         ['off', t('mod.everyoneOff')],
+                        ['owner', t('mod.everyoneOwner')],
                         ['owners', t('mod.everyoneOwners')],
                         ['leaders', t('mod.everyoneLeaders')],
                     ]}
                     onChange={(value) => form.setData('everyone_mention', value)}
+                    disabled={!mayChooseEveryone}
+                    note={mayChooseEveryone ? undefined : t('mod.everyoneOwnerNote')}
                 />
                 <label className="flex items-start gap-2 text-sm">
                     <Checkbox
@@ -207,7 +216,7 @@ function PostingRules({ group, rules, slowChoices }: { group: string; rules: Rul
     );
 }
 
-export default function Moderation({ group, held, paused, pausable, days, rules, slowChoices, groupPause, appeals }: ModerationProps) {
+export default function Moderation({ group, held, paused, pausable, days, rules, mayChooseEveryone, slowChoices, groupPause, appeals }: ModerationProps) {
     const [member, setMember] = useState('');
     const [length, setLength] = useState(String(days[0]));
     const options = { preserveScroll: true };
@@ -287,7 +296,7 @@ export default function Moderation({ group, held, paused, pausable, days, rules,
                         )}
                     </Panel>
 
-                    {rules && <PostingRules group={group.slug} rules={rules} slowChoices={slowChoices} />}
+                    {rules && <PostingRules group={group.slug} rules={rules} slowChoices={slowChoices} mayChooseEveryone={mayChooseEveryone} />}
 
                     <Panel tone="caution" title={t('mod.pauses')}>
                         <div className="flex flex-col gap-5">

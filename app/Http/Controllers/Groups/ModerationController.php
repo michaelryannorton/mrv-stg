@@ -46,6 +46,7 @@ class ModerationController extends Controller
             'pausable' => $members->filter(fn (GroupMembership $m) => ! $m->posting_paused_until?->isFuture() && Moderation::mayPause($group, $user, $m))
                 ->map(fn (GroupMembership $m) => ['id' => $m->id, 'name' => $m->user->name])->values(),
             'days' => Moderation::PAUSE_DAYS,
+            'mayChooseEveryone' => $this->choosesEveryone($group, $user),
             'rules' => $runs ? [
                 'post_approval' => $group->post_approval,
                 'event_topics' => $group->event_topics,
@@ -84,6 +85,9 @@ class ModerationController extends Controller
         ]);
         if (array_key_exists('history_days', $data)) {
             $data['history_days'] = $data['history_days'] === 'all' ? null : (int) $data['history_days'];
+        }
+        if (array_key_exists('everyone_mention', $data) && $data['everyone_mention'] !== $group->everyone_mention && ! $this->choosesEveryone($group, $user)) {
+            return back()->with('error', __('groups.refused.everyone_owner_only'));
         }
         $group->fill($data);
         if ($group->isDirty()) {
@@ -215,6 +219,12 @@ class ModerationController extends Controller
         abort_unless(Conversations::moderates($group, $user), 403);
 
         return $user;
+    }
+
+    /** Who may write to everyone is the owner's decision, so a co-organizer cannot widen it for themselves. */
+    private function choosesEveryone(CommunityGroup $group, User $user): bool
+    {
+        return $user->hasRole('administrator') || GroupRules::for($group, $user)->isOwner();
     }
 
     private function runner(Request $request, CommunityGroup $group): User

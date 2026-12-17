@@ -167,7 +167,11 @@ class Conversations
         }
         $rules = GroupRules::for($group, $user);
 
-        return $group->everyone_mention === 'owners' ? $rules->editsSettings() : $rules->handlesReports();
+        return match ($group->everyone_mention) {
+            'owner' => $rules->isOwner(),
+            'owners' => $rules->editsSettings(),
+            default => $rules->handlesReports(),
+        };
     }
 
     public static function mentionsAll(string $text): bool
