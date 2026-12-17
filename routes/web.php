@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\UserAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserMarketController;
 use App\Http\Controllers\Admin\UserOrganizationController;
+use App\Http\Controllers\Admin\UserPermissionController;
 use App\Http\Controllers\Arts\ArtistController;
 use App\Http\Controllers\Arts\ArtworkController;
 use App\Http\Controllers\Arts\MyArtistPageController;
@@ -583,6 +584,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('users/{user}/assignments', [UserAssignmentController::class, 'store'])->name('users.assignments.store');
         Route::put('users/{user}/assignments/{channel}', [UserAssignmentController::class, 'update'])->name('users.assignments.update');
         Route::delete('users/{user}/assignments/{channel}', [UserAssignmentController::class, 'destroy'])->name('users.assignments.destroy');
+        Route::put('users/{user}/permissions', [UserPermissionController::class, 'update'])->name('users.permissions.update');
         Route::post('users/{user}/markets', [UserMarketController::class, 'store'])->name('users.markets.store');
         Route::delete('users/{user}/markets/{market}', [UserMarketController::class, 'destroy'])->whereNumber('market')->name('users.markets.destroy');
         Route::post('users/{user}/organizations', [UserOrganizationController::class, 'store'])->name('users.organizations.store');

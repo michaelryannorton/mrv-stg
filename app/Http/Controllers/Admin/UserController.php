@@ -7,6 +7,7 @@ use App\Models\Artist;
 use App\Models\Channel;
 use App\Models\CommunityGroup;
 use App\Models\CuratorAssignment;
+use App\Models\GroupMembership;
 use App\Models\Market;
 use App\Models\MarketAssignment;
 use App\Models\Organization;
@@ -15,6 +16,7 @@ use App\Models\User;
 use App\Notifications\UserInvitation;
 use App\Support\Account\AccountRemoval;
 use App\Support\Account\Suspension;
+use App\Support\Groups\GrantablePermissions;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -136,6 +138,13 @@ class UserController extends Controller
                 ] : null,
             ],
             'roles' => self::INVITABLE_ROLES,
+            'group_powers' => [
+                'granted' => array_values(array_intersect(GrantablePermissions::NAMES, $user->permissions()->pluck('name')->all())),
+                'leads' => GroupMembership::query()->with('group:id,name,slug')->where('user_id', $user->id)->where('status', 'active')
+                    ->whereIn('role', GroupMembership::LEADERS)->get()
+                    ->map(fn (GroupMembership $m) => ['name' => $m->group->name, 'role' => GroupMembership::roleLabel($m->role, 'en')])
+                    ->sortBy('name')->values(),
+            ],
             'markets' => $user->marketAssignments()->active()->with('market:id,name,city')->get()
                 ->map(fn (MarketAssignment $a) => ['market_id' => $a->market_id, 'name' => $a->market->name, 'city' => $a->market->city])
                 ->sortBy('name')->values(),

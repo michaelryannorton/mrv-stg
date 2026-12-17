@@ -86,6 +86,8 @@ class ModerationLog extends Model
         'group_posting_resumed' => 'Allowed posting again',
         'group_messages_paused' => 'Paused announcements and event messages',
         'group_messages_resumed' => 'Allowed announcements and event messages again',
+        'permission_granted' => 'Gave a person a permission',
+        'permission_revoked' => 'Took a permission back',
         'account_suspended' => 'Suspended an account',
         'account_restored' => 'Lifted a suspension',
         'posting_rules_changed' => 'Changed the posting rules',

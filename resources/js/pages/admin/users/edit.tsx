@@ -7,6 +7,7 @@ import { PageBody, PageHeader } from '@/components/layout/page';
 import { DangerZone, Panel, Row, RowList } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -36,7 +37,17 @@ interface Assignment {
     ended_at: string | null;
 }
 
+/** What an administrator can give a person on top of their roles. The box text is here; the names are the server's. */
+const GROUP_POWERS: { name: string; label: string; help: string }[] = [
+    {
+        name: 'groups.set-visibility',
+        label: 'May change who outside a group can see it',
+        help: 'Hidden, Listed or Public. Without this, a group leader sees the setting but cannot change it.',
+    },
+];
+
 interface EditUserProps {
+    group_powers: { granted: string[]; leads: { name: string; role: string }[] };
     markets: { market_id: number; name: string; city: string }[];
     organizations: { organization_id: number; name: string }[];
     available_organizations: { id: number; name: string }[];
@@ -75,6 +86,7 @@ function RoleSelect({ id, value, options, onChange }: { id?: string; value: stri
 
 export default function EditUser({
     user,
+    group_powers,
     roles,
     assignments,
     available_channels,
@@ -91,6 +103,7 @@ export default function EditUser({
         { title: user.name, href: `/admin/users/${user.id}/edit` },
     ];
     const roleForm = useForm({ roles: user.roles.filter((role) => roles.includes(role)), artist_id: artist_id ? String(artist_id) : '' });
+    const powersForm = useForm<{ permissions: string[] }>({ permissions: group_powers.granted });
     const assignForm = useForm({ channel_id: '', role: 'curator' });
     const marketForm = useForm({ market_id: '' });
     const organizationForm = useForm({ organization_id: '' });
@@ -106,6 +119,11 @@ export default function EditUser({
             preserveScroll: true,
             onSuccess: () => organizationForm.reset('organization_id'),
         });
+    };
+
+    const savePowers: FormEventHandler = (e) => {
+        e.preventDefault();
+        powersForm.put(route('admin.users.permissions.update', user.id), { preserveScroll: true });
     };
 
     const saveRole: FormEventHandler = (e) => {
@@ -247,6 +265,47 @@ export default function EditUser({
                         <div>
                             <Button type="submit" disabled={roleForm.processing}>
                                 Save roles
+                            </Button>
+                        </div>
+                    </form>
+                </Panel>
+
+                <Panel
+                    title="Group powers"
+                    description={`Given to ${user.name} on top of their roles. A power is used only in the groups they lead.`}
+                >
+                    <form onSubmit={savePowers} className="flex flex-col gap-4">
+                        <div className="flex flex-col gap-3">
+                            {GROUP_POWERS.map((power) => (
+                                <label key={power.name} className="flex items-start gap-2 text-sm">
+                                    <Checkbox
+                                        className="mt-0.5"
+                                        checked={powersForm.data.permissions.includes(power.name)}
+                                        onCheckedChange={(on) =>
+                                            powersForm.setData(
+                                                'permissions',
+                                                on === true
+                                                    ? [...powersForm.data.permissions.filter((name) => name !== power.name), power.name]
+                                                    : powersForm.data.permissions.filter((name) => name !== power.name),
+                                            )
+                                        }
+                                    />
+                                    <span className="grid gap-0.5">
+                                        <span>{power.label}</span>
+                                        <span className="text-muted-foreground text-xs">{power.help}</span>
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+                        <p className="text-muted-foreground text-xs">
+                            {group_powers.leads.length === 0
+                                ? `${user.name} does not lead a group now, so this has no effect until they do.`
+                                : `${user.name} leads: ${group_powers.leads.map((group) => `${group.name} (${group.role})`).join(', ')}.`}
+                        </p>
+                        <InputError message={powersForm.errors.permissions ?? (powersForm.errors as Record<string, string>)['permissions.0']} />
+                        <div>
+                            <Button type="submit" disabled={powersForm.processing}>
+                                Save group powers
                             </Button>
                         </div>
                     </form>
