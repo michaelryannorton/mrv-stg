@@ -48,8 +48,14 @@ return new class extends Migration
             $table->string('kind', 16);
             $table->boolean('batch')->default(false);
             $table->timestamp('created_at')->useCurrent();
-            $table->index(['community_group_id', 'kind', 'created_at']);
-            $table->index(['user_id', 'community_group_id']);
+        });
+        // Named by hand: the name Laravel would make for the first is 65 characters, and MySQL allows 64. Each is checked
+        // first, so that a table left without its indexes by an earlier failed run gets them.
+        Schema::hasIndex('group_application_events', 'gae_group_kind_created_index') || Schema::table('group_application_events', function (Blueprint $table) {
+            $table->index(['community_group_id', 'kind', 'created_at'], 'gae_group_kind_created_index');
+        });
+        Schema::hasIndex('group_application_events', 'gae_user_group_index') || Schema::table('group_application_events', function (Blueprint $table) {
+            $table->index(['user_id', 'community_group_id'], 'gae_user_group_index');
         });
 
         Schema::hasColumn('group_notices', 'group_application_id') || Schema::table('group_notices', function (Blueprint $table) {
