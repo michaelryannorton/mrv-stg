@@ -28,6 +28,9 @@ export default function AdminGroups({ groups }: { groups: GroupRow[] }) {
             <PageBody width="wide">
                 <Flash />
                 <PageHeader title="Manage groups">
+                    <Button variant="outline" asChild>
+                        <Link href={route('admin.groups.applications.index')}>Join requests</Link>
+                    </Button>
                     <Button asChild>
                         <Link href={route('admin.groups.create')}>
                             <Plus className="size-4" />

@@ -22,6 +22,9 @@ use Inertia\Response;
  */
 class EventEmailController extends Controller
 {
+    /** Every request, only the first when none was waiting, or none. */
+    public const JOIN_REQUEST_MAIL = ['every', 'first', 'none'];
+
     public function update(Request $request, CommunityGroup $group): RedirectResponse
     {
         $user = $request->user();
@@ -34,8 +37,12 @@ class EventEmailController extends Controller
             'announcements' => 'sometimes|boolean',
             'new_events' => 'sometimes|boolean',
             'replies' => 'sometimes|boolean',
+            'join_requests' => ['sometimes', Rule::in(self::JOIN_REQUEST_MAIL)],
         ]);
+        // Only the owner and co-organizers are mailed about requests to join, so only they have a choice about it.
+        abort_if(isset($data['join_requests']) && ! in_array($membership->role, GroupMembership::LEADERS, true), 403);
         $membership->update(array_filter([
+            'join_request_mail' => $data['join_requests'] ?? null,
             'event_email' => $data['level'] ?? null,
             'announcement_email' => $data['announcements'] ?? null,
             'new_event_email' => $data['new_events'] ?? null,

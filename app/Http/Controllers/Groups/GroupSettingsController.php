@@ -56,7 +56,7 @@ class GroupSettingsController extends Controller
         if (isset($data['admission']) && $data['admission'] !== $group->admission && ! $mayChange) {
             throw ValidationException::withMessages(['admission' => __('groups.refused.admission_not_allowed')]);
         }
-        $data = GroupDetails::settleAdmission($data, $group);
+        $data = GroupDetails::settleQuestions(GroupDetails::settleAdmission($data, $group));
         $admissionBefore = $group->admission;
         unset($data['category_ids'], $data['picture']);
         $data['links'] = array_values($data['links'] ?? []);

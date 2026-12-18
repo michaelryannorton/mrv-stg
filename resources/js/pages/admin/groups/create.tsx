@@ -40,6 +40,7 @@ export default function CreateGroup({ categories, statuses }: CreateProps) {
                         languages: '',
                         visibility: 'public',
                         admission: 'open',
+                        join_questions: [],
                         moderators_can_remove: false,
                         moderators_can_message: false,
                         members_can_schedule: false,

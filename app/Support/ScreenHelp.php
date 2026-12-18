@@ -56,6 +56,7 @@ class ScreenHelp
 
         'groups.show' => ['help-groups-pages'],
         'groups.open-join.show' => ['help-groups-join'],
+        'groups.apply.show' => ['help-groups-join'],
         'groups.events.show' => ['help-groups-events'],
         'groups.events.create' => ['help-leaders-events', 'help-groups-hosting'],
         'groups.events.edit' => ['help-leaders-events', 'help-groups-hosting'],
@@ -70,6 +71,7 @@ class ScreenHelp
         'groups.invitations.index' => ['help-leaders-invite'],
         'groups.members.index' => ['help-leaders-run'],
         'groups.questions.index' => ['help-leaders-run'],
+        'groups.applications.index' => ['help-leaders-requests'],
         'groups.settings.edit' => ['help-leaders-run'],
         'groups.moderation.index' => ['help-leaders-moderation'],
         'groups.reports.index' => ['help-leaders-reports'],

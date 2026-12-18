@@ -1,10 +1,11 @@
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/lib/i18n';
 
-export type Admission = { id?: string; name: string; capacity: string };
+export type Admission = { id?: string; name: string; capacity: string; members_only?: boolean };
 
 const MOST = 6;
 
@@ -50,6 +51,10 @@ export function AdmissionFields({ value, onChange, errors }: AdmissionFieldsProp
                         />
                         <InputError message={errors[`admissions.${index}.capacity`]} />
                     </div>
+                    <label className="flex items-center gap-2 text-sm sm:col-span-3">
+                        <Checkbox checked={kind.members_only === true} onCheckedChange={(on) => change(index, { members_only: on === true })} />
+                        {t('admission.membersOnly')}
+                    </label>
                     <Button type="button" variant="ghost" size="sm" onClick={() => onChange(value.filter((_, at) => at !== index))}>
                         {t('common.remove')}
                         <span className="sr-only"> {t('admission.name', { number: index + 1 })}</span>
@@ -58,7 +63,12 @@ export function AdmissionFields({ value, onChange, errors }: AdmissionFieldsProp
             ))}
             {value.length < MOST && (
                 <div>
-                    <Button type="button" variant="outline" size="sm" onClick={() => onChange([...value, { name: '', capacity: '' }])}>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onChange([...value, { name: '', capacity: '', members_only: false }])}
+                    >
                         {t('admission.add')}
                     </Button>
                 </div>

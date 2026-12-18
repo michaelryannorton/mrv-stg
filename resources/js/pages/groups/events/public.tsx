@@ -42,7 +42,7 @@ interface PublicEventProps {
     takesAnswers: boolean;
     signedIn: boolean;
     /** Null unless the person looking is signed in and not in the group. */
-    answering: { rsvp: Rsvp | null; needsTerms: boolean } | null;
+    answering: { rsvp: Rsvp | null; needsTerms: boolean; join: 'ask' | 'asked' | null } | null;
     /** What only a person who answered going is given. */
     forThoseGoing: { address: string | null; venueAddress: string | null; joinUrl: string | null } | null;
     contact: Contact | null;
@@ -165,6 +165,17 @@ export default function PublicEventPage({
                                     </p>
                                 )
                             )}
+                        </div>
+                    )}
+                    {answering?.rsvp?.noPlaceForYou && <p style={{ marginTop: '18px' }}>{t('publicEvent.placesForMembers')}</p>}
+                    {answering?.join && (
+                        <div className="card" style={{ marginTop: '18px', maxWidth: '720px' }}>
+                            <p>{t(answering.join === 'asked' ? 'publicEvent.askedToJoin' : 'publicEvent.askToJoin', { group: group.name })}</p>
+                            <p>
+                                <Link href={route('groups.apply.show', group.slug)} className="btn-primary">
+                                    {t(answering.join === 'asked' ? 'public.askedButton' : 'public.askButton')}
+                                </Link>
+                            </p>
                         </div>
                     )}
                     {answering?.rsvp && (

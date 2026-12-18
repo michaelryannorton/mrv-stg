@@ -69,6 +69,7 @@ return [
             'groups.index',
             'groups.show',
             'groups.open-join.show',
+            'groups.apply.show',
             'groups.events.show',
             'groups.concern.create',
             'groups.concern.store',

@@ -32,6 +32,7 @@ class GroupDetails
             'languages' => 'nullable|string|max:100',
             'visibility' => ['sometimes', 'required', Rule::in(CommunityGroup::VISIBILITIES)],
             'admission' => ['sometimes', 'required', Rule::in(CommunityGroup::ADMISSIONS)],
+            ...EventQuestions::questionRules('join_questions', CommunityGroup::MOST_JOIN_QUESTIONS),
             'moderators_can_remove' => 'boolean',
             'moderators_can_message' => 'boolean',
             'members_can_schedule' => 'boolean',
@@ -60,13 +61,40 @@ class GroupDetails
      */
     public static function settleAdmission(array $data, ?CommunityGroup $group): array
     {
-        if (($data['visibility'] ?? $group?->visibility ?? 'public') === 'public') {
+        $visibility = $data['visibility'] ?? $group?->visibility ?? 'public';
+        if ($visibility === 'public') {
             return $data;
         }
-        if (($data['admission'] ?? null) === 'open') {
+        $asked = $data['admission'] ?? null;
+        if ($asked === 'open') {
             throw ValidationException::withMessages(['admission' => __('groups.refused.open_needs_public')]);
         }
+        // People may ask to join a Listed group, since they can see that it exists; a Hidden one stays by invitation.
+        if ($visibility === 'listed') {
+            $data['admission'] = ($asked ?? $group?->admission) === 'approval' ? 'approval' : 'invitation';
+
+            return $data;
+        }
+        if ($asked === 'approval') {
+            throw ValidationException::withMessages(['admission' => __('groups.refused.approval_needs_listed')]);
+        }
         $data['admission'] = 'invitation';
+
+        return $data;
+    }
+
+    /**
+     * The questions as they are kept, where the form sent them. A save that leaves them out keeps what the group has;
+     * one that sends an empty list clears them.
+     *
+     * @param  array<string, mixed>  $data  the validated values
+     * @return array<string, mixed>
+     */
+    public static function settleQuestions(array $data): array
+    {
+        if (array_key_exists('join_questions', $data)) {
+            $data['join_questions'] = EventQuestions::clean($data['join_questions']);
+        }
 
         return $data;
     }
@@ -120,6 +148,7 @@ class GroupDetails
             'languages' => $group->languages,
             'visibility' => $group->visibility,
             'admission' => $group->admission,
+            'join_questions' => $group->join_questions ?? [],
             'moderators_can_remove' => $group->moderators_can_remove,
             'moderators_can_message' => $group->moderators_can_message,
             'members_can_schedule' => $group->members_can_schedule,

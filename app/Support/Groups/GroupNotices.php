@@ -5,6 +5,7 @@ namespace App\Support\Groups;
 use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Models\EventResponse;
+use App\Models\GroupApplication;
 use App\Models\GroupMembership;
 use App\Models\GroupMessage;
 use App\Models\GroupNotice;
@@ -13,6 +14,7 @@ use App\Models\GroupTopicRead;
 use App\Models\ModerationLog;
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Notifications\GroupApplicationMail;
 use App\Notifications\GroupDigestMail;
 use App\Notifications\GroupEventMail;
 use App\Notifications\GroupMessageMail;
@@ -66,6 +68,34 @@ class GroupNotices
         foreach ($userIds as $userId) {
             // Several changes before the message goes make one message.
             GroupNotice::firstOrCreate(['event_id' => $event->id, 'user_id' => $userId, 'kind' => $kind, 'outcome' => null]);
+        }
+    }
+
+    /**
+     * Tells a group's owner and co-organizers that someone asked to join, as each of them has chosen: every request, only
+     * the first when none was waiting, or none.
+     */
+    public static function queueApplicationReceived(GroupApplication $application): void
+    {
+        $group = $application->group;
+        $firstWaiting = $group->applications()->where('status', GroupApplication::PENDING)->where('id', '!=', $application->id)->doesntExist();
+        $group->activeMemberships()->whereIn('role', GroupMembership::LEADERS)->get()->each(function (GroupMembership $leader) use ($application, $group, $firstWaiting) {
+            $wanted = match ($leader->join_request_mail) {
+                'none' => false,
+                'first' => $firstWaiting,
+                default => true,
+            };
+            if ($wanted) {
+                GroupNotice::create(['community_group_id' => $group->id, 'group_application_id' => $application->id, 'user_id' => $leader->user_id, 'kind' => 'application_received']);
+            }
+        });
+    }
+
+    /** Tells the person who asked that their request was approved or not approved. */
+    public static function queueApplicationDecided(GroupApplication $application, string $kind): void
+    {
+        if ($application->user_id !== null) {
+            GroupNotice::create(['community_group_id' => $application->community_group_id, 'group_application_id' => $application->id, 'user_id' => $application->user_id, 'kind' => $kind]);
         }
     }
 
@@ -373,7 +403,7 @@ class GroupNotices
 
         // What changes a person's plans goes first, so that a limit holds back confirmations and reminders before it.
         $waiting = self::due()
-            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'offered' then 2 when 'offer_lapsed' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'new_event' then 7 when 'new_topic' then 8 when 'mention' then 7 when 'reply' then 8 else 9 end")
+            ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'offered' then 2 when 'offer_lapsed' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'application_approved' then 3 when 'application_declined' then 3 when 'application_received' then 6 when 'new_event' then 7 when 'new_topic' then 8 when 'mention' then 7 when 'reply' then 8 else 9 end")
             ->orderBy('id')
             ->limit($limit * 5)
             ->with('user.profile')
@@ -491,13 +521,16 @@ class GroupNotices
     }
 
     /** The message as it stands now, or null when it no longer applies or is not wanted. */
-    private static function mailFor(GroupNotice $notice): GroupEventMail|GroupMessageMail|GroupReplyMail|null
+    private static function mailFor(GroupNotice $notice): GroupEventMail|GroupMessageMail|GroupReplyMail|GroupApplicationMail|null
     {
         if ($notice->user->isSuspended()) {
             return null;
         }
         if ($notice->kind === 'welcome') {
             return self::welcomeMail($notice);
+        }
+        if ($notice->group_application_id !== null) {
+            return self::applicationMail($notice);
         }
         if ($notice->group_topic_id !== null) {
             return self::conversationMail($notice);
@@ -751,6 +784,34 @@ class GroupNotices
      * The welcome as the group words it now, only to someone who is still a member and has not turned off what the
      * organizers send, and not long after they joined.
      */
+    /**
+     * A message about a request to join. To a leader, only while the request waits and the leader still leads and has not
+     * since chosen none; to the person, only the outcome the message is about. Only the switch for all group email holds it back.
+     */
+    private static function applicationMail(GroupNotice $notice): ?GroupApplicationMail
+    {
+        $application = GroupApplication::with(['group', 'user'])->find($notice->group_application_id);
+        $group = $application?->group;
+        if ($group === null || $group->status !== 'active' || $notice->user->profile?->event_email === false) {
+            return null;
+        }
+        $membership = $group->membershipFor($notice->user);
+
+        return match ($notice->kind) {
+            'application_received' => $application->isPending() && $application->user !== null && $membership !== null
+                && in_array($membership->role, GroupMembership::LEADERS, true) && $membership->join_request_mail !== 'none'
+                ? new GroupApplicationMail('received', $group->name, route('groups.applications.index', $group->slug), self::settingsLink($membership), MailText::plain($application->user->name))
+                : null,
+            'application_approved' => $application->status === 'approved' && $membership !== null
+                ? new GroupApplicationMail('approved', $group->name, route('groups.show', $group->slug), self::settingsLink($membership))
+                : null,
+            'application_declined' => $application->status === 'declined' && $membership === null && ! Outsiders::banned($group, $notice->user)
+                ? new GroupApplicationMail('declined', $group->name, route('groups.show', $group->slug), Outsiders::settingsLink($notice->user), null, filled($application->decline_message) ? MailText::plain($application->decline_message) : null, true)
+                : null,
+            default => null,
+        };
+    }
+
     private static function welcomeMail(GroupNotice $notice): ?GroupMessageMail
     {
         $group = CommunityGroup::find($notice->community_group_id);

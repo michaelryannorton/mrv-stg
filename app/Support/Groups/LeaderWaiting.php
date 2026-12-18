@@ -46,6 +46,10 @@ class LeaderWaiting
                     '1 question from someone outside the group', '%d questions from people outside the group',
                     route('groups.questions.index', $group->slug), 'Answer');
             }
+            if ($rules->decidesJoins()) {
+                $add('applications', Applications::waiting($group), '1 person has asked to join', '%d people have asked to join',
+                    route('groups.applications.index', $group->slug), 'Read');
+            }
             if ($rules->handlesReports()) {
                 $reports = Report::where('community_group_id', $group->id)->where('admin_only', false)->whereIn('status', Report::WAITING)
                     // A report about oneself is not one's own to settle.

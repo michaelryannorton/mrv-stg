@@ -15,6 +15,9 @@ class ModerationLog extends Model
     public const LABELS = [
         'role' => 'Changed a role',
         'admission_changed' => 'Changed how people join the group',
+        'application_approved' => 'Approved a request to join',
+        'application_declined' => 'Did not approve a request to join',
+        'application_record_read' => 'An administrator read the answers to a request to join',
         'removed' => 'Removed from the group',
         'banned' => 'Banned from the group',
         'blocked' => 'Blocked a person outside the group',

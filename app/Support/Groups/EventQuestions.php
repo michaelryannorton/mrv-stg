@@ -23,13 +23,26 @@ class EventQuestions
     public static function rules(): array
     {
         return [
-            'questions' => ['nullable', 'array', 'list', 'max:'.self::MOST],
-            'questions.*.label' => 'required|string|max:200|distinct:ignore_case',
-            'questions.*.kind' => ['required', Rule::in(self::KINDS)],
-            'questions.*.required' => 'boolean',
-            'questions.*.options' => ['exclude_unless:questions.*.kind,choice', 'required', 'array', 'list', 'min:2', 'max:10'],
-            'questions.*.options.*' => ['exclude_unless:questions.*.kind,choice', 'required', 'string', 'max:100'],
+            ...self::questionRules('questions', self::MOST),
             'waiver' => 'nullable|string|max:'.self::WAIVER_LENGTH,
+        ];
+    }
+
+    /**
+     * The rules for a list of questions sent under one key, at most this many. An event's form uses 'questions' and
+     * eight; a group's form for people who ask to join uses 'join_questions' and three.
+     *
+     * @return array<string, mixed>
+     */
+    public static function questionRules(string $key, int $most): array
+    {
+        return [
+            $key => ['nullable', 'array', 'list', 'max:'.$most],
+            "{$key}.*.label" => 'required|string|max:200|distinct:ignore_case',
+            "{$key}.*.kind" => ['required', Rule::in(self::KINDS)],
+            "{$key}.*.required" => 'boolean',
+            "{$key}.*.options" => ["exclude_unless:{$key}.*.kind,choice", 'required', 'array', 'list', 'min:2', 'max:10'],
+            "{$key}.*.options.*" => ["exclude_unless:{$key}.*.kind,choice", 'required', 'string', 'max:100'],
         ];
     }
 
@@ -66,10 +79,25 @@ class EventQuestions
      */
     public static function answers(Event $event, array $given, ?array $had): ?array
     {
+        return self::answersTo($event->settings?->questions ?? [], $given, $had);
+    }
+
+    /**
+     * The same, for any list of questions: an event's, or a group's for people who ask to join.
+     *
+     * @param  list<array{id: string, label: string, kind: string, required: bool, options: list<string>}>  $questions
+     * @param  array<string, mixed>  $given  by question; one left out keeps the earlier answer
+     * @param  list<array{id: string, question: string, answer: string}>|null  $had
+     * @return list<array{id: string, question: string, answer: string}>|null
+     *
+     * @throws ValidationException where a required question has no answer, or an answer is not one offered
+     */
+    public static function answersTo(array $questions, array $given, ?array $had): ?array
+    {
         $had = array_column($had ?? [], 'answer', 'id');
         $kept = [];
         $errors = [];
-        foreach ($event->settings?->questions ?? [] as $question) {
+        foreach ($questions as $question) {
             $id = $question['id'];
             $sent = array_key_exists($id, $given);
             $answer = trim((string) ($sent ? $given[$id] : ($had[$id] ?? '')));

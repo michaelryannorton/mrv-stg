@@ -58,6 +58,12 @@ class GroupRules
         return $this->admin || ($this->isLeader() && $this->actor->can(self::SET_ACCESS));
     }
 
+    /** Read the requests to join a group and decide them: the owner, co-organizers and moderators, and administrators. */
+    public function decidesJoins(): bool
+    {
+        return $this->admin || $this->isLeader() || $this->role === 'moderator';
+    }
+
     public function editsSettings(): bool
     {
         return $this->admin || $this->isLeader();

@@ -43,6 +43,8 @@ We use cookies to keep you signed in, to protect forms, to remember a device you
 
 Your account is kept until it is removed. When it is removed, your profile, memberships, answers, replies and photos are deleted. Some records stay: waivers you accepted, reports and the decisions made on them, messages you sent for a group (without your name), titles of topics other people replied to, and a photo while a report is about it. How long those are kept has not been decided yet.
 
+We keep personal information for as long as we need it to run the site, meet legal obligations, resolve disputes and enforce our policies.
+
 ## What you can do
 
 - **Download your data** under Settings.

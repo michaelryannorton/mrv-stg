@@ -21,7 +21,7 @@ export interface GroupFrameData {
     announceUrl: string | null;
     inviteUrl: string | null;
     manages: boolean;
-    waiting: { held: number; reports: number; questions: number };
+    waiting: { held: number; reports: number; questions: number; joins: number };
 }
 
 export type GroupTab = 'overview' | 'events' | 'conversations' | 'members' | 'library' | 'manage';
@@ -43,7 +43,7 @@ export function GroupFrame({ current, above, children }: { current: GroupTab; ab
         return <PageBody width="wide">{children}</PageBody>;
     }
     const to = (tab?: GroupTab) => address('groups.show', tab ? { group: group.slug, tab } : group.slug);
-    const waiting = group.waiting.held + group.waiting.reports + group.waiting.questions;
+    const waiting = group.waiting.held + group.waiting.reports + group.waiting.questions + group.waiting.joins;
     const tab = (name: GroupTab, label: string, href: string, count?: number) => ({ label, href, count, current: current === name });
     const tabs = [
         tab('overview', t('tabs.overview'), to()),

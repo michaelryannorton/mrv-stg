@@ -47,6 +47,7 @@ class GroupFrame
             'questions' => $rules->editsSettings()
                 ? GroupQuestion::where('community_group_id', $group->id)->whereNull('replied_at')->count()
                 : 0,
+            'joins' => $rules->decidesJoins() ? Applications::waiting($group) : 0,
         ];
 
         return [
@@ -61,7 +62,7 @@ class GroupFrame
             'scheduleUrl' => $rules->createsEvents() ? route('groups.events.create', $group->slug) : null,
             'announceUrl' => $rules->sendsMessages() ? route('groups.messages.create', $group->slug) : null,
             'inviteUrl' => config('groups.enabled') && $group->maySendInvitations($user) ? route('groups.invitations.index', $group->slug) : null,
-            'manages' => $rules->managesMembers() || $rules->editsSettings() || $reports || $rules->sendsMessages() || $user->hasRole('administrator'),
+            'manages' => $rules->managesMembers() || $rules->editsSettings() || $reports || $rules->sendsMessages() || $user->hasRole('administrator') || ($rules->decidesJoins() && ($group->admission === 'approval' || $waiting['joins'] > 0)),
             'waiting' => $waiting,
         ];
     }

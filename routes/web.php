@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ChannelController;
 use App\Http\Controllers\Admin\ClipController;
 use App\Http\Controllers\Admin\EventEditController;
 use App\Http\Controllers\Admin\EventModerationController;
+use App\Http\Controllers\Admin\GroupApplicationsController as AdminGroupApplicationsController;
 use App\Http\Controllers\Admin\GroupController as AdminGroupController;
 use App\Http\Controllers\Admin\PlaceController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -34,6 +35,8 @@ use App\Http\Controllers\Data\SummaryController;
 use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\Groups\AppealController;
+use App\Http\Controllers\Groups\ApplicationsController;
+use App\Http\Controllers\Groups\ApplyController;
 use App\Http\Controllers\Groups\CalendarController;
 use App\Http\Controllers\Groups\EventAttendanceController;
 use App\Http\Controllers\Groups\EventEmailController;
@@ -213,6 +216,13 @@ Route::middleware(['auth'])->group(function () {
     // A person with an account joining a Public group that lets people join on their own. Before the terms are asked for: the page asks for them.
     Route::get('groups/{group:slug}/join', [OpenJoinController::class, 'show'])->name('groups.open-join.show');
     Route::post('groups/{group:slug}/join', [OpenJoinController::class, 'store'])->middleware('throttle:group-open-join')->name('groups.open-join.store');
+    Route::get('groups/{group:slug}/apply', [ApplyController::class, 'show'])->name('groups.apply.show');
+    Route::post('groups/{group:slug}/apply', [ApplyController::class, 'store'])->middleware('throttle:group-apply')->name('groups.apply.store');
+    Route::put('groups/{group:slug}/apply', [ApplyController::class, 'update'])->middleware('throttle:group-apply')->name('groups.apply.update');
+    Route::delete('groups/{group:slug}/apply', [ApplyController::class, 'destroy'])->middleware('throttle:group-apply')->name('groups.apply.destroy');
+    Route::get('groups/{group:slug}/applications', [ApplicationsController::class, 'index'])->name('groups.applications.index');
+    Route::post('groups/{group:slug}/applications/approve', [ApplicationsController::class, 'approve'])->name('groups.applications.approve');
+    Route::post('groups/{group:slug}/applications/decline', [ApplicationsController::class, 'decline'])->name('groups.applications.decline');
 
     // Everything else asks for the current terms first.
     Route::middleware(RequireGroupTerms::class)->group(function () {
@@ -400,6 +410,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::prefix('admin/groups')->name('admin.groups.')->middleware('role:administrator')->group(function () {
         Route::get('/', [AdminGroupController::class, 'index'])->name('index');
+        Route::get('applications', [AdminGroupApplicationsController::class, 'index'])->name('applications.index');
+        Route::get('applications/{application}', [AdminGroupApplicationsController::class, 'show'])->whereNumber('application')->name('applications.show');
+        Route::get('applications/{application}/answers', [AdminGroupApplicationsController::class, 'answers'])->whereNumber('application')->name('applications.answers');
         Route::get('create', [AdminGroupController::class, 'create'])->name('create');
         Route::post('/', [AdminGroupController::class, 'store'])->name('store');
         Route::get('{group}', [AdminGroupController::class, 'edit'])->whereNumber('group')->name('edit');

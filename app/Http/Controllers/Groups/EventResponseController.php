@@ -72,14 +72,25 @@ class EventResponseController extends Controller
         if ($typed && $data['answer'] === 'going') {
             $errors = [];
             $holdsKind = $mine?->admission !== null && EventAdmissions::has($event, $mine->admission);
+            $member = $group->membershipFor($user) !== null;
             if ($request->has('admission') || ! $holdsKind) {
                 if (! EventAdmissions::has($event, $admission)) {
                     $errors['admission'] = __('groups.refused.admission_required');
+                } elseif (! EventAdmissions::allows($event, $admission, $member)) {
+                    $errors['admission'] = __('groups.refused.admission_members_only');
                 }
             }
             foreach ($kinds ?? [] as $at => $kind) {
                 if (filled($kind) && ! EventAdmissions::has($event, $kind)) {
                     $errors["guest_admissions.{$at}"] = __('groups.refused.admission_required');
+                }
+            }
+            // A place for members is for the member themselves: a guest, who may not be one, takes another kind.
+            $own = $request->has('admission') ? $admission : $mine?->admission;
+            foreach ($guests ?? $mine?->guests ?? [] as $at => $_) {
+                $kind = ($kinds[$at] ?? $mine?->guest_admissions[$at] ?? null) ?: $own;
+                if (EventAdmissions::membersOnly($event, $kind)) {
+                    $errors["guest_admissions.{$at}"] = __('groups.refused.guest_members_only');
                 }
             }
             if ($errors !== []) {

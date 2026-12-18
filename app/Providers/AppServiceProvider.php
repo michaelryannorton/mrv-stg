@@ -64,6 +64,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(10)->by('group-open-join:'.$request->user()?->id)->response($tooMany),
             Limit::perDay(30)->by('group-open-join-day:'.$request->user()?->id)->response($tooMany),
         ]);
+        // A person asking to join groups: a few at a time, and not many in a day.
+        RateLimiter::for('group-apply', fn (Request $request) => [
+            Limit::perHour(10)->by('group-apply:'.$request->user()?->id)->response($tooMany),
+            Limit::perDay(30)->by('group-apply-day:'.$request->user()?->id)->response($tooMany),
+        ]);
         RateLimiter::for('group-email-link', fn (Request $request) => [
             Limit::perMinute(30)->by('group-email-link:'.$request->ip())->response($tooMany),
         ]);

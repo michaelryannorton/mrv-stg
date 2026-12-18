@@ -30,7 +30,7 @@ interface PublicGroupProps {
     };
     calendarUrl: string | null;
     /** What is offered about joining on one's own; null while membership is by invitation. */
-    joining: 'join' | 'sign-in' | 'closed' | 'preview' | null;
+    joining: 'join' | 'sign-in' | 'ask' | 'ask-sign-in' | 'asked' | 'closed' | 'preview' | null;
     /** Set when a member is looking at what a person outside sees. */
     preview: { visibility: string; status: string } | null;
 }
@@ -201,6 +201,22 @@ export default function PublicGroupPage({ group, preview, calendarUrl, joining }
                                     <p>
                                         <Link href={route('groups.open-join.show', group.slug)} className="btn-primary">
                                             {t(joining === 'join' ? 'public.openJoinButton' : 'public.openJoinSignIn')}
+                                        </Link>
+                                    </p>
+                                </>
+                            )}
+                            {(joining === 'ask' || joining === 'ask-sign-in' || joining === 'asked') && (
+                                <>
+                                    <p>{t(joining === 'asked' ? 'public.askedNote' : 'public.askNote')}</p>
+                                    <p>
+                                        <Link href={route('groups.apply.show', group.slug)} className="btn-primary">
+                                            {t(
+                                                joining === 'ask'
+                                                    ? 'public.askButton'
+                                                    : joining === 'asked'
+                                                      ? 'public.askedButton'
+                                                      : 'public.askSignIn',
+                                            )}
                                         </Link>
                                     </p>
                                 </>

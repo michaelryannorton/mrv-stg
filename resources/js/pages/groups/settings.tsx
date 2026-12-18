@@ -1,3 +1,4 @@
+import { type Question } from '@/components/groups/event-questions';
 import { Flash } from '@/components/groups/flash';
 import GroupForm, { type GroupValues } from '@/components/groups/group-form';
 import { GroupFrame } from '@/components/groups/group-frame';
@@ -32,6 +33,7 @@ interface SettingsProps {
         languages: string | null;
         visibility: string;
         admission: string;
+        join_questions: Question[];
         moderators_can_remove: boolean;
         moderators_can_message: boolean;
         members_can_schedule: boolean;
@@ -73,6 +75,7 @@ export default function GroupSettings({ group, mayChooseAccess, categories, clos
         languages: group.languages ?? '',
         visibility: group.visibility,
         admission: group.admission,
+        join_questions: group.join_questions,
         moderators_can_remove: group.moderators_can_remove,
         moderators_can_message: group.moderators_can_message,
         members_can_schedule: group.members_can_schedule,

@@ -36,7 +36,9 @@ export interface Rsvp {
     waitlistPlace: number | null;
     waitlistMode: 'auto' | 'offer' | 'manual';
     /** Kinds of place, with the places left in each; empty where the event has none. */
-    admissions: { id: string; name: string; left: number | null; full: boolean }[];
+    admissions: { id: string; name: string; left: number | null; full: boolean; membersOnly: boolean }[];
+    /** Every kind of place is for members and the person is not one. */
+    noPlaceForYou: boolean;
     admission: string | null;
     guestAdmissions: (string | null)[];
     guestQuestions: boolean;
@@ -281,15 +283,17 @@ export function RsvpSection({
                                                 className="border-input bg-card h-9 rounded-md border px-2 text-sm"
                                             >
                                                 <option value="">{t('rsvp.guestOwnKind')}</option>
-                                                {rsvp.admissions.map((kind) => (
-                                                    <option
-                                                        key={kind.id}
-                                                        value={kind.id}
-                                                        disabled={kind.full && kind.id !== rsvp.guestAdmissions[index]}
-                                                    >
-                                                        {placeLabel(kind)}
-                                                    </option>
-                                                ))}
+                                                {rsvp.admissions
+                                                    .filter((kind) => !kind.membersOnly)
+                                                    .map((kind) => (
+                                                        <option
+                                                            key={kind.id}
+                                                            value={kind.id}
+                                                            disabled={kind.full && kind.id !== rsvp.guestAdmissions[index]}
+                                                        >
+                                                            {placeLabel(kind)}
+                                                        </option>
+                                                    ))}
                                             </select>
                                         )}
                                         <Button

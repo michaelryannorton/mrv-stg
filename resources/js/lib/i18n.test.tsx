@@ -102,6 +102,8 @@ describe('screen text', () => {
             'overview.held.',
             'overview.reports.',
             'overview.questions.',
+            'overview.joins.',
+            'joinMail.',
             'topic.unreadCount.',
             'mod.days.',
             'mod.slowEvery.',

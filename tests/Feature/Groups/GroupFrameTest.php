@@ -53,7 +53,7 @@ class GroupFrameTest extends TestCase
     public function test_a_member_is_given_no_leader_tools_or_counts(): void
     {
         $this->actingAs($this->member)->get('/groups/walkers')->assertInertia(fn (Assert $page) => $page
-            ->where('groupFrame.manages', false)->where('groupFrame.waiting', ['held' => 0, 'reports' => 0, 'questions' => 0])
+            ->where('groupFrame.manages', false)->where('groupFrame.waiting', ['held' => 0, 'reports' => 0, 'questions' => 0, 'joins' => 0])
             ->where('groupFrame.scheduleUrl', null)->where('groupFrame.announceUrl', null));
     }
 

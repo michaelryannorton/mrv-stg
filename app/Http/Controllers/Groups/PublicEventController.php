@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Support\EventCalendarFile;
+use App\Support\Groups\Applications;
 use App\Support\Groups\CalendarFile;
 use App\Support\Groups\EventResponses;
 use App\Support\Groups\Invitations;
@@ -42,6 +43,14 @@ class PublicEventController extends Controller
             redirect()->setIntendedUrl(route('groups.events.show', [$group->slug, $event->uuid]));
         }
         $rsvp = ($mayAnswer && ! $needsTerms) || $answered ? EventResponses::view($group, $event, $user) : null;
+        // Someone who has said they are coming, or who has no place they may take, is offered to ask to join where the group takes requests.
+        $join = null;
+        if ($outsider && ! $preview && $group->takesApplications()) {
+            $coming = $answered && $event->responses()->where('user_id', $user->id)->whereIn('answer', ['going', 'waitlisted', 'requested'])->exists();
+            if ($coming || ($rsvp['noPlaceForYou'] ?? false)) {
+                $join = Applications::pending($group, $user) !== null ? 'asked' : (Applications::maysApply($group, $user) ? 'ask' : null);
+            }
+        }
         // A listed group's page gives no events, but a public event of it still has its own.
         $named = $preview || PublicGroup::isListed($group);
 
@@ -56,6 +65,8 @@ class PublicEventController extends Controller
                 'needsTerms' => $needsTerms,
                 // The group takes answers from members only.
                 'membersOnly' => ! $group->outsiders_can_answer,
+                // Whether to offer asking to join the group: ask, asked, or null.
+                'join' => $join,
             ] : null,
             'signedIn' => $request->user() !== null,
             // For those going: what the public page leaves out (V8).

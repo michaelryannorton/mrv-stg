@@ -24,26 +24,27 @@ class EventAdmissions
             'admissions.*.id' => ['nullable', 'string', 'alpha_num', 'max:8'],
             'admissions.*.name' => 'required|string|max:40|distinct:ignore_case',
             'admissions.*.capacity' => 'nullable|integer|min:1|max:1000',
+            'admissions.*.members_only' => 'nullable|boolean',
         ];
     }
 
     /**
      * What is kept: each kind has a name and may have a limit; a kind that was there keeps its identity.
      *
-     * @return list<array{id: string, name: string, capacity: int|null}>|null
+     * @return list<array{id: string, name: string, capacity: int|null, members_only: bool}>|null
      */
     public static function clean(?array $types): ?array
     {
         $kept = [];
         foreach ($types ?? [] as $type) {
             $id = filled($type['id'] ?? null) ? (string) $type['id'] : Str::lower(Str::random(6));
-            $kept[] = ['id' => $id, 'name' => trim((string) $type['name']), 'capacity' => blank($type['capacity'] ?? null) ? null : (int) $type['capacity']];
+            $kept[] = ['id' => $id, 'name' => trim((string) $type['name']), 'capacity' => blank($type['capacity'] ?? null) ? null : (int) $type['capacity'], 'members_only' => (bool) ($type['members_only'] ?? false)];
         }
 
         return $kept === [] ? null : $kept;
     }
 
-    /** @return list<array{id: string, name: string, capacity: int|null}> */
+    /** @return list<array{id: string, name: string, capacity: int|null, members_only?: bool}> */
     public static function of(Event $event): array
     {
         return $event->settings?->admissions ?? [];
@@ -52,6 +53,26 @@ class EventAdmissions
     public static function has(Event $event, ?string $id): bool
     {
         return $id !== null && collect(self::of($event))->contains('id', $id);
+    }
+
+    /** Is this kind for members of the group only? A kind written before the choice existed is for anyone. */
+    public static function membersOnly(Event $event, ?string $id): bool
+    {
+        return (bool) (collect(self::of($event))->firstWhere('id', $id)['members_only'] ?? false);
+    }
+
+    /** May a person take this kind of place? A place for members is taken only by a member, and never for a guest. */
+    public static function allows(Event $event, ?string $id, bool $member): bool
+    {
+        return self::has($event, $id) && ($member || ! self::membersOnly($event, $id));
+    }
+
+    /** Has the event kinds of place, and are all of them for members? Then a person outside the group has no place to take. */
+    public static function onlyForMembers(Event $event): bool
+    {
+        $kinds = self::of($event);
+
+        return $kinds !== [] && collect($kinds)->every(fn (array $kind) => ($kind['members_only'] ?? false) === true);
     }
 
     public static function name(Event $event, ?string $id): ?string
@@ -126,19 +147,20 @@ class EventAdmissions
     }
 
     /**
-     * Each kind with the places left, for the person choosing.
+     * Each kind with the places left, for the person choosing. A person outside the group is shown only the kinds open to them.
      *
-     * @return list<array{id: string, name: string, left: int|null, full: bool}>
+     * @return list<array{id: string, name: string, left: int|null, full: bool, membersOnly: bool}>
      */
-    public static function status(Event $event): array
+    public static function status(Event $event, bool $member = true): array
     {
         $taken = self::taken($event);
+        $open = array_values(array_filter(self::of($event), fn (array $type) => $member || ! ($type['members_only'] ?? false)));
 
         return array_map(function (array $type) use ($taken) {
             $left = $type['capacity'] === null ? null : max(0, $type['capacity'] - ($taken['kinds'][$type['id']] ?? 0));
 
-            return ['id' => $type['id'], 'name' => $type['name'], 'left' => $left, 'full' => $left === 0];
-        }, self::of($event));
+            return ['id' => $type['id'], 'name' => $type['name'], 'left' => $left, 'full' => $left === 0, 'membersOnly' => (bool) ($type['members_only'] ?? false)];
+        }, $open);
     }
 
     /**

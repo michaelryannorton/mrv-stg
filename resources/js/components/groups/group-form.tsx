@@ -1,3 +1,4 @@
+import { QuestionFields, type Question } from '@/components/groups/event-questions';
 import { GroupPicture } from '@/components/groups/group-picture';
 import InputError from '@/components/input-error';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
@@ -31,6 +32,7 @@ export type GroupValues = {
     languages: string;
     visibility: string;
     admission: string;
+    join_questions: Question[];
     moderators_can_remove: boolean;
     moderators_can_message: boolean;
     members_can_schedule: boolean;
@@ -251,7 +253,11 @@ export default function GroupForm({
                                 setData((values) => ({
                                     ...values,
                                     visibility: value,
-                                    admission: value === 'public' ? values.admission : 'invitation',
+                                    // Open is for a Public group; asking is for a Public or a Listed one.
+                                    admission:
+                                        value === 'public' || (value === 'listed' && values.admission === 'approval')
+                                            ? values.admission
+                                            : 'invitation',
                                 }))
                             }
                         >
@@ -278,17 +284,19 @@ export default function GroupForm({
 
                 <div className="grid gap-2">
                     <Label htmlFor="admission">{t('form.admission')}</Label>
-                    {mayChooseAccess && data.visibility === 'public' ? (
+                    {mayChooseAccess && data.visibility !== 'hidden' ? (
                         <Select value={data.admission} onValueChange={(value) => setData('admission', value)}>
                             <SelectTrigger id="admission">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                {['invitation', 'open'].map((value) => (
-                                    <SelectItem key={value} value={value}>
-                                        {t(`form.admission.${value}` as MessageKey)}
-                                    </SelectItem>
-                                ))}
+                                {['invitation', 'open', 'approval']
+                                    .filter((value) => value !== 'open' || data.visibility === 'public')
+                                    .map((value) => (
+                                        <SelectItem key={value} value={value}>
+                                            {t(`form.admission.${value}` as MessageKey)}
+                                        </SelectItem>
+                                    ))}
                             </SelectContent>
                         </Select>
                     ) : (
@@ -298,10 +306,26 @@ export default function GroupForm({
                     )}
                     <p className="text-muted-foreground text-xs">{t(`form.admissionHelp.${data.admission}` as MessageKey)}</p>
                     {data.admission === 'open' && <p className="text-muted-foreground text-xs">{t('form.admissionMembersOnly')}</p>}
-                    {data.visibility !== 'public' && <p className="text-muted-foreground text-xs">{t('form.admissionNeedsPublic')}</p>}
+                    {data.visibility !== 'public' && (
+                        <p className="text-muted-foreground text-xs">
+                            {t(data.visibility === 'listed' ? 'form.admissionNeedsPublicToOpen' : 'form.admissionNeedsListed')}
+                        </p>
+                    )}
                     {!mayChooseAccess && <p className="text-muted-foreground text-xs">{t('form.visibilityLocked')}</p>}
                     <InputError message={errors.admission} />
                 </div>
+
+                {data.admission === 'approval' && (
+                    <QuestionFields
+                        name="join_questions"
+                        most={3}
+                        value={data.join_questions}
+                        onChange={(questions) => setData('join_questions', questions)}
+                        errors={errors}
+                        title={t('joinQuestion.title')}
+                        help={t('joinQuestion.help')}
+                    />
+                )}
 
                 {tick('show_member_count', t('form.showMemberCount'))}
                 {tick('outsiders_can_answer', t('form.outsidersAnswer'))}

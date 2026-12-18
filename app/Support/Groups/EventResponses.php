@@ -314,7 +314,9 @@ class EventResponses
         $mine = $all->firstWhere('user_id', $user->id);
         $members = $leads ? $group->activeMemberships()->pluck('user_id')->flip() : collect();
         $outsider = ! $member && Outsiders::is($group, $user);
-        $joins = $outsider && Outsiders::mayAnswer($group, $event, $user);
+        // Where every kind of place is for members, a person outside has none to take, and is offered to ask to join instead.
+        $noPlace = $outsider && EventAdmissions::onlyForMembers($event);
+        $joins = $outsider && ! $noPlace && Outsiders::mayAnswer($group, $event, $user);
         // Someone outside who already answered can still give it up, whatever the group has changed since.
         $leaves = $outsider && ! $joins && $mine !== null && $mine->answer !== 'declined';
         $shown = fn (Collection $responses) => $responses->reject(fn (EventResponse $r) => in_array($r->user_id, $blocked, true))->values();
@@ -345,7 +347,8 @@ class EventResponses
             'onlyDecline' => $leaves,
             'mine' => $mine?->answer,
             'hideName' => (bool) $mine?->hide_name,
-            'admissions' => EventAdmissions::status($event),
+            'admissions' => EventAdmissions::status($event, $member),
+            'noPlaceForYou' => $noPlace,
             'admission' => $mine?->admission,
             'guestAdmissions' => array_values($mine?->guest_admissions ?? []),
             'guestQuestions' => (bool) $event->settings?->guest_questions && ! empty($event->settings?->questions),

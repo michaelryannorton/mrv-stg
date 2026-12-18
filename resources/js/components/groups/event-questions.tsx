@@ -20,30 +20,35 @@ interface QuestionFieldsProps {
     value: Question[];
     onChange: (questions: Question[]) => void;
     errors: Record<string, string | undefined>;
+    /** The field the list is sent under; an event's is 'questions', a group's for people who ask to join is 'join_questions'. */
+    name?: string;
+    most?: number;
+    title?: string;
+    help?: string;
 }
 
 /** The questions a person answers when they sign up, as the leader writes them. */
-export function QuestionFields({ value, onChange, errors }: QuestionFieldsProps) {
+export function QuestionFields({ value, onChange, errors, name = 'questions', most = MOST, title, help }: QuestionFieldsProps) {
     const change = (index: number, part: Partial<Question>) => onChange(value.map((was, at) => (at === index ? { ...was, ...part } : was)));
 
     return (
         <fieldset className="grid gap-3">
-            <legend className="mb-2 text-sm font-medium">{t('question.title')}</legend>
-            <p className="text-muted-foreground text-sm">{t('question.help')}</p>
+            <legend className="mb-2 text-sm font-medium">{title ?? t('question.title')}</legend>
+            <p className="text-muted-foreground text-sm">{help ?? t('question.help')}</p>
             {value.map((question, index) => (
                 <div key={index} className="border-sidebar-border/70 grid gap-2 rounded-lg border p-3">
-                    <Label htmlFor={`question-${index}`}>{t('question.label', { number: index + 1 })}</Label>
+                    <Label htmlFor={`${name}-${index}`}>{t('question.label', { number: index + 1 })}</Label>
                     <Input
-                        id={`question-${index}`}
+                        id={`${name}-${index}`}
                         value={question.label}
                         maxLength={200}
                         required
                         onChange={(typed) => change(index, { label: typed.target.value })}
                     />
-                    <InputError message={errors[`questions.${index}.label`]} />
-                    <Label htmlFor={`question-${index}-kind`}>{t('question.kind')}</Label>
+                    <InputError message={errors[`${name}.${index}.label`]} />
+                    <Label htmlFor={`${name}-${index}-kind`}>{t('question.kind')}</Label>
                     <select
-                        id={`question-${index}-kind`}
+                        id={`${name}-${index}-kind`}
                         value={question.kind}
                         onChange={(chosen) => change(index, { kind: chosen.target.value as Question['kind'] })}
                         className="border-input bg-card h-9 rounded-md border px-3 text-sm"
@@ -53,17 +58,17 @@ export function QuestionFields({ value, onChange, errors }: QuestionFieldsProps)
                     </select>
                     {question.kind === 'choice' && (
                         <>
-                            <Label htmlFor={`question-${index}-options`}>{t('question.options')}</Label>
+                            <Label htmlFor={`${name}-${index}-options`}>{t('question.options')}</Label>
                             <Textarea
-                                id={`question-${index}-options`}
+                                id={`${name}-${index}-options`}
                                 rows={3}
                                 value={question.options.join('\n')}
                                 onChange={(typed) => change(index, { options: typed.target.value.split('\n') })}
                             />
                             <InputError
                                 message={
-                                    errors[`questions.${index}.options`] ??
-                                    Object.entries(errors).find(([key]) => key.startsWith(`questions.${index}.options.`))?.[1]
+                                    errors[`${name}.${index}.options`] ??
+                                    Object.entries(errors).find(([key]) => key.startsWith(`${name}.${index}.options.`))?.[1]
                                 }
                             />
                         </>
@@ -80,7 +85,7 @@ export function QuestionFields({ value, onChange, errors }: QuestionFieldsProps)
                     </div>
                 </div>
             ))}
-            {value.length < MOST && (
+            {value.length < most && (
                 <div>
                     <Button
                         type="button"
@@ -92,7 +97,7 @@ export function QuestionFields({ value, onChange, errors }: QuestionFieldsProps)
                     </Button>
                 </div>
             )}
-            <InputError message={errors.questions} />
+            <InputError message={errors[name]} />
         </fieldset>
     );
 }

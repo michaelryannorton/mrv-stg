@@ -129,6 +129,6 @@ class GroupController extends Controller
         unset($data['category_ids'], $data['picture']);
         $data['links'] = array_values($data['links'] ?? []);
 
-        return GroupDetails::settleAdmission($data, $group);
+        return GroupDetails::settleQuestions(GroupDetails::settleAdmission($data, $group));
     }
 }

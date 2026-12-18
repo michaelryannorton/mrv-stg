@@ -13,6 +13,7 @@ use App\Models\GroupTopic;
 use App\Models\Report;
 use App\Support\Content\MarkdownTree;
 use App\Support\ExternalUrl;
+use App\Support\Groups\Applications;
 use App\Support\Groups\Blocks;
 use App\Support\Groups\Conversations;
 use App\Support\Groups\GroupCard;
@@ -113,6 +114,8 @@ class GroupController extends Controller
             'editUrl' => $user->hasRole('administrator') ? route('admin.groups.edit', $group->id) : null,
             'inviteUrl' => config('groups.enabled') && $group->maySendInvitations($user) ? route('groups.invitations.index', $group->slug) : null,
             'manage' => [
+                // How many requests to join wait, for those who decide on them; null where the group takes none and none wait.
+                'joinRequests' => $manage->decidesJoins() && ($group->admission === 'approval' || Applications::waiting($group) > 0) ? Applications::waiting($group) : null,
                 'members' => $manage->managesMembers(),
                 'settings' => $manage->editsSettings(),
                 'reports' => $manage->handlesReports(),
@@ -132,6 +135,8 @@ class GroupController extends Controller
             'announcementEmail' => (bool) $mine?->announcement_email,
             'newEventEmail' => (bool) $mine?->new_event_email,
             'replyEmail' => (bool) $mine?->reply_email,
+            // The owner's and co-organizers' own choice of mail about requests to join; others have none.
+            'joinRequestMail' => $mine !== null && in_array($mine->role, GroupMembership::LEADERS, true) && $group->admission === 'approval' ? $mine->join_request_mail : null,
             'messages' => GroupMessages::view($group, null, $user),
             'scheduledMessages' => GroupMessages::waiting($group, $user),
             'cancelledMessages' => GroupMessages::cancelled($group, $user),
@@ -150,15 +155,27 @@ class GroupController extends Controller
     }
 
     /**
-     * What the public page offers about joining: null while membership is by invitation, otherwise one word. A person
+     * What the public page offers about joining: null while membership is by invitation, otherwise one word (join, ask,
+     * asked, or a sign-in prompt for either). A person
      * who cannot join (paused, removed, banned, suspended) is given the same word as a paused group, never a reason.
      */
     private function joining(CommunityGroup $group, bool $preview): ?string
     {
-        if ($group->admission !== 'open' || $group->visibility !== 'public') {
+        $asking = $group->admission === 'approval' && in_array($group->visibility, ['public', 'listed'], true);
+        if (! $asking && ($group->admission !== 'open' || $group->visibility !== 'public')) {
             return null;
         }
         $user = request()->user();
+        if ($asking) {
+            return match (true) {
+                $preview => 'preview',
+                $group->joins_paused_at !== null => 'closed',
+                $user === null => 'ask-sign-in',
+                Applications::pending($group, $user) !== null => 'asked',
+                Applications::maysApply($group, $user) => 'ask',
+                default => 'closed',
+            };
+        }
 
         return match (true) {
             $preview => 'preview',

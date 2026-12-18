@@ -56,7 +56,15 @@ interface ShowProps {
     publicUrl: string;
     visibility: string;
     inviteUrl: string | null;
-    manage: { members: boolean; settings: boolean; reports: boolean; openReports: number; moderation: boolean; held: number };
+    manage: {
+        joinRequests: number | null;
+        members: boolean;
+        settings: boolean;
+        reports: boolean;
+        openReports: number;
+        moderation: boolean;
+        held: number;
+    };
     canLeave: boolean;
     offeredToYou: boolean;
     /** Set for a leader or a host: what they chose about being named on public pages. */
@@ -70,6 +78,8 @@ interface ShowProps {
     announcementEmail: boolean;
     newEventEmail: boolean;
     replyEmail: boolean;
+    /** For the owner and co-organizers of a group that takes requests: what they chose to be emailed about them. */
+    joinRequestMail: 'every' | 'first' | 'none' | null;
     messages: Message[];
     scheduledMessages: ScheduledMessage[];
     cancelledMessages: CancelledMessage[];
@@ -153,6 +163,7 @@ export default function ShowGroup({
     announcementEmail,
     newEventEmail,
     replyEmail,
+    joinRequestMail,
     messages,
     scheduledMessages,
     cancelledMessages,
@@ -174,11 +185,19 @@ export default function ShowGroup({
         { title: group.name, href: `/groups/${group.slug}` },
     ];
     const asked = useTab(['overview', 'events', 'members', 'manage'] as const);
-    const manages = manage.members || manage.settings || manage.reports || announceUrl !== null || editUrl !== null;
+    const manages = manage.members || manage.settings || manage.reports || manage.joinRequests !== null || announceUrl !== null || editUrl !== null;
     // A part the person has nothing in falls back to the first.
     const tab: GroupTab = asked === 'manage' && !manages ? 'overview' : asked;
     const questions = questionsWaiting ?? 0;
+    const joins = manage.joinRequests ?? 0;
     const waiting = [
+        {
+            key: 'joins',
+            count: joins,
+            text: plural('overview.joins', joins),
+            action: t('overview.read'),
+            href: 'groups.applications.index',
+        },
         {
             key: 'held',
             count: manage.held,
@@ -380,6 +399,23 @@ export default function ShowGroup({
                                                             onNewEvents={(on) => email({ new_events: on })}
                                                             onReplies={(on) => email({ replies: on })}
                                                         />
+                                                        {joinRequestMail !== null && (
+                                                            <fieldset className="mt-3 grid gap-2">
+                                                                <legend className="mb-1 text-sm font-medium">{t('joinMail.title')}</legend>
+                                                                {(['every', 'first', 'none'] as const).map((choice) => (
+                                                                    <label key={choice} className="flex items-center gap-2 text-sm">
+                                                                        <input
+                                                                            type="radio"
+                                                                            name="join-request-mail"
+                                                                            checked={joinRequestMail === choice}
+                                                                            onChange={() => email({ join_requests: choice })}
+                                                                        />
+                                                                        {t(`joinMail.${choice}`)}
+                                                                    </label>
+                                                                ))}
+                                                                <p className="text-muted-foreground text-sm">{t('joinMail.help')}</p>
+                                                            </fieldset>
+                                                        )}
                                                     </div>
                                                 </details>
                                             )}
@@ -534,6 +570,14 @@ export default function ShowGroup({
                                     href={route('groups.members.index', group.slug)}
                                     label={t('group.members')}
                                     about={t('manage.peopleMembers')}
+                                />
+                            )}
+                            {manage.joinRequests !== null && (
+                                <ManageLink
+                                    href={route('groups.applications.index', group.slug)}
+                                    label={t('applications.link')}
+                                    about={t('applications.about')}
+                                    count={manage.joinRequests}
                                 />
                             )}
                             {questionsWaiting !== null && (
