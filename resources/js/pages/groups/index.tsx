@@ -201,7 +201,7 @@ export default function GroupsDirectory({ groups, directory, others, appeals, me
                     )}
 
                     <p style={{ marginTop: '28px' }}>
-                        {t('public.byInvitation')} <Link href={route('groups.join.code')}>{t('public.haveCode')}</Link>
+                        {t('public.directoryJoining')} <Link href={route('groups.join.code')}>{t('public.haveCode')}</Link>
                     </p>
                     {member && (
                         <p className="card-note">

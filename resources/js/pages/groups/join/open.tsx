@@ -37,7 +37,7 @@ export default function OpenJoin({ slug, needsTerms, group }: OpenJoinProps) {
                 )}
             </div>
 
-            <p className="text-muted-foreground text-center text-sm">{t('join.openNote')}</p>
+            <p className="text-muted-foreground text-center text-sm">{t(group.rules.length > 0 ? 'join.openNote' : 'join.openNoteNoRules')}</p>
 
             <form onSubmit={submit} className="grid gap-4">
                 {needsTerms && (
