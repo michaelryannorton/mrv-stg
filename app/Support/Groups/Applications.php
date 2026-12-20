@@ -53,10 +53,15 @@ class Applications
         return $group->applications()->where('user_id', $user->id)->where('status', GroupApplication::PENDING)->latest('id')->first();
     }
 
-    /** The last request of this person that was declined, for what they are told on their own screen. */
+    /**
+     * Their latest request, if it was declined, for what they are told on their own screen. A decline followed by a
+     * later request that was approved, taken back or replaced is no longer what they are told about.
+     */
     public static function lastDeclined(CommunityGroup $group, User $user): ?GroupApplication
     {
-        return $group->applications()->where('user_id', $user->id)->where('status', 'declined')->latest('id')->first();
+        $latest = $group->applications()->where('user_id', $user->id)->latest('id')->first();
+
+        return $latest?->status === self::DECLINED ? $latest : null;
     }
 
     /** Whether the group has written rules for a person to read before asking. */

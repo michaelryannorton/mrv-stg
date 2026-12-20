@@ -207,6 +207,24 @@ class GroupApplicationsTest extends TestCase
         });
     }
 
+    public function test_a_person_is_told_about_a_decline_only_while_it_is_their_latest_request(): void
+    {
+        $first = $this->asked();
+        $person = $first->user;
+        $this->actingAs($this->owner)->postJson('/groups/painters/applications/decline', ['ids' => [$first->id], 'message' => 'Not now.'])->assertOk();
+        $this->assertSame($first->id, Applications::lastDeclined($this->group->fresh(), $person)?->id);
+
+        // A later request that is approved, and then leaving, does not bring the old decline back.
+        $id = $this->group->fresh()->join_questions[0]['id'];
+        Applications::submit($this->group->fresh(), $person, [$id => 'Desert skies'], null, true);
+        $second = GroupApplication::where('user_id', $person->id)->latest('id')->firstOrFail();
+        $this->assertNull(Applications::lastDeclined($this->group->fresh(), $person));
+        $this->actingAs($this->owner)->postJson('/groups/painters/applications/approve', ['ids' => [$second->id]])->assertOk();
+        $this->group->fresh()->membershipFor($person)->update(['status' => 'left']);
+        $this->assertNull(Applications::lastDeclined($this->group->fresh(), $person));
+        $this->actingAs($person)->get('/groups/painters/apply')->assertInertia(fn (Assert $p) => $p->where('declined', null));
+    }
+
     public function test_a_decline_message_is_limited_and_a_request_decided_twice_is_left_alone(): void
     {
         $application = $this->asked();
