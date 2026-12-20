@@ -276,6 +276,7 @@ const en = {
     'group.blockWarning': 'You and {name} will not see each other in member lists. They are not told.',
     'group.leaveTitle': 'Leave this group?',
     'group.leaveWarning': 'You will no longer be able to open it. To come back you would need a new invitation.',
+    'group.leaveWarningAsk': 'You will no longer be able to open it. To come back you would need to ask to join again.',
     'group.leaveConfirm': 'Leave',
 
     'report.intro':

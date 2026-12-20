@@ -66,6 +66,7 @@ interface ShowProps {
         held: number;
     };
     canLeave: boolean;
+    leaveWay: 'rejoin' | 'ask' | 'invite';
     offeredToYou: boolean;
     /** Set for a leader or a host: what they chose about being named on public pages. */
     naming: { answer: boolean | null } | null;
@@ -153,6 +154,7 @@ export default function ShowGroup({
     inviteUrl,
     manage,
     canLeave,
+    leaveWay,
     offeredToYou,
     naming,
     questionsWaiting,
@@ -457,7 +459,11 @@ export default function ShowGroup({
                                 {t('group.blockedLink')}
                             </Link>
                             {canLeave && (
-                                <button type="button" className="underline underline-offset-4" onClick={() => setLeaving(true)}>
+                                <button
+                                    type="button"
+                                    className="underline underline-offset-4"
+                                    onClick={() => (leaveWay === 'rejoin' ? router.post(route('groups.leave', group.slug)) : setLeaving(true))}
+                                >
                                     {t('group.leave')}
                                 </button>
                             )}
@@ -654,7 +660,7 @@ export default function ShowGroup({
             <ConfirmDialog
                 open={leaving}
                 title={t('group.leaveTitle')}
-                description={t('group.leaveWarning')}
+                description={leaveWay === 'ask' ? t('group.leaveWarningAsk') : t('group.leaveWarning')}
                 confirmLabel={t('group.leaveConfirm')}
                 destructive
                 onCancel={() => setLeaving(false)}

@@ -131,6 +131,8 @@ class GroupController extends Controller
                     : 0,
             ],
             'canLeave' => $mine !== null && $mine->role !== 'owner',
+            // How a person who leaves gets back: on their own where the group is open, by asking where it takes requests.
+            'leaveWay' => $group->takesOpenJoins() ? 'rejoin' : ($group->takesApplications() ? 'ask' : 'invite'),
             'emailLevel' => $mine?->event_email,
             'announcementEmail' => (bool) $mine?->announcement_email,
             'newEventEmail' => (bool) $mine?->new_event_email,

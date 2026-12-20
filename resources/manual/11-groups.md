@@ -48,7 +48,7 @@ If your group allows it, members can invite someone by email from **Invite peopl
 - **See the public page**, under **About** on a group's **Overview**, shows what a person outside the group sees. **See the public directory**, at the foot of the Groups page, does the same for the list.
 - The member list never shows an email address. It shows each person's name, role, and whatever they added to their profile.
 - **Your profile in this group**, under **Your settings for this group** on a group's **Overview**, holds a name you go by, a tag of your own such as "new to hiking", and a short introduction of up to 500 characters. Other members of that group see them in the member list, with your name beside them, and leaders can always see who you are. Your name still shows beside what you write, and people outside the group are never sent any of it. Leaving the group clears it. A leader's title, if the owner gave you one, shows in the member list too and gives no access.
-- **Leave this group** is at the foot of the group's **Overview**. To come back you need a new invitation. The owner of a group hands it to someone else before leaving.
+- **Leave this group** is at the foot of the group's **Overview**. Where the group is open to anyone with an account, leaving asks nothing and you can join again from the group's page. Where the group takes requests, you ask to join again. Otherwise you need a new invitation. The owner of a group hands it to someone else before leaving.
 
 ## Events {#help-groups-events}
 
