@@ -4,6 +4,7 @@
 
 @import 'tailwindcss';
 @import './mrv.css' layer(mrv);
+@import './mrv-member.css' layer(mrv);
 @import './mrv-route66.css' layer(mrv);
 @import './mrv-port.css' layer(mrv);
 @import './mrv-art.css' layer(mrv);
@@ -255,6 +256,42 @@
     --color-control-border: var(--control-border);
     --color-success: var(--success);
     --color-warning: var(--warning);
+
+    /* The tokens the group screens use beyond the shadcn set (decisions/2026-12-20-shell-by-audience.md): the
+       light values from :root, so a dark browser or a `.dark` class on <html> does not reach them either. */
+    --brand: #9c441f;
+    --brand-foreground: #fff8f4;
+    --tools: #ede7db;
+    --attention: #fcede3;
+    --attention-border: #eabfa4;
+    --caution: #fbf1d8;
+    --caution-border: #e3cd8c;
+    --danger: #fcebe9;
+    --danger-border: #eab3ac;
+    --sidebar-background: #fbf8f2;
+    --sidebar-foreground: #4a443c;
+    --sidebar-primary: #26211c;
+    --sidebar-primary-foreground: #fdfaf4;
+    --sidebar-accent: #ede6d9;
+    --sidebar-accent-foreground: #1f1b17;
+    --sidebar-border: #e2dacd;
+    --sidebar-ring: #9c441f;
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-tools: var(--tools);
+    --color-attention: var(--attention);
+    --color-attention-border: var(--attention-border);
+    --color-caution: var(--caution);
+    --color-caution-border: var(--caution-border);
+    --color-danger: var(--danger);
+    --color-danger-border: var(--danger-border);
+    --color-sidebar: var(--sidebar-background);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
 }
 
 @layer base {

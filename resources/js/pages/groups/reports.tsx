@@ -3,7 +3,7 @@ import { GroupFrame } from '@/components/groups/group-frame';
 import { Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -33,7 +33,7 @@ export default function GroupReports({ group, statuses, reports }: ReportsProps)
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('reports.title', { group: group.name })} />
             <GroupFrame current="manage" above={<Flash />}>
                 <Panel title={t('group.reports')} description={t('reports.intro')}>
@@ -90,6 +90,6 @@ export default function GroupReports({ group, statuses, reports }: ReportsProps)
                     </div>
                 </Panel>
             </GroupFrame>
-        </AppLayout>
+        </MemberLayout>
     );
 }

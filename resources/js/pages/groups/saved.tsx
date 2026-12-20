@@ -1,7 +1,7 @@
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -23,7 +23,7 @@ export default function SavedEvents({ events }: { events: Saved[] }) {
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('saved.title')} />
             <PageBody>
                 <PageHeader title={t('saved.title')} facts={t('saved.about')} />
@@ -47,6 +47,6 @@ export default function SavedEvents({ events }: { events: Saved[] }) {
                     </div>
                 </Panel>
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

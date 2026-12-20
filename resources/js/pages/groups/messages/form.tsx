@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { plural, t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -43,7 +43,7 @@ export default function MessageForm({ group, event, recipients, mayPutOff, putOf
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={title} />
             <PageBody className="gap-4 md:gap-5">
                 <Flash />
@@ -148,6 +148,6 @@ export default function MessageForm({ group, event, recipients, mayPutOff, putOf
                     form.post(action);
                 }}
             />
-        </AppLayout>
+        </MemberLayout>
     );
 }

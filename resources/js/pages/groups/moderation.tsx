@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { plural, t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
@@ -96,7 +96,17 @@ const PAUSES = [
     ['messages', 'mod.messagesOpen', 'mod.messagesPaused', 'mod.pauseMessages', 'mod.resumeMessages'],
 ] as const;
 
-function PostingRules({ group, rules, slowChoices, mayChooseEveryone }: { group: string; rules: Rules; slowChoices: number[]; mayChooseEveryone: boolean }) {
+function PostingRules({
+    group,
+    rules,
+    slowChoices,
+    mayChooseEveryone,
+}: {
+    group: string;
+    rules: Rules;
+    slowChoices: number[];
+    mayChooseEveryone: boolean;
+}) {
     const form = useForm(rules);
 
     const submit: FormEventHandler = (e) => {
@@ -216,7 +226,18 @@ function PostingRules({ group, rules, slowChoices, mayChooseEveryone }: { group:
     );
 }
 
-export default function Moderation({ group, held, paused, pausable, days, rules, mayChooseEveryone, slowChoices, groupPause, appeals }: ModerationProps) {
+export default function Moderation({
+    group,
+    held,
+    paused,
+    pausable,
+    days,
+    rules,
+    mayChooseEveryone,
+    slowChoices,
+    groupPause,
+    appeals,
+}: ModerationProps) {
     const [member, setMember] = useState('');
     const [length, setLength] = useState(String(days[0]));
     const options = { preserveScroll: true };
@@ -238,7 +259,7 @@ export default function Moderation({ group, held, paused, pausable, days, rules,
         );
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('mod.title', { group: group.name })} />
             <GroupFrame current="manage" above={<Flash />}>
                 <div className="flex w-full max-w-3xl flex-col gap-6">
@@ -383,6 +404,6 @@ export default function Moderation({ group, held, paused, pausable, days, rules,
                     </Panel>
                 </div>
             </GroupFrame>
-        </AppLayout>
+        </MemberLayout>
     );
 }

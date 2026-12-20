@@ -3,7 +3,7 @@ import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -58,7 +58,7 @@ export default function Appeals({ appeals }: { appeals: AppealRow[] }) {
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('appeal.title')} />
             <PageBody>
                 <Flash />
@@ -73,6 +73,6 @@ export default function Appeals({ appeals }: { appeals: AppealRow[] }) {
                     </ul>
                 )}
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

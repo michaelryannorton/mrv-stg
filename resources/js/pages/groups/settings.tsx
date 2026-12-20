@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -88,7 +88,7 @@ export default function GroupSettings({ group, mayChooseAccess, categories, clos
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('settings.title', { group: group.name })} />
             <GroupFrame current="manage" above={<Flash />}>
                 <div className="flex w-full max-w-3xl flex-col gap-4">
@@ -111,7 +111,7 @@ export default function GroupSettings({ group, mayChooseAccess, categories, clos
                     {closing.may && <ClosingPanel slug={group.slug} closing={closing} />}
                 </div>
             </GroupFrame>
-        </AppLayout>
+        </MemberLayout>
     );
 }
 

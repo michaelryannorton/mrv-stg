@@ -3,7 +3,7 @@ import { GroupFrame } from '@/components/groups/group-frame';
 import { NewTopic, TopicList, type PostOptions, type TopicCard } from '@/components/groups/topics';
 import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -29,7 +29,7 @@ export default function GroupTopics({ group, topics, newer, older, tags, tag, op
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('topic.pageTitle', { group: group.name })} />
             <GroupFrame current="conversations" above={<Flash />}>
                 <Panel title={t('topic.conversations')}>
@@ -80,6 +80,6 @@ export default function GroupTopics({ group, topics, newer, older, tags, tag, op
                     </div>
                 </Panel>
             </GroupFrame>
-        </AppLayout>
+        </MemberLayout>
     );
 }

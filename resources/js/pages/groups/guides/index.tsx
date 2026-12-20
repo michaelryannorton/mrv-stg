@@ -2,7 +2,7 @@ import { Flash } from '@/components/groups/flash';
 import { GroupFrame, LibraryNav } from '@/components/groups/group-frame';
 import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -21,7 +21,7 @@ export default function Guides({ group, guides, canWrite }: GuidesProps) {
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('guide.heading', { group: group.name })} />
             <GroupFrame current="library" above={<Flash />}>
                 <LibraryNav slug={group.slug} current="guides" />
@@ -54,6 +54,6 @@ export default function Guides({ group, guides, canWrite }: GuidesProps) {
                     </div>
                 </Panel>
             </GroupFrame>
-        </AppLayout>
+        </MemberLayout>
     );
 }

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/react';
@@ -25,7 +25,7 @@ export default function GroupProfile({ group, values }: ProfileProps) {
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('profile.pageTitle', { group: group.name })} />
             <GroupFrame current="overview" above={<Flash />}>
                 <Panel title={t('profile.title')}>
@@ -79,6 +79,6 @@ export default function GroupProfile({ group, values }: ProfileProps) {
                     </form>
                 </Panel>
             </GroupFrame>
-        </AppLayout>
+        </MemberLayout>
     );
 }

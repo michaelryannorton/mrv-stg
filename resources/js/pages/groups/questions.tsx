@@ -5,7 +5,7 @@ import { ReportDialog } from '@/components/groups/report-dialog';
 import InputError from '@/components/input-error';
 import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
@@ -41,7 +41,7 @@ export default function Questions({ group, questions, reportCategories }: Questi
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('questions.title', { group: group.name })} />
             <GroupFrame current="manage" above={<Flash />}>
                 <Panel title={t('questions.breadcrumb')} description={t('questions.intro')}>
@@ -138,6 +138,6 @@ export default function Questions({ group, questions, reportCategories }: Questi
                     setBlocking(null);
                 }}
             />
-        </AppLayout>
+        </MemberLayout>
     );
 }

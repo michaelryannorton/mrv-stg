@@ -1,7 +1,7 @@
 import { Acceptance } from '@/components/groups/acceptance';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { rich, t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -17,7 +17,7 @@ export default function AcceptTerms() {
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('accept.title')} />
             <PageBody className="max-w-md">
                 <PageHeader title={t('accept.title')} />
@@ -46,6 +46,6 @@ export default function AcceptTerms() {
                     </p>
                 </form>
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

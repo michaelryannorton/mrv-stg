@@ -11,7 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -216,7 +216,7 @@ export default function EventForm(props: FormProps) {
     );
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={heading} />
             <PageBody className="gap-4 md:gap-5">
                 <Flash />
@@ -529,6 +529,6 @@ export default function EventForm(props: FormProps) {
                     </SaveBar>
                 </form>
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

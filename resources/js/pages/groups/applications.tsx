@@ -4,7 +4,7 @@ import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { send } from '@/editor/api';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -97,7 +97,7 @@ export default function Applications({ slug, name, total, page, ids, messageMost
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('applications.title', { group: name })} />
             <GroupFrame current="manage" above={<Flash />}>
                 <Panel title={t('applications.breadcrumb')} description={t('applications.intro')}>
@@ -267,6 +267,6 @@ export default function Applications({ slug, name, total, page, ids, messageMost
                     </div>
                 </Panel>
             </GroupFrame>
-        </AppLayout>
+        </MemberLayout>
     );
 }

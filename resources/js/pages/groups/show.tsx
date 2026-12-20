@@ -13,7 +13,7 @@ import { memberCount, type Picture } from '@/components/groups/types';
 import { Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { plural, t, type MessageKey } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -227,7 +227,7 @@ export default function ShowGroup({
     const linked = 'text-sm underline underline-offset-4';
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={group.name} />
             <GroupFrame
                 current={tab}
@@ -669,6 +669,6 @@ export default function ShowGroup({
                     router.post(route('groups.leave', group.slug));
                 }}
             />
-        </AppLayout>
+        </MemberLayout>
     );
 }

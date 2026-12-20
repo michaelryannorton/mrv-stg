@@ -1,0 +1,129 @@
+/* ==========================================================================
+   The member shell (resources/js/layouts/member-layout.tsx).
+
+   Screens a resident uses in a group were written against Tailwind's reset (lists without markers, buttons and
+   fields that inherit the font, headings that take their size from a utility class). The public wrapper
+   (mrv.css) throws that reset away with `all: revert`. Inside `.member-body`, and only there, this file puts the
+   reset back, so the same screens look right in the public header and footer.
+
+   Imported by app.css into the `mrv` layer after mrv.css: a rule here with equal or higher specificity wins
+   over the public rules, and Tailwind utilities still win over everything here. Public components used on these
+   screens (`.mrv-container` and the like) have two classes in their selectors, so they keep their own spacing.
+   The public headings keep their serif face and color; only their size, weight and margin go back to the utility
+   classes of the screen.
+   ========================================================================== */
+
+.member-body :where(*:not(svg, svg *, canvas)),
+.member-body :where(*:not(svg, svg *, canvas))::before,
+.member-body :where(*:not(svg, svg *, canvas))::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid var(--border);
+}
+
+.mrv-site .member-body {
+    :is(h1, h2, h3, h4, h5, h6) {
+        font-size: inherit;
+        font-weight: inherit;
+        margin: 0;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: inherit;
+    }
+
+    b,
+    strong {
+        font-weight: bolder;
+    }
+
+    small {
+        font-size: 80%;
+    }
+
+    code,
+    kbd,
+    samp,
+    pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+        font-size: 1em;
+    }
+
+    ol,
+    ul,
+    menu {
+        list-style: none;
+    }
+
+    img,
+    video,
+    iframe,
+    embed,
+    object,
+    audio {
+        display: block;
+        vertical-align: middle;
+    }
+
+    img,
+    video {
+        max-width: 100%;
+        height: auto;
+    }
+
+    table {
+        text-indent: 0;
+        border-color: inherit;
+        border-collapse: collapse;
+    }
+
+    hr {
+        height: 0;
+        color: inherit;
+        border-top-width: 1px;
+    }
+
+    summary {
+        display: list-item;
+    }
+
+    button,
+    input,
+    select,
+    optgroup,
+    textarea,
+    ::file-selector-button {
+        font: inherit;
+        font-feature-settings: inherit;
+        font-variation-settings: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        border-radius: 0;
+        background-color: transparent;
+        opacity: 1;
+    }
+
+    button,
+    input:where([type='button'], [type='reset'], [type='submit']),
+    ::file-selector-button {
+        appearance: button;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    ::placeholder {
+        opacity: 1;
+    }
+
+    [hidden]:where(:not([hidden='until-found'])) {
+        display: none !important;
+    }
+}

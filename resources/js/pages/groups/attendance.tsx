@@ -1,6 +1,6 @@
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { Panel } from '@/components/layout/panel';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -20,7 +20,7 @@ export default function Attendance({ events }: { events: Attended[] }) {
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('attendance.title')} />
             <PageBody>
                 <PageHeader title={t('attendance.title')} facts={t('attendance.about')} />
@@ -44,6 +44,6 @@ export default function Attendance({ events }: { events: Attended[] }) {
                     </div>
                 </Panel>
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

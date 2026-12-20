@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -85,7 +85,7 @@ export default function Members({ group, assignsRoles, offeredTo, roles, members
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('manage.title', { group: group.name })} />
             <GroupFrame current="members" above={<Flash />}>
                 <Panel title={t('group.members')}>
@@ -299,6 +299,6 @@ export default function Members({ group, assignsRoles, offeredTo, roles, members
                     setPending(null);
                 }}
             />
-        </AppLayout>
+        </MemberLayout>
     );
 }

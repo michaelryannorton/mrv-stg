@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -36,7 +36,7 @@ export default function GuideForm({ group, guide }: FormProps) {
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t(guide ? 'guide.edit' : 'guide.write')} />
             <PageBody className="gap-4 md:gap-5">
                 <PageHeader title={t(guide ? 'guide.edit' : 'guide.write')} facts={group.name} />
@@ -80,6 +80,6 @@ export default function GuideForm({ group, guide }: FormProps) {
                     </SaveBar>
                 </form>
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

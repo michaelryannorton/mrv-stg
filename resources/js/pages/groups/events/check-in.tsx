@@ -4,7 +4,7 @@ import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -75,7 +75,7 @@ export default function CheckIn({ group, event, people, added, guestByGuest, sum
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={`${t('checkin.title')}: ${event.title}`} />
             <PageBody className="gap-4 md:gap-5">
                 <PageHeader title={t('checkin.title')} facts={[event.title, event.when].join(' · ')}>
@@ -208,6 +208,6 @@ export default function CheckIn({ group, event, people, added, guestByGuest, sum
                     </Panel>
                 )}
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

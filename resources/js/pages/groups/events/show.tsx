@@ -19,7 +19,7 @@ import { PageBody, PageHeader } from '@/components/layout/page';
 import { Panel } from '@/components/layout/panel';
 import { TabNav } from '@/components/layout/tab-nav';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t, type MessageKey } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -153,7 +153,7 @@ export default function ShowEvent(props: ShowEventProps) {
     const linked = 'underline underline-offset-4';
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={event.title} />
             <PageBody className="gap-4 md:gap-5">
                 <Flash />
@@ -562,6 +562,6 @@ export default function ShowEvent(props: ShowEventProps) {
                     router.delete(route('groups.events.destroy', at));
                 }}
             />
-        </AppLayout>
+        </MemberLayout>
     );
 }

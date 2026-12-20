@@ -5,7 +5,7 @@ import { Panel, Row, RowList } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -49,7 +49,7 @@ export default function Calendar({ on, mine, groups }: CalendarProps) {
     const make = () => router.post(route('groups.calendar.store'), {}, { preserveScroll: true });
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('calendar.title')} />
             <PageBody>
                 <Flash />
@@ -113,6 +113,6 @@ export default function Calendar({ on, mine, groups }: CalendarProps) {
                     router.delete(route('groups.calendar.destroy'), { preserveScroll: true });
                 }}
             />
-        </AppLayout>
+        </MemberLayout>
     );
 }

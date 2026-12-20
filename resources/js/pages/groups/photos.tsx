@@ -2,7 +2,7 @@ import { Flash } from '@/components/groups/flash';
 import { GroupFrame, LibraryNav } from '@/components/groups/group-frame';
 import { AddPhoto, Photo, PhotoGrid } from '@/components/groups/photos';
 import { Panel } from '@/components/layout/panel';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -26,7 +26,7 @@ export default function Photos({ group, photos, newer, older, canAdd, maxBytes, 
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('photo.heading', { group: group.name })} />
             <GroupFrame current="library" above={<Flash />}>
                 <LibraryNav slug={group.slug} current="photos" />
@@ -58,6 +58,6 @@ export default function Photos({ group, photos, newer, older, canAdd, maxBytes, 
                     </div>
                 </Panel>
             </GroupFrame>
-        </AppLayout>
+        </MemberLayout>
     );
 }

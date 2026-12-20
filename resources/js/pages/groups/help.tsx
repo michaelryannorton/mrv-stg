@@ -1,5 +1,5 @@
 import { PageBody, PageHeader } from '@/components/layout/page';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type ManualPart } from '@/lib/mrv/manual';
 import { useSectionJump } from '@/lib/use-section-jump';
@@ -15,7 +15,7 @@ export default function GroupsHelp({ parts }: { parts: ManualPart[] }) {
     useSectionJump();
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('help.title')} />
             <PageBody>
                 <PageHeader title={t('help.title')} />
@@ -52,6 +52,6 @@ export default function GroupsHelp({ parts }: { parts: ManualPart[] }) {
                     </div>
                 ))}
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

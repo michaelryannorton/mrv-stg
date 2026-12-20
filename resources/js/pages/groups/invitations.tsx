@@ -1,7 +1,7 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Flash } from '@/components/groups/flash';
-import { QrCode } from '@/components/groups/qr-code';
 import { GroupFrame } from '@/components/groups/group-frame';
+import { QrCode } from '@/components/groups/qr-code';
 import InputError from '@/components/input-error';
 import { Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -99,7 +99,7 @@ export default function Invitations({ group, roles, canMakeCodes, canBulk, follo
     const message = newCode ? t('invite.message', { group: group.name, link: newCode.url }) : '';
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('invite.pageTitle', { group: group.name })} />
             <GroupFrame current="manage" above={<Flash />}>
                 <Panel title={t('group.invite')}>
@@ -123,42 +123,42 @@ export default function Invitations({ group, roles, canMakeCodes, canBulk, follo
 
                         <div className="grid gap-6 md:grid-cols-2">
                             {canMakeCodes && (
-                            <form onSubmit={make} className="flex flex-col gap-3">
-                                <h2 className="text-lg font-medium">{t('invite.makeCode')}</h2>
-                                <p className="text-muted-foreground text-sm">{t('invite.makeCodeNote')}</p>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="uses">{t('invite.uses')}</Label>
-                                    <Input
-                                        id="uses"
-                                        type="number"
-                                        min={1}
-                                        max={50}
-                                        value={byCode.data.uses}
-                                        onChange={(e) => byCode.setData('uses', Number(e.target.value))}
-                                    />
-                                    <InputError message={byCode.errors.uses} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="days">{t('invite.days')}</Label>
-                                    <Select value={byCode.data.days} onValueChange={(value) => byCode.setData('days', value)}>
-                                        <SelectTrigger id="days">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="1">{t('invite.days.1')}</SelectItem>
-                                            <SelectItem value="7">{t('invite.days.7')}</SelectItem>
-                                            <SelectItem value="14">{t('invite.days.14')}</SelectItem>
-                                            <SelectItem value="30">{t('invite.days.30')}</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                {rolePicker('code-role', byCode.data.role, (value) => byCode.setData('role', value))}
-                                <div>
-                                    <Button type="submit" disabled={byCode.processing}>
-                                        {t('invite.makeCodeButton')}
-                                    </Button>
-                                </div>
-                            </form>
+                                <form onSubmit={make} className="flex flex-col gap-3">
+                                    <h2 className="text-lg font-medium">{t('invite.makeCode')}</h2>
+                                    <p className="text-muted-foreground text-sm">{t('invite.makeCodeNote')}</p>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="uses">{t('invite.uses')}</Label>
+                                        <Input
+                                            id="uses"
+                                            type="number"
+                                            min={1}
+                                            max={50}
+                                            value={byCode.data.uses}
+                                            onChange={(e) => byCode.setData('uses', Number(e.target.value))}
+                                        />
+                                        <InputError message={byCode.errors.uses} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="days">{t('invite.days')}</Label>
+                                        <Select value={byCode.data.days} onValueChange={(value) => byCode.setData('days', value)}>
+                                            <SelectTrigger id="days">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="1">{t('invite.days.1')}</SelectItem>
+                                                <SelectItem value="7">{t('invite.days.7')}</SelectItem>
+                                                <SelectItem value="14">{t('invite.days.14')}</SelectItem>
+                                                <SelectItem value="30">{t('invite.days.30')}</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    {rolePicker('code-role', byCode.data.role, (value) => byCode.setData('role', value))}
+                                    <div>
+                                        <Button type="submit" disabled={byCode.processing}>
+                                            {t('invite.makeCodeButton')}
+                                        </Button>
+                                    </div>
+                                </form>
                             )}
 
                             <form onSubmit={send} className="flex flex-col gap-3">
@@ -276,6 +276,6 @@ export default function Invitations({ group, roles, canMakeCodes, canBulk, follo
                     setWithdrawing(null);
                 }}
             />
-        </AppLayout>
+        </MemberLayout>
     );
 }

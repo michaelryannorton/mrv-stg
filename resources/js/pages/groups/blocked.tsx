@@ -2,7 +2,7 @@ import { Flash } from '@/components/groups/flash';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -27,7 +27,7 @@ export default function Blocked({ blocked, hidden }: { blocked: { id: number; na
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('blocked.title')} />
             <PageBody>
                 <Flash />
@@ -83,6 +83,6 @@ export default function Blocked({ blocked, hidden }: { blocked: { id: number; na
                     </div>
                 </Panel>
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

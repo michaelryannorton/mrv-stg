@@ -6,7 +6,7 @@ import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -81,7 +81,7 @@ export default function Files({ group, files, canAdd, types, maxBytes }: FilesPr
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={t('file.heading', { group: group.name })} />
             <GroupFrame current="library" above={<Flash />}>
                 <LibraryNav slug={group.slug} current="files" />
@@ -132,6 +132,6 @@ export default function Files({ group, files, canAdd, types, maxBytes }: FilesPr
                     setRemoving(null);
                 }}
             />
-        </AppLayout>
+        </MemberLayout>
     );
 }

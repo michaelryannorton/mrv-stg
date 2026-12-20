@@ -4,7 +4,7 @@ import { GroupText } from '@/components/groups/group-text';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -26,7 +26,7 @@ export default function Guide({ group, guide, canWrite }: GuideProps) {
     ];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs}>
             <Head title={guide.title} />
             <PageBody>
                 <Flash />
@@ -54,6 +54,6 @@ export default function Guide({ group, guide, canWrite }: GuideProps) {
                 onCancel={() => setRemoving(false)}
                 onConfirm={() => router.delete(route('groups.guides.destroy', [group.slug, guide.uuid]))}
             />
-        </AppLayout>
+        </MemberLayout>
     );
 }
