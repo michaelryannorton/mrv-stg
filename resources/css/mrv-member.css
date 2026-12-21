@@ -127,3 +127,12 @@
         display: none !important;
     }
 }
+
+/* A button written as an underlined line of text (Report, Block, Remove, Pin and the like) is a control a finger has to
+   hit. Its box is one line high, 16 px at the small text size; this gives it the 24 px minimum of WCAG 2.2 (2.5.8) without
+   changing how it looks or how it sits in a line of text. */
+.mrv-site .member-body button[class~='underline'] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+}
