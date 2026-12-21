@@ -192,6 +192,24 @@ class GroupPagesTest extends TestCase
         File::deleteDirectory($directory);
     }
 
+    public function test_the_seed_import_takes_the_extra_fields_and_a_draft_status(): void
+    {
+        $directory = storage_path('framework/testing/groups-seed-draft');
+        File::ensureDirectoryExists($directory);
+        file_put_contents("{$directory}/groups.json", json_encode(['groups' => [
+            ['name' => 'Draft Group', 'slug' => 'draft-group', 'status' => 'draft', 'topic' => 'Writing', 'summary' => 'A short line.', 'rules' => 'No critiques.', 'who_for' => 'All writers.', 'access_note' => 'Free WiFi.'],
+            ['name' => 'Odd Status', 'slug' => 'odd-status', 'status' => 'archived'],
+        ]]));
+
+        $this->artisan('groups:import-seed', ['directory' => $directory])->assertSuccessful();
+
+        $draft = CommunityGroup::where('slug', 'draft-group')->firstOrFail();
+        $this->assertSame('draft', $draft->status);
+        $this->assertSame(['A short line.', 'No critiques.', 'All writers.', 'Free WiFi.'], [$draft->summary, $draft->rules, $draft->who_for, $draft->access_note]);
+        $this->assertSame('active', CommunityGroup::where('slug', 'odd-status')->firstOrFail()->status);
+        File::deleteDirectory($directory);
+    }
+
     public function test_sample_members_are_refused_on_a_server(): void
     {
         $this->app['env'] = 'production';

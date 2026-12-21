@@ -13,7 +13,8 @@ use Illuminate\Support\Str;
 
 /**
  * Loads groups from a folder holding groups.json and its pictures, for building and checking the pages. A group
- * already present (same address) is left as it is, so changes made on screen are kept.
+ * already present (same address) is left as it is, so changes made on screen are kept. An entry may also give a
+ * summary, rules, who it is for, a cost, experience and access note, languages, and a status of draft (the default is active).
  */
 class ImportSeedGroups extends Command
 {
@@ -28,7 +29,11 @@ class ImportSeedGroups extends Command
         'Games' => 'Gaming',
         'Career & Business' => 'Entrepreneurship',
         'Community & Environment' => 'Outdoor Recreation',
+        'Writing' => 'Writers',
     ];
+
+    /** Optional entries that go into a field of the same name when the seed gives them. */
+    private const OPTIONAL_FIELDS = ['summary', 'rules', 'who_for', 'cost_note', 'experience_note', 'access_note', 'languages'];
 
     private const LINK_LABELS = [
         'website' => 'Website', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'x' => 'X',
@@ -77,7 +82,8 @@ class ImportSeedGroups extends Command
                 'welcome_message' => $entry['welcome'] ?? null,
                 'city' => $entry['city'] ?? null,
                 'links' => $this->links($entry['links'] ?? []),
-                'status' => 'active',
+                ...collect(self::OPTIONAL_FIELDS)->mapWithKeys(fn (string $field) => [$field => $entry[$field] ?? null])->all(),
+                'status' => in_array($entry['status'] ?? 'active', ['draft', 'active'], true) ? ($entry['status'] ?? 'active') : 'active',
                 'source_url' => $entry['source_url'] ?? null,
                 'created_by' => $owner?->id,
             ]);
