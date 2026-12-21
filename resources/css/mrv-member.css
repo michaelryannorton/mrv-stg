@@ -150,3 +150,8 @@
     height: 1.5rem;
     flex-shrink: 0;
 }
+
+/* The line a person presses to open a section (a details element) is one line of text, 20 px high at the small text size. */
+.mrv-site .member-body summary {
+    min-height: 1.5rem;
+}

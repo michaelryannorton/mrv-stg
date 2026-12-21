@@ -172,7 +172,7 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                                 ref={fileInput}
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
-                                className="text-sm"
+                                className="min-h-8 text-sm"
                                 onChange={(e) => about.setData('picture', e.target.files?.[0] ?? null)}
                             />
                             <p className="text-muted-foreground text-xs">{t('account.pictureNote')}</p>

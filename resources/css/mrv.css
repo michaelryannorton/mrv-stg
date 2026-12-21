@@ -811,15 +811,21 @@ html:has(.mrv-site) { scroll-behavior: smooth; }
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 2px;
   }
+  /* Each link is a line of 18 px with 10 px between lines. Padding of 4 px above and below makes the link 26 px high (the
+     WCAG 2.2 minimum is 24, success criterion 2.5.8) and the gap shrinks to 2 px, so the column is as tall as before. */
   .footer-nav-list a {
+    display: block;
+    padding-block: 4px;
     color: var(--color-dusk-soft);
     font-size: 0.92rem;
   }
   .footer-nav-list a:hover { color: var(--color-terracotta); }
   .footer-nav-list a.active { color: var(--color-terracotta-dark); font-weight: 600; }
   .footer-nav-soon {
+    display: block;
+    padding-block: 4px;
     font-size: 0.92rem;
     color: var(--color-sand-300);
   }
