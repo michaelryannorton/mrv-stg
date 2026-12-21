@@ -88,6 +88,7 @@ export const SITE_NAV: NavItem[] = [
         label: 'Recreation',
         children: [
             { id: 'geocaching', label: 'Geocaching', ready: true, route: 'activities.geocaching' },
+            { id: 'museums', label: 'Museums', ready: true, route: 'museums.index' },
             { id: 'activities', label: 'All Activities', ready: true, route: 'activities.index' },
         ],
     },

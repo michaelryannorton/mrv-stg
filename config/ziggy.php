@@ -48,6 +48,8 @@ return [
             'route66.index',
             'route66.show',
             'markets.index',
+            'museums.index',
+            'museums.show',
             'holiday.index',
             'holiday.create',
             'holiday.store',

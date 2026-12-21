@@ -357,6 +357,18 @@
         overflow-y: auto;
     }
 
+    /* Museum pages: each link is at least 24 px high (WCAG 2.2, 2.5.8), the back bar keeping its height. */
+    .museum-backbar {
+        padding: 5px 0;
+    }
+    .museum-backbar a,
+    .museum-detail .arts-sources a,
+    .museum-detail .arts-facts a,
+    .museum-detail .arts-aside p > a {
+        display: inline-block;
+        padding-block: 0.3125rem;
+    }
+
     @media (max-width: 860px) {
         .arts-columns {
             grid-template-columns: minmax(0, 1fr);

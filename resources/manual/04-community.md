@@ -62,3 +62,13 @@ audience: everyone
 ## Recreation {#page-recreation}
 
 [Activities](/activities) and a [Geocaching](/activities/geocaching) guide. This section is new, and more pages are planned.
+
+### Museums {#page-museums}
+
+[Open Museums](/museums). Museums, visitor centers and heritage sites in the valley and the towns around it, from [our research](#source-research). Each is a card, and each card opens a page of its own.
+
+- **Filters:** a search of names, towns and subjects, then town, subject and how you can visit: walk in, call ahead or reserve, or closed, restricted or not confirmed. The choices are kept in the page's address, so a filtered list can be bookmarked. Places you can walk into come first.
+- **A notice on a card** means you cannot simply turn up: reservation only, set dates, special events only, closed with no reopening date, or not open to the general public. **Details not confirmed** means we could not check the hours or fees with the museum.
+- **A museum's page** gives what it shows, hours, address, phone and email, admission, notes for a visit and the pages the details came from, with the date we researched them. Notes are our research, not the museum's own statement. A cost shown as "Not confirmed" is unknown, not free. A map link appears only where a visitor can walk in.
+- The cards have no pictures yet, because each picture needs its license and credit checked first.
+

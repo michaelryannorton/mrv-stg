@@ -62,6 +62,17 @@ export const ACTIVITIES: Activity[] = [
         picture: { wanted: `Someone searching among desert rocks or Joshua trees` },
     },
     {
+        id: 'museums',
+        title: `Museums`,
+        type: `History, nature and art indoors`,
+        summary: `Local history, railroads, aviation, desert nature and art, with when and how to visit each place.`,
+        route: 'museums.index',
+        cost: `Many are free`,
+        season: `Year round, some seasonal`,
+        where: `Across the valley and nearby towns`,
+        picture: { wanted: `The front of a local museum` },
+    },
+    {
         id: 'hiking',
         title: `Hiking`,
         type: `On foot`,

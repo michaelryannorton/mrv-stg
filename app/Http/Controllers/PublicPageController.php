@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\ResolveMadePage;
+use App\Models\Listing;
 use App\Models\Page;
 use App\Services\Content\PageVersions;
 use App\Support\ArtDirectory;
 use App\Support\Content\EditablePages;
 use App\Support\HolidayForm;
 use App\Support\HolidayLights;
+use App\Support\Listings\ListingDirectory;
 use App\Support\Markets\MarketDirectory;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -41,6 +43,20 @@ class PublicPageController extends Controller
     public function markets(Request $request, MarketDirectory $markets): Response
     {
         return $this->page($request, 'markets/index', ['markets' => $markets->cards()]);
+    }
+
+    /** Museums, from the app's database (ListingDirectory). */
+    public function museums(Request $request, ListingDirectory $listings): Response
+    {
+        return $this->page($request, 'museums/index', ['museums' => $listings->cards(Listing::MUSEUMS)]);
+    }
+
+    public function museum(Request $request, ListingDirectory $listings, string $slug): Response
+    {
+        $museum = $listings->detail(Listing::MUSEUMS, $slug);
+        abort_if($museum === null, 404);
+
+        return $this->page($request, 'museums/show', ['museum' => $museum]);
     }
 
     public function dataExplorer(Request $request): Response

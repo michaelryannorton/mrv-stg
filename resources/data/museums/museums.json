@@ -1,0 +1,2601 @@
+[
+  {
+    "id": "M0001",
+    "slug": "california-route-66-museum",
+    "name": "California Route 66 Museum",
+    "community": "Victorville",
+    "category": "History",
+    "topic": "history",
+    "summary": "Explores Route 66 and the communities, travelers and businesses associated with the highway.",
+    "highlights": "Route 66 photographs, highway and automotive memorabilia",
+    "street_address": "16825 D Street",
+    "operator": "California Route 66 Museum",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Mon–Sat 10:00–16:00; Sun 11:00–15:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission"
+      }
+    ],
+    "phone": "760-951-0436",
+    "email": "cart66musm@gmail.com",
+    "visit_notes": "Organized groups of 10+ are asked for $3 per person. Holiday closures vary.",
+    "extras": [
+      {
+        "label": "Groups",
+        "text": "Organized groups of 10+ are asked for $3 per person; driver and guide complimentary for groups of 20+."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "califrt66museum.org/contact-5",
+        "url": "https://www.califrt66museum.org/contact-5"
+      },
+      {
+        "label": "califrt66museum.org/hours",
+        "url": "https://www.califrt66museum.org/hours"
+      },
+      {
+        "label": "califrt66museum.org/gallery",
+        "url": "https://www.califrt66museum.org/gallery"
+      }
+    ],
+    "latitude": 34.53722,
+    "longitude": -117.29417,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 0.18,
+      "preferred_media_asset_id": "A0001",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0002",
+    "slug": "victor-valley-museum",
+    "name": "Victor Valley Museum",
+    "community": "Apple Valley",
+    "category": "Natural and cultural history",
+    "topic": "history",
+    "summary": "Collections cover High Desert geology, fossils, cultural history and historical objects.",
+    "highlights": "High Desert geology, paleontology, Indigenous artifacts, mining, minerals, military history and Curious City play space",
+    "street_address": "11873 Apple Valley Road",
+    "operator": "San Bernardino County Museum",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Wed–Sun 10:00–16:00",
+    "admission_kind": "paid",
+    "adult_usd": 10,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 10,
+        "note": "general admission"
+      },
+      {
+        "who": "Senior or military",
+        "usd": 8,
+        "note": "senior or military"
+      },
+      {
+        "who": "Student",
+        "usd": 7,
+        "note": "student"
+      },
+      {
+        "who": "Child",
+        "usd": 5,
+        "note": "ages 6–12"
+      },
+      {
+        "who": "Child",
+        "usd": 0,
+        "note": "under 5 per operator wording"
+      },
+      {
+        "who": "Member",
+        "usd": 0,
+        "note": "Museum Foundation members"
+      }
+    ],
+    "phone": "760-995-8770",
+    "email": "museum@sbcounty.gov",
+    "visit_notes": "Senior/military $8, student $7, ages 6–12 $5, under 5 free. County holidays and Easter closed; group tours by appointment.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "museum.sbcounty.gov/victor-valley-museum",
+        "url": "https://museum.sbcounty.gov/victor-valley-museum/"
+      },
+      {
+        "label": "museum.sbcounty.gov/contact-us",
+        "url": "https://museum.sbcounty.gov/contact-us/"
+      },
+      {
+        "label": "museum.sbcounty.gov/field-trips-school-tours",
+        "url": "https://museum.sbcounty.gov/field-trips-school-tours/"
+      }
+    ],
+    "latitude": 34.46707,
+    "longitude": -117.24184,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 5.54,
+      "preferred_media_asset_id": "A0121",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0003",
+    "slug": "harrison-exhibit-center",
+    "name": "Harrison Exhibit Center",
+    "community": "Hesperia",
+    "category": "Local history",
+    "topic": "history",
+    "summary": "Local-history exhibits associated with Hesperia’s historic Main Street area.",
+    "highlights": "High Desert history displays and collections associated with Hesperia Old Town Museum",
+    "street_address": "16367 Main Street",
+    "operator": "Hesperia Recreation and Park District",
+    "alternate_names": [
+      "Hesperia Old Town Museum (historical collection association",
+      "identity unconfirmed)"
+    ],
+    "visit_mode": "unknown",
+    "hours": "",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "760-244-5488",
+    "email": "",
+    "visit_notes": "District identifies Harrison Exhibit Center as a historical-site patch pickup point. Museum display access and hours remain unconfirmed. Earlier directories disagree. Contact district at 760-244-5488.",
+    "extras": [
+      {
+        "label": "The site",
+        "text": "District describes 15 historical markers and names Harrison Exhibit Center as patch pickup."
+      }
+    ],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "hesperiaparks.com/recreation-activities",
+        "url": "https://www.hesperiaparks.com/recreation-activities/"
+      },
+      {
+        "label": "hesperiaparks.gov/recreation-activities",
+        "url": "https://hesperiaparks.gov/recreation-activities/"
+      },
+      {
+        "label": "yellowpages.com/hesperia-ca/mip/harrison-exhibit-…",
+        "url": "https://www.yellowpages.com/hesperia-ca/mip/harrison-exhibit-center-520917264"
+      },
+      {
+        "label": "hesperiaparks.gov",
+        "url": "https://hesperiaparks.gov/"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "closed_or_access_review",
+      "visitor_research_status": "partial",
+      "detail_review_status": "access_review",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0004",
+    "slug": "mojave-river-valley-museum",
+    "name": "Mojave River Valley Museum",
+    "community": "Barstow",
+    "category": "Local history",
+    "topic": "history",
+    "summary": "Documents Mojave River Valley history through photographs, newspapers and artifacts.",
+    "highlights": "Mojave River history, pioneers, mining, railroads and space program; newspaper archive from 1911 and over 20,000 photos",
+    "street_address": "270 East Virginia Way",
+    "operator": "Mojave River Valley Museum",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Daily 11:00–16:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission"
+      }
+    ],
+    "phone": "760-256-5452",
+    "email": "",
+    "visit_notes": "Closed major holidays. Volunteer staffed.",
+    "extras": [
+      {
+        "label": "Membership",
+        "text": "Membership includes field trip participation, newsletter and bookstore discount."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "mrvmuseum.org",
+        "url": "https://mrvmuseum.org/"
+      }
+    ],
+    "latitude": 34.8879,
+    "longitude": -117.02348,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 28.67,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0005",
+    "slug": "route-66-mother-road-museum",
+    "name": "Route 66 Mother Road Museum",
+    "community": "Barstow",
+    "category": "Transportation history",
+    "topic": "transport",
+    "summary": "Interprets Route 66 history through photographs and artifacts in Barstow’s Harvey House.",
+    "highlights": "Route 66 artifacts and historic automobiles at the Harvey House",
+    "street_address": "681 North First Avenue",
+    "operator": "Route 66 Mother Road Museum",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Wed–Sat 11:00–14:00; Sun 12:00–15:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission"
+      }
+    ],
+    "phone": "760-998-1992",
+    "email": "kicks@motherroadmuseum.com",
+    "visit_notes": "Operator reports reopening at Harvey House after June 2024 closure. Confirm address and hours before a special trip.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "motherroadmuseum.com",
+        "url": "https://www.motherroadmuseum.com/"
+      }
+    ],
+    "latitude": 34.90502,
+    "longitude": -117.02509,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 29.63,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0006",
+    "slug": "western-america-railroad-museum",
+    "name": "Western America Railroad Museum",
+    "community": "Barstow",
+    "category": "Railroad",
+    "topic": "transport",
+    "summary": "Preserves Western railroad equipment, photographs and rail memorabilia.",
+    "highlights": "Western railroad history and technology, with rail equipment displays",
+    "street_address": "685 North First Avenue",
+    "operator": "Western America Railroad Museum",
+    "alternate_names": [],
+    "visit_mode": "unknown",
+    "hours": "",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "760-256-9276",
+    "email": "",
+    "visit_notes": "City describes indoor exhibits and outdoor rolling stock. Published schedules conflict. Confirm indoor hours and admission with the museum at 760-256-9276.",
+    "extras": [],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "barstowrailmuseums.com",
+        "url": "https://barstowrailmuseums.com/"
+      },
+      {
+        "label": "barstowca.org/residents/museums",
+        "url": "https://www.barstowca.org/residents/museums"
+      },
+      {
+        "label": "visitgreaterpalmsprings.com/listing/western-ameri…",
+        "url": "https://www.visitgreaterpalmsprings.com/listing/western-america-railroad-museum/33456/"
+      }
+    ],
+    "latitude": 34.9049,
+    "longitude": -117.0247,
+    "research": {
+      "review_status": "closed_or_access_review",
+      "visitor_research_status": "partial",
+      "detail_review_status": "access_review",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 29.63,
+      "preferred_media_asset_id": "A0095",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0007",
+    "slug": "desert-discovery-center",
+    "name": "Desert Discovery Center",
+    "community": "Barstow",
+    "category": "Natural history",
+    "topic": "nature",
+    "summary": "Desert education exhibits include the Old Woman meteorite and an outdoor trail.",
+    "highlights": "Old Woman Meteorite, desert ecology, native plants and animals",
+    "street_address": "831 Barstow Road",
+    "operator": "Bureau of Land Management and local partners",
+    "alternate_names": [],
+    "visit_mode": "closed_pending_reopening",
+    "hours": "",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "760-252-6000",
+    "email": "",
+    "visit_notes": "BLM describes exhibits and provides a contact but does not establish reopening. October 2026 reporting quotes BLM on closure since 2020 with no reopening date. Confirm with BLM before travel.",
+    "extras": [],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "desertdc.com/contact",
+        "url": "https://desertdc.com/contact/"
+      },
+      {
+        "label": "blm.gov/visit/desert-discovery-center",
+        "url": "https://www.blm.gov/visit/desert-discovery-center"
+      },
+      {
+        "label": "blm.gov/office/barstow-field-office",
+        "url": "https://www.blm.gov/office/barstow-field-office"
+      },
+      {
+        "label": "sfgate.com/la/article/meteorite-california-desert…",
+        "url": "https://www.sfgate.com/la/article/meteorite-california-desert-22463986.php"
+      }
+    ],
+    "latitude": 34.8908221,
+    "longitude": -117.0221688,
+    "research": {
+      "review_status": "closed_or_access_review",
+      "visitor_research_status": "partial",
+      "detail_review_status": "access_review",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 28.88,
+      "preferred_media_asset_id": "A0029",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0008",
+    "slug": "nasa-goldstone-visitor-center",
+    "name": "NASA Goldstone Visitor Center",
+    "community": "Barstow",
+    "category": "Science visitor center",
+    "topic": "aviation",
+    "summary": "Introduces the Goldstone Deep Space Network and space communications at the Harvey House.",
+    "highlights": "Goldstone Deep Space Network outreach and space communications",
+    "street_address": "681 North First Avenue, second floor",
+    "operator": "NASA/JPL outreach partners",
+    "alternate_names": [],
+    "visit_mode": "walk_in_conditional",
+    "hours": "",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission or event entry"
+      }
+    ],
+    "phone": "760-255-8688",
+    "email": "goldstonevc@jpl.nasa.gov",
+    "visit_notes": "City describes free walk-in access at Harvey House. A 2025 college guide lists Mon and Thu–Sat 9–3, 760-255-8688 and goldstonevc@jpl.nasa.gov. Current regular hours remain unconfirmed. This is the downtown visitor center, not a Goldstone site tour.",
+    "extras": [],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "barstowca.org/residents/museums",
+        "url": "https://www.barstowca.org/residents/museums"
+      },
+      {
+        "label": "barstow.edu/sites/default/files/media/pdf_documen…",
+        "url": "https://www.barstow.edu/sites/default/files/media/pdf_document/2025/Barstow-Area-Resources-05.01.2025.pdf#page=40"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "partial",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0009",
+    "slug": "daggett-museum",
+    "name": "Daggett Museum",
+    "community": "Daggett",
+    "category": "Local history",
+    "topic": "history",
+    "summary": "Local collections include railroad china, mining-related material and other historic objects.",
+    "highlights": "Local history, railroad china, mining and early American collectibles",
+    "street_address": "33703 Second Street",
+    "operator": "Daggett-Calico Historical Society",
+    "alternate_names": [],
+    "visit_mode": "unknown",
+    "hours": "",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "",
+    "email": "",
+    "visit_notes": "Society invites visits and describes its displays. Older local accounts give differing weekend schedules. Confirm hours and admission with the society before travel.",
+    "extras": [],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "barstowca.org/residents/museums",
+        "url": "https://www.barstowca.org/residents/museums"
+      },
+      {
+        "label": "daggetthistoricalsociety.org",
+        "url": "https://daggetthistoricalsociety.org/"
+      },
+      {
+        "label": "thedesertway.com/daggett-pioneer-cemetery",
+        "url": "https://www.thedesertway.com/daggett-pioneer-cemetery/"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "closed_or_access_review",
+      "visitor_research_status": "partial",
+      "detail_review_status": "access_review",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0010",
+    "slug": "twenty-mule-team-museum",
+    "name": "Twenty Mule Team Museum",
+    "community": "Boron",
+    "category": "Mining history",
+    "topic": "history",
+    "summary": "Preserves the history of Boron and the region’s borax mining industry.",
+    "highlights": "Boron and Death Valley borax mining, mule teams and local life",
+    "street_address": "26962 Twenty Mule Team Road",
+    "operator": "East Kern County Community Foundation",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Daily 10:00–16:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission"
+      }
+    ],
+    "phone": "760-762-5810",
+    "email": "",
+    "visit_notes": "Closed Thanksgiving, Christmas and New Year's Day. Free entry stated by operator.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "20muleteammuseum.com",
+        "url": "https://20muleteammuseum.com/"
+      },
+      {
+        "label": "boronmuseums.org/20-mule-team-museum",
+        "url": "https://boronmuseums.org/20-mule-team-museum"
+      }
+    ],
+    "latitude": 34.99937,
+    "longitude": -117.65065,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 37.95,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0011",
+    "slug": "borax-visitor-center",
+    "name": "Borax Visitor Center",
+    "community": "Boron",
+    "category": "Mining visitor center",
+    "topic": "nature",
+    "summary": "Overlooks the borax mine and explains borax production and its uses.",
+    "highlights": "Borax mining history, geological exhibits, mine overlook, video theater and mule-team replica",
+    "street_address": "14486 Borax Road",
+    "operator": "U.S. Borax / Rio Tinto",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Tue–Sat 09:00–17:00; last entry 16:45",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission"
+      }
+    ],
+    "phone": "760-762-7588",
+    "email": "visitor.center@riotinto.com",
+    "visit_notes": "Weather permitting; excludes major holidays. Operator identifies ADA-compliant ramp to overlook.",
+    "extras": [
+      {
+        "label": "Parking",
+        "text": "Free parking, including recreational vehicles."
+      },
+      {
+        "label": "Accessibility",
+        "text": "Operator describes an ADA-compliant ramp to the overlook."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "borax.com/about/community/borax-visitor-center",
+        "url": "https://www.borax.com/about/community/borax-visitor-center"
+      }
+    ],
+    "latitude": 35.02988,
+    "longitude": -117.68737,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 40.85,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0012",
+    "slug": "lucy-lane-museum",
+    "name": "Lucy Lane Museum",
+    "community": "Calico",
+    "category": "Historic site",
+    "topic": "history",
+    "summary": "The Lane House exhibits interpret the silver-mining history of Calico Ghost Town.",
+    "highlights": "Calico mining district and natural history; historic rammed-earth house and Lane family furnishings",
+    "street_address": "36600 Ghost Town Road",
+    "operator": "San Bernardino County Regional Parks",
+    "alternate_names": [
+      "Lane House and Museum at Calico Ghost Town"
+    ],
+    "visit_mode": "park_entry",
+    "hours": "Daily 09:00–17:00",
+    "admission_kind": "park_fee",
+    "adult_usd": null,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "museum only; park entry separate"
+      }
+    ],
+    "phone": "909-387-2757",
+    "email": "",
+    "visit_notes": "County lists museum admission free, daily 9–5. Park entry may be charged separately. Historic terrain limits accessibility.",
+    "extras": [
+      {
+        "label": "Park fees",
+        "text": "Park rate sheet: adult $8, ages 4–11 $5, ages 3 and under free. Individual exhibit availability unconfirmed."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "parks.sbcounty.gov/venue/calico-ghost-town",
+        "url": "https://parks.sbcounty.gov/venue/calico-ghost-town/"
+      },
+      {
+        "label": "parks.sbcounty.gov/park/calico-ghost-town-regiona…",
+        "url": "https://parks.sbcounty.gov/park/calico-ghost-town-regional-park/"
+      },
+      {
+        "label": "parks.sbcounty.gov/parks-admission-prices",
+        "url": "https://parks.sbcounty.gov/parks-admission-prices/"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0013",
+    "slug": "lucerne-valley-museum",
+    "name": "Lucerne Valley Museum",
+    "community": "Lucerne Valley",
+    "category": "Local history",
+    "topic": "history",
+    "summary": "Outdoor displays feature historical agricultural and mining equipment.",
+    "highlights": "Outdoor displays on agriculture, mining, military training, Indigenous history, ranching and schools",
+    "street_address": "33187 Old Woman Springs Road",
+    "operator": "Lucerne Valley Museum & History Association",
+    "alternate_names": [],
+    "visit_mode": "scheduled_or_reservation",
+    "hours": "First Sat monthly 10:00–14:00; by reservation",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "",
+    "email": "",
+    "visit_notes": "Tours are free and take about 45 minutes. Admission separately unspecified. Last Friday programs advertised; check dates.",
+    "extras": [
+      {
+        "label": "For children",
+        "text": "Free children’s activity and questionnaire available on request. Last Friday programs vary."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "lucernevalleymuseum.org",
+        "url": "https://www.lucernevalleymuseum.org/"
+      },
+      {
+        "label": "lucernevalleymuseum.org/plan-your-trip",
+        "url": "https://www.lucernevalleymuseum.org/plan-your-trip"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0014",
+    "slug": "big-bear-valley-historical-museum",
+    "name": "Big Bear Valley Historical Museum",
+    "community": "Big Bear City",
+    "category": "Living history",
+    "topic": "history",
+    "summary": "Living-history exhibits explore Big Bear Valley’s mining, logging and community history.",
+    "highlights": "Big Bear Valley historical collections",
+    "street_address": "800 Greenway Drive",
+    "operator": "Big Bear Valley Historical Society",
+    "alternate_names": [],
+    "visit_mode": "seasonal",
+    "hours": "Wed, Sat, Sun 10:00–16:00, Memorial Day weekend through Labor Day",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "909-585-8100",
+    "email": "historybigbear@gmail.com",
+    "visit_notes": "Phone during museum hours only. Seasonal schedule.",
+    "extras": [
+      {
+        "label": "Getting in",
+        "text": "Entrance directly off Greenway; phone 909-585-8100 during museum hours. Seasonal Memorial Day weekend through Labor Day."
+      },
+      {
+        "label": "Guided tours",
+        "text": "Guided tours by reservation. Nine structures, working blacksmith, gold panning, stamp mill and picnic grounds."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "bigbearvalleyhistory.com",
+        "url": "https://www.bigbearvalleyhistory.com/"
+      },
+      {
+        "label": "bigbearvalleyhistory.com/contact",
+        "url": "https://www.bigbearvalleyhistory.com/contact"
+      }
+    ],
+    "latitude": 34.265,
+    "longitude": -116.8461,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 31.54,
+      "preferred_media_asset_id": "A0012",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0015",
+    "slug": "mountain-history-museum",
+    "name": "Mountain History Museum",
+    "community": "Lake Arrowhead",
+    "category": "Local history",
+    "topic": "history",
+    "summary": "Interprets the history of the San Bernardino Mountains communities.",
+    "highlights": "History and culture of the San Bernardino Mountains",
+    "street_address": "27176 Peninsula Drive",
+    "operator": "Rim of the World Historical Society",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Fri 12:00–16:00; Sat–Sun 10:30–16:30",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission"
+      }
+    ],
+    "phone": "909-744-8625",
+    "email": "Museum@mtnmuseum.org",
+    "visit_notes": "Donations accepted; check events for special hours.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "mtnmuseum.org",
+        "url": "https://www.mtnmuseum.org/"
+      }
+    ],
+    "latitude": 34.26155,
+    "longitude": -117.21044,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 19.53,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0016",
+    "slug": "big-bear-discovery-center",
+    "name": "Big Bear Discovery Center",
+    "community": "Fawnskin",
+    "category": "Nature visitor center",
+    "topic": "nature",
+    "summary": "Forest and lake education exhibits introduce the Big Bear area.",
+    "highlights": "National forest education, nature walks and amphitheater programs",
+    "street_address": "40971 North Shore Drive",
+    "operator": "Southern California Mountains Foundation",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Thu–Mon 09:00–16:00",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "909-382-2790",
+    "email": "info@mountainsfoundation.org",
+    "visit_notes": "Operator lists normal Thu–Mon 9–4 and 909-382-2790. Tourism source reports free admission but gives different weekend hours. Operator hours retained. Confirm holiday hours and admission before travel.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "bigbear.com/travel-tools/visitor-center-big-bear-…",
+        "url": "https://www.bigbear.com/travel-tools/visitor-center-big-bear-magazine/"
+      },
+      {
+        "label": "mountainsfoundation.org/programs/big-bear-discove…",
+        "url": "https://mountainsfoundation.org/programs/big-bear-discovery-center/"
+      },
+      {
+        "label": "bigbear.com/directory/big-bear-discovery-center",
+        "url": "https://www.bigbear.com/directory/big-bear-discovery-center/"
+      },
+      {
+        "label": "destinationbigbear.com/blog/big-bear-discovery-ce…",
+        "url": "https://www.destinationbigbear.com/blog/big-bear-discovery-center/"
+      }
+    ],
+    "latitude": 34.26333,
+    "longitude": -116.90556,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 28.96,
+      "preferred_media_asset_id": "A0013",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0017",
+    "slug": "antelope-valley-indian-museum-state-historic-park",
+    "name": "Antelope Valley Indian Museum State Historic Park",
+    "community": "Lancaster",
+    "category": "Indigenous history",
+    "topic": "history",
+    "summary": "Interprets Indigenous cultures of the Antelope Valley and surrounding regions.",
+    "highlights": "Indigenous cultures of the Antelope Valley, California coast, Great Basin and Southwest",
+    "street_address": "15701 East Avenue M",
+    "operator": "California State Parks",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Sat–Sun 11:00–16:00",
+    "admission_kind": "paid",
+    "adult_usd": 3,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 3,
+        "note": "general admission"
+      },
+      {
+        "who": "Child",
+        "usd": 0,
+        "note": "age 12 and under"
+      }
+    ],
+    "phone": "661-946-3055",
+    "email": "",
+    "visit_notes": "Children 12 and under free; special rates may apply. School and group tours separately arranged.",
+    "extras": [
+      {
+        "label": "Accessibility",
+        "text": "State Parks describes ramps and exterior walkways for most rooms; gravel parking may require assistance."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "parks.ca.gov",
+        "url": "https://www.parks.ca.gov/?page_id=632"
+      }
+    ],
+    "latitude": 34.65028,
+    "longitude": -117.84889,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 32.68,
+      "preferred_media_asset_id": "A0015",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0018",
+    "slug": "antelope-valley-rural-museum",
+    "name": "Antelope Valley Rural Museum",
+    "community": "Lancaster",
+    "category": "Agricultural history",
+    "topic": "history",
+    "summary": "Preserves the Antelope Valley’s agricultural and rural history.",
+    "highlights": "Antelope Valley agriculture, rural life and fair history",
+    "street_address": "2551 West Avenue H",
+    "operator": "Antelope Valley Rural Museum",
+    "alternate_names": [],
+    "visit_mode": "scheduled_or_reservation",
+    "hours": "First and third Sat 10:00–14:00; appointment requests accepted",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission"
+      }
+    ],
+    "phone": "",
+    "email": "",
+    "visit_notes": "Exceptions for some holiday weekends.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "avmuseum.org/contact",
+        "url": "https://avmuseum.org/contact/"
+      }
+    ],
+    "latitude": 34.72129,
+    "longitude": -118.17806,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 52.02,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0019",
+    "slug": "lancaster-museum-of-art-and-history",
+    "name": "Lancaster Museum of Art and History",
+    "community": "Lancaster",
+    "category": "Art and history",
+    "topic": "art",
+    "summary": "Presents art exhibitions and programs alongside regional history collections.",
+    "highlights": "Contemporary art and Antelope Valley history, rotating exhibitions and education",
+    "street_address": "665 West Lancaster Boulevard",
+    "operator": "City of Lancaster",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Nov–Mar Tue–Sun 11:00–16:00; Apr–Oct Tue–Wed and Fri–Sun 11:00–16:00, Thu 11:00–20:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission"
+      }
+    ],
+    "phone": "661-723-6250",
+    "email": "",
+    "visit_notes": "Closed Mondays, holidays and during installations. Suggested donation $5 general, $3 senior/student.",
+    "extras": [
+      {
+        "label": "Accessibility",
+        "text": "MOAH reports wheelchair-accessible galleries and facilities; accessible parking in lot behind museum."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "lancastermoah.org/moah",
+        "url": "https://www.lancastermoah.org/moah"
+      }
+    ],
+    "latitude": 34.698271,
+    "longitude": -118.141654,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 49.64,
+      "preferred_media_asset_id": "A0081",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0020",
+    "slug": "western-hotel-museum",
+    "name": "Western Hotel Museum",
+    "community": "Lancaster",
+    "category": "Historic house",
+    "topic": "history",
+    "summary": "A historic Lancaster hotel interpreted through local history and period furnishings.",
+    "highlights": "Historic hotel, photographs and artifacts of early Lancaster",
+    "street_address": "557 West Lancaster Boulevard",
+    "operator": "City of Lancaster",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Fri–Sat 11:00–16:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission"
+      }
+    ],
+    "phone": "661-723-6250",
+    "email": "westernhotel@cityoflancaster.gov",
+    "visit_notes": "Closed holidays. Tour booking available.",
+    "extras": [
+      {
+        "label": "Tours",
+        "text": "City museum page offers tour information. Historic building opening differs from MOAH."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "lancastermoah.org/western-hotel-museum",
+        "url": "https://www.lancastermoah.org/western-hotel-museum"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "A0017",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0021",
+    "slug": "elyze-clifford-interpretive-center",
+    "name": "Elyze Clifford Interpretive Center",
+    "community": "Lancaster",
+    "category": "Nature visitor center",
+    "topic": "nature",
+    "summary": "Introduces the plants and wildlife of the Prime Desert Woodland Preserve.",
+    "highlights": "Desert ecology interpretation at Prime Desert Woodland Preserve",
+    "street_address": "43201 35th Street West",
+    "operator": "City of Lancaster / MOAH",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Sat–Sun 10:00–16:00",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "661-723-6230",
+    "email": "primedesert@cityoflancasterca.gov",
+    "visit_notes": "Center closed holidays; preserve separately open daily sunrise to sunset.",
+    "extras": [
+      {
+        "label": "The site",
+        "text": "Interpretive center at Prime Desert Woodland Preserve; center schedule is separate from preserve access."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "lancastermoah.org/elyze-clifford-interpretive-cen…",
+        "url": "https://www.lancastermoah.org/elyze-clifford-interpretive-center"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0022",
+    "slug": "moah-cedar",
+    "name": "MOAH:CEDAR",
+    "community": "Lancaster",
+    "category": "Art exhibition space",
+    "topic": "art",
+    "summary": "Lancaster exhibition and arts-programming space associated with MOAH.",
+    "highlights": "Art exhibition space in Lancaster",
+    "street_address": "44857 Cedar Avenue",
+    "operator": "City of Lancaster / MOAH",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Thu–Sun 14:00–18:00",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "",
+    "email": "",
+    "visit_notes": "Closed holidays and during installations. Related exhibition space.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "lancastermoah.org",
+        "url": "https://www.lancastermoah.org/"
+      },
+      {
+        "label": "lancastermoah.org/visit",
+        "url": "https://www.lancastermoah.org/visit"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0023",
+    "slug": "blackbird-airpark",
+    "name": "Blackbird Airpark",
+    "community": "Palmdale",
+    "category": "Aviation",
+    "topic": "aviation",
+    "summary": "Outdoor aircraft displays explore high-speed flight and the Blackbird program.",
+    "highlights": "Outdoor aircraft displays associated with Blackbird flight-test history",
+    "street_address": "2503 East Avenue P",
+    "operator": "Flight Test Historical Foundation",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Fri–Sun 11:00–16:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission"
+      }
+    ],
+    "phone": "",
+    "email": "",
+    "visit_notes": "Public airpark in Palmdale; separate from the base-access-only museum at Edwards.",
+    "extras": [
+      {
+        "label": "Access",
+        "text": "Public airpark is separate from base-access-only flight test museum. Confirm current public hours."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "flighttestmuseum.org/blackbird-airpark",
+        "url": "https://flighttestmuseum.org/blackbird-airpark/"
+      },
+      {
+        "label": "flighttestmuseum.org/visit",
+        "url": "https://flighttestmuseum.org/visit/"
+      },
+      {
+        "label": "flighttestmuseum.org/newmuseum/contact",
+        "url": "https://flighttestmuseum.org/newmuseum/contact/"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "A0066",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0024",
+    "slug": "joe-davies-heritage-airpark",
+    "name": "Joe Davies Heritage Airpark",
+    "community": "Palmdale",
+    "category": "Aviation",
+    "topic": "aviation",
+    "summary": "Outdoor aircraft collection illustrates Palmdale’s aerospace manufacturing history.",
+    "highlights": "Static aircraft associated with Plant 42",
+    "street_address": "2001 East Avenue P",
+    "operator": "City of Palmdale",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Fri–Sun 11:00–16:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission or event entry"
+      }
+    ],
+    "phone": "661-267-5611",
+    "email": "rautry@cityofpalmdaleca.gov",
+    "visit_notes": "Free airpark. City lists 21 aircraft. Adopt-a-Plane groups clean a display every other month; city provides materials. Public hours Fri–Sun 11–4.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "visitpalmdale.org/listing/joe-davies-heritage-air…",
+        "url": "https://www.visitpalmdale.org/listing/joe-davies-heritage-airpark"
+      },
+      {
+        "label": "cityofpalmdaleca.gov/205/Joe-Davies-Heritage-Airp…",
+        "url": "https://www.cityofpalmdaleca.gov/205/Joe-Davies-Heritage-Airpark"
+      }
+    ],
+    "latitude": 34.602472,
+    "longitude": -118.087111,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 45.51,
+      "preferred_media_asset_id": "A0019",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0026",
+    "slug": "mojave-transportation-museum",
+    "name": "Mojave Transportation Museum",
+    "community": "Mojave",
+    "category": "Transportation heritage",
+    "topic": "transport",
+    "summary": "",
+    "highlights": "Aircraft displays and aviation presentations at Mojave Air & Space Port",
+    "street_address": "",
+    "operator": "Mojave Transportation Museum Foundation",
+    "alternate_names": [],
+    "visit_mode": "event_only",
+    "hours": "Plane Crazy Saturday typically third Saturday monthly",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission or event entry"
+      }
+    ],
+    "phone": "",
+    "email": "alexandermojave@gmail.com",
+    "visit_notes": "Foundation describes a mission to establish a permanent museum. Event schedule and location can change; RSVP recommended.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "mojavemuseum.org/contact",
+        "url": "https://mojavemuseum.org/contact/"
+      },
+      {
+        "label": "mojavemuseum.org/plane-crazy-saturday",
+        "url": "https://mojavemuseum.org/plane-crazy-saturday/"
+      },
+      {
+        "label": "mojavemuseum.org/membership",
+        "url": "https://mojavemuseum.org/membership/"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "closed_or_access_review",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "boundary_review",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0059",
+    "slug": "hi-desert-nature-museum",
+    "name": "Hi-Desert Nature Museum",
+    "community": "Yucca Valley",
+    "category": "Natural history",
+    "topic": "nature",
+    "summary": "Exhibits explore the natural and cultural history of the desert.",
+    "highlights": "High Desert natural, cultural and historical collections",
+    "street_address": "57090 Twentynine Palms Highway",
+    "operator": "Town of Yucca Valley",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Wed–Sat 09:30–17:30",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission or event entry"
+      }
+    ],
+    "phone": "760-369-7212",
+    "email": "",
+    "visit_notes": "Town holidays closed; free parking. Research access can be requested. Service animals welcome.",
+    "extras": [
+      {
+        "label": "Accessibility",
+        "text": "Staff can assist entry on request at 760-369-7212. Task-trained service animals welcome."
+      },
+      {
+        "label": "Restrooms",
+        "text": "Two single-occupancy restrooms; changing table in south restroom. Water bottle filling station inside."
+      },
+      {
+        "label": "For children",
+        "text": "Kids Corner provides hands-on activities for children."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "hidesertnaturemuseum.org/about/plan-your-visit",
+        "url": "https://www.hidesertnaturemuseum.org/about/plan-your-visit"
+      },
+      {
+        "label": "hidesertnaturemuseum.org/about/accessibility",
+        "url": "https://www.hidesertnaturemuseum.org/about/accessibility"
+      }
+    ],
+    "latitude": 34.12425,
+    "longitude": -116.41793,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 57.38,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0060",
+    "slug": "morongo-basin-historical-museum",
+    "name": "Morongo Basin Historical Museum",
+    "community": "Yucca Valley",
+    "category": "Local history",
+    "topic": "history",
+    "summary": "Local-history museum and research center for the Morongo Basin.",
+    "highlights": "Landers House, Moharve Mercantile, original post office and Jackrabbit Homestead",
+    "street_address": "632 Landers Lane",
+    "operator": "Morongo Basin Historical Society",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Sat 11:00–15:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission or event entry"
+      }
+    ],
+    "phone": "760-364-2000",
+    "email": "hello@mbhistoricalsociety.org",
+    "visit_notes": "Indoor and outdoor exhibits; research center in Yucca Valley/Landers area.",
+    "extras": [
+      {
+        "label": "Research",
+        "text": "Museum and Research Center open to public with free admission."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "mbhistoricalsociety.org",
+        "url": "https://mbhistoricalsociety.org/"
+      },
+      {
+        "label": "mbhistoricalsociety.org/visit",
+        "url": "https://mbhistoricalsociety.org/visit"
+      },
+      {
+        "label": "mbhistoricalsociety.org/indoor-exhibits",
+        "url": "https://mbhistoricalsociety.org/indoor-exhibits"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "boundary_review",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0137",
+    "slug": "air-force-flight-test-museum",
+    "name": "Air Force Flight Test Museum",
+    "community": "Edwards",
+    "category": "Aviation",
+    "topic": "aviation",
+    "summary": "",
+    "highlights": "Flight-test history, historic aircraft and regional history",
+    "street_address": "",
+    "operator": "Air Force Flight Test Museum",
+    "alternate_names": [],
+    "visit_mode": "base_access_required",
+    "hours": "Tue–Fri 10:00–16:30",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission or event entry"
+      }
+    ],
+    "phone": "661-277-8050",
+    "email": "info@flighttestmuseum.org",
+    "visit_notes": "Base FAQ lists Tue–Fri 10–4:30 except federal holidays and special events. Base personnel and visitors with appropriate installation credentials only. No general public access.",
+    "extras": [
+      {
+        "label": "Access",
+        "text": "Current base access required; confirm hours with foundation before planning."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "flighttestmuseum.org/visit",
+        "url": "https://flighttestmuseum.org/visit/"
+      },
+      {
+        "label": "edwards.af.mil/Contact-Us/Questions",
+        "url": "https://www.edwards.af.mil/Contact-Us/Questions/"
+      },
+      {
+        "label": "flighttestmuseum.org/contact",
+        "url": "https://flighttestmuseum.org/contact/"
+      },
+      {
+        "label": "flighttestmuseum.org/newmuseum/contact",
+        "url": "https://flighttestmuseum.org/newmuseum/contact/"
+      }
+    ],
+    "latitude": 34.912,
+    "longitude": -117.921,
+    "research": {
+      "review_status": "restricted",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 44.2,
+      "preferred_media_asset_id": "A0109",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0153",
+    "slug": "noah-purifoy-outdoor-desert-art-museum-of-assemblage-sculpture",
+    "name": "Noah Purifoy Outdoor Desert Art Museum of Assemblage Sculpture",
+    "community": "Joshua Tree",
+    "category": "Art",
+    "topic": "art",
+    "summary": "Ten-acre outdoor assemblage sculpture environment",
+    "highlights": "Ten-acre outdoor assemblage sculpture environment",
+    "street_address": "63030 Blair Lane",
+    "operator": "Noah Purifoy Foundation",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Daily sunrise–sunset",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission or event entry"
+      }
+    ],
+    "phone": "",
+    "email": "noahpurifoyfdn@gmail.com",
+    "visit_notes": "Self-guided brochures at kiosk. Groups over 10 should arrange in advance. No on-site restrooms; dirt road. Public docent tours paused.",
+    "extras": [
+      {
+        "label": "Getting in",
+        "text": "Dirt roads; parking in shade across road. Sign in at kiosk; brochures available."
+      },
+      {
+        "label": "Restrooms",
+        "text": "No on-site restrooms."
+      },
+      {
+        "label": "Groups",
+        "text": "Groups over 10 should arrange in advance. Leashed, supervised dogs welcome."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "noahpurifoy.com/visit",
+        "url": "https://www.noahpurifoy.com/visit"
+      },
+      {
+        "label": "noahpurifoy.com/accessibility",
+        "url": "https://www.noahpurifoy.com/accessibility"
+      }
+    ],
+    "latitude": 34.19571,
+    "longitude": -116.28765,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "outside_radius_requested",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 61.88,
+      "preferred_media_asset_id": "A0021",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0154",
+    "slug": "old-schoolhouse-museum",
+    "name": "Old Schoolhouse Museum",
+    "community": "Twentynine Palms",
+    "category": "Local history",
+    "topic": "history",
+    "summary": "Restored 1927 classroom, local artifacts, photographs and archives",
+    "highlights": "Restored 1927 classroom, local artifacts, photographs and archives",
+    "street_address": "6760 National Park Drive",
+    "operator": "Twentynine Palms Historical Society",
+    "alternate_names": [],
+    "visit_mode": "seasonal",
+    "hours": "Sep–May Wed–Sun 13:00–16:00; Jun–Aug Fri–Sun 13:00–16:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission or event entry"
+      }
+    ],
+    "phone": "760-367-2366",
+    "email": "",
+    "visit_notes": "Research library Wed 09:00–12:00 and last Sat 09:30–12:30. Museum and library hours differ.",
+    "extras": [
+      {
+        "label": "Seasonal hours",
+        "text": "Museum and gift shop Sep–May Wed–Sun 1–4; Jun–Aug Fri–Sun 1–4."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "29palmshistory.org",
+        "url": "https://www.29palmshistory.org/"
+      },
+      {
+        "label": "visit29.org/listing/old-schoolhouse-museum/119",
+        "url": "https://visit29.org/listing/old-schoolhouse-museum/119/"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "outside_radius_requested",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0155",
+    "slug": "saxon-aerospace-museum",
+    "name": "Saxon Aerospace Museum",
+    "community": "Boron",
+    "category": "Aviation",
+    "topic": "aviation",
+    "summary": "Flight research history, aircraft, engines, suits and simulator",
+    "highlights": "Flight research history, aircraft, engines, suits and simulator",
+    "street_address": "26922 Twenty Mule Team Road",
+    "operator": "Boron Aerospace Museum",
+    "alternate_names": [
+      "Boron Aerospace Museum"
+    ],
+    "visit_mode": "walk_in",
+    "hours": "Sun 12:00–16:00; Mon–Sat 10:00–16:00",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "",
+    "email": "",
+    "visit_notes": "Operator site lists daily 10–4, Sunday noon–4. Confirm holidays before travel.",
+    "extras": [
+      {
+        "label": "The site",
+        "text": "Next to Twenty Mule Team Museum at 26922 Twenty Mule Team Road."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "boronaerospacemuseum.org/home/visit",
+        "url": "https://boronaerospacemuseum.org/home/visit/"
+      },
+      {
+        "label": "saxonaerospacemuseum.com",
+        "url": "https://www.saxonaerospacemuseum.com/"
+      },
+      {
+        "label": "boronaerospacemuseum.org",
+        "url": "https://boronaerospacemuseum.org/"
+      }
+    ],
+    "latitude": 34.99935,
+    "longitude": -117.65125,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 37.97,
+      "preferred_media_asset_id": "A0099",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0156",
+    "slug": "joshua-tree-visitor-center",
+    "name": "Joshua Tree Visitor Center",
+    "community": "Joshua Tree",
+    "category": "Nature visitor center",
+    "topic": "nature",
+    "summary": "Park education exhibits, ranger information and bookstore",
+    "highlights": "Park education exhibits, ranger information and bookstore",
+    "street_address": "6554 Park Boulevard",
+    "operator": "National Park Service",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Daily 07:30–17:00",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "",
+    "email": "",
+    "visit_notes": "Downtown center. Park entry passes are separate from any center visit.",
+    "extras": [
+      {
+        "label": "The site",
+        "text": "Downtown Joshua Tree center; check NPS operating hours and park entry separately."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "nps.gov/jotr/planyourvisit/hours.htm",
+        "url": "https://www.nps.gov/jotr/planyourvisit/hours.htm"
+      },
+      {
+        "label": "nps.gov/jotr/planyourvisit/fees.htm",
+        "url": "https://www.nps.gov/jotr/planyourvisit/fees.htm"
+      }
+    ],
+    "latitude": 34.133884,
+    "longitude": -116.315475,
+    "research": {
+      "review_status": "related_site",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "outside_radius_requested",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 62.22,
+      "preferred_media_asset_id": "A0076",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0157",
+    "slug": "joshua-tree-national-park-visitor-center",
+    "name": "Joshua Tree National Park Visitor Center",
+    "community": "Twentynine Palms",
+    "category": "Cultural visitor center",
+    "topic": "nature",
+    "summary": "Universal Threads exhibit on relationships between plants, animals, landscape and Indigenous cultures",
+    "highlights": "Universal Threads exhibit on relationships between plants, animals, landscape and Indigenous cultures",
+    "street_address": "6533 Freedom Way",
+    "operator": "National Park Service",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "Daily 08:00–17:00",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "",
+    "email": "",
+    "visit_notes": "Distinct from the downtown Joshua Tree Visitor Center.",
+    "extras": [
+      {
+        "label": "The site",
+        "text": "Joshua Tree National Park Visitor Center is a separate site from the downtown Joshua Tree Visitor Center."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "nps.gov/jotr/planyourvisit/hours.htm",
+        "url": "https://www.nps.gov/jotr/planyourvisit/hours.htm"
+      },
+      {
+        "label": "nps.gov/thingstodo/visit-the-universal-threads-ex…",
+        "url": "https://www.nps.gov/thingstodo/visit-the-universal-threads-exhibit.htm"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "related_site",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "outside_radius_requested",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "A0077",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0158",
+    "slug": "black-rock-nature-center",
+    "name": "Black Rock Nature Center",
+    "community": "Yucca Valley",
+    "category": "Nature visitor center",
+    "topic": "nature",
+    "summary": "Nature interpretation, art gallery and bookstore at Black Rock Campground",
+    "highlights": "Nature interpretation, art gallery and bookstore at Black Rock Campground",
+    "street_address": "9800 Black Rock Canyon Road",
+    "operator": "National Park Service",
+    "alternate_names": [],
+    "visit_mode": "seasonal",
+    "hours": "Outside summer 08:00–11:00 and 12:00–16:00 (days unconfirmed); Jun 1–Aug 28 Thu–Sun 09:00–16:00",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "760-367-5500",
+    "email": "",
+    "visit_notes": "NPS visitor-centers page lists 8–11 and noon–4 outside summer, without normal weekdays. June 1–Aug 28 Thu–Sun 9–4, Mon–Wed closed. Other NPS hours text conflicts. Call 760-367-5500 to confirm.",
+    "extras": [
+      {
+        "label": "Seasonal hours",
+        "text": "NPS lists June 1–August 28 Thu–Sun 9–4, Mon–Wed closed. Normal days not specified."
+      }
+    ],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "nps.gov/jotr/planyourvisit/hours.htm",
+        "url": "https://www.nps.gov/jotr/planyourvisit/hours.htm"
+      },
+      {
+        "label": "nps.gov/jotr/planyourvisit/visitorcenters.htm",
+        "url": "https://www.nps.gov/jotr/planyourvisit/visitorcenters.htm"
+      }
+    ],
+    "latitude": 34.07332,
+    "longitude": -116.39068,
+    "research": {
+      "review_status": "related_site",
+      "visitor_research_status": "partial",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "outside_radius_requested",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 60.53,
+      "preferred_media_asset_id": "A0059",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0159",
+    "slug": "keys-ranch",
+    "name": "Keys Ranch",
+    "community": "Joshua Tree National Park",
+    "category": "Historic ranch",
+    "topic": "history",
+    "summary": "Homesteading, mining and ranching history in a historic desert canyon",
+    "highlights": "Homesteading, mining and ranching history in a historic desert canyon",
+    "street_address": "",
+    "operator": "National Park Service",
+    "alternate_names": [],
+    "visit_mode": "reservation_only",
+    "hours": "Guided tours typically Oct–May, by reservation",
+    "admission_kind": "paid",
+    "adult_usd": null,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 20,
+        "note": "Keys Ranch tour age 12+"
+      },
+      {
+        "who": "Youth",
+        "usd": 10,
+        "note": "Keys Ranch tour ages 4–11"
+      },
+      {
+        "who": "Youth",
+        "usd": 1,
+        "note": "Keys Ranch tour ages 0–3"
+      },
+      {
+        "who": "Senior pass",
+        "usd": 10,
+        "note": "Keys Ranch tour age 62+ with pass"
+      },
+      {
+        "who": "Access pass",
+        "usd": 10,
+        "note": "Keys Ranch tour with Access Pass"
+      }
+    ],
+    "phone": "",
+    "email": "",
+    "visit_notes": "Half-mile walking tour, about 120 minutes. Tickets required for all ages via Recreation.gov; park entrance fee separate. Event lists $20 adult and $10 ages 4–11; verify calendar.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "nps.gov/jotr/planyourvisit/ranchtour.htm",
+        "url": "https://www.nps.gov/jotr/planyourvisit/ranchtour.htm"
+      },
+      {
+        "label": "nps.gov/planyourvisit/event-details.htm",
+        "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=5DCAACD6-D8D7-01BD-AC5808ACE5394427"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "related_site",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "location_review",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "A0070",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0160",
+    "slug": "saddleback-butte-learning-visitor-center",
+    "name": "Saddleback Butte Learning/Visitor Center",
+    "community": "Lancaster",
+    "category": "Nature visitor center",
+    "topic": "nature",
+    "summary": "Hands-on natural and cultural history exhibits of Joshua tree woodland",
+    "highlights": "Hands-on natural and cultural history exhibits of Joshua tree woodland",
+    "street_address": "",
+    "operator": "California State Parks",
+    "alternate_names": [],
+    "visit_mode": "scheduled_or_reservation",
+    "hours": "Weekends 11:00–17:00; weekdays by arrangement",
+    "admission_kind": "park_fee",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "661-946-6900",
+    "email": "Mojave.Sector@parks.ca.gov",
+    "visit_notes": "Park is on 170th Street East between East Avenue J and East Avenue K, east of Lancaster. Weekday center visits by arrangement at least one week ahead; call 661-946-6900.",
+    "extras": [
+      {
+        "label": "Accessibility",
+        "text": "Visitor center, exhibits, parking and entrance route accessible. Dowen Nature Trail 0.57-mile accessible loop with compacted soil and concrete."
+      },
+      {
+        "label": "Restrooms",
+        "text": "Accessible flush toilets in campground; no showers. Accessible restrooms at picnic area and trailhead."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "parks.ca.gov",
+        "url": "https://www.parks.ca.gov/?page_id=618"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "related_site",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "location_review",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0161",
+    "slug": "jane-s-pinheiro-interpretive-center",
+    "name": "Jane S. Pinheiro Interpretive Center",
+    "community": "Lancaster",
+    "category": "Nature visitor center",
+    "topic": "nature",
+    "summary": "Wildflower and wildlife displays, orientation video, botanical watercolor gallery",
+    "highlights": "Wildflower and wildlife displays, orientation video, botanical watercolor gallery",
+    "street_address": "15101 Lancaster Road",
+    "operator": "California State Parks",
+    "alternate_names": [],
+    "visit_mode": "seasonal",
+    "hours": "Mar–Mother’s Day weekdays 10:00–16:00, weekends 09:00–17:00",
+    "admission_kind": "park_fee",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "661-724-1180",
+    "email": "",
+    "visit_notes": "At Antelope Valley California Poppy Reserve. Park lists $10 per vehicle, with discounts and bus rates. Center seasonal.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "parks.ca.gov",
+        "url": "https://www.parks.ca.gov/?page_id=627"
+      }
+    ],
+    "latitude": 34.72482,
+    "longitude": -118.41271,
+    "research": {
+      "review_status": "related_site",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "outside_radius_requested",
+      "coordinate_quality": "legacy_sourced_point",
+      "distance_mi": 65.08,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0162",
+    "slug": "antelope-valley-college-art-gallery",
+    "name": "Antelope Valley College Art Gallery",
+    "community": "Lancaster",
+    "category": "Art exhibition space",
+    "topic": "art",
+    "summary": "Rotating student, faculty and visiting artist exhibitions, workshops and films",
+    "highlights": "Rotating student, faculty and visiting artist exhibitions, workshops and films",
+    "street_address": "3041 West Avenue K",
+    "operator": "Antelope Valley College",
+    "alternate_names": [],
+    "visit_mode": "walk_in_conditional",
+    "hours": "Mon–Thu 09:00–21:00; Fri 09:00–14:00, campus hours",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "661-722-6300 ext 6215",
+    "email": "artgallery@avc.edu",
+    "visit_notes": "Campus hours may change with class cancellations. Call ahead or arrange an appointment. Marked parking ticketing sites charge a fee. Accessibility requests to 661-722-6360 three business days before events.",
+    "extras": [
+      {
+        "label": "Parking",
+        "text": "Marked ticketing sites offer paid parking. Gallery is in FA1, west side of campus beside performing arts theater."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "avc.edu/avc-art-gallery/information",
+        "url": "https://www.avc.edu/avc-art-gallery/information"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0163",
+    "slug": "mojave-moon-museum-of-natural-curiosities",
+    "name": "Mojave Moon Museum of Natural Curiosities",
+    "community": "Twentynine Palms",
+    "category": "Natural history",
+    "topic": "nature",
+    "summary": "Rotating exhibits on geology, paleontology, botany and entomology",
+    "highlights": "Rotating natural-history displays of geology, fossils, insects and botany; many specimens are for sale.",
+    "street_address": "5688 The Plaza",
+    "operator": "Mojave Moon Apothecary",
+    "alternate_names": [],
+    "visit_mode": "walk_in_conditional",
+    "hours": "Thu–Sat 11:00–17:00; Sun 11:00–16:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "free during business hours"
+      }
+    ],
+    "phone": "760-401-8040",
+    "email": "hello@mojavemoon.com",
+    "visit_notes": "Free during store hours. Exhibits rotate. Located inside Mojave Moon Apothecary in the historic plaza.",
+    "extras": [
+      {
+        "label": "The site",
+        "text": "Small museum inside a host business; verify business hours before travel."
+      }
+    ],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "visit29.org/listing/mojave-moon-museum-of-natural…",
+        "url": "https://visit29.org/listing/mojave-moon-museum-of-natural-curiosities/342/"
+      },
+      {
+        "label": "mojavemoon.net/visit",
+        "url": "https://www.mojavemoon.net/visit"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "outside_radius_requested",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0164",
+    "slug": "integratron",
+    "name": "Integratron",
+    "community": "Landers",
+    "category": "Historic attraction",
+    "topic": "history",
+    "summary": "Historic domed structure and sound bath experiences",
+    "highlights": "Historic domed structure and sound bath experiences",
+    "street_address": "2477 Belfield Boulevard",
+    "operator": "Integratron",
+    "alternate_names": [],
+    "visit_mode": "reservation_only",
+    "hours": "Grounds usually Wed–Sat; interior by reservation",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "760-364-3126",
+    "email": "integratron@gmail.com",
+    "visit_notes": "Related historic attraction, not a museum. Grounds hours vary; operator says no tours and interior requires reservations.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "integratron.com",
+        "url": "https://www.integratron.com/"
+      },
+      {
+        "label": "integratron.com/faqs",
+        "url": "https://www.integratron.com/faqs/"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "related_site",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "location_review",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "A0060",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0165",
+    "slug": "oro-grande-cemetery",
+    "name": "Oro Grande Cemetery",
+    "community": "Oro Grande",
+    "category": "Historic cemetery",
+    "topic": "history",
+    "summary": "Historic cemetery established in the 1890s and memorial to Lt. Manuel P. Rodriguez",
+    "highlights": "Historic cemetery established in the 1890s and memorial to Lt. Manuel P. Rodriguez",
+    "street_address": "15277 Olive Street",
+    "operator": "San Bernardino County Museum",
+    "alternate_names": [],
+    "visit_mode": "reservation_only",
+    "hours": "By appointment only",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "909-798-8608",
+    "email": "",
+    "visit_notes": "Related historic site. Contact the main county museum to arrange a visit.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "museum.sbcounty.gov/oro-grande-cemetery",
+        "url": "https://museum.sbcounty.gov/oro-grande-cemetery/"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "related_site",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "location_review",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0166",
+    "slug": "wrightwood-historical-society-and-museum",
+    "name": "Wrightwood Historical Society and Museum",
+    "community": "Wrightwood",
+    "category": "Local history",
+    "topic": "history",
+    "summary": "Wrightwood artifacts and memorabilia",
+    "highlights": "Wrightwood artifacts and memorabilia",
+    "street_address": "6000 Cedar Street",
+    "operator": "Wrightwood Historical Society",
+    "alternate_names": [],
+    "visit_mode": "walk_in",
+    "hours": "",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "general admission or event entry"
+      }
+    ],
+    "phone": "",
+    "email": "wwhistoricalsociety.museum@gmail.com",
+    "visit_notes": "Both society pages say free Saturday entry. Contact page says 10–4 pending volunteers; About says 11–3. Confirm hours before travel.",
+    "extras": [],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "wwhistory.org/contact",
+        "url": "https://wwhistory.org/contact"
+      },
+      {
+        "label": "wwhistory.org/about",
+        "url": "https://wwhistory.org/about"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "partial",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0167",
+    "slug": "big-pines-visitor-center",
+    "name": "Big Pines Visitor Center",
+    "community": "Wrightwood",
+    "category": "Interpretive visitor center",
+    "topic": "nature",
+    "summary": "Historic stone visitor center with local wildlife, maps and regional photographs.",
+    "highlights": "Historic 1920s building; local wildlife displays, maps and photographs",
+    "street_address": "Highway 2 at County Route N4, west of Wrightwood",
+    "operator": "Angeles National Forest / Volunteers of the Angeles National Forest",
+    "alternate_names": [
+      "Big Pines Information Station"
+    ],
+    "visit_mode": "volunteer_staffed",
+    "hours": "Sat–Sun 10:00–16:00 and some holidays, per volunteer operator",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "760-249-3504",
+    "email": "vanf.big.pines@gmail.com",
+    "visit_notes": "2024 volunteer reopening notice says Sat–Sun and some holidays 10–4. Older About page says 9–3. Current staffing and hours remain unconfirmed.",
+    "extras": [],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "vanfbigpines.org/big-pines-visitor-center-is-now-…",
+        "url": "https://vanfbigpines.org/big-pines-visitor-center-is-now-open/"
+      },
+      {
+        "label": "vanfbigpines.org/about-the-volunteers-of-the-ange…",
+        "url": "https://vanfbigpines.org/about-the-volunteers-of-the-angeles-forest/contact-us/"
+      },
+      {
+        "label": "vanfbigpines.org/about-the-volunteers-of-the-ange…",
+        "url": "https://vanfbigpines.org/about-the-volunteers-of-the-angeles-forest/"
+      }
+    ],
+    "latitude": 34.37897,
+    "longitude": -117.68978,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "partial",
+      "detail_review_status": "access_review",
+      "geographic_screen": "within_radius",
+      "coordinate_quality": "secondary_map_point",
+      "distance_mi": 25.17,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0168",
+    "slug": "victorville-fire-museum",
+    "name": "Victorville Fire Museum",
+    "community": "Victorville",
+    "category": "Fire service history",
+    "topic": "history",
+    "summary": "Local fire-service history museum at 15620 8th Street.",
+    "highlights": "Victorville fire-service history",
+    "street_address": "15620 8th Street",
+    "operator": "",
+    "alternate_names": [],
+    "visit_mode": "unknown",
+    "hours": "",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "",
+    "email": "",
+    "visit_notes": "City advertised tours for the August 2026 centennial. Event access does not establish regular hours or admission. Contact city fire department for current access.",
+    "extras": [],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "victorvilleca.gov/News-articles/Fire-Centennial",
+        "url": "https://www.victorvilleca.gov/News-articles/Fire-Centennial"
+      },
+      {
+        "label": "victorvilleca.gov/Government/City-Departments/Fire",
+        "url": "https://www.victorvilleca.gov/Government/City-Departments/Fire"
+      },
+      {
+        "label": "victorvilleca.gov",
+        "url": "https://www.victorvilleca.gov/"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "closed_or_access_review",
+      "visitor_research_status": "partial",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0169",
+    "slug": "apple-valley-legacy-museum",
+    "name": "Apple Valley Legacy Museum",
+    "community": "Apple Valley",
+    "category": "Local history",
+    "topic": "history",
+    "summary": "Apple Valley Inn, local families and Western heritage collections.",
+    "highlights": "Apple Valley Inn, local families and Western heritage collections.",
+    "street_address": "20601 Highway 18, Cottage 153",
+    "operator": "Apple Valley Legacy Museum",
+    "alternate_names": [],
+    "visit_mode": "walk_in_conditional",
+    "hours": "Mon–Sat 10:00–16:00; Sun 12:00–18:00",
+    "admission_kind": "free",
+    "adult_usd": 0,
+    "admission": [
+      {
+        "who": "Adult",
+        "usd": 0,
+        "note": "reported free admission"
+      }
+    ],
+    "phone": "760-985-1918",
+    "email": "",
+    "visit_notes": "County and chamber confirm contact; hours reported by local coverage and PBS SoCal. Volunteer schedules may vary. Call ahead. County venue page gives 20601; 2026 coverage gives 20602.",
+    "extras": [],
+    "needs_check": false,
+    "checked_on": "2026-12-19",
+    "sources": [
+      {
+        "label": "bosd1.sbcounty.gov/venue/apple-valley-legacy-muse…",
+        "url": "https://bosd1.sbcounty.gov/venue/apple-valley-legacy-museum/"
+      },
+      {
+        "label": "members.ghdcc.com/list/member/apple-valley-victor…",
+        "url": "https://members.ghdcc.com/list/member/apple-valley-victor-valley-legacy-museums-5999"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "desk_reviewed",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0170",
+    "slug": "victor-valley-legacy-museum",
+    "name": "Victor Valley Legacy Museum",
+    "community": "Victorville",
+    "category": "Local history",
+    "topic": "history",
+    "summary": "Local history displays in Old Town Victorville near Santa Fe Trading Company.",
+    "highlights": "Local history displays in Old Town Victorville near Santa Fe Trading Company.",
+    "street_address": "15492 7th Street, Suite A",
+    "operator": "",
+    "alternate_names": [],
+    "visit_mode": "walk_in_conditional",
+    "hours": "",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "760-985-1918",
+    "email": "",
+    "visit_notes": "Chamber and local reporting support 15492 7th St Suite A. Older county account lists 16492. Confirm address, hours and admission with operator. Do not apply Apple Valley museum hours to this location.",
+    "extras": [],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "members.ghdcc.com/list/member/apple-valley-victor…",
+        "url": "https://members.ghdcc.com/list/member/apple-valley-victor-valley-legacy-museums-5999"
+      },
+      {
+        "label": "embed-rech-01.dialog.cm/pulscustommagazines/docs/…",
+        "url": "https://embed-rech-01.dialog.cm/pulscustommagazines/docs/pulse_publications_55_-_september_2026"
+      },
+      {
+        "label": "embed-rech-01.dialog.cm/pulsecustommagazines/docs…",
+        "url": "https://embed-rech-01.dialog.cm/pulsecustommagazines/docs/pulse_publications_37_-_march_2025"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "partial",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-19",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  },
+  {
+    "id": "M0171",
+    "slug": "art-walk-at-lime-street-park",
+    "name": "Art Walk at Lime Street Park",
+    "community": "Hesperia",
+    "category": "Outdoor art / interpretive site",
+    "topic": "art",
+    "summary": "Outdoor displays pair local visual art and High Desert poetry. QR codes lead to artist information and recordings of poets reading their work.",
+    "highlights": "Rotating art and poetry with QR interpretation",
+    "street_address": "16292 Lime Street",
+    "operator": "Hesperia Recreation and Park District",
+    "alternate_names": [],
+    "visit_mode": "park_entry_conditional",
+    "hours": "",
+    "admission_kind": "unknown",
+    "adult_usd": null,
+    "admission": [],
+    "phone": "760-244-5488",
+    "email": "info@hesperiaparks.gov",
+    "visit_notes": "District announced the art walk in November 2026 and says works change twice yearly. Park access hours and fees remain unconfirmed. Ask district at 760-244-5488. Artwork rights require separate review.",
+    "extras": [
+      {
+        "label": "The site",
+        "text": "Outdoor art walk in a public park; park access and fees unconfirmed."
+      }
+    ],
+    "needs_check": true,
+    "checked_on": "2026-12-20",
+    "sources": [
+      {
+        "label": "hesperiaparks.gov/the-new-art-walk-at-lime-street…",
+        "url": "https://hesperiaparks.gov/the-new-art-walk-at-lime-street-park-is-officially-open/"
+      },
+      {
+        "label": "hesperiaparks.gov",
+        "url": "https://hesperiaparks.gov/"
+      }
+    ],
+    "latitude": null,
+    "longitude": null,
+    "research": {
+      "review_status": "candidate",
+      "visitor_research_status": "partial",
+      "detail_review_status": "source_checked",
+      "geographic_screen": "within_estimate",
+      "coordinate_quality": "unknown",
+      "distance_mi": null,
+      "preferred_media_asset_id": "",
+      "research_date": "2026-12-20",
+      "corpus": "High-Desert-Museum-Handoff-v1, research release 15, handoff 1"
+    }
+  }
+]

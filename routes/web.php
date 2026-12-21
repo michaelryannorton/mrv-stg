@@ -101,6 +101,8 @@ Route::get('/', [PublicPageController::class, 'home'])->name('home');
 Route::get('route-66', [PublicPageController::class, 'route66Index'])->name('route66.index');
 Route::get('route-66/{site}', [PublicPageController::class, 'route66Show'])->where('site', '[A-Za-z0-9._~-]{1,64}')->name('route66.show');
 Route::get('farmers-markets', [PublicPageController::class, 'markets'])->name('markets.index');
+Route::get('museums', [PublicPageController::class, 'museums'])->name('museums.index');
+Route::get('museums/{slug}', [PublicPageController::class, 'museum'])->where('slug', '[a-z0-9-]{1,120}')->name('museums.show');
 Route::get('holiday-lights', [PublicPageController::class, 'holidayLights'])->name('holiday.index');
 Route::get('holiday-lights/add', [HolidaySignupController::class, 'create'])->name('holiday.create');
 Route::post('holiday-lights/add', [HolidaySignupController::class, 'store'])->middleware('throttle:holiday-signups')->name('holiday.store');

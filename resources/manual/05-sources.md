@@ -75,4 +75,5 @@ Calendars published by local organizations, such as chambers of commerce, the co
 - **Public art and artists:** a research collection about High Desert public art, since edited here and by artists. Pictures keep their own credits.
 - **Route 66:** a research collection of corridor sites; photos with a license that allows their use.
 - **Farmers markets:** researched schedules, flagged where in doubt, and since edited here.
+- **Museums:** desk research from December 2026 of 47 museums, visitor centers and heritage sites, taken from each place's own pages and from city, county and park pages. Nobody phoned or visited, and the notes say where details are not confirmed.
 - **Holiday lights:** the organizers' public map and the [site's signup form](#page-holiday).

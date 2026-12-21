@@ -32,6 +32,7 @@ describe('navigation', () => {
             'holiday',
             'home',
             'markets',
+            'museums',
             'overview',
             'route66',
             'submit',

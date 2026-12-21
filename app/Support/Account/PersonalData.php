@@ -91,6 +91,8 @@ class PersonalData
         'invitation_tokens.email' => 'a one-time sign-up code',
         'organization_assignments.assigned_by_user_id' => 'another person’s assignment',
         'market_assignments.assigned_by_user_id' => 'another person’s assignment',
+        'listings.email' => 'a museum’s published contact',
+        'listings.updated_by' => 'the site’s own content',
         'markets.email' => 'a market’s published contact',
         'markets.updated_by' => 'the site’s own content',
         'media.uploaded_by' => 'the site’s own content',
