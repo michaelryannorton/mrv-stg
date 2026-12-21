@@ -1040,6 +1040,11 @@ html:has(.mrv-site) { scroll-behavior: smooth; }
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   }
 
+  /* Group cards: auto-fill keeps a lone card the width of the cards in a full row (auto-fit would stretch it across the page). */
+  .grid-groups {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+
   .market-card {
     display: flex;
     flex-direction: column;

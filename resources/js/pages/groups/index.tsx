@@ -36,7 +36,7 @@ function Heading({ title, note }: { title: string; note?: string }) {
 
 function Own({ groups }: { groups: GroupCardData[] }) {
     return (
-        <div className="grid-markets grid">
+        <div className="grid-groups grid">
             {groups.map((group) => (
                 <PublicGroupCard
                     key={group.slug}
@@ -184,7 +184,7 @@ export default function GroupsDirectory({ groups, directory, others, appeals, me
                                     <p className="card-note">{t(searching ? 'directory.noMatch' : 'directory.none')}</p>
                                 </div>
                             ) : (
-                                <div className="grid-markets grid">
+                                <div className="grid-groups grid">
                                     {directory.map((group) => (
                                         <PublicGroupCard key={group.slug} group={group} preview={preview} />
                                     ))}
