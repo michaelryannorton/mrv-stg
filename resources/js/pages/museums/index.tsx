@@ -1,10 +1,14 @@
 import { DirectoryHero } from '@/components/mrv/directory-hero';
 import { resolveNav } from '@/components/mrv/navigation';
+import CardPicture from '@/components/museums/card-picture';
+import MuseumMap from '@/components/museums/museum-map';
 import PublicLayout from '@/layouts/public-layout';
 import { replaceSearch } from '@/lib/mrv/address';
+import { classes } from '@/lib/mrv/classes';
 import {
     ACCESS_OPTIONS,
     browseMuseums,
+    isNarrowed,
     museumOptions,
     museumQuery,
     NO_MUSEUM_CHOICES,
@@ -20,6 +24,7 @@ const DESCRIPTION = 'Museums, visitor centers and heritage sites in the Mojave R
 function CardBody({ museum }: { museum: MuseumCard }) {
     return (
         <>
+            <CardPicture picture={museum.picture} name={museum.name} />
             <div className="activity-eyebrow">{museum.topic_label || museum.category}</div>
             <h3>{museum.name}</h3>
             <p>{museum.summary}</p>
@@ -54,7 +59,7 @@ export default function MuseumsIndex({ museums, preview = false }: { museums: Mu
     const shown = useMemo(() => browseMuseums(museums, choices), [museums, choices]);
     const communities = useMemo(() => museumOptions(museums, 'community'), [museums]);
     const topics = useMemo(() => museumOptions(museums, 'topic'), [museums]);
-    const narrowed = museumQuery(choices) !== '';
+    const narrowed = isNarrowed(choices);
 
     return (
         <PublicLayout activeId="museums" pages={pages} account={account}>
@@ -115,18 +120,42 @@ export default function MuseumsIndex({ museums, preview = false }: { museums: Mu
                         </label>
                         {narrowed ? (
                             <div className="event-filter">
-                                <button type="button" className="btn-toggle" onClick={() => setChoices(NO_MUSEUM_CHOICES)}>
+                                <button type="button" className="btn-toggle" onClick={() => setChoices({ ...NO_MUSEUM_CHOICES, view: choices.view })}>
                                     Clear filters
                                 </button>
                             </div>
                         ) : null}
                     </div>
 
+                    <div className="control-row view-switch" role="group" aria-label="How to show the museums">
+                        <span className="control-row-label">View</span>
+                        {(
+                            [
+                                ['cards', 'Cards'],
+                                ['map', 'Map'],
+                            ] as const
+                        ).map(([value, label]) => (
+                            <button
+                                key={value}
+                                type="button"
+                                aria-pressed={choices.view === value}
+                                className={classes('btn-toggle', choices.view === value && 'active')}
+                                onClick={() => change({ view: value })}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+
                     <p className="card-note" role="status">
                         {shown.length === museums.length ? `${museums.length} places.` : `${shown.length} of ${museums.length} places match.`}
                     </p>
 
-                    {shown.length ? (
+                    {shown.length === 0 ? (
+                        <p>No place matches those choices. Clear a filter to see more.</p>
+                    ) : choices.view === 'map' ? (
+                        <MuseumMap museums={shown} />
+                    ) : (
                         <div className="activity-grid grid">
                             {shown.map((museum) => (
                                 <Link key={museum.slug} href={route('museums.show', museum.slug)} className="card activity-card">
@@ -134,14 +163,24 @@ export default function MuseumsIndex({ museums, preview = false }: { museums: Mu
                                 </Link>
                             ))}
                         </div>
-                    ) : (
-                        <p>No place matches those choices. Clear a filter to see more.</p>
                     )}
 
                     <p className="card-note">
                         These details come from published sources and have not all been confirmed with the museums. Hours, fees and access change, so
-                        call ahead before a special trip.
+                        call ahead before a special trip. Pictures are credited on each museum&rsquo;s page.
                     </p>
+                    {choices.view === 'map' ? (
+                        <>
+                            <p className="census-notice">
+                                Map points: This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
+                            </p>
+                            <p className="census-notice">
+                                Geocoding by <a href="https://www.geocod.io/">Geocodio</a>. Address data from public sources including the U.S. Census
+                                Bureau, state and local governments, OpenAddresses, © OpenStreetMap contributors, and GeoNames (CC BY 4.0).{' '}
+                                <a href="https://www.geocod.io/data-sources/">Source details</a>.
+                            </p>
+                        </>
+                    ) : null}
                 </div>
             </section>
         </PublicLayout>

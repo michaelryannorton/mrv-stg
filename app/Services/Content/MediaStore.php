@@ -3,6 +3,7 @@
 namespace App\Services\Content;
 
 use App\Models\ArtPicture;
+use App\Models\ListingPicture;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\PageVersion;
@@ -29,7 +30,13 @@ class MediaStore
 
     public function add(UploadedFile $file, User $user): Media
     {
-        ['width' => $width, 'height' => $height, 'files' => $files] = $this->redraw($file->getRealPath());
+        return $this->addFile($file->getRealPath(), $file->getClientOriginalName(), $user);
+    }
+
+    /** A picture that is already a file (the museum pictures kept in the project), added without a signed-in person. */
+    public function addFile(string $path, string $originalName, ?User $user = null): Media
+    {
+        ['width' => $width, 'height' => $height, 'files' => $files] = $this->redraw($path);
 
         $key = Str::lower(Str::random(24));
         $bytes = 0;
@@ -40,12 +47,12 @@ class MediaStore
 
         return Media::create([
             'key' => $key,
-            'original_name' => Str::limit($file->getClientOriginalName(), 200, ''),
+            'original_name' => Str::limit($originalName, 200, ''),
             'width' => $width,
             'height' => $height,
             'widths' => array_keys($files),
             'bytes' => $bytes,
-            'uploaded_by' => $user->id,
+            'uploaded_by' => $user?->id,
         ]);
     }
 
@@ -150,7 +157,11 @@ class MediaStore
             ->map(fn (ArtPicture $picture) => $picture->artwork?->title ?? $picture->artist?->name)
             ->filter()->unique()->values()->all();
 
-        return [...$pages, ...$art];
+        $listed = ListingPicture::with('listing')->where('media_id', $media->id)->get()
+            ->map(fn (ListingPicture $picture) => $picture->listing?->name)
+            ->filter()->unique()->values()->all();
+
+        return [...$pages, ...$art, ...$listed];
     }
 
     public function delete(Media $media): void

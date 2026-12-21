@@ -12,6 +12,7 @@ import {
     Flag,
     Image as ImageIcon,
     Inbox,
+    Landmark,
     Layers,
     LayoutGrid,
     Lightbulb,
@@ -102,6 +103,7 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
                 can('art.manage') && { title: 'Art', url: '/manage/arts/artworks', under: '/manage/arts', icon: Palette, count: waiting.art },
                 staff && { title: 'Holiday Lights', url: '/manage/holiday', icon: Lightbulb, count: waiting.holiday },
                 staff && { title: 'Farmers Markets', url: '/manage/markets', icon: Store },
+                staff && { title: 'Museums', url: '/manage/museums', icon: Landmark },
             ),
         },
         {

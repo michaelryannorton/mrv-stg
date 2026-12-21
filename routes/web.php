@@ -81,6 +81,8 @@ use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
 use App\Http\Controllers\ManualController;
 use App\Http\Controllers\Markets\MarketController;
 use App\Http\Controllers\Markets\MarketManagerController;
+use App\Http\Controllers\Museums\MuseumController;
+use App\Http\Controllers\Museums\PictureController as MuseumPictureController;
 use App\Http\Controllers\Organizations\ManagerEventController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
@@ -484,6 +486,21 @@ Route::middleware(['auth'])->group(function () {
         Route::get('{market}', [MarketController::class, 'edit'])->whereNumber('market')->name('edit');
         Route::put('{market}', [MarketController::class, 'update'])->whereNumber('market')->name('update');
         Route::post('{market}/checked', [MarketController::class, 'checked'])->whereNumber('market')->name('checked');
+    });
+
+    // Museums: administrators and editors. The cards and pages are at /museums.
+    Route::prefix('manage/museums')->name('museums.manage.')->middleware('role:administrator|editor')->group(function () {
+        Route::get('/', [MuseumController::class, 'index'])->name('index');
+        Route::get('create', [MuseumController::class, 'create'])->name('create');
+        Route::post('/', [MuseumController::class, 'store'])->name('store');
+        Route::get('{listing}', [MuseumController::class, 'edit'])->whereNumber('listing')->name('edit');
+        Route::put('{listing}', [MuseumController::class, 'update'])->whereNumber('listing')->name('update');
+        Route::post('{listing}/checked', [MuseumController::class, 'checked'])->whereNumber('listing')->name('checked');
+        Route::post('{listing}/pictures', [MuseumPictureController::class, 'store'])->whereNumber('listing')->name('pictures.store');
+        Route::put('pictures/{picture}', [MuseumPictureController::class, 'update'])->whereNumber('picture')->name('pictures.update');
+        Route::post('pictures/{picture}/main', [MuseumPictureController::class, 'main'])->whereNumber('picture')->name('pictures.main');
+        Route::post('pictures/{picture}/move', [MuseumPictureController::class, 'move'])->whereNumber('picture')->name('pictures.move');
+        Route::delete('pictures/{picture}', [MuseumPictureController::class, 'destroy'])->whereNumber('picture')->name('pictures.destroy');
     });
 
     // A market's manager: only the markets they are assigned to (the controller returns 404 for any other).

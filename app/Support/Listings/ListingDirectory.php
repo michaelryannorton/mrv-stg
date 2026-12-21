@@ -3,12 +3,14 @@
 namespace App\Support\Listings;
 
 use App\Models\Listing;
+use App\Models\ListingPicture;
 use App\Support\ExternalUrl;
 use Carbon\CarbonImmutable;
 
 /**
  * The one way listing records reach a public page: a fixed list of fields. Internal notes, the research block, map
- * points, the record id and account details are never part of it. Text is plain and the page escapes it; addresses of
+ * points of places a visitor cannot walk into, the record id and account details are never part of it. A map point is
+ * sent only for a place that can be walked into. Text is plain and the page escapes it; addresses of
  * outside pages pass through ExternalUrl.
  */
 class ListingDirectory
@@ -49,10 +51,16 @@ class ListingDirectory
         'limited' => 'Closed, restricted or not confirmed',
     ];
 
+    /** The visit modes where a visitor can walk in: a map search and a map point are offered only for these. */
+    public const MAP_MODES = ['walk_in', 'walk_in_conditional', 'park_entry', 'seasonal', 'volunteer_staffed'];
+
+    /** The most pictures a page shows. */
+    public const MAX_PICTURES = 6;
+
     /** @return list<array<string, mixed>> */
     public function cards(string $collection): array
     {
-        return Listing::where('collection', $collection)->where('is_hidden', false)->get()
+        return Listing::with('pictures.media')->where('collection', $collection)->where('is_hidden', false)->get()
             ->map(fn (Listing $l) => $this->card($l))
             ->sortBy([['tier', 'asc'], ['name', 'asc']])
             ->map(fn (array $card) => array_diff_key($card, ['tier' => 0]))
@@ -62,7 +70,7 @@ class ListingDirectory
     /** @return array<string, mixed>|null */
     public function detail(string $collection, string $slug): ?array
     {
-        $l = Listing::where('collection', $collection)->where('slug', $slug)->where('is_hidden', false)->first();
+        $l = Listing::with('pictures.media')->where('collection', $collection)->where('slug', $slug)->where('is_hidden', false)->first();
 
         return $l ? $this->detailOf($l) : null;
     }
@@ -86,6 +94,8 @@ class ListingDirectory
             'notice' => $this->notice($l, $mode),
             'cost' => $this->cost($l),
             'hours' => $l->hours !== '' ? self::readableHours($l->hours) : null,
+            'picture' => $this->cardPicture($l),
+            'point' => $this->point($l),
             'tier' => $mode['tier'],
         ];
     }
@@ -116,7 +126,7 @@ class ListingDirectory
             'alternate_names' => array_values(array_filter($l->alternate_names ?? [])),
             'address' => $l->street_address !== '' ? $l->street_address : null,
             // A map search is offered only where a visitor can walk in.
-            'maps_url' => $l->street_address !== '' && in_array($l->visit_mode, ['walk_in', 'walk_in_conditional', 'park_entry', 'seasonal', 'volunteer_staffed'], true)
+            'maps_url' => $l->street_address !== '' && in_array($l->visit_mode, self::MAP_MODES, true)
                 ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($l->name.', '.$l->street_address.', '.$l->community.', CA')
                 : null,
             'phone' => $this->phone($l->phone),
@@ -129,7 +139,73 @@ class ListingDirectory
             'sources' => $sources,
             'checked_label' => $l->checked_on ? 'Researched '.CarbonImmutable::parse($l->checked_on)->format('F j, Y') : null,
             'restricted' => $mode['tier'] >= 6,
+            'pictures' => $this->pagePictures($l),
         ];
+    }
+
+    /** A card's picture: the one marked main, when it may be shown. */
+    private function cardPicture(Listing $l): ?array
+    {
+        $main = $l->pictures->first(fn (ListingPicture $p) => $p->is_main && $this->mayShow($p));
+
+        return $main ? $this->picture($main) : null;
+    }
+
+    /**
+     * The pictures a page shows: the main one first, then the rest in their order, up to MAX_PICTURES.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function pagePictures(Listing $l): array
+    {
+        $shown = $l->pictures->filter(fn (ListingPicture $p) => $this->mayShow($p));
+        $ordered = $shown->sortBy(fn (ListingPicture $p) => $p->is_main ? 0 : 1)->values();
+
+        return $ordered->take(self::MAX_PICTURES)->map(fn (ListingPicture $p) => $this->picture($p))->all();
+    }
+
+    /** An unapproved picture is sent only while the site is private, as for art pictures. */
+    private function mayShow(ListingPicture $p): bool
+    {
+        return $p->media !== null && ($p->approved || $this->isPrivate());
+    }
+
+    private function isPrivate(): bool
+    {
+        return (bool) config('app.invite_only') || app()->environment('local');
+    }
+
+    /** @return array<string, mixed> */
+    private function picture(ListingPicture $p): array
+    {
+        $media = $p->media;
+        $label = ['area' => 'The area around it, not the museum itself', 'history' => 'A historic photograph of the region, not the museum itself'][$p->kind] ?? null;
+
+        return [
+            'src' => $media->url(),
+            'src_set' => $media->srcSet(),
+            'width' => $media->width,
+            'height' => $media->height,
+            'alt' => $p->alt !== '' ? $p->alt : $p->caption,
+            'caption' => $p->caption,
+            // Only an area or historic picture is labeled: it must never read as the place itself.
+            'label' => $label,
+            'creator' => $p->creator,
+            'provider' => $p->provider,
+            'license' => $p->license,
+            'license_url' => ExternalUrl::web($p->license_url),
+            'source_url' => ExternalUrl::web($p->source_url),
+        ];
+    }
+
+    /** A map point only for a place a visitor can walk into. @return array{0: float, 1: float}|null */
+    private function point(Listing $l): ?array
+    {
+        if ($l->latitude === null || $l->longitude === null || ! in_array($l->visit_mode, self::MAP_MODES, true)) {
+            return null;
+        }
+
+        return [round($l->latitude, 4), round($l->longitude, 4)];
     }
 
     /** Times written 16:00 are shown as 4 p.m. (noon for 12:00, a.m. for the morning); the words around them are left as they are. */

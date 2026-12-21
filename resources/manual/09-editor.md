@@ -75,3 +75,16 @@ Under **Holiday Lights**: **Publish**, at the foot of a signup, puts it on the m
 - A market cannot be deleted. **Hide** takes it off the page and keeps it.
 - **Market managers** can change the page of the markets an administrator assigns them, live at once. They cannot hide a market, see your notes or research sources, or change **Show “Verify before visiting”** and its reason. A market they last saved is marked **Last saved by its manager** in your list. Mark as checked from their screen sets the check date; you turn the flag off.
 
+## Museums {#help-editor-museums}
+
+**Museums** in the sidebar lists the museums on [the public page](#page-museums), those needing attention first: not checked for 90 days (or never), details not confirmed, no picture, a picture waiting for approval, no map point for a place a visitor can walk into, or no summary. **Saving puts the change on the page at once.**
+
+- **Add a museum**, at the top of the list, starts a new record. Its page address is made from its name and town and does not change when you rename it.
+- **Visiting:** **How a visitor can get in** decides the notice on the card. A map point, and the map link on the museum's page, are offered only for walk-in, walk-in with conditions, inside a park, seasonal and volunteer-staffed places. Times written 16:00 show as 4 p.m.
+- **Admission:** an unknown or blank price shows as **Not confirmed**, never as **Free**. Add a row for each kind of ticket.
+- **Notes for a visitor** are shown on the page labeled as research of published sources, not the museum's own statement. Each source page you add is linked under **Where this comes from**. **Details not confirmed** puts that notice on the card and the page.
+- **Mark as checked today** records that you confirmed the details and found nothing to change. It does not remove **Details not confirmed**; untick that yourself.
+- **Map point:** leave latitude and longitude empty and saving looks the address up. If the lookup fails, the museum keeps the point it had and you are told. A point you type is kept as typed. The page says how sure the point is, and every point is shown as approximate to visitors.
+- **Pictures** are under the form on a saved museum. Add a file, say what it shows (the museum, a site it shares, inside, the area, or a historic photograph), and give its description, who made it and its license. **Use as the card picture** puts it on the card and first on the page; only a picture of the museum, a shared site or the inside can be the card picture. The page shows up to six. A picture of the area or a historic photograph is labeled on the page as not being the museum itself. A picture that is not ticked **Approved** is shown only while the site is private. Uploaded files can be opened by anyone who has their address.
+- **Ours only** holds your notes, which never appear on the public page, and the research record, which you can read but not change.
+- A museum cannot be deleted. **Hide** takes it off the page and keeps it.

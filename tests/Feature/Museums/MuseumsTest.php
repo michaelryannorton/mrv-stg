@@ -23,7 +23,7 @@ class MuseumsTest extends TestCase
 
     private function import(): void
     {
-        $this->artisan('museums:import')->assertSuccessful();
+        $this->artisan('museums:import', ['--no-pictures' => true])->assertSuccessful();
     }
 
     public function test_the_import_adds_every_museum_and_a_second_run_changes_nothing(): void
@@ -55,7 +55,7 @@ class MuseumsTest extends TestCase
             ->component('museums/index')
             ->has('museums', Listing::count())
             ->has('museums.0', fn (Assert $card) => $card
-                ->hasAll(['slug', 'name', 'community', 'category', 'topic', 'topic_label', 'summary', 'visit_mode', 'visit_label', 'access', 'notice', 'cost', 'hours'])
+                ->hasAll(['slug', 'name', 'community', 'category', 'topic', 'topic_label', 'summary', 'visit_mode', 'visit_label', 'access', 'notice', 'cost', 'hours', 'picture', 'point'])
                 ->etc()));
 
         $card = app(ListingDirectory::class)->cards(Listing::MUSEUMS)[0];

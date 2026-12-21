@@ -93,6 +93,7 @@ class PersonalData
         'market_assignments.assigned_by_user_id' => 'another person’s assignment',
         'listings.email' => 'a museum’s published contact',
         'listings.updated_by' => 'the site’s own content',
+        'listing_pictures.added_by' => 'the site’s own content',
         'markets.email' => 'a market’s published contact',
         'markets.updated_by' => 'the site’s own content',
         'media.uploaded_by' => 'the site’s own content',

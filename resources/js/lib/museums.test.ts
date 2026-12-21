@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { browseMuseums, museumOptions, museumQuery, NO_MUSEUM_CHOICES, parseMuseumChoices, type MuseumCard } from './museums';
+import {
+    browseMuseums,
+    creditLine,
+    isNarrowed,
+    mapped,
+    museumOptions,
+    museumQuery,
+    NO_MUSEUM_CHOICES,
+    parseMuseumChoices,
+    type MuseumCard,
+    type MuseumPicture,
+} from './museums';
 
 const card = (over: Partial<MuseumCard>): MuseumCard => ({
     slug: 'a',
@@ -15,6 +26,8 @@ const card = (over: Partial<MuseumCard>): MuseumCard => ({
     notice: null,
     cost: 'Free',
     hours: null,
+    picture: null,
+    point: null,
     ...over,
 });
 
@@ -78,5 +91,43 @@ describe('museumOptions', () => {
             'Nature and visitor centers',
             'Trains, roads and transportation',
         ]);
+    });
+});
+
+describe('the map view', () => {
+    it('is read from and written to the address, and is not a filter', () => {
+        const choices = { ...NO_MUSEUM_CHOICES, view: 'map' as const };
+        expect(museumQuery(choices)).toBe('?view=map');
+        expect(parseMuseumChoices('?view=map&q=route')).toMatchObject({ view: 'map', q: 'route' });
+        expect(parseMuseumChoices('?view=anything').view).toBe('cards');
+        expect(isNarrowed(choices)).toBe(false);
+        expect(isNarrowed({ ...choices, community: 'Barstow' })).toBe(true);
+    });
+
+    it('splits the museums into those with a point and those without', () => {
+        const withPoint = card({ slug: 'p', point: [34.9, -117.0] });
+        const without = card({ slug: 'n' });
+        expect(mapped([withPoint, without])).toEqual({ placed: [withPoint], unplaced: [without] });
+    });
+});
+
+describe('creditLine', () => {
+    const picture: MuseumPicture = {
+        src: '/storage/media/x/960.webp',
+        src_set: '',
+        width: 960,
+        height: 640,
+        alt: 'The front',
+        caption: 'The front',
+        label: null,
+        creator: 'Sanfel',
+        provider: 'Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        license_url: 'https://creativecommons.org/licenses/by-sa/4.0',
+        source_url: 'https://commons.wikimedia.org/wiki/File:X.jpg',
+    };
+
+    it('names who made it, where it is from, the license and that it was resized', () => {
+        expect(creditLine(picture)).toBe('Photo · Sanfel · Wikimedia Commons · CC BY-SA 4.0 · Resized');
     });
 });

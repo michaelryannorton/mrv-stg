@@ -8,7 +8,7 @@ Under **Users**, invite a person with **Invite user**; the link is valid for 7 d
 
 | Role | Can use |
 |---|---|
-| Editor | [Pages and pictures](#help-editor-pages), the [menu](#help-editor-menu), [footer](#help-editor-footer) and [site settings](#help-editor-settings), [art](#help-editor-art), [Holiday Lights](#help-editor-holiday), [farmers markets](#help-editor-markets), [curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
+| Editor | [Pages and pictures](#help-editor-pages), the [menu](#help-editor-menu), [footer](#help-editor-footer) and [site settings](#help-editor-settings), [art](#help-editor-art), [Holiday Lights](#help-editor-holiday), [farmers markets](#help-editor-markets), [museums](#help-editor-museums), [curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Curator | [Curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Artist | [Their own artist page](#help-artist-page) |
 | Market manager | [The page of each market assigned to them](#help-market-manager), and no other market |

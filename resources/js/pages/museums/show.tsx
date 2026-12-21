@@ -1,4 +1,5 @@
 import { resolveNav } from '@/components/mrv/navigation';
+import MuseumGallery from '@/components/museums/gallery';
 import PublicLayout from '@/layouts/public-layout';
 import { type MuseumDetail } from '@/lib/museums';
 import { Head, Link } from '@inertiajs/react';
@@ -42,6 +43,8 @@ export default function MuseumShow({ museum, preview = false }: { museum: Museum
                     {museum.alternate_names.length ? <p className="arts-by">Also called {museum.alternate_names.join(', ')}</p> : null}
                     {museum.notice ? <p className="arts-notice">{museum.notice}.</p> : null}
                 </header>
+
+                <MuseumGallery pictures={museum.pictures} name={museum.name} />
 
                 <div className="arts-columns">
                     <div>
