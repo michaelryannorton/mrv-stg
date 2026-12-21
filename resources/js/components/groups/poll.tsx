@@ -38,7 +38,7 @@ export function Poll({ poll, group, topic }: { poll: PollData; group: string; to
                                     <input
                                         type={poll.multiple ? 'checkbox' : 'radio'}
                                         name={`poll-${topic}`}
-                                        className="accent-primary size-4 shrink-0"
+                                        className="accent-primary size-6 shrink-0"
                                         checked={chosen.includes(option.id)}
                                         onChange={(e) => toggle(option.id, e.target.checked)}
                                     />

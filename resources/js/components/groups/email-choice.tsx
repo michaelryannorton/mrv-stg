@@ -39,7 +39,7 @@ export function EmailChoice({
                             value={choice.level}
                             checked={value === choice.level}
                             onChange={() => onChange(choice.level)}
-                            className="mt-1"
+                            className="-mt-0.5"
                         />
                         <span>
                             <span className="font-medium">{choice.label}</span>

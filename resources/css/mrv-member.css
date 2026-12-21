@@ -136,3 +136,17 @@
     align-items: center;
     min-height: 1.5rem;
 }
+
+/* A link written as underlined text (the "linked" style of the group screens) that stands on its own is 16 to 20 px high.
+   Padding above and below takes it past the 24 px minimum of WCAG 2.2 (2.5.8). On a link inside a sentence the padding
+   only enlarges the area that can be touched; the lines of text do not move. */
+.mrv-site .member-body a[class~='underline'] {
+    padding-block: 0.3125rem;
+}
+
+/* A native checkbox or radio button is 13 to 16 px square. At 24 px it meets the same minimum. */
+.mrv-site .member-body input:where([type='checkbox'], [type='radio']) {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+}

@@ -53,7 +53,11 @@ export default function GroupTopics({ group, topics, newer, older, tags, tag, op
                                                 ? route('groups.topics.index', group.slug)
                                                 : `${route('groups.topics.index', group.slug)}?tag=${encodeURIComponent(choice)}`
                                         }
-                                        className={choice === tag ? 'font-medium underline underline-offset-4' : 'underline underline-offset-4'}
+                                        className={
+                                            choice === tag
+                                                ? 'min-w-6 text-center font-medium underline underline-offset-4'
+                                                : 'min-w-6 text-center underline underline-offset-4'
+                                        }
                                         aria-current={choice === tag ? 'true' : undefined}
                                     >
                                         {choice ?? t('topic.tagAll')}

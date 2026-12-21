@@ -439,7 +439,7 @@ export default function ShowGroup({
                                                         href={link.url}
                                                         target="_blank"
                                                         rel="noopener noreferrer nofollow"
-                                                        className="break-words underline underline-offset-4"
+                                                        className="inline-block min-w-6 break-words underline underline-offset-4"
                                                     >
                                                         {link.label}
                                                     </a>
