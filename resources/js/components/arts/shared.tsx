@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
+import AccountLayout from '@/layouts/account-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { useRef, type FormEvent, type ReactNode } from 'react';
@@ -50,7 +50,7 @@ export function ArtsPage({
     children: ReactNode;
 }) {
     return (
-        <AppLayout breadcrumbs={crumbs}>
+        <AccountLayout breadcrumbs={crumbs}>
             <Head title={title} />
             <PageBody>
                 <PageHeader title={title}>{action}</PageHeader>
@@ -63,7 +63,7 @@ export function ArtsPage({
                 <Flash />
                 {children}
             </PageBody>
-        </AppLayout>
+        </AccountLayout>
     );
 }
 

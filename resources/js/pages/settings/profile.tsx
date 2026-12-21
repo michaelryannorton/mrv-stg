@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/app-layout';
+import AccountLayout from '@/layouts/account-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
 interface ProfileProps {
@@ -89,7 +89,7 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <AccountLayout breadcrumbs={breadcrumbs}>
             <Head title={t('account.title')} />
 
             <SettingsLayout>
@@ -340,6 +340,6 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                     </Panel>
                 )}
             </SettingsLayout>
-        </AppLayout>
+        </AccountLayout>
     );
 }

@@ -54,8 +54,8 @@ class PublicLayoutRoutesTest extends TestCase
     {
         $reachable = array_merge(config('ziggy.groups.sign_in'), config('ziggy.groups.public'));
 
-        // `dashboard` is only called for a signed-in user, who receives every route.
-        foreach (array_diff($this->routeNamesCalledByTheShell(), ['dashboard']) as $name) {
+        // These are only called in the account menu, which is shown to a signed-in user, who receives every route.
+        foreach (array_diff($this->routeNamesCalledByTheShell(), ['dashboard', 'profile.edit', 'logout']) as $name) {
             $this->assertContains($name, $reachable, "route('{$name}') is called by the public layout but is not in the sign_in or public group of config/ziggy.php.");
         }
     }

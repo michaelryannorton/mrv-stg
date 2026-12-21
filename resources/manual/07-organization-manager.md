@@ -4,7 +4,7 @@ audience: organizations
 ---
 ## Your organization’s listings {#help-organization-manager}
 
-You receive an email with a link, valid for 7 days, to choose your password. If it has expired, ask the person who invited you to send a new one. Afterwards [sign in](/login) and open **My organization** in the sidebar, or **Open My organization** on your **Dashboard**. You can open only the organizations assigned to you and the events listed under them. To add or take away an organization, ask an administrator.
+You receive an email with a link, valid for 7 days, to choose your password. If it has expired, ask the person who invited you to send a new one. Afterwards [sign in](/login) and open **Dashboard** at the top of the site, then **Open My organization**. You can open only the organizations assigned to you and the events listed under them. To add or take away an organization, ask an administrator.
 
 The screen lists each organization with its upcoming events, then the most recent 20 that have ended. A badge on each event says where it stands:
 

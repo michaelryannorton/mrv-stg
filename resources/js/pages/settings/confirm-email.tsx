@@ -1,6 +1,6 @@
 import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import AccountLayout from '@/layouts/account-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { rich, t } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
@@ -17,7 +17,7 @@ export default function ConfirmEmail({ email, action }: { email: string | null; 
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <AccountLayout breadcrumbs={breadcrumbs}>
             <Head title={t('account.confirmTitle')} />
             <SettingsLayout>
                 <Panel title={t('account.confirmTitle')}>
@@ -41,6 +41,6 @@ export default function ConfirmEmail({ email, action }: { email: string | null; 
                     )}
                 </Panel>
             </SettingsLayout>
-        </AppLayout>
+        </AccountLayout>
     );
 }

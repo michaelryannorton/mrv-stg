@@ -24,7 +24,7 @@ interface PublicLayoutProps {
 
 /**
  * The layout of every public page: the production design system (resources/css/mrv.css, scoped to `.mrv-site`),
- * the sticky header, the page content, the footer. Admin, curator, settings and sign-in pages do not use it.
+ * the sticky header, the page content, the footer. Admin, editor, settings and sign-in pages do not use it; screens for residents and curators wrap it in MemberLayout.
  * Page content goes straight between header and footer, as on production; a page brings its own sections.
  */
 export default function PublicLayout({

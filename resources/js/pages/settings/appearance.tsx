@@ -4,7 +4,7 @@ import AppearanceTabs from '@/components/appearance-tabs';
 import { Panel } from '@/components/layout/panel';
 import { type BreadcrumbItem } from '@/types';
 
-import AppLayout from '@/layouts/app-layout';
+import AccountLayout from '@/layouts/account-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -16,7 +16,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function Appearance() {
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <AccountLayout breadcrumbs={breadcrumbs}>
             <Head title="Appearance settings" />
 
             <SettingsLayout>
@@ -24,6 +24,6 @@ export default function Appearance() {
                     <AppearanceTabs />
                 </Panel>
             </SettingsLayout>
-        </AppLayout>
+        </AccountLayout>
     );
 }

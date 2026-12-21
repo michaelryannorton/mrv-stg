@@ -1,3 +1,4 @@
+import { isStaff } from '@/lib/audience';
 import { t } from '@/lib/i18n';
 import { type Auth, type NavGroup, type NavItem } from '@/types';
 import {
@@ -50,7 +51,7 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
     }
 
     const admin = auth.roles.includes('administrator');
-    const staff = admin || auth.roles.includes('editor');
+    const staff = isStaff(auth);
     const can = (permission: string) => auth.permissions.includes(permission);
     const items = (...entries: (NavItem | false)[]) => entries.filter((entry): entry is NavItem => entry !== false);
 

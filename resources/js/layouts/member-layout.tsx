@@ -13,9 +13,10 @@ interface MemberLayoutProps {
 }
 
 /**
- * The shell of every screen a resident uses as a participant, in a group they belong to or as its leader: the public
- * site's header, footer and light colors, then a path back and a link to the screen's help, then the screen. Site
- * staff screens use AppLayout instead (decisions/2026-12-20-shell-by-audience.md).
+ * The shell of every screen a person who is not site staff uses: a resident in a group they belong to or lead, and a
+ * curator working on a channel. The public site's header, footer and light colors, then a path back and a link to
+ * the screen's help, then the screen. Site staff screens use AppLayout instead
+ * (decisions/2026-12-20-shell-by-audience.md).
  */
 export default function MemberLayout({ children, breadcrumbs = [], activeId = 'groups' }: PropsWithChildren<MemberLayoutProps>) {
     const { screen_help: help } = usePage<SharedData>().props;

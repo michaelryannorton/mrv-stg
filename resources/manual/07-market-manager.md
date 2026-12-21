@@ -4,7 +4,7 @@ audience: markets
 ---
 ## Your markets {#help-market-manager}
 
-You receive an email with a link, valid for 7 days, to choose your password. If it has expired, ask the person who invited you to send a new one. Afterwards [sign in](/login) and open **My markets** in the sidebar, or **Open My markets** on your **Dashboard**. If one market is assigned to you, it opens at once; with several, you choose from a list. You can open only the markets assigned to you. To add or take away a market, ask an administrator.
+You receive an email with a link, valid for 7 days, to choose your password. If it has expired, ask the person who invited you to send a new one. Afterwards [sign in](/login) and open **Dashboard** at the top of the site, then **Open My markets**. If one market is assigned to you, it opens at once; with several, you choose from a list. You can open only the markets assigned to you. To add or take away a market, ask an administrator.
 
 The list shows each market's days and hours, its season, when its details were last checked, and badges for what needs attention: a dated season that has ended, a **Verify before visiting** flag, no check in 90 days, or no map point.
 

@@ -19,6 +19,37 @@ function NavLink({ page, activeId }: { page: NavPage; activeId?: string }) {
     );
 }
 
+/**
+ * The signed-in person's links, in the same dropdown as the site's other groups: the dashboard, the account
+ * settings and log out. Before this, the only way to either of the last two was the sidebar of the staff screens.
+ * An account limited to Groups has no dashboard.
+ */
+function AccountMenu({ open, onToggle, dashboard }: { open: boolean; onToggle: (open: boolean) => void; dashboard: boolean }) {
+    return (
+        <div className={navGroupClass(false, open)}>
+            <button
+                type="button"
+                className="nav-group-toggle"
+                aria-expanded={open}
+                onClick={(event) => {
+                    event.stopPropagation();
+                    onToggle(!open);
+                }}
+            >
+                Account
+                <span className="nav-caret" aria-hidden="true"></span>
+            </button>
+            <div className="nav-dropdown nav-dropdown-end">
+                {dashboard && <Link href={route('dashboard')}>Dashboard</Link>}
+                <Link href={route('profile.edit')}>Settings</Link>
+                <Link href={route('logout')} method="post" as="button" className="nav-action">
+                    Log out
+                </Link>
+            </div>
+        </div>
+    );
+}
+
 interface SiteHeaderProps {
     /** Defaults to the real navigation; the component sheet passes production's. */
     pages?: NavItem[];
@@ -97,12 +128,7 @@ export default function SiteHeader({ pages = SITE_NAV, activeId, account = true 
 
                     {account &&
                         (auth.user ? (
-                            limited ? (
-                                // A literal address: this account has no dashboard.
-                                <Link href="/settings/profile">Your account</Link>
-                            ) : (
-                                <Link href={route('dashboard')}>Dashboard</Link>
-                            )
+                            <AccountMenu open={openId === 'account'} onToggle={(open) => setOpenId(open ? 'account' : null)} dashboard={!limited} />
                         ) : (
                             <Link href={route('login')} className={activeId === 'login' ? 'active' : undefined}>
                                 Sign in

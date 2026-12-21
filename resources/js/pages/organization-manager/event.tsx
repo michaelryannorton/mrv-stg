@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { AlertTriangle, Lock } from 'lucide-react';
 import { FormEventHandler } from 'react';
@@ -185,8 +185,10 @@ export default function OrganizationEvent({ organization, event, venues, sourceV
     ) => <Input id={id} value={data[id]} onChange={(e) => setData(id, e.target.value)} />;
 
     return (
-        <AppLayout
+        <MemberLayout
+            activeId="account"
             breadcrumbs={[
+                { title: 'Dashboard', href: '/dashboard' },
                 { title: 'My organization', href: '/my-organization' },
                 { title: event ? event.title : 'Add an event', href: event ? `/my-organization/events/${event.id}` : '#' },
             ]}
@@ -399,6 +401,6 @@ export default function OrganizationEvent({ organization, event, venues, sourceV
                     </FormSection>
                 )}
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

@@ -4,7 +4,7 @@ audience: artist
 ---
 ## Your account {#help-artist-account}
 
-You receive an email with a link, valid for 7 days, to choose your password. If it has expired, ask the person who invited you to send a new one. Afterwards [sign in](/login) and open **My artist page** in the sidebar.
+You receive an email with a link, valid for 7 days, to choose your password. If it has expired, ask the person who invited you to send a new one. Afterwards [sign in](/login) and open **Dashboard** at the top of the site, then **Open your page** under **Your artist page**.
 
 ## Editing your page {#help-artist-page}
 

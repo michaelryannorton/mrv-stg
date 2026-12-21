@@ -3,7 +3,7 @@ import { CountCard } from '@/components/layout/count-card';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { EmptyState, Panel, Row, RowList } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import AccountLayout from '@/layouts/account-layout';
 import { t } from '@/lib/i18n';
 import { type WaitingCounts } from '@/lib/nav';
 import { type BreadcrumbItem, type SharedData } from '@/types';
@@ -66,7 +66,7 @@ export default function Dashboard({
     const artistWaiting = artist ? [artist.changes, artist.pictures > 0, artist.shows > 0].some(Boolean) : false;
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <AccountLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
             <PageBody width="wide">
                 <PageHeader title="Dashboard" facts="What is waiting for you, then what is coming." />
@@ -274,6 +274,6 @@ export default function Dashboard({
                     </Panel>
                 </div>
             </PageBody>
-        </AppLayout>
+        </AccountLayout>
     );
 }

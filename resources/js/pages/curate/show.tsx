@@ -7,7 +7,7 @@ import { TabNav } from '@/components/layout/tab-nav';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { Star } from 'lucide-react';
@@ -89,6 +89,7 @@ function EventCell({ event }: { event: CurateEvent }) {
 export default function CurateShow({ channel, tab, events, excluded_count, find, results }: CurateShowProps) {
     const [term, setTerm] = useState(find);
     const breadcrumbs: BreadcrumbItem[] = [
+        { title: 'Dashboard', href: '/dashboard' },
         { title: 'Curate', href: '/curate' },
         { title: channel.name, href: `/curate/channels/${channel.slug}` },
     ];
@@ -103,7 +104,7 @@ export default function CurateShow({ channel, tab, events, excluded_count, find,
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs} activeId="channels">
             <Head title={`Curate: ${channel.name}`} />
 
             <PageBody width="wide">
@@ -244,6 +245,6 @@ export default function CurateShow({ channel, tab, events, excluded_count, find,
                     </div>
                 )}
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

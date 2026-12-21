@@ -2,7 +2,7 @@ import { PageBody, PageHeader } from '@/components/layout/page';
 import { EmptyState, Panel } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 
@@ -17,11 +17,14 @@ interface CurateChannel {
     featured_count: number;
 }
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Curate', href: '/curate' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Curate', href: '/curate' },
+];
 
 export default function CurateIndex({ channels, viewer_is_administrator }: { channels: CurateChannel[]; viewer_is_administrator: boolean }) {
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs} activeId="channels">
             <Head title="Curate" />
 
             <PageBody width="wide">
@@ -68,6 +71,6 @@ export default function CurateIndex({ channels, viewer_is_administrator }: { cha
                     </div>
                 )}
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

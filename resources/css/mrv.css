@@ -272,7 +272,7 @@ html:has(.mrv-site) { scroll-behavior: smooth; }
     padding: 0;
   }
 
-  .site-nav a, .site-nav .nav-soon {
+  .site-nav a, .site-nav .nav-soon, .site-nav .nav-action {
     display: inline-block;
     padding: 8px 14px;
     border-radius: 100px;
@@ -283,6 +283,18 @@ html:has(.mrv-site) { scroll-behavior: smooth; }
   }
 
   .site-nav a:hover { background: var(--color-sand-100); color: var(--color-terracotta-dark); }
+
+  /* The signed-in account menu (not in production, which has no accounts): the log-out item is a button that
+     looks like the links beside it, and the menu opens from its right edge so it stays on the screen. */
+  .site-nav .nav-action {
+    border: none;
+    background: none;
+    font-family: var(--font-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .site-nav .nav-action:hover { background: var(--color-sand-100); color: var(--color-terracotta-dark); }
+  .nav-dropdown.nav-dropdown-end { left: auto; right: 0; }
 
   .site-nav a.active {
     background: var(--color-terracotta);
@@ -360,7 +372,7 @@ html:has(.mrv-site) { scroll-behavior: smooth; }
     transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
     z-index: 110;
   }
-  .nav-dropdown a, .nav-dropdown .nav-soon { border-radius: 8px; }
+  .nav-dropdown a, .nav-dropdown .nav-soon, .nav-dropdown .nav-action { border-radius: 8px; }
 
   .nav-group.open .nav-dropdown,
   .nav-group:hover .nav-dropdown {

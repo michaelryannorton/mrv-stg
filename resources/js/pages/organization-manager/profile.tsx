@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
@@ -27,8 +27,10 @@ export default function OrganizationProfile({ organization }: Props) {
     };
 
     return (
-        <AppLayout
+        <MemberLayout
+            activeId="account"
             breadcrumbs={[
+                { title: 'Dashboard', href: '/dashboard' },
                 { title: 'My organization', href: '/my-organization' },
                 { title: 'Profile', href: `/my-organization/${organization.id}/profile` },
             ]}
@@ -75,6 +77,6 @@ export default function OrganizationProfile({ organization }: Props) {
                     </SaveBar>
                 </form>
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

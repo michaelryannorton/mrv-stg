@@ -6,8 +6,8 @@ import PublicLayout from './public-layout';
 const props: Record<string, unknown> = {};
 
 vi.mock('@inertiajs/react', () => ({
-    Link: ({ href, className, children }: { href: string; className?: string; children: unknown }) =>
-        createElement('a', { href, className }, children as never),
+    Link: ({ href, className, method, children }: { href: string; className?: string; method?: string; children: unknown }) =>
+        createElement('a', { href, className, 'data-method': method }, children as never),
     usePage: () => ({ props }),
 }));
 
@@ -32,9 +32,19 @@ describe('the public header and footer', () => {
         const out = html({ id: 1 }, true);
 
         expect(out).toContain('href="/groups.index"');
-        expect(out).toContain('href="/settings/profile"');
+        expect(out).toContain('href="/profile.edit"');
+        expect(out).toContain('href="/logout"');
         expect(out).not.toContain('href="/events.index"');
         expect(out).not.toContain('href="/manual"');
         expect(out).not.toContain('href="/dashboard"');
+    });
+
+    it('give a signed-in person an account menu with the dashboard, settings and log out', () => {
+        const out = html({ id: 1 }, false);
+
+        expect(out).toContain('href="/dashboard"');
+        expect(out).toContain('href="/profile.edit"');
+        expect(out).toMatch(/href="\/logout"[^>]*data-method="post"|data-method="post"[^>]*href="\/logout"/);
+        expect(html(null, false)).not.toContain('href="/logout"');
     });
 });

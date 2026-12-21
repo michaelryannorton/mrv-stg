@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
@@ -17,7 +17,10 @@ interface ProfileProps {
     blurb_limit: number;
 }
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Public profile', href: '/curate/profile' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Public profile', href: '/curate/profile' },
+];
 
 export default function CuratorProfile({ profile, blurb_limit }: ProfileProps) {
     const { data, setData, put, processing, errors } = useForm({
@@ -36,7 +39,7 @@ export default function CuratorProfile({ profile, blurb_limit }: ProfileProps) {
     const over = used > blurb_limit;
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <MemberLayout breadcrumbs={breadcrumbs} activeId="channels">
             <Head title="Public profile" />
 
             <PageBody>
@@ -90,6 +93,6 @@ export default function CuratorProfile({ profile, blurb_limit }: ProfileProps) {
                     </form>
                 </Panel>
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

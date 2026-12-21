@@ -3,7 +3,7 @@ import { PageBody, PageHeader } from '@/components/layout/page';
 import { EmptyState, Panel, RowList } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { Head, Link, router } from '@inertiajs/react';
 
 interface Row {
@@ -19,7 +19,13 @@ interface Row {
 
 export default function MyMarkets({ markets }: { markets: Row[] }) {
     return (
-        <AppLayout breadcrumbs={[{ title: 'My markets', href: '/my-markets' }]}>
+        <MemberLayout
+            breadcrumbs={[
+                { title: 'Dashboard', href: '/dashboard' },
+                { title: 'My markets', href: '/my-markets' },
+            ]}
+            activeId="account"
+        >
             <Head title="My markets" />
             <PageBody>
                 <PageHeader
@@ -71,6 +77,6 @@ export default function MyMarkets({ markets }: { markets: Row[] }) {
                     </Panel>
                 )}
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }

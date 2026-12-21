@@ -3,7 +3,7 @@ import { PageBody, PageHeader } from '@/components/layout/page';
 import { EmptyState, Panel, RowList } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
+import MemberLayout from '@/layouts/member-layout';
 import { Head, Link } from '@inertiajs/react';
 
 interface Listing {
@@ -42,7 +42,13 @@ function when(listing: Listing): string {
 
 export default function MyOrganization({ organizations }: { organizations: Organization[] }) {
     return (
-        <AppLayout breadcrumbs={[{ title: 'My organization', href: '/my-organization' }]}>
+        <MemberLayout
+            breadcrumbs={[
+                { title: 'Dashboard', href: '/dashboard' },
+                { title: 'My organization', href: '/my-organization' },
+            ]}
+            activeId="account"
+        >
             <Head title="My organization" />
             <PageBody>
                 <PageHeader
@@ -108,6 +114,6 @@ export default function MyOrganization({ organizations }: { organizations: Organ
                     })
                 )}
             </PageBody>
-        </AppLayout>
+        </MemberLayout>
     );
 }
