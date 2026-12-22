@@ -263,8 +263,7 @@ export default function HolidayLights({ places, fetchedAt, mapUrl, signupsOpen, 
                         {signupsOpen ? (
                             <>
                                 <p>
-                                    Decorating this year, or hosting a holiday event? Add it to the tour. It is free, and signups are open through
-                                    {season.closes}.
+                                    {`Decorating this year, or hosting a holiday event? Add it to the tour. It is free, and signups are open through ${season.closes}.`}
                                 </p>
                                 <p>
                                     <Link className="btn-toggle active" href={route('holiday.create')}>
