@@ -2,6 +2,7 @@
 title: For market managers
 audience: markets
 ---
+
 ## Your markets {#help-market-manager}
 
 You receive an email with a link, valid for 7 days, to choose your password. If it has expired, ask the person who invited you to send a new one. Afterwards [sign in](/login) and open **Dashboard** at the top of the site, then **Open My markets**. If one market is assigned to you, it opens at once; with several, you choose from a list. You can open only the markets assigned to you. To add or take away a market, ask an administrator.
@@ -26,3 +27,14 @@ Choose **Save**. A message tells you it is saved.
 **Details last checked** shows as a month on the card. If everything is right and nothing needs changing, choose **Mark as checked today**, at the top of the screen or in your list. Saving a change does not count as a check. After 90 days without one the market is listed as needing attention.
 
 Three things stay with the site's editors and are not on your screen: hiding a market, their notes, and the **Verify before visiting** flag with its reason. When an editor has turned the flag on or hidden your market, your screen says so. An editor turns the flag off once the details are confirmed. Editors can see that your market was last saved by you.
+
+## The reminder email {#help-market-manager-reminder}
+
+If a market's details have not been checked for 90 days, the people who look after it may get an email asking whether they are still current. It is sent at most once a month for each market.
+
+- The email has one button, **Review and confirm**. It signs you in and opens the market's screen, the same one you use to change it. The link works for 3 days and can be opened again in that time. If you need the second sign-in step, it asks for the code first.
+- Near the top of the screen a box asks **Are these details still current?** and shows when they were last checked. Look the details over. If they are right, choose **Confirm current**. The screen says "Thanks for confirming!" and the market's page shows today as the date it was last checked.
+- If something has changed, change it and choose **Save**, then choose **Confirm current**. Saving does not mark the details as checked by itself.
+- The box shows whenever a market has gone 90 days without a check, whether or not you came from the email. **Mark as checked today** at the top of the screen does the same as **Confirm current**.
+- Opening the link does not mark anything. Only **Confirm current** and **Mark as checked today** do.
+- If the link no longer works, [sign in](/login) the usual way.

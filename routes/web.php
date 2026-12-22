@@ -32,6 +32,7 @@ use App\Http\Controllers\CuratorProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Data\QueryController;
 use App\Http\Controllers\Data\SummaryController;
+use App\Http\Controllers\DetailsController;
 use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\Groups\AppealController;
@@ -190,6 +191,11 @@ Route::prefix('join')->name('groups.join.')->group(function () {
 Route::get('calendar/{user}/events.ics', [CalendarController::class, 'feed'])->name('groups.calendar.feed')
     ->whereNumber('user')->middleware(['signed:relative', 'throttle:group-calendar'])
     ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class, HandleInertiaRequests::class, AddLinkHeadersForPreloadedAssets::class]);
+
+// The link in a "confirm your details" email: signed, and it signs the person in and opens the screen where they
+// check the details. It marks nothing; the Confirm current button on that screen does.
+Route::get('details/{kind}/{subject}/{user}', [DetailsController::class, 'open'])->whereIn('kind', ['market'])->whereNumber(['subject', 'user'])
+    ->middleware(['signed:relative', 'throttle:30,1'])->name('details.open');
 
 // The choice of email from a group, from the signed link in a message. Open without signing in.
 Route::prefix('email/events/{membership}')->name('groups.unsubscribe.')->whereNumber('membership')->middleware(['signed:relative', 'throttle:group-email-link'])->group(function () {

@@ -29,11 +29,11 @@ class MemberAccessTest extends TestCase
         return $user;
     }
 
-    /** Route names this test expects to be open. Kept apart from MemberAccess, so widening it there fails here. */
+    /** Route names this test expects to be open. Kept apart from MemberAccess, so widening it there fails here. The details.* links are signed and open to anyone who holds one. */
     private function expectedOpen(?string $name, string $uri): bool
     {
         return in_array($uri, ['login', 'confirm-password', 'settings', 'up'], true)
-            || ($name !== null && preg_match('/^(groups\.|two-step\.|password\.|invitation\.|verification\.|login$|logout$|profile\.(edit|update|about|event-email|event-email-timing|email\.(confirm|confirm\.store|cancel)|deletion\.(store|destroy)|data(\.confirm)?)$|appearance$)/', $name) === 1);
+            || ($name !== null && preg_match('/^(groups\.|details\.|two-step\.|password\.|invitation\.|verification\.|login$|logout$|profile\.(edit|update|about|event-email|event-email-timing|email\.(confirm|confirm\.store|cancel)|deletion\.(store|destroy)|data(\.confirm)?)$|appearance$)/', $name) === 1);
     }
 
     public function test_every_other_route_refuses_a_resident(): void

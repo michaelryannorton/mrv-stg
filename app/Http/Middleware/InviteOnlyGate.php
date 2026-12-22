@@ -40,6 +40,8 @@ class InviteOnlyGate
         'groups.unsubscribe.*',
         // The signed link a calendar app subscribes to.
         'groups.calendar.feed',
+        // The links in a "confirm your details" email, and the one-time sign-in link after it.
+        'details.*',
     ];
 
     /** Addresses a person is brought back to after signing in: those that arrive by email or in a calendar. */

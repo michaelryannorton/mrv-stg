@@ -61,6 +61,7 @@ class PersonalData
         'artist_page' => ['artists', 'user_id', ['name', 'role', 'based_in', 'website', 'links', 'bio']],
         'artist_changes' => ['artist_changes', 'user_id', ['changes', 'status', 'note', 'created_at']],
         'art_shows_sent' => ['art_shows', 'sent_by', ['title', 'venue', 'town', 'starts_on', 'ends_on', 'details', 'url', 'status', 'created_at']],
+        'reminders_to_confirm_details' => ['detail_reminders', 'user_id', ['subject_type', 'subject_id', 'sent_at', 'confirmed_at']],
         'signed_in_devices' => ['sessions', 'user_id', ['ip_address', 'user_agent', 'last_activity']],
     ];
 

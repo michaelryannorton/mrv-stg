@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Markets;
 use App\Http\Controllers\Controller;
 use App\Models\Market;
 use App\Models\User;
+use App\Support\Details\Reminders;
 use App\Support\Markets\MarketAttention;
 use App\Support\Markets\MarketForm;
 use App\Support\Markets\MarketSaver;
@@ -60,6 +61,8 @@ class MarketManagerController extends Controller
                 'updateUrl' => route('my-markets.update', $market, absolute: false),
                 'checkedUrl' => route('my-markets.checked', $market, absolute: false),
                 'checkedOn' => $market->checked_on?->format('M j, Y'),
+                // The details have not been checked for the staleness period: the screen asks, near the top, whether they are current.
+                'due' => $market->checked_on === null || $market->checked_on->toDateString() < MarketAttention::staleBefore(MarketSeasons::today()),
                 'hidden' => $market->is_hidden,
                 'flagged' => $market->needs_check,
             ],
@@ -83,8 +86,9 @@ class MarketManagerController extends Controller
     {
         $this->mine($request, $market);
         $market->update(['checked_on' => MarketSeasons::today(), 'updated_by' => $request->user()->id]);
+        Reminders::answered('market', $market, $request->user());
 
-        return back()->with('success', "{$market->name}: marked as checked today.");
+        return back()->with('success', "Thanks for confirming! Information about {$market->name} has been marked current.");
     }
 
     /** The market must be one this person is assigned to; an administrator or editor uses the editors' screens. */

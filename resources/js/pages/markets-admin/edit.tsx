@@ -31,6 +31,7 @@ interface ManagerScreen {
     updateUrl: string;
     checkedUrl: string;
     checkedOn: string | null;
+    due: boolean;
     hidden: boolean;
     flagged: boolean;
 }
@@ -125,6 +126,21 @@ export default function MarketEdit({
                     )}
                 </PageHeader>
                 <Flash />
+                {manager?.due && market && (
+                    <div
+                        className="flex flex-col gap-3 rounded-md border p-4 sm:flex-row sm:items-center sm:justify-between"
+                        role="region"
+                        aria-label="Are the details current?"
+                    >
+                        <p className="text-sm">
+                            <strong>Are these details still current?</strong> They were last checked {manager.checkedOn ?? 'never'}. Look them over
+                            below. If something has changed, change it and save, then confirm.
+                        </p>
+                        <Button type="button" onClick={() => router.post(manager.checkedUrl, {}, { preserveState: 'errors', preserveScroll: true })}>
+                            Confirm current
+                        </Button>
+                    </div>
+                )}
                 {market?.saved && <p className="text-muted-foreground text-sm">{market.saved}</p>}
                 <FormSection title="Who and where">
                     {field('name', 'Market name')}
