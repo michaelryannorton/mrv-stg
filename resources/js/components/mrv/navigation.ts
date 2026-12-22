@@ -50,7 +50,7 @@ export const SITE_NAV: NavItem[] = [
             { id: 'climate', label: 'Climate Projections', ready: true, route: 'climate.index' },
         ],
     },
-    // Not on production's navigation: Local Arts (Michael, 2026-12-07). The last three are not written yet.
+    // Not on production's navigation: Local Arts (Michael, 2026-12-07). Art Galleries is not written yet. Art Meetups was removed 2026-12-21 because groups now cover it, and Art Walk because DV8 Artwalk is a card on the Activities page.
     {
         id: 'localarts',
         label: 'Local Arts',
@@ -58,8 +58,6 @@ export const SITE_NAV: NavItem[] = [
             { id: 'art', label: 'Public Art', ready: true, route: 'art.index' },
             { id: 'artists', label: 'Local Artists', ready: true, route: 'artists.index' },
             { id: 'galleries', label: 'Art Galleries', ready: false },
-            { id: 'artwalk', label: 'Art Walk', ready: false },
-            { id: 'artmeetups', label: 'Art Meetups', ready: false },
         ],
     },
     {

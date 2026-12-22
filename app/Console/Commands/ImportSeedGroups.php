@@ -30,6 +30,7 @@ class ImportSeedGroups extends Command
         'Career & Business' => 'Entrepreneurship',
         'Community & Environment' => 'Outdoor Recreation',
         'Writing' => 'Writers',
+        'Technology' => 'Technology',
     ];
 
     /** Optional entries that go into a field of the same name when the seed gives them. */

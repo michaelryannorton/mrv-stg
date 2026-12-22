@@ -61,7 +61,7 @@ audience: everyone
 
 ## Recreation {#page-recreation}
 
-[Activities](/activities) and a [Geocaching](/activities/geocaching) guide. This section is new, and more pages are planned.
+[Activities](/activities) and a [Geocaching](/activities/geocaching) guide. A card marked "Not meeting right now" is something that is listed but is not happening at present, such as DV8 Artwalk; a card with no page of its own links to where to follow it. This section is new, and more pages are planned.
 
 ### Museums {#page-museums}
 

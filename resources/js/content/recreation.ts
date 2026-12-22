@@ -37,6 +37,10 @@ export interface Activity {
     cost?: string;
     season?: string;
     where?: string;
+    /** True for something that is not happening now but stays listed. Its card says so. */
+    paused?: boolean;
+    /** Places outside the site to follow it, shown on a card that has no page of its own. */
+    links?: { label: string; href: string }[];
     picture: Picture;
 }
 
@@ -73,6 +77,16 @@ export const ACTIVITIES: Activity[] = [
         picture: { wanted: `The front of a local museum` },
     },
     {
+        id: 'dv8-artwalk',
+        title: `DV8 Artwalk`,
+        type: `Monthly art walk`,
+        summary: `An art walk held every third Friday at the Santa Fe Trading Co. in Victorville. It is not meeting right now. Its Instagram account is the place to watch for news.`,
+        where: `Santa Fe Trading Co., 15464 7th St, Victorville`,
+        paused: true,
+        links: [{ label: `@dv8artwalk on Instagram`, href: 'https://www.instagram.com/dv8artwalk/' }],
+        picture: { wanted: `An art walk evening, or the Santa Fe Trading Co. storefront` },
+    },
+    {
         id: 'hiking',
         title: `Hiking`,
         type: `On foot`,
@@ -94,6 +108,9 @@ export const ACTIVITIES: Activity[] = [
         picture: { wanted: `A hand holding a desert rock or mineral` },
     },
 ];
+
+/** The label on the card of an activity that is listed but not happening now. */
+export const ACTIVITY_PAUSED = `Not meeting right now`;
 
 export const GEOCACHING_LINK = 'https://www.geocaching.com/play';
 

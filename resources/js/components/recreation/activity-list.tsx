@@ -1,5 +1,5 @@
 import PictureSlot from '@/components/recreation/picture';
-import { ACTIVITIES, ACTIVITIES_PAGE, type Activity } from '@/content/recreation';
+import { ACTIVITIES, ACTIVITIES_PAGE, ACTIVITY_PAUSED, type Activity } from '@/content/recreation';
 import { ACTIVITY_VIEWS, searchForView, viewFromSearch, type ActivityView } from '@/lib/activities';
 import { replaceSearch } from '@/lib/mrv/address';
 import { classes } from '@/lib/mrv/classes';
@@ -31,7 +31,22 @@ function CardBody({ activity }: { activity: Activity }) {
                     ))}
                 </dl>
             ) : null}
-            {activity.route ? null : <span className="activity-soon-badge">{ACTIVITIES_PAGE.soon}</span>}
+            {activity.links?.length ? (
+                <ul className="activity-links">
+                    {activity.links.map((link) => (
+                        <li key={link.href}>
+                            <a href={link.href} rel="noopener noreferrer">
+                                {link.label}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            ) : null}
+            {activity.paused ? (
+                <span className="activity-soon-badge">{ACTIVITY_PAUSED}</span>
+            ) : activity.route ? null : (
+                <span className="activity-soon-badge">{ACTIVITIES_PAGE.soon}</span>
+            )}
         </>
     );
 }
@@ -45,7 +60,7 @@ function Cards() {
                         <CardBody activity={activity} />
                     </Link>
                 ) : (
-                    <div key={activity.id} className="card activity-card soon">
+                    <div key={activity.id} className={classes('card activity-card', !activity.paused && 'soon')}>
                         <CardBody activity={activity} />
                     </div>
                 ),
@@ -69,10 +84,14 @@ function Table() {
                 </thead>
                 <tbody>
                     {ACTIVITIES.map((activity) => (
-                        <tr key={activity.id} className={classes(!activity.route && 'activity-row-soon')}>
+                        <tr key={activity.id} className={classes(!activity.route && !activity.paused && 'activity-row-soon')}>
                             <td>
                                 {activity.route ? (
                                     <Link href={route(activity.route)}>{activity.title}</Link>
+                                ) : activity.paused ? (
+                                    <>
+                                        {activity.title} <span className="activity-soon-badge">{ACTIVITY_PAUSED}</span>
+                                    </>
                                 ) : (
                                     <>
                                         {activity.title} <span className="activity-soon-badge">{ACTIVITIES_PAGE.soon}</span>

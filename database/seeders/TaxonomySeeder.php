@@ -19,7 +19,7 @@ class TaxonomySeeder extends Seeder
         foreach ([
             'Local Music', 'Entrepreneurship', 'Art', 'Family Activities', 'Gaming',
             'Outdoor Recreation', 'Books', 'Local Government', 'Nightlife', 'Food',
-            'Writers', 'Crafts',
+            'Writers', 'Crafts', 'Technology',
         ] as $name) {
             Category::firstOrCreate(
                 ['slug' => Str::slug($name)],
