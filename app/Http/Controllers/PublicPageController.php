@@ -3,15 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\ResolveMadePage;
+use App\Models\HelpReport;
 use App\Models\Listing;
 use App\Models\Page;
 use App\Services\Content\PageVersions;
 use App\Support\ArtDirectory;
 use App\Support\Content\EditablePages;
+use App\Support\FindHelp\HelpCategories;
+use App\Support\FindHelp\HelpDirectory;
+use App\Support\Galleries\GalleryDirectory;
 use App\Support\HolidayForm;
 use App\Support\HolidayLights;
+use App\Support\Leaders\LeaderGuides;
 use App\Support\Listings\ListingDirectory;
 use App\Support\Markets\MarketDirectory;
+use App\Support\Outdoors\OutingDirectory;
+use App\Support\SubmissionFormGuard;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -57,6 +64,64 @@ class PublicPageController extends Controller
         abort_if($museum === null, 404);
 
         return $this->page($request, 'museums/show', ['museum' => $museum]);
+    }
+
+    /** Outdoor recreation, from the app's database (OutingDirectory). */
+    public function outdoors(Request $request, OutingDirectory $outings): Response
+    {
+        return $this->page($request, 'outdoors/index', ['outings' => $outings->cards()]);
+    }
+
+    public function outing(Request $request, OutingDirectory $outings, string $slug): Response
+    {
+        $outing = $outings->detail($slug);
+        abort_if($outing === null, 404);
+
+        return $this->page($request, 'outdoors/show', ['outing' => $outing]);
+    }
+
+    public function findHelp(Request $request, HelpDirectory $help): Response
+    {
+        return $this->page($request, 'find-help/index', [
+            'resources' => $help->cards(),
+            'needs' => HelpCategories::tree(),
+            'places' => HelpDirectory::PLACES,
+            'private' => $help->isPrivate(),
+        ]);
+    }
+
+    public function helpResource(Request $request, HelpDirectory $help, string $slug): Response
+    {
+        $resource = $help->detail($slug);
+        abort_if($resource === null, 404);
+
+        return $this->page($request, 'find-help/show', ['resource' => $resource, 'private' => $help->isPrivate(), 'formToken' => SubmissionFormGuard::issue(), 'reportKinds' => HelpReport::KINDS]);
+    }
+
+    public function leadAGroup(Request $request, LeaderGuides $guides): Response
+    {
+        return $this->page($request, 'lead-a-group/index', ['stages' => $guides->index(), 'private' => $guides->isPrivate()]);
+    }
+
+    public function leaderGuide(Request $request, LeaderGuides $guides, string $slug): Response
+    {
+        $guide = $guides->detail($slug);
+        abort_if($guide === null, 404);
+
+        return $this->page($request, 'lead-a-group/show', ['guide' => $guide, 'private' => $guides->isPrivate()]);
+    }
+
+    public function galleries(Request $request, GalleryDirectory $galleries): Response
+    {
+        return $this->page($request, 'galleries/index', ['galleries' => $galleries->cards()]);
+    }
+
+    public function gallery(Request $request, GalleryDirectory $galleries, string $slug): Response
+    {
+        $gallery = $galleries->detail($slug);
+        abort_if($gallery === null, 404);
+
+        return $this->page($request, 'galleries/show', ['gallery' => $gallery]);
     }
 
     public function dataExplorer(Request $request): Response

@@ -56,7 +56,7 @@ function Cards() {
         <div className="activity-grid grid">
             {ACTIVITIES.map((activity) =>
                 activity.route ? (
-                    <Link key={activity.id} href={route(activity.route)} className="card activity-card">
+                    <Link key={activity.id} href={route(activity.route, activity.query)} className="card activity-card">
                         <CardBody activity={activity} />
                     </Link>
                 ) : (
@@ -87,7 +87,7 @@ function Table() {
                         <tr key={activity.id} className={classes(!activity.route && !activity.paused && 'activity-row-soon')}>
                             <td>
                                 {activity.route ? (
-                                    <Link href={route(activity.route)}>{activity.title}</Link>
+                                    <Link href={route(activity.route, activity.query)}>{activity.title}</Link>
                                 ) : activity.paused ? (
                                     <>
                                         {activity.title} <span className="activity-soon-badge">{ACTIVITY_PAUSED}</span>

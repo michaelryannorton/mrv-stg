@@ -1,0 +1,1 @@
+function r(t,a=1){const e={};return t.status!=="queue"&&(e.status=t.status),t.q!==""&&(e.q=t.q),t.need!==""&&(e.need=t.need),t.area!==""&&(e.area=t.area),a>1&&(e.page=String(a)),e}const u=(t,a,e)=>e?t.includes(a)?t:[...t,a]:t.filter(n=>n!==a);export{r as h,u as t};

@@ -50,14 +50,14 @@ export const SITE_NAV: NavItem[] = [
             { id: 'climate', label: 'Climate Projections', ready: true, route: 'climate.index' },
         ],
     },
-    // Not on production's navigation: Local Arts (Michael, 2026-12-07). Art Galleries is not written yet. Art Meetups was removed 2026-12-21 because groups now cover it, and Art Walk because DV8 Artwalk is a card on the Activities page.
+    // Not on production's navigation: Local Arts (Michael, 2026-12-07). Art Meetups was removed 2026-12-21 because groups now cover it, and Art Walk because DV8 Artwalk is a card on the Activities page.
     {
         id: 'localarts',
         label: 'Local Arts',
         children: [
             { id: 'art', label: 'Public Art', ready: true, route: 'art.index' },
             { id: 'artists', label: 'Local Artists', ready: true, route: 'artists.index' },
-            { id: 'galleries', label: 'Art Galleries', ready: false },
+            { id: 'galleries', label: 'Art Galleries', ready: true, route: 'galleries.index' },
         ],
     },
     {
@@ -78,6 +78,8 @@ export const SITE_NAV: NavItem[] = [
             { id: 'channels', label: 'Channels', ready: true, route: 'channels.index', requires: 'public_channels' },
             { id: 'submit', label: 'Submit an Event', ready: true, route: 'submit.create' },
             { id: 'groups', label: 'Groups', ready: true, route: 'groups.index', requires: 'public_groups' },
+            { id: 'findhelp', label: 'Find Help', ready: true, route: 'findhelp.index' },
+            { id: 'lead', label: 'Lead a Group', ready: true, route: 'lead.index' },
         ],
     },
     // Not on production's navigation, which only has the greyed heading.
@@ -86,6 +88,7 @@ export const SITE_NAV: NavItem[] = [
         label: 'Recreation',
         children: [
             { id: 'geocaching', label: 'Geocaching', ready: true, route: 'activities.geocaching' },
+            { id: 'outdoors', label: 'Outdoors', ready: true, route: 'outdoors.index' },
             { id: 'museums', label: 'Museums', ready: true, route: 'museums.index' },
             { id: 'activities', label: 'All Activities', ready: true, route: 'activities.index' },
         ],

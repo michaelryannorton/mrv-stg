@@ -84,6 +84,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(5)->by('group-concern:'.$request->ip())->response($tooMany),
             Limit::perDay(20)->by('group-concern-day:'.$request->ip())->response($tooMany),
         ]);
+        // The open form for reporting a wrong Find Help listing.
+        RateLimiter::for('help-report', fn (Request $request) => [
+            Limit::perHour(5)->by('help-report:'.$request->ip())->response($tooMany),
+            Limit::perDay(20)->by('help-report-day:'.$request->ip())->response($tooMany),
+        ]);
         // Reactions and votes.
         RateLimiter::for('group-react', fn (Request $request) => [
             Limit::perMinute(60)->by('group-react:'.$request->user()?->id)->response($tooMany),

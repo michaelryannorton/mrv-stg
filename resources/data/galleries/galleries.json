@@ -1,0 +1,3679 @@
+[
+ {
+  "source_id": "GA-001",
+  "slug": "artists-of-the-high-desert-hesperia",
+  "name": "Artists of the High Desert",
+  "city": "Hesperia",
+  "area": "Victor Valley",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Artist association / gallery program",
+  "location": "9648 9th Ave Ste 8",
+  "hours_note": "Call for viewing hours",
+  "visit": "check",
+  "focus": "Member art, classes, exhibitions",
+  "phone": "(442) 353-4258",
+  "email": "artistsofthehighdesert@yahoo.com",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "artistsofthehighde.wixsite.com/artists/about",
+    "url": "https://artistsofthehighde.wixsite.com/artists/about"
+   },
+   {
+    "label": "artistsofthehighde.wixsite.com/artists/contact",
+    "url": "https://artistsofthehighde.wixsite.com/artists/contact"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Organization, event or studio program. Keep outside the permanent venue list.",
+  "verification_note": "Gallery activity described; permanent facility remains a goal.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-002",
+  "slug": "cultural-arts-center-of-the-high-desert-victorville",
+  "name": "Cultural Arts Center of the High Desert",
+  "city": "Victorville",
+  "area": "Victor Valley",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Multidisciplinary exhibition venue",
+  "location": "15615 8th Street",
+  "hours_note": "Contact art director for exhibit access",
+  "visit": "check",
+  "focus": "Art exhibits alongside theater",
+  "phone": "",
+  "email": "art@highdesertarts.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "highdesertarts.org/contact",
+    "url": "https://www.highdesertarts.org/contact"
+   },
+   {
+    "label": "unityandmultiplicity.com",
+    "url": "https://unityandmultiplicity.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Organization, event or studio program. Keep outside the permanent venue list.",
+  "verification_note": "Email-only organization; exhibition access needs confirmation.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-003",
+  "slug": "scribbles-art-collective-apple-valley",
+  "name": "Scribbles Art Collective",
+  "city": "Apple Valley",
+  "area": "Victor Valley",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Working collective studio",
+  "location": "20601 CA Hwy 18 Suite 102, Apple Valley",
+  "hours_note": "Contact before visiting; public gallery hours unverified",
+  "visit": "check",
+  "focus": "Illustration, painting, mixed media and workshops",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "scribblesartcollective.com",
+    "url": "https://www.scribblesartcollective.com/"
+   },
+   {
+    "label": "museum.sbcounty.gov/exhibits/view/scribbles-art-collective-drawing-...",
+    "url": "https://museum.sbcounty.gov/exhibits/view/scribbles-art-collective-drawing-connections/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Organization, event or studio program. Keep outside the permanent venue list.",
+  "verification_note": "Site footer identifies Suite 102; check public access.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-004",
+  "slug": "the-cocoon-art-gallery-and-gift-shop-apple-valley",
+  "name": "The Cocoon Art Gallery & Gift Shop",
+  "city": "Apple Valley",
+  "area": "Victor Valley",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery / gift shop",
+  "location": "21972 US Highway 18, Apple Valley",
+  "hours_note": "Mon–Sat 10–6; Sun closed (directory)",
+  "visit": "posted",
+  "focus": "Art and gifts; current operation unconfirmed",
+  "phone": "(909) 277-5457",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "nextdoor.com/pages/the-cocoon-art-gallery-giftshop-apple-valley-ca",
+    "url": "https://nextdoor.com/pages/the-cocoon-art-gallery-giftshop-apple-valley-ca/"
+   },
+   {
+    "label": "apple-valley.calstatedir.com/cocoon.html",
+    "url": "https://apple-valley.calstatedir.com/cocoon.html"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Nextdoor listing only. Call before visiting.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-005",
+  "slug": "eclipse-art-gallery-hesperia",
+  "name": "Eclipse Art Gallery",
+  "city": "Hesperia",
+  "area": "Victor Valley",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery",
+  "location": "18361 Bear Valley Rd Ste 7",
+  "hours_note": "Call (760) 669-0099; current operation unconfirmed",
+  "visit": "check",
+  "focus": "Listed as art gallery",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "singulart.com/en/art-galleries/united-states/california/victorville...",
+    "url": "https://www.singulart.com/en/art-galleries/united-states/california/victorville/eclipse-art-gallery-9930"
+   },
+   {
+    "label": "yellowpages.com/hesperia-ca/art-galleries-dealers-consultants",
+    "url": "https://www.yellowpages.com/hesperia-ca/art-galleries-dealers-consultants"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Possible shared address and phone with GA-056; confirm current operator and city before merging.",
+  "verification_note": "Singulart places Eclipse in Victorville; directory address is also linked to Tribal Treasures. Resolve identity and location.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-006",
+  "slug": "victor-valley-college-performing-arts-center-lobby-victorville",
+  "name": "Victor Valley College Performing Arts Center lobby",
+  "city": "Victorville",
+  "area": "Victor Valley",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Hosted exhibition space",
+  "location": "Victor Valley College Performing Arts Center lobby",
+  "hours_note": "Check campus access",
+  "visit": "check",
+  "focus": "Rotating art curated in lobby",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "vvc.edu/lobby",
+    "url": "https://www.vvc.edu/lobby"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Organization, event or studio program. Keep outside the permanent venue list.",
+  "verification_note": "College lobby page describes a rotating art gallery; page was blocked on direct retrieval.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-007",
+  "slug": "barstow-community-college-student-art-shows-barstow",
+  "name": "Barstow Community College student art shows",
+  "city": "Barstow",
+  "area": "Barstow",
+  "kind": "",
+  "state": "historical",
+  "venue_type": "Temporary campus exhibition",
+  "location": "2700 Barstow Road, Barstow",
+  "hours_note": "Exhibition dates vary",
+  "visit": "check",
+  "focus": "Student art exhibitions",
+  "phone": "760-252-2411 ext. 7246",
+  "email": "lgoldstein@barstow.edu",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "barstow.edu/news/spring-semester-student-art-show",
+    "url": "https://www.barstow.edu/news/spring-semester-student-art-show"
+   },
+   {
+    "label": "barstow.edu/events/fall-2026-art-show",
+    "url": "https://www.barstow.edu/events/fall-2026-art-show"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Historical evidence only; require recent operator evidence before reactivation.",
+  "verification_note": "Past student exhibition; contact may be historical.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "Historical evidence only"
+ },
+ {
+  "source_id": "GA-008",
+  "slug": "wrightwood-arts-center-wrightwood",
+  "name": "Wrightwood Arts Center",
+  "city": "Wrightwood",
+  "area": "Mountains",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Nonprofit gallery / arts center",
+  "location": "6045 Park Dr, Wrightwood",
+  "hours_note": "Fri–Sun noon–5",
+  "visit": "posted",
+  "focus": "Local and regional exhibitions, consignment, workshops",
+  "phone": "",
+  "email": "info@wrightwoodarts.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "wrightwoodarts.org",
+    "url": "https://www.wrightwoodarts.org/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Volunteer-staffed gallery.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-009",
+  "slug": "mountain-arts-network-gallery-lake-arrowhead",
+  "name": "Mountain Arts Network Gallery",
+  "city": "Lake Arrowhead",
+  "area": "Mountains",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Artist association gallery",
+  "location": "28200 State Highway 189, lower suite E-120, Lake Arrowhead",
+  "hours_note": "Daily 10–6; winter 10–5 posted",
+  "visit": "posted",
+  "focus": "Local art and photography",
+  "phone": "909-744-8450",
+  "email": "admin@mountainartsnetwork.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "mountainartsnetwork.org/mountain-arts-gallery",
+    "url": "https://www.mountainartsnetwork.org/mountain-arts-gallery"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Seasonal hours; check before travel.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-010",
+  "slug": "artisans-etc-big-bear-lake",
+  "name": "Artisans Etc",
+  "city": "Big Bear Lake",
+  "area": "Mountains",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Gallery / artisan retail",
+  "location": "40712 Village Drive",
+  "hours_note": "Daily 10–5",
+  "visit": "posted",
+  "focus": "Regional artists and crafts",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "artisansetc.com",
+    "url": "https://www.artisansetc.com/"
+   },
+   {
+    "label": "artisansetc.com/location",
+    "url": "https://www.artisansetc.com/location"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Operator location page.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-011",
+  "slug": "freedom-art-studios-big-bear-lake",
+  "name": "Freedom Art Studios",
+  "city": "Big Bear Lake",
+  "area": "Mountains",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Studio / gallery",
+  "location": "41304 Big Bear Blvd, Big Bear Lake",
+  "hours_note": "Confirm with studio",
+  "visit": "posted",
+  "focus": "Wood carving and art",
+  "phone": "909-531-3930",
+  "email": "Doerenj@gmail.com",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "freedomartstudios.com/contact",
+    "url": "https://www.freedomartstudios.com/contact"
+   },
+   {
+    "label": "bigbear.com/directory/freedom-art-studios",
+    "url": "https://www.bigbear.com/directory/freedom-art-studios/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Operator contact confirms studio location; public gallery access and hours remain unclear.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-012",
+  "slug": "lost-in-the-woods-art-gallery-big-bear-lake",
+  "name": "Lost in the Woods Art Gallery",
+  "city": "Big Bear Lake",
+  "area": "Mountains",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Studio / gallery",
+  "location": "42001 Big Bear Blvd, Big Bear Lake",
+  "hours_note": "Call (909) 366-0725; verify current operation",
+  "visit": "check",
+  "focus": "Art instruction and gallery listing",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "yellowpages.com/big-bear-lake-ca/mip/lost-in-the-woods-art-gallery-...",
+    "url": "https://www.yellowpages.com/big-bear-lake-ca/mip/lost-in-the-woods-art-gallery-2249485"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Directory only; public operation unconfirmed.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-013",
+  "slug": "mystwood-gallery-crestline",
+  "name": "Mystwood Gallery",
+  "city": "Crestline",
+  "area": "Mountains",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Artist gallery / online shop",
+  "location": "23445 Crest Forest Dr, Crestline (tourism directory)",
+  "hours_note": "Website currently emphasizes online sales; confirm physical location",
+  "visit": "posted",
+  "focus": "John Arthur illustrations and Terry Lynn jewelry",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "visitcrestline.org/places-to-shop-in-crestline",
+    "url": "https://visitcrestline.org/places-to-shop-in-crestline/"
+   },
+   {
+    "label": "crestlinechamber.org/business/mystwood",
+    "url": "https://www.crestlinechamber.org/business/mystwood/"
+   },
+   {
+    "label": "mystwoodgallery.com",
+    "url": "https://mystwoodgallery.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Online shop and local tourism directory support the name; public gallery access remains unconfirmed.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-014",
+  "slug": "heythere-projects-joshua-tree",
+  "name": "HeyThere Projects",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Contemporary gallery",
+  "location": "61675 Twentynine Palms Hwy",
+  "hours_note": "Mon–Fri and Sun 10–4; Sat 9–5",
+  "visit": "posted",
+  "focus": "Emerging and established artists, prints and editions",
+  "phone": "760-974-9470",
+  "email": "heythereprojects@gmail.com",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "heythereprojects.com",
+    "url": "https://www.heythereprojects.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Gallery site lists hours.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-015",
+  "slug": "la-matadora-gallery-joshua-tree",
+  "name": "La Matadora Gallery",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Contemporary gallery",
+  "location": "61857 Twentynine Palms Hwy, Joshua Tree",
+  "hours_note": "Sat–Sun noon–5; appointment available",
+  "visit": "check",
+  "focus": "Contemporary and postmodern art",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "lamatadoragallery.org",
+    "url": "https://lamatadoragallery.org/"
+   },
+   {
+    "label": "joshuatree.guide/art-galleries",
+    "url": "https://www.joshuatree.guide/art-galleries"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Site title and retained gallery name differ; confirm current name and operation.",
+  "verification_note": "Page retains La Matadora name; site title shows La Chingaderia. Confirm current name.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-016",
+  "slug": "juniper-arts-gallery-joshua-tree",
+  "name": "Juniper Arts Gallery",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Gallery / retail",
+  "location": "61732 29 Palms Hwy",
+  "hours_note": "Check exhibition schedule",
+  "visit": "check",
+  "focus": "Painting, ceramics, glass, sculpture and textiles",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "juniperarts.com",
+    "url": "https://www.juniperarts.com/"
+   },
+   {
+    "label": "juniperarts.com/about",
+    "url": "https://www.juniperarts.com/about"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Gallery describes artist representation; clay shop is a related business.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-017",
+  "slug": "art-queen-joshua-tree",
+  "name": "Art Queen",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Art complex / artist retail",
+  "location": "61855 29 Palms Hwy",
+  "hours_note": "Hours vary by individual studio",
+  "visit": "check",
+  "focus": "Artist spaces, installations and shops",
+  "phone": "",
+  "email": "info@artqueen.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "artqueen.org/shop",
+    "url": "https://artqueen.org/shop/"
+   },
+   {
+    "label": "artqueen.org/galleries-2",
+    "url": "https://artqueen.org/galleries-2/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Complex-level listing. Confirm individual tenant identities before adding separate pins.",
+  "verification_note": "Art complex; track component galleries separately.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-018",
+  "slug": "beatnik-lounge-joshua-tree",
+  "name": "Beatnik Lounge",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Community event exhibition space",
+  "location": "61597 29 Palms Hwy",
+  "hours_note": "Event schedule unconfirmed",
+  "visit": "check",
+  "focus": "Art exhibitions and music",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "joshuatree.guide/art-galleries",
+    "url": "https://www.joshuatree.guide/art-galleries"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Tourism guide describes community exhibitions. Its nearby 29 Palms contact does not belong to Beatnik.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-019",
+  "slug": "joshua-tree-gallery-of-contemporary-art-jt-goca-yucca-valley",
+  "name": "Joshua Tree Gallery of Contemporary Art (JT-GOCA)",
+  "city": "Yucca Valley",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Nonprofit contemporary gallery",
+  "location": "58325 CA-62, Yucca Valley",
+  "hours_note": "Sat–Sun 11–6 during exhibitions; appointment",
+  "visit": "check",
+  "focus": "Curated contemporary exhibitions",
+  "phone": "760-853-5003",
+  "email": "info@jtgoca.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "jtarts.org/jtgoca-about",
+    "url": "https://jtarts.org/jtgoca-about/"
+   },
+   {
+    "label": "jtarts.org/jtgoca-contact",
+    "url": "https://jtarts.org/jtgoca-contact/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Use Yucca Valley physical address despite gallery name.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-020",
+  "slug": "compound-yv-yucca-valley",
+  "name": "Compound YV",
+  "city": "Yucca Valley",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Artist-run nonprofit gallery",
+  "location": "55379 29 Palms Highway, Yucca Valley",
+  "hours_note": "Fri–Sun noon–5 during exhibitions; appointments available",
+  "visit": "check",
+  "focus": "Artist-led shows and talks",
+  "phone": "",
+  "email": "hello@compoundyv.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "compoundyv.org/pages/contact",
+    "url": "https://compoundyv.org/pages/contact"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Operator contact and exhibition pages; confirm hours between shows.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-021",
+  "slug": "hi-desert-artists-yucca-valley",
+  "name": "Hi-Desert Artists",
+  "city": "Yucca Valley",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Artist association gallery",
+  "location": "55635 29 Palms Highway, Yucca Valley",
+  "hours_note": "Check exhibition schedule",
+  "visit": "check",
+  "focus": "Member exhibitions and art walks",
+  "phone": "",
+  "email": "info@hi-desertartists.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "arts.ca.gov/grantee/hi-desert-artists",
+    "url": "https://arts.ca.gov/grantee/hi-desert-artists/"
+   },
+   {
+    "label": "hi-desertartists.com",
+    "url": "https://www.hi-desertartists.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Operator describes gallery programming; current hours unconfirmed.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-022",
+  "slug": "open-vault-studios-yucca-valley",
+  "name": "Open Vault Studios",
+  "city": "Yucca Valley",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Working studio / gallery",
+  "location": "55818 29 Palms Hwy",
+  "hours_note": "Fri–Mon 10–5",
+  "visit": "posted",
+  "focus": "Paintings and welded steel sculpture",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "openvaultstudios.com/about",
+    "url": "https://www.openvaultstudios.com/about"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Working studio and storefront.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-023",
+  "slug": "boho-desert-studio-yucca-valley",
+  "name": "Boho Desert Studio",
+  "city": "Yucca Valley",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Working studio / gallery",
+  "location": "56131 Twentynine Palms Hwy, Yucca Valley",
+  "hours_note": "Exhibitions and receptions; private viewing by arrangement",
+  "visit": "check",
+  "focus": "Original art and collectibles",
+  "phone": "949-762-9125",
+  "email": "info@bohodesertstudio.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "bohodesertstudio.com/pages/visit-faq",
+    "url": "https://bohodesertstudio.com/pages/visit-faq"
+   },
+   {
+    "label": "bohodesertstudio.com/pages/contact",
+    "url": "https://bohodesertstudio.com/pages/contact"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Event-based access. Publish only with a current event or appointment note.",
+  "verification_note": "Public access tied to events.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-024",
+  "slug": "jtnpa-west-art-gallery-yucca-valley",
+  "name": "JTNPA West Art Gallery",
+  "city": "Yucca Valley",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Conservation nonprofit exhibition space",
+  "location": "JTNPA West Park Store, Yucca Valley",
+  "hours_note": "Store hours apply",
+  "visit": "posted",
+  "focus": "Regional group exhibitions",
+  "phone": "760-367-5525",
+  "email": "mail@joshuatree.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "joshuatree.org/the-arts",
+    "url": "https://joshuatree.org/the-arts/"
+   },
+   {
+    "label": "joshuatree.org/contact-us",
+    "url": "https://joshuatree.org/contact-us/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Visitor center gallery. Confirm street address and store-specific access before mapping.",
+  "verification_note": "Association contact; confirm store-specific hours.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-025",
+  "slug": "black-rock-art-gallery-black-rock-area-yucca-valley",
+  "name": "Black Rock Art Gallery",
+  "city": "Black Rock area, Yucca Valley",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Nature center gallery",
+  "location": "Black Rock Nature Center, Joshua Tree National Park",
+  "hours_note": "Nature center operational hours",
+  "visit": "posted",
+  "focus": "Artist-in-residence and community exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "nps.gov/thingstodo/visit-the-black-rock-art-gallery.htm",
+    "url": "https://www.nps.gov/thingstodo/visit-the-black-rock-art-gallery.htm"
+   },
+   {
+    "label": "joshuatree.org/the-arts",
+    "url": "https://joshuatree.org/the-arts/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "museum",
+  "elsewhere_slug": "black-rock-nature-center",
+  "editorial_note": "Gallery inside nature center. Confirm access and park conditions before mapping.",
+  "verification_note": "NPS confirms gallery inside nature center. Check park conditions.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "Already shown on another page"
+ },
+ {
+  "source_id": "GA-026",
+  "slug": "29-palms-art-gallery-twentynine-palms",
+  "name": "29 Palms Art Gallery",
+  "city": "Twentynine Palms",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Artist guild nonprofit gallery",
+  "location": "74055 Cottonwood Dr, Twentynine Palms",
+  "hours_note": "Fri–Sun 11–3",
+  "visit": "posted",
+  "focus": "Regional art and rotating exhibitions",
+  "phone": "760-367-7819",
+  "email": "29artgallery@gmail.com",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "29palmsartgallery.com",
+    "url": "https://www.29palmsartgallery.com/"
+   },
+   {
+    "label": "29palmsartgallery.com/contact",
+    "url": "https://www.29palmsartgallery.com/contact"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Operator posts gallery hours.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-027",
+  "slug": "glass-outhouse-art-gallery-twentynine-palms-wonder-valley",
+  "name": "Glass Outhouse Art Gallery",
+  "city": "Twentynine Palms / Wonder Valley",
+  "area": "Morongo Basin",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery and outdoor art",
+  "location": "77575 29 Palms Hwy, Wonder Valley",
+  "hours_note": "Gallery hours unconfirmed",
+  "visit": "posted",
+  "focus": "Desert artists, photography and installations",
+  "phone": "760-358-6324",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "visit29.org/listing/glass-outhouse-art-gallery/113",
+    "url": "https://visit29.org/listing/glass-outhouse-art-gallery/113/"
+   },
+   {
+    "label": "joshuatree.guide/art-galleries",
+    "url": "https://www.joshuatree.guide/art-galleries"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Tourism listing gives visitor-center hours. Confirm gallery hours separately.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-028",
+  "slug": "desert-art-studio-and-gallery-twentynine-palms",
+  "name": "Desert Art Studio & Gallery",
+  "city": "Twentynine Palms",
+  "area": "Morongo Basin",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Artist studio / gallery",
+  "location": "74655 Wellock Rd, Twentynine Palms",
+  "hours_note": "Open studio dates posted seasonally",
+  "visit": "check",
+  "focus": "Chuck Caplinger Southwest art",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "desertartstudio.com",
+    "url": "https://desertartstudio.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Only dated October openings found; confirm next public opening.",
+  "verification_note": "Site displays specific October dates; confirm next opening.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-029",
+  "slug": "artomotive-gallery-twentynine-palms",
+  "name": "Artomotive Gallery",
+  "city": "Twentynine Palms",
+  "area": "Morongo Basin",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Event gallery",
+  "location": "6540 National Park Drive",
+  "hours_note": "First Saturday reported",
+  "visit": "posted",
+  "focus": "Art Cruise 29 exhibition space",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "wanderlog.com/place/details/8193964/artomotive-gallery",
+    "url": "https://wanderlog.com/place/details/8193964/artomotive-gallery"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Directory information; current operation unconfirmed.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-030",
+  "slug": "rainbowland-patrick-hasson-joshua-tree",
+  "name": "Rainbowland / Patrick Hasson",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "adjacent",
+  "state": "adjacent_candidate",
+  "venue_type": "Artist studio / immersive art",
+  "location": "65538 29 Palms Hwy, Joshua Tree",
+  "hours_note": "Sat–Sun 10–5; weekdays text",
+  "visit": "check",
+  "focus": "Original art and participatory installations",
+  "phone": "323-481-7177",
+  "email": "patrickhasson77@gmail.com",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "patrickhasson.com",
+    "url": "https://www.patrickhasson.com/"
+   },
+   {
+    "label": "patrickhasson.com/contact",
+    "url": "https://www.patrickhasson.com/contact"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Artist studio with posted hours; confirm current public access.",
+  "verification_note": "Artist site lists hours; confirm before visiting.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-031",
+  "slug": "moah-cedar-lancaster",
+  "name": "MOAH:CEDAR",
+  "city": "Lancaster",
+  "area": "Antelope Valley",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Municipal exhibition center",
+  "location": "44857 Cedar Ave, Lancaster",
+  "hours_note": "Thu–Sun 2–6",
+  "visit": "posted",
+  "focus": "Contemporary experimental art",
+  "phone": "661-723-6027",
+  "email": "moahcedar@cityoflancasterca.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "moahcedar.org",
+    "url": "https://www.moahcedar.org/"
+   },
+   {
+    "label": "moahcedar.org/about",
+    "url": "https://www.moahcedar.org/about"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "museum",
+  "elsewhere_slug": "moah-cedar",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Exhibition center; check holiday closures.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "Already shown on another page"
+ },
+ {
+  "source_id": "GA-032",
+  "slug": "rich-sim-art-gallery-lancaster",
+  "name": "Rich Sim Art Gallery",
+  "city": "Lancaster",
+  "area": "Antelope Valley",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "College gallery",
+  "location": "Cedar Hall Room 102, 3041 W Ave K, Lancaster",
+  "hours_note": "Tue and Thu 2–6; call ahead",
+  "visit": "check",
+  "focus": "Student, faculty and guest exhibitions",
+  "phone": "661-722-6300 ext. 6215",
+  "email": "artgallery@avc.edu",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "avc.edu/avc-art-gallery/rich-sim-art-gallery",
+    "url": "https://www.avc.edu/avc-art-gallery/rich-sim-art-gallery"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "museum",
+  "elsewhere_slug": "antelope-valley-college-art-gallery",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Campus gallery; hours may change.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "Already shown on another page"
+ },
+ {
+  "source_id": "GA-033",
+  "slug": "graphic-experience-framing-and-art-lancaster",
+  "name": "Graphic Experience Framing and Art",
+  "city": "Lancaster",
+  "area": "Antelope Valley",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Framing / fine art gallery",
+  "location": "624 W Lancaster Blvd, Lancaster",
+  "hours_note": "Mon–Fri 10–5; Sat 10–3; Sun closed",
+  "visit": "posted",
+  "focus": "Local art, prints and consignment",
+  "phone": "661-945-1718",
+  "email": "info@graphicexperienceframing.art",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "graphicexperienceframing.art/fine-art-and-print-gallery",
+    "url": "https://graphicexperienceframing.art/fine-art-and-print-gallery/"
+   },
+   {
+    "label": "graphicexperienceframing.art/contact",
+    "url": "https://graphicexperienceframing.art/contact/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Retail framing shop with fine-art gallery.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-034",
+  "slug": "art-in-residence-lancaster",
+  "name": "Art In Residence",
+  "city": "Lancaster",
+  "area": "Antelope Valley",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Exhibition program / outdoor venue",
+  "location": "44857 Cedar Ave, Lancaster (AIR: CEDAR)",
+  "hours_note": "Seasonal exhibitions",
+  "visit": "check",
+  "focus": "Site-responsive art and installations",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "artinresidence.gallery",
+    "url": "https://artinresidence.gallery/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "GA-031",
+  "relationship": "co_programmed_at",
+  "elsewhere_kind": "museum",
+  "elsewhere_slug": "moah-cedar",
+  "editorial_note": "Program operates at multiple sites. Link MOAH:CEDAR only for documented joint programming.",
+  "verification_note": "Program also uses other locations; link to MOAH:CEDAR campus.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-035",
+  "slug": "av-community-art-gallery-palmdale",
+  "name": "AV Community Art Gallery",
+  "city": "Palmdale",
+  "area": "Antelope Valley",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Community gallery",
+  "location": "38198 10th St E, Palmdale (event listing)",
+  "hours_note": "Check event calendar",
+  "visit": "check",
+  "focus": "Local exhibitions and workshops",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "happeningnext.com/event/blacklight-painting-workshop-eid3a0ebdd1in",
+    "url": "https://happeningnext.com/event/blacklight-painting-workshop-eid3a0ebdd1in"
+   },
+   {
+    "label": "scyalart.com/exhibitions",
+    "url": "https://www.scyalart.com/exhibitions"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Conflicting event and older addresses; confirm current operator and location.",
+  "verification_note": "2026 event listing differs from old address; confirm operator and location.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-036",
+  "slug": "all-eyes-gallery-san-bernardino",
+  "name": "All Eyes Gallery",
+  "city": "San Bernardino",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Independent gallery",
+  "location": "395 N E St Suite 108, San Bernardino",
+  "hours_note": "Contact for hours",
+  "visit": "check",
+  "focus": "Experimental contemporary art",
+  "phone": "",
+  "email": "info@alleyesgallery.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "alleyesgallery.com",
+    "url": "https://www.alleyesgallery.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Operator describes experimental gallery.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-037",
+  "slug": "clara-and-allen-gresham-art-gallery-san-bernardino",
+  "name": "Clara and Allen Gresham Art Gallery",
+  "city": "San Bernardino",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "College gallery",
+  "location": "701 S Mount Vernon Ave, San Bernardino",
+  "hours_note": "Mon–Thu 9–2 per college page",
+  "visit": "posted",
+  "focus": "Curated academic exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "valleycollege.edu/about-sbvc/facilities/art-gallery",
+    "url": "https://www.valleycollege.edu/about-sbvc/facilities/art-gallery/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Campus exhibition gallery; verify academic closures.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-038",
+  "slug": "the-artlands-gallery-and-shop-redlands",
+  "name": "The Artlands Gallery & Shop",
+  "city": "Redlands",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Nonprofit gallery / shop",
+  "location": "18 E Vine St, Redlands",
+  "hours_note": "Check operator for hours",
+  "visit": "check",
+  "focus": "Emerging and established artists",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "theartlands.org/gallery-shop",
+    "url": "https://www.theartlands.org/gallery-shop"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Operator gallery and shop address.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-039",
+  "slug": "redlands-art-association-redlands",
+  "name": "Redlands Art Association",
+  "city": "Redlands",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Nonprofit gallery",
+  "location": "215 E State St, Redlands",
+  "hours_note": "Mon–Sat 11–5",
+  "visit": "posted",
+  "focus": "Local art exhibitions and sales",
+  "phone": "909-792-8435",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "redlands-art.org/contact",
+    "url": "https://www.redlands-art.org/contact/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Operator posts hours.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-040",
+  "slug": "division-9-gallery-riverside",
+  "name": "Division 9 Gallery",
+  "city": "Riverside",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Community gallery",
+  "location": "3850 Lemon St, Riverside",
+  "hours_note": "First Thursday Artswalk or appointment",
+  "visit": "check",
+  "focus": "Cultural exhibitions and events",
+  "phone": "951-965-4392",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "division9gallery.com",
+    "url": "https://www.division9gallery.com/"
+   },
+   {
+    "label": "riversideartscouncil.com/events/artswalk/artswalk-venues",
+    "url": "https://riversideartscouncil.com/events/artswalk/artswalk-venues/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Operator describes gallery access.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-041",
+  "slug": "riverside-community-arts-association-riverside",
+  "name": "Riverside Community Arts Association",
+  "city": "Riverside",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Nonprofit gallery",
+  "location": "3860 Lemon St, Riverside",
+  "hours_note": "Wed–Sat 11–3; first Thursday 6–9",
+  "visit": "posted",
+  "focus": "Regional artists and workshops",
+  "phone": "951-682-6737",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "rcaaarts.org",
+    "url": "https://www.rcaaarts.org/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Street from downtown partnership; hours from operator.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-042",
+  "slug": "the-jkbn-gallery-riverside",
+  "name": "The JKBN Gallery",
+  "city": "Riverside",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Independent gallery",
+  "location": "3544 University Ave, Riverside",
+  "hours_note": "Appointment only",
+  "visit": "appointment",
+  "focus": "Curated original art and events",
+  "phone": "323-717-5161",
+  "email": "info@thejkbngallery.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "thejkbngallery.com",
+    "url": "https://thejkbngallery.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Private gallery. Display RSVP or appointment requirement.",
+  "verification_note": "Private gallery; RSVP for events.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-043",
+  "slug": "moreno-valley-college-art-gallery-moreno-valley",
+  "name": "Moreno Valley College Art Gallery",
+  "city": "Moreno Valley",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "College gallery",
+  "location": "Student Services Building Room 217, Moreno Valley College",
+  "hours_note": "Mon 10–4; Wed 10–4; Thu 9:30–1; Fri 10–1",
+  "visit": "posted",
+  "focus": "Emerging and established artists",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "mvc.edu/community/gallery/index.php",
+    "url": "https://mvc.edu/community/gallery/index.php"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Academic gallery with conflicting schedules; confirm current term hours.",
+  "verification_note": "Main gallery page and contact page differ on hours. Confirm schedule.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-044",
+  "slug": "studio-c-gallery-claremont",
+  "name": "Studio C Gallery",
+  "city": "Claremont",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Independent gallery",
+  "location": "260 W Bonita Ave, Claremont",
+  "hours_note": "Tue–Sat 10–6; Sun 11–4; Mon closed",
+  "visit": "posted",
+  "focus": "Contemporary art",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "elicarr.com/visit",
+    "url": "https://www.elicarr.com/visit"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Studio C operator visit page.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-045",
+  "slug": "gallery-soho-pomona-valley-art-association-claremont",
+  "name": "Gallery SOHO / Pomona Valley Art Association",
+  "city": "Claremont",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Artist cooperative gallery",
+  "location": "317 W 1st St, Claremont",
+  "hours_note": "Check exhibition schedule",
+  "visit": "check",
+  "focus": "Member artworks and exhibitions",
+  "phone": "909-624-4900",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "pvaa.net",
+    "url": "https://pvaa.net/"
+   },
+   {
+    "label": "pvaa.net/exhibitions",
+    "url": "https://pvaa.net/exhibitions/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Association contact address may differ from gallery entrance; verify entrance.",
+  "verification_note": "PVAA contact address; confirm gallery entrance.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-046",
+  "slug": "ahmad-shariff-gallery-claremont",
+  "name": "Ahmad Shariff Gallery",
+  "city": "Claremont",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Independent gallery",
+  "location": "107 Harvard Ave, Claremont (website)",
+  "hours_note": "Confirm physical viewing",
+  "visit": "posted",
+  "focus": "Modern and contemporary art",
+  "phone": "909-489-6420",
+  "email": "ahmad.shariff@gmail.com",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "ahmadshariffgallery.com",
+    "url": "https://www.ahmadshariffgallery.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Online viewing emphasized; confirm public gallery access.",
+  "verification_note": "Website emphasizes online viewing; verify gallery access.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-047",
+  "slug": "square-i-gallery-claremont",
+  "name": "Square i Gallery",
+  "city": "Claremont",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Independent gallery",
+  "location": "1326 Monte Vista Ave Unit 5 (postal city conflicts)",
+  "hours_note": "Tue–Sat 4–6 or by appointment",
+  "visit": "check",
+  "focus": "Contemporary art",
+  "phone": "909-625-2533",
+  "email": "info@squareigallery.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "squareigallery.com/contact-us",
+    "url": "https://squareigallery.com/contact-us/"
+   },
+   {
+    "label": "squareigallery.com",
+    "url": "https://squareigallery.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator contact page gives Upland and Claremont for the same street address; confirm postal city.",
+  "verification_note": "Operator contact page gives both Upland and Claremont. Confirm postal city and map pin.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-048",
+  "slug": "pitzer-college-art-galleries-claremont",
+  "name": "Pitzer College Art Galleries",
+  "city": "Claremont",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "group",
+  "venue_type": "College gallery",
+  "location": "Pitzer College, 1050 N Mills Ave, Claremont",
+  "hours_note": "Varies by gallery and academic calendar",
+  "visit": "check",
+  "focus": "Contemporary exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "pitzer.edu/visit-galleries",
+    "url": "https://www.pitzer.edu/visit-galleries"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Parent record for two separately identified Pitzer galleries. Do not map the parent.",
+  "verification_note": "Campus has multiple galleries; separate venue details needed.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "A group of galleries, not a place"
+ },
+ {
+  "source_id": "GA-049",
+  "slug": "bernard-charnwut-chan-gallery-claremont",
+  "name": "Bernard Charnwut Chan Gallery",
+  "city": "Claremont",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "College gallery",
+  "location": "Studio Art Hall, 370 Columbia Ave, Claremont",
+  "hours_note": "Mon–Thu 10–noon and 1–4",
+  "visit": "posted",
+  "focus": "Faculty, student and contemporary art",
+  "phone": "909-621-8079",
+  "email": "tricia.avant@pomona.edu",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "pomona.edu/academics/departments/art/chan-gallery",
+    "url": "https://www.pomona.edu/academics/departments/art/chan-gallery"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Academic exhibition schedule applies.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-050",
+  "slug": "the-da-center-for-the-arts-pomona",
+  "name": "The dA Center for the Arts",
+  "city": "Pomona",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Community arts gallery",
+  "location": "252 S Main St Unit D, Pomona",
+  "hours_note": "Tue–Sat 1–5; Sun 1–4; Mon closed",
+  "visit": "posted",
+  "focus": "Community exhibitions",
+  "phone": "909-397-9716",
+  "email": "info@dacenter.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "dacenter.org",
+    "url": "https://www.dacenter.org/"
+   },
+   {
+    "label": "downtownpomona.org/galleries-museums",
+    "url": "https://www.downtownpomona.org/galleries-museums"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Operator lists hours.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-051",
+  "slug": "galeria-yasmin-pomona",
+  "name": "Galeria Yasmin",
+  "city": "Pomona",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery",
+  "location": "250 W 2nd St",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Art gallery",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "galeriayasmin.com",
+    "url": "https://galeriayasmin.com/"
+   },
+   {
+    "label": "downtownpomona.org/galleries-museums",
+    "url": "https://www.downtownpomona.org/galleries-museums"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Website unreadable; downtown directory lists name. Verify current access.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-052",
+  "slug": "the-alley-gallery-pomona",
+  "name": "The Alley Gallery",
+  "city": "Pomona",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery",
+  "location": "406 W 2nd St, Pomona (downtown directory)",
+  "hours_note": "Confirm current operation and hours",
+  "visit": "posted",
+  "focus": "Art gallery",
+  "phone": "909-252-9792",
+  "email": "thealleygallery@gmail.com",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "downtownpomona.org/galleries-museums",
+    "url": "https://www.downtownpomona.org/galleries-museums"
+   },
+   {
+    "label": "thealleygallerypomona.com",
+    "url": "https://www.thealleygallerypomona.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Conflicting street addresses; confirm current location with operator.",
+  "verification_note": "Downtown directory gives 406 W 2nd; prior listing gives 101 S Main. Confirm location with operator.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-053",
+  "slug": "burning-house-art-studio-apple-valley",
+  "name": "Burning House Art Studio",
+  "city": "Apple Valley",
+  "area": "Victor Valley",
+  "kind": "",
+  "state": "historical",
+  "venue_type": "Artist studio",
+  "location": "14015 Pioneer Rd Ste 10 (business listing)",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Art studio; gallery function unverified",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "avillage.org/wp-content/uploads/2019/05/Village-Map.pdf",
+    "url": "https://avillage.org/wp-content/uploads/2019/05/Village-Map.pdf"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Historical evidence only; require recent operator evidence before reactivation.",
+  "verification_note": "2015-era map only.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "Historical evidence only"
+ },
+ {
+  "source_id": "GA-054",
+  "slug": "santa-fe-trading-company-victorville",
+  "name": "Santa Fe Trading Company",
+  "city": "Victorville",
+  "area": "Victor Valley",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Retail / occasional art events",
+  "location": "15464 7th St, Victorville",
+  "hours_note": "Ask about current art walks and exhibitions",
+  "visit": "check",
+  "focus": "Trading shop with reported art events",
+  "phone": "760-962-1290",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "loc8nearme.com/california/victorville/santa-fe-trading-company/3174841",
+    "url": "https://www.loc8nearme.com/california/victorville/santa-fe-trading-company/3174841/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Retail shop; confirm ongoing exhibition program before inclusion.",
+  "verification_note": "Retail business; verify current art programming separately.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-055",
+  "slug": "space-truckin-gallery-yucca-valley",
+  "name": "Space Truckin’ Gallery",
+  "city": "Yucca Valley",
+  "area": "Morongo Basin",
+  "kind": "",
+  "state": "historical",
+  "venue_type": "Gallery",
+  "location": "",
+  "hours_note": "2023 exhibition coverage; current operation unconfirmed",
+  "visit": "check",
+  "focus": "Mixed media and landscape exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "joshuatreevoice.com/desert-florals-and-luminous-landscapes-at-space...",
+    "url": "https://joshuatreevoice.com/desert-florals-and-luminous-landscapes-at-space-truckin-gallery/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Historical evidence only; require recent operator evidence before reactivation.",
+  "verification_note": "2023 exhibition article only; current venue status unconfirmed.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "Historical evidence only"
+ },
+ {
+  "source_id": "GA-056",
+  "slug": "tribal-treasures-gallery-victorville",
+  "name": "Tribal Treasures Gallery",
+  "city": "Victorville",
+  "area": "Victor Valley",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Historical gallery",
+  "location": "",
+  "hours_note": "Auction provenance mentions gallery; no public storefront verified",
+  "visit": "posted",
+  "focus": "Indigenous art / collectibles lead",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "yellowpages.com/jess-ranch-ca/art-galleries-dealers-consultants",
+    "url": "https://www.yellowpages.com/jess-ranch-ca/art-galleries-dealers-consultants"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Possible shared address and phone with GA-005; confirm current operator and city before merging.",
+  "verification_note": "Directory associates address and phone with Eclipse. Resolve potential shared or former identity.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-057",
+  "slug": "el-callejon-gallery-pomona",
+  "name": "El Callejon Gallery",
+  "city": "Pomona",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery",
+  "location": "266 W 2nd St #B",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Downtown gallery listing",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "downtownpomona.org/galleries-museums",
+    "url": "https://www.downtownpomona.org/galleries-museums"
+   },
+   {
+    "label": "instagram.com/elcallejongallery",
+    "url": "https://www.instagram.com/elcallejongallery/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Downtown directory only; address requires confirmation.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-058",
+  "slug": "metro-art-gallery-pomona",
+  "name": "Metro Art Gallery",
+  "city": "Pomona",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery",
+  "location": "119 W 2nd St, Pomona",
+  "hours_note": "Confirm access",
+  "visit": "posted",
+  "focus": "Downtown gallery listing",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "downtownpomona.org/galleries-museums",
+    "url": "https://www.downtownpomona.org/galleries-museums"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Downtown partnership describes lobby gallery.",
+  "reverified": false,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-059",
+  "slug": "overspray-art-supply-and-gallery-pomona",
+  "name": "Overspray Art Supply & Gallery",
+  "city": "Pomona",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Art supply / gallery",
+  "location": "161 E 2nd St, Pomona",
+  "hours_note": "Check exhibition schedule",
+  "visit": "check",
+  "focus": "Art supply and gallery",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "overspraysupply.com",
+    "url": "https://www.overspraysupply.com/"
+   },
+   {
+    "label": "downtownpomona.org/galleries-museums",
+    "url": "https://www.downtownpomona.org/galleries-museums"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Operator website lists location and art programming.",
+  "reverified": false,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-060",
+  "slug": "liberty-sculpture-park-yermo",
+  "name": "Liberty Sculpture Park",
+  "city": "Yermo",
+  "area": "Barstow",
+  "kind": "adjacent",
+  "state": "adjacent_candidate",
+  "venue_type": "Sculpture park",
+  "location": "37570 Yermo Rd, Yermo",
+  "hours_note": "Daytime visits recommended",
+  "visit": "posted",
+  "focus": "Outdoor sculpture and memorials",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "libertysculpturepark.com",
+    "url": "https://www.libertysculpturepark.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "art",
+  "elsewhere_slug": "",
+  "editorial_note": "Gallery-adjacent experience; keep separate from conventional galleries and confirm access.",
+  "verification_note": "Outdoor sculpture park.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "Already shown on another page"
+ },
+ {
+  "source_id": "GA-061",
+  "slug": "simi-dabah-sculpture-foundation-joshua-tree",
+  "name": "Simi Dabah Sculpture Foundation",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "adjacent",
+  "state": "adjacent_candidate",
+  "venue_type": "Sculpture garden",
+  "location": "5255 Sunfair Rd, Joshua Tree",
+  "hours_note": "Sat Sep–May 9–4; October Sat–Sun; summer appointment",
+  "visit": "check",
+  "focus": "Welded sculpture",
+  "phone": "760-501-1718",
+  "email": "larryb29@yahoo.com",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "simidabahsculptures.com/contact-us",
+    "url": "https://simidabahsculptures.com/contact-us/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Gallery-adjacent experience; keep separate from conventional galleries and confirm access.",
+  "verification_note": "Text ahead to confirm.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-062",
+  "slug": "joshua-tree-sculpture-garden-joshua-tree",
+  "name": "Joshua Tree Sculpture Garden",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Sculpture organization",
+  "location": "",
+  "hours_note": "Public access and location unconfirmed",
+  "visit": "posted",
+  "focus": "Regional sculpture",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "jtsgca.org",
+    "url": "https://www.jtsgca.org/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Public site and access unclear; confirm visitor arrangements.",
+  "verification_note": "Organization website describes sculpture garden; public site and access unclear.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-063",
+  "slug": "scherich-studio-sculpture-garden-and-art-gallery-quartz-hill",
+  "name": "Scherich Studio, Sculpture Garden and Art Gallery",
+  "city": "Quartz Hill",
+  "area": "Antelope Valley",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Artist studio / sculpture garden",
+  "location": "42232 52nd St W, Quartz Hill (directory)",
+  "hours_note": "Confirm access",
+  "visit": "posted",
+  "focus": "Sculpture and art",
+  "phone": "661-917-2479",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "warrenscherich.com",
+    "url": "https://warrenscherich.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator page inaccessible; confirm operation and access.",
+  "verification_note": "Operator page inaccessible; address and phone from directory.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-064",
+  "slug": "yucca-valley-material-lab-yucca-valley",
+  "name": "Yucca Valley Material Lab",
+  "city": "Yucca Valley",
+  "area": "Morongo Basin",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Art center / residency",
+  "location": "",
+  "hours_note": "Public events and workshops by schedule",
+  "visit": "check",
+  "focus": "Material arts, residencies, exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "yuccavalleymaterial.org",
+    "url": "https://www.yuccavalleymaterial.org/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Organization, event or studio program. Keep outside the permanent venue list.",
+  "verification_note": "Nonprofit documents events, residencies and workshops; confirm venue and dates.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-065",
+  "slug": "boxohouse-boxoprojects-joshua-tree",
+  "name": "BoxoHOUSE / BoxoPROJECTS",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Artist residency / exhibitions",
+  "location": "62732 Sullivan Rd, Joshua Tree",
+  "hours_note": "Residency and event access by arrangement",
+  "visit": "check",
+  "focus": "Contemporary art, residencies, installations",
+  "phone": "917-669-6098",
+  "email": "bernard.leibov@gmail.com",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "boxoprojects.com/about",
+    "url": "https://boxoprojects.com/about/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Organization, event or studio program. Keep outside the permanent venue list.",
+  "verification_note": "Programming may occur at other locations.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-066",
+  "slug": "mazamar-art-pottery-pioneertown",
+  "name": "MazAmar Art Pottery",
+  "city": "Pioneertown",
+  "area": "Morongo Basin",
+  "kind": "adjacent",
+  "state": "adjacent_candidate",
+  "venue_type": "Working studio / pottery gallery",
+  "location": "53626 Mane St, Pioneertown",
+  "hours_note": "Daily 11–5 posted; confirm",
+  "visit": "posted",
+  "focus": "Functional ceramics",
+  "phone": "760-228-0290",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "mazamar.com",
+    "url": "https://www.mazamar.com/"
+   },
+   {
+    "label": "mazamar.com/contact",
+    "url": "https://www.mazamar.com/contact"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Related to GA-067 through the operator site; confirm physical location before independent mapping.",
+  "verification_note": "Studio page also links to MazAmar Sculptural.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-067",
+  "slug": "mazamar-sculptural-ceramics-joshua-tree",
+  "name": "MazAmar Sculptural Ceramics",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "",
+  "state": "related",
+  "venue_type": "Artist studio / sculpture",
+  "location": "",
+  "hours_note": "Thu, Sat, Sun noon–6 stated for Joshua Tree; schedule 24h ahead",
+  "visit": "posted",
+  "focus": "Ceramic sculpture",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "mazamarsculptural.com/visit-the-studio",
+    "url": "https://www.mazamarsculptural.com/visit-the-studio"
+   },
+   {
+    "label": "mazamarsculptural.com",
+    "url": "https://www.mazamarsculptural.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "GA-066",
+  "relationship": "related_brand",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Related brand linked by GA-066. Site references Pioneertown and Joshua Tree; no separate pin until confirmed.",
+  "verification_note": "Site also identifies Pioneertown address shared with GA-066. Resolve location and identity.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "A related brand, location not confirmed"
+ },
+ {
+  "source_id": "GA-068",
+  "slug": "juniper-clay-shop-joshua-tree",
+  "name": "Juniper Clay Shop",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Ceramics studio",
+  "location": "",
+  "hours_note": "Classes and memberships by schedule",
+  "visit": "check",
+  "focus": "Ceramics",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "juniperarts.com/about",
+    "url": "https://www.juniperarts.com/about"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "GA-016",
+  "relationship": "sister_business",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Sister business of GA-016; separate public address and access unconfirmed.",
+  "verification_note": "Sister business of Juniper Arts; separate address unconfirmed.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-069",
+  "slug": "29-palms-creative-center-and-gallery-twentynine-palms",
+  "name": "29 Palms Creative Center & Gallery",
+  "city": "Twentynine Palms",
+  "area": "Morongo Basin",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Working studio / gallery",
+  "location": "6847 Adobe Rd, Twentynine Palms",
+  "hours_note": "Check class and gallery schedule",
+  "visit": "check",
+  "focus": "Mixed media, ceramics, printmaking",
+  "phone": "760-361-3461",
+  "email": "29palmscreativecenter@gmail.com",
+  "show_contact": false,
+  "sources": [
+   {
+    "label": "29palmscreativecenter.com",
+    "url": "https://www.29palmscreativecenter.com/"
+   },
+   {
+    "label": "29palmsart.com",
+    "url": "https://www.29palmsart.com/"
+   },
+   {
+    "label": "29palmsart.com/contact",
+    "url": "https://www.29palmsart.com/contact"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Current operator site uses 29palmsart.com; earlier domain also describes the center.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-070",
+  "slug": "estudio-aire-arte-com-n-san-bernardino",
+  "name": "Estudio Aire / Arte Común",
+  "city": "San Bernardino",
+  "area": "Inland Empire",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Shared artist studio",
+  "location": "Check in at 468 W 5th St Unit 218, San Bernardino",
+  "hours_note": "Mon–Fri 10–5 check-in; sessions by signup",
+  "visit": "check",
+  "focus": "Shared studio time for practicing artists",
+  "phone": "909-381-1900",
+  "email": "info@artsconnectionnetwork.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "artsconnectionnetwork.org/estudio-aire/arte-comun",
+    "url": "https://www.artsconnectionnetwork.org/estudio-aire/arte-comun"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Administrative check-in is not a public gallery address.",
+  "verification_note": "Administrative check-in, not a public gallery address.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-071",
+  "slug": "art-lab-studios-riverside",
+  "name": "Art Lab Studios",
+  "city": "Riverside",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Creative space / exhibitions",
+  "location": "3643 University Ave, Riverside",
+  "hours_note": "Check program schedule",
+  "visit": "check",
+  "focus": "Visual arts, workshops, exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "artlabstudios.org",
+    "url": "https://www.artlabstudios.org/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Confirm public exhibition access.",
+  "verification_note": "Creative space; public exhibition access needs confirmation.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-072",
+  "slug": "the-hot-spot-studios-victorville",
+  "name": "The Hot Spot Studios",
+  "city": "Victorville",
+  "area": "Victor Valley",
+  "kind": "adjacent",
+  "state": "adjacent_candidate",
+  "venue_type": "Participatory art studio",
+  "location": "12120 Ridgecrest Rd Suite 204, Victorville",
+  "hours_note": "Daily 11–7 posted",
+  "visit": "posted",
+  "focus": "Painting and creative workshops",
+  "phone": "760-957-4400",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "thehotspotstudios.com/high-desert-victorville-ca",
+    "url": "https://www.thehotspotstudios.com/high-desert-victorville-ca/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Gallery-adjacent experience; keep separate from conventional galleries and confirm access.",
+  "verification_note": "Participatory studio, drop-ins or reservations.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-073",
+  "slug": "pottery-project-studios-redlands-redlands",
+  "name": "Pottery Project Studios – Redlands",
+  "city": "Redlands",
+  "area": "Inland Empire",
+  "kind": "adjacent",
+  "state": "adjacent_candidate",
+  "venue_type": "Ceramics studio",
+  "location": "113 Fifth St, Redlands",
+  "hours_note": "Wed–Sun 11–8",
+  "visit": "posted",
+  "focus": "Pottery classes, memberships",
+  "phone": "909-206-2224",
+  "email": "redlands@potteryprojectstudios.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "potteryprojectstudios.com/redlands",
+    "url": "https://potteryprojectstudios.com/redlands/"
+   },
+   {
+    "label": "potteryprojectstudios.com/redlands/contact-us",
+    "url": "https://potteryprojectstudios.com/redlands/contact-us/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Gallery-adjacent experience; keep separate from conventional galleries and confirm access.",
+  "verification_note": "Classes and memberships.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-074",
+  "slug": "mud-hut-pottery-studio-riverside",
+  "name": "Mud Hut Pottery Studio",
+  "city": "Riverside",
+  "area": "Inland Empire",
+  "kind": "adjacent",
+  "state": "adjacent_candidate",
+  "venue_type": "Ceramics studio",
+  "location": "9900 Indiana Ave Unit 5, Riverside",
+  "hours_note": "Check class schedule; paint-your-own walk-ins",
+  "visit": "check",
+  "focus": "Pottery wheel, handbuilding, paint-your-own",
+  "phone": "951-594-5757",
+  "email": "hello@mudhutpotterystudio.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "mudhutpotterystudio.com",
+    "url": "https://www.mudhutpotterystudio.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Gallery-adjacent experience; keep separate from conventional galleries and confirm access.",
+  "verification_note": "Participatory studio.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-075",
+  "slug": "la-bonetto-studio-joshua-tree",
+  "name": "La Bonetto Studio",
+  "city": "Joshua Tree",
+  "area": "Morongo Basin",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Artist studio",
+  "location": "",
+  "hours_note": "By appointment",
+  "visit": "check",
+  "focus": "Reclaimed materials, art and design",
+  "phone": "760-218-4406",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "labonettostudio.com/about",
+    "url": "https://labonettostudio.com/about/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Appointment offered; street address unconfirmed.",
+  "verification_note": "Operator offers appointments; street address unconfirmed.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-076",
+  "slug": "hwy-62-open-studio-art-tours-multiple",
+  "name": "Hwy 62 Open Studio Art Tours",
+  "city": "Multiple",
+  "area": "Morongo Basin",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Open studio tour",
+  "location": "Multiple studios",
+  "hours_note": "Annual; check current tour map",
+  "visit": "check",
+  "focus": "Artist studios and exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "hwy62arttours.org",
+    "url": "https://www.hwy62arttours.org/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Organization, event or studio program. Keep outside the permanent venue list.",
+  "verification_note": "Participating studios and dates change each year.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-077",
+  "slug": "riverside-artswalk-riverside",
+  "name": "Riverside Artswalk",
+  "city": "Riverside",
+  "area": "Inland Empire",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Art walk",
+  "location": "Multiple venues",
+  "hours_note": "Check event calendar",
+  "visit": "check",
+  "focus": "Gallery exhibitions and downtown arts",
+  "phone": "951-377-2852",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "riversideartscouncil.com/events/artswalk",
+    "url": "https://riversideartscouncil.com/events/artswalk/"
+   },
+   {
+    "label": "riversideartscouncil.com/events/artswalk/artswalk-venues",
+    "url": "https://riversideartscouncil.com/events/artswalk/artswalk-venues/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Organization, event or studio program. Keep outside the permanent venue list.",
+  "verification_note": "Arts council contact, not individual venue.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-078",
+  "slug": "dtsb-art-walk-san-bernardino",
+  "name": "DTSB Art Walk",
+  "city": "San Bernardino",
+  "area": "Inland Empire",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Art walk",
+  "location": "Multiple venues",
+  "hours_note": "Check current event dates",
+  "visit": "check",
+  "focus": "Downtown visual arts",
+  "phone": "909-381-1900",
+  "email": "info@artsconnectionnetwork.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "artsconnectionnetwork.org",
+    "url": "https://www.artsconnectionnetwork.org/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Organization, event or studio program. Keep outside the permanent venue list.",
+  "verification_note": "Arts Connection office contact.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-079",
+  "slug": "singh-center-for-the-arts-apple-valley",
+  "name": "Singh Center for the Arts",
+  "city": "Apple Valley",
+  "area": "Victor Valley",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Multidisciplinary venue",
+  "location": "22311 Bear Valley Rd Building A, Apple Valley",
+  "hours_note": "Visual-art exhibitions unconfirmed",
+  "visit": "check",
+  "focus": "Performing arts and rentable spaces",
+  "phone": "",
+  "email": "venues@applevalley.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "applevalley.org/parks-and-recreation/facility-rentals/the-singh-cen...",
+    "url": "https://applevalley.org/parks-and-recreation/facility-rentals/the-singh-center-facility-rental/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Municipal rental facility; verify visual-art programming.",
+  "verification_note": "Municipal rental facility; seek evidence of visual-art programming.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-080",
+  "slug": "cheryls-clay-play-lucerne-valley",
+  "name": "Cheryl’s Clay Play",
+  "city": "Lucerne Valley",
+  "area": "Victor Valley",
+  "kind": "",
+  "state": "historical",
+  "venue_type": "Ceramics studio",
+  "location": "32784 Old Woman Springs Rd, Lucerne Valley",
+  "hours_note": "Call to confirm operation",
+  "visit": "check",
+  "focus": "Clay classes and studio sessions",
+  "phone": "760-799-0030",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "chelsealagrangesbp.wixsite.com/website",
+    "url": "https://chelsealagrangesbp.wixsite.com/website"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Historical evidence only; require recent operator evidence before reactivation.",
+  "verification_note": "Older website; no recent operation established.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "Historical evidence only"
+ },
+ {
+  "source_id": "GA-081",
+  "slug": "maloof-foundation-jacobs-education-center-gallery-rancho-cucamonga",
+  "name": "Maloof Foundation – Jacobs Education Center Gallery",
+  "city": "Rancho Cucamonga",
+  "area": "Inland Empire",
+  "kind": "adjacent",
+  "state": "adjacent_candidate",
+  "venue_type": "Exhibition gallery / foundation",
+  "location": "5131 Carnelian St, Rancho Cucamonga",
+  "hours_note": "Gallery Fri–Sat 10–4; Sun noon–4",
+  "visit": "posted",
+  "focus": "Craft, design and visual art exhibitions",
+  "phone": "909-980-0412",
+  "email": "info@malooffoundation.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "malooffoundation.org/current-exhibits",
+    "url": "https://www.malooffoundation.org/current-exhibits"
+   },
+   {
+    "label": "malooffoundation.org/plan-your-visit",
+    "url": "https://www.malooffoundation.org/plan-your-visit"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Gallery access differs from foundation office hours; confirm gallery-specific schedule.",
+  "verification_note": "Gallery hours differ from campus office hours.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-082",
+  "slug": "mollys-art-gallery-and-studio-crestline",
+  "name": "Molly’s Art Gallery & Studio",
+  "city": "Crestline",
+  "area": "Mountains",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Gallery / working studio",
+  "location": "24002 Lake Dr, Crestline",
+  "hours_note": "Tue–Sun 10–5; call to schedule",
+  "visit": "check",
+  "focus": "Original mountain art, classes, exhibitions",
+  "phone": "909-436-8461",
+  "email": "molly@mollysartgallery.com",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "mollysartgallery.com",
+    "url": "https://www.mollysartgallery.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Artist may be teaching off-site.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-083",
+  "slug": "wild-coyote-gallery-big-bear-lake",
+  "name": "Wild Coyote Gallery",
+  "city": "Big Bear Lake",
+  "area": "Mountains",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery",
+  "location": "40772 Village Dr",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Fine art",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "maps.roadtrippers.com/us/big-bear-lake-ca/entertainment/wild-coyote...",
+    "url": "https://maps.roadtrippers.com/us/big-bear-lake-ca/entertainment/wild-coyote-gallery"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Directory listing only.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-084",
+  "slug": "the-gallery-big-bear-lake",
+  "name": "The Gallery",
+  "city": "Big Bear Lake",
+  "area": "Mountains",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery",
+  "location": "40750 Village Drive",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Art",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "mapcarta.com/N2789823947",
+    "url": "https://mapcarta.com/N2789823947"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Generic name; verify distinct identity.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-085",
+  "slug": "schoettger-gallery-big-bear-lake",
+  "name": "Schoettger Gallery",
+  "city": "Big Bear Lake",
+  "area": "Mountains",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery",
+  "location": "620 Pine Knot Ave",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Fine art",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "opengovny.com/place/ChIJxayAYZazxIARRvgLnGC8SVI",
+    "url": "https://opengovny.com/place/ChIJxayAYZazxIARRvgLnGC8SVI"
+   },
+   {
+    "label": "orangecountyartbroker.com/bev_doolittle_artist.html",
+    "url": "https://www.orangecountyartbroker.com/bev_doolittle_artist.html"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Directory page inaccessible; historical artist reference only.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-086",
+  "slug": "the-artisans-place-wrightwood",
+  "name": "The Artisans Place",
+  "city": "Wrightwood",
+  "area": "Mountains",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Artist retail / gallery",
+  "location": "6013 Park Dr",
+  "hours_note": "Confirm gallery activity",
+  "visit": "posted",
+  "focus": "Art and crafts",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "loc8nearme.com/california/wrightwood/the-artisans-place/3333129",
+    "url": "https://www.loc8nearme.com/california/wrightwood/the-artisans-place/3333129/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Directory describes jewelry store; exhibition program unconfirmed.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-087",
+  "slug": "vivid-art-studio-gallery-lancaster",
+  "name": "Vivid Art Studio Gallery",
+  "city": "Lancaster",
+  "area": "Antelope Valley",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Contemporary gallery",
+  "location": "4152 Vahan Ct (directory; confirm)",
+  "hours_note": "Arrange visit; check current exhibition",
+  "visit": "check",
+  "focus": "Contemporary art, in-person and online exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "vividartstudio.com",
+    "url": "https://www.vividartstudio.com/"
+   },
+   {
+    "label": "antelopevalleyinsider.com/categories/galleries/vivid-art-studio-gal...",
+    "url": "https://antelopevalleyinsider.com/categories/galleries/vivid-art-studio-gallery"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator describes exhibitions; street address is directory-sourced. Confirm address.",
+  "verification_note": "Operator describes Lancaster exhibitions; street address is directory-sourced.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-088",
+  "slug": "emc-craft-and-gifts-apple-valley",
+  "name": "EMC Craft & Gifts",
+  "city": "Apple Valley",
+  "area": "Victor Valley",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Participatory art studio / gift shop",
+  "location": "21885 CA-18 #5 (directory)",
+  "hours_note": "Confirm schedule",
+  "visit": "posted",
+  "focus": "Paint parties, crafts",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "linktr.ee/emccrafts",
+    "url": "https://linktr.ee/emccrafts"
+   },
+   {
+    "label": "worldcafemap.com/en/usa/apple-valley",
+    "url": "https://worldcafemap.com/en/usa/apple-valley"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Social profile describes art studio and gift shop; street address is directory-sourced.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-089",
+  "slug": "flying-colors-paint-night-apple-valley",
+  "name": "Flying Colors Paint Night",
+  "city": "Apple Valley",
+  "area": "Victor Valley",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Paint studio",
+  "location": "21065 Bear Valley Rd (directory)",
+  "hours_note": "Check ticket calendar",
+  "visit": "check",
+  "focus": "Paint nights and private parties",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "paintwithflyingcolors.com",
+    "url": "https://paintwithflyingcolors.com/"
+   },
+   {
+    "label": "yellowpages.com/apple-valley-ca/mip/flying-colors-533807431",
+    "url": "https://www.yellowpages.com/apple-valley-ca/mip/flying-colors-533807431"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Paint-night activity; address is directory-sourced. Confirm venue before listing.",
+  "verification_note": "Operator site offers paint nights; address from directory.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-090",
+  "slug": "painting-soiree-apple-valley",
+  "name": "Painting Soiree",
+  "city": "Apple Valley",
+  "area": "Victor Valley",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Paint and sip studio",
+  "location": "20601 Hwy 18 Cottage 302 (directory)",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Paint nights",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "usa.worldplaces.me/es/review/98971629-painting-soiree-an-evening-of...",
+    "url": "https://usa.worldplaces.me/es/review/98971629-painting-soiree-an-evening-of-art-and-wine.html"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Directory only; potential overlap at Apple Valley Inn.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-091",
+  "slug": "art-depot-gallery-fontana",
+  "name": "Art Depot Gallery",
+  "city": "Fontana",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Municipal exhibition gallery",
+  "location": "16822 Spring St, Fontana",
+  "hours_note": "Wed–Fri noon–7; Sat–Sun noon–5 per city",
+  "visit": "posted",
+  "focus": "Featured artists, exhibitions, classes",
+  "phone": "909-349-6975",
+  "email": "arts@fontana.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "fontanaca.gov/454/Art-Depot-Gallery",
+    "url": "https://www.fontanaca.gov/454/Art-Depot-Gallery"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "City posted these hours for its exhibition page; confirm current exhibition and holiday schedule.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-092",
+  "slug": "wildland-images-og-gallery-oak-glen-yucaipa",
+  "name": "Wildland Images / OG Gallery",
+  "city": "Oak Glen / Yucaipa",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Artist gallery",
+  "location": "38561 Potato Canyon Rd (directory)",
+  "hours_note": "Confirm physical access",
+  "visit": "posted",
+  "focus": "Plein air paintings and prints",
+  "phone": "909-790-5632",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "wildlandimages.com",
+    "url": "https://wildlandimages.com/"
+   },
+   {
+    "label": "loc8nearme.com/california/yucaipa/wildland-images/5117505",
+    "url": "https://www.loc8nearme.com/california/yucaipa/wildland-images/5117505/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Website primarily sells prints online; street address from directory.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-093",
+  "slug": "pain-sugar-gallery-riverside",
+  "name": "Pain Sugar Gallery",
+  "city": "Riverside",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Gallery / art supply space",
+  "location": "3635 9th St, Riverside",
+  "hours_note": "Check current exhibition hours",
+  "visit": "check",
+  "focus": "Local and international exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "urgepalette.com/about",
+    "url": "https://urgepalette.com/about/"
+   },
+   {
+    "label": "painsugargallery.com",
+    "url": "https://painsugargallery.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Urge Palette describes gallery; standalone gallery website inaccessible.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-094",
+  "slug": "michael-elderman-studio-riverside",
+  "name": "Michael Elderman Studio",
+  "city": "Riverside",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Photography studio",
+  "location": "4074 Fifth Street, Riverside (contact page)",
+  "hours_note": "Confirm viewing arrangement",
+  "visit": "check",
+  "focus": "Photography",
+  "phone": "951-318-3467",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "mjeldermanphoto.com",
+    "url": "https://www.mjeldermanphoto.com"
+   },
+   {
+    "label": "riversidedowntown.org/downtown-directory/art-galleries",
+    "url": "https://www.riversidedowntown.org/downtown-directory/art-galleries/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Studio contact page differs from downtown directory address; confirm public venue.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-095",
+  "slug": "institute-of-latino-art-pomona",
+  "name": "Institute of Latino Art",
+  "city": "Pomona",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "Nonprofit exhibition space",
+  "location": "281 S Thomas St Suite 105, Pomona",
+  "hours_note": "Wed–Fri 2–6; Sat 11–3; second Saturdays 5–8",
+  "visit": "posted",
+  "focus": "Latino art, education, public programs",
+  "phone": "323-686-1846",
+  "email": "info@instituteoflatinoart.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "instituteoflatinoart.org/about",
+    "url": "https://instituteoflatinoart.org/about/"
+   },
+   {
+    "label": "instituteoflatinoart.org/contact",
+    "url": "https://instituteoflatinoart.org/contact/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Separate organization in former museum space; confirm current operator and entrance.",
+  "verification_note": "Separate organization in former Latino Art Museum space.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-096",
+  "slug": "upland-studio-arts-tierra-del-sol-upland",
+  "name": "Upland Studio Arts / Tierra del Sol",
+  "city": "Upland",
+  "area": "Inland Empire",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Artist studio program",
+  "location": "134 N 2nd Ave, Upland",
+  "hours_note": "Confirm visitor access",
+  "visit": "posted",
+  "focus": "Artist development and exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "tierradelsol.org/contact-us",
+    "url": "https://www.tierradelsol.org/contact-us/"
+   },
+   {
+    "label": "tierradelsolgallery.org",
+    "url": "https://tierradelsolgallery.org/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Studio program; public gallery is outside region. Keep as program only.",
+  "verification_note": "Studio program; public gallery is in Los Angeles.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-097",
+  "slug": "paul-williams-gallery-ontario",
+  "name": "Paul Williams Gallery",
+  "city": "Ontario",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Studio gallery",
+  "location": "Corner of Transit and Laurel (directory)",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Artist exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "ontarioartwalk.org/oaw/emporiaarts",
+    "url": "https://www.ontarioartwalk.org/oaw/emporiaarts"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Art walk directory may be old.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-098",
+  "slug": "the-dirty-window-gallery-ontario",
+  "name": "The Dirty Window Gallery",
+  "city": "Ontario",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Wearable and wall art studio",
+  "location": "223 W Emporia St Suite 3, Ontario",
+  "hours_note": "Confirm access",
+  "visit": "posted",
+  "focus": "Wearable art and wall art",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "downtownontario.org/directory/the-dirty-window-gallery",
+    "url": "https://downtownontario.org/directory/the-dirty-window-gallery/"
+   },
+   {
+    "label": "ontarioartwalk.org/oaw/emporiaarts",
+    "url": "https://www.ontarioartwalk.org/oaw/emporiaarts"
+   },
+   {
+    "label": "emporiaartsdistrict.com",
+    "url": "https://www.emporiaartsdistrict.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Directory describes wearable and wall art.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-099",
+  "slug": "ontario-art-walk-ontario",
+  "name": "Ontario Art Walk",
+  "city": "Ontario",
+  "area": "Inland Empire",
+  "kind": "program",
+  "state": "program",
+  "venue_type": "Art walk",
+  "location": "Downtown Ontario / Emporia Arts District",
+  "hours_note": "Check current event dates",
+  "visit": "check",
+  "focus": "Galleries and artist studios",
+  "phone": "",
+  "email": "contact@ontarioartwalk.org",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "ontarioartwalk.org",
+    "url": "https://www.ontarioartwalk.org/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Organization, event or studio program. Keep outside the permanent venue list.",
+  "verification_note": "Organizer contact; event venues vary.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-100",
+  "slug": "loft-on-2nd-pomona",
+  "name": "Loft on 2nd",
+  "city": "Pomona",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Gallery / event space",
+  "location": "543 W 2nd St (directory)",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Visual art exhibitions",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "pomonaartscolony.com/museums-and-galleries",
+    "url": "https://www.pomonaartscolony.com/museums-and-galleries"
+   },
+   {
+    "label": "lofton2nd.com",
+    "url": "https://lofton2nd.com/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Arts colony directory only; website has no readable information.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-101",
+  "slug": "the-progress-gallery-pomona",
+  "name": "The Progress Gallery",
+  "city": "Pomona",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "historical",
+  "venue_type": "Nonprofit gallery",
+  "location": "300-B S Thomas St (directory)",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Collaborative contemporary art",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "theprogressgallery.org",
+    "url": "https://www.theprogressgallery.org/"
+   },
+   {
+    "label": "thepomonan.com/2022/02/09/2022-2-9-exhibition-time-love-and-gravity",
+    "url": "https://thepomonan.com/2022/02/09/2022-2-9-exhibition-time-love-and-gravity/"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Historical evidence only; require recent operator evidence before reactivation.",
+  "verification_note": "2022 exhibition evidence; site inaccessible.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "Historical evidence only"
+ },
+ {
+  "source_id": "GA-102",
+  "slug": "gallery-57-underground-pomona",
+  "name": "Gallery 57 Underground",
+  "city": "Pomona",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Community gallery",
+  "location": "252 S Main St #D (directory)",
+  "hours_note": "Confirm access",
+  "visit": "posted",
+  "focus": "Contemporary art",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "pomonaartscolony.com/museums-and-galleries",
+    "url": "https://www.pomonaartscolony.com/museums-and-galleries"
+   },
+   {
+    "label": "visualartsource.com/index2.php/venue/view/555-gallery-57-underground",
+    "url": "https://visualartsource.com/index2.php/venue/view/555-gallery-57-underground"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "GA-050",
+  "relationship": "possible_subspace",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Possible subspace of GA-050 with shared phone; confirm whether independently operating.",
+  "verification_note": "Art directory places this downstairs at dA Center and lists the same phone. Resolve separate gallery identity.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-103",
+  "slug": "hillside-fine-art-claremont",
+  "name": "Hillside Fine Art",
+  "city": "Claremont",
+  "area": "Inland Empire",
+  "kind": "",
+  "state": "hold",
+  "venue_type": "Fine art gallery",
+  "location": "445 W Foothill Blvd Suite 101 (directory)",
+  "hours_note": "Confirm operation",
+  "visit": "posted",
+  "focus": "Representational fine art",
+  "phone": "",
+  "email": "",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "netcore.artrenewal.org/Gallery/Home",
+    "url": "https://netcore.artrenewal.org/Gallery/Home"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "",
+  "relationship": "",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Evidence or access remains insufficient. Review verification notes and sources before publication.",
+  "verification_note": "Gallery directory inaccessible; older directory description only.",
+  "reverified": true,
+  "public": false,
+  "hidden_reason": "On hold: evidence or access not confirmed"
+ },
+ {
+  "source_id": "GA-104",
+  "slug": "nichols-gallery-claremont",
+  "name": "Nichols Gallery",
+  "city": "Claremont",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "College gallery",
+  "location": "Broad Center, 1060 N Mills Ave",
+  "hours_note": "Wed–Sat 1–4; other times by appointment. Check academic closures.",
+  "visit": "check",
+  "focus": "",
+  "phone": "",
+  "email": "pitzer_galleries@pitzer.edu",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "pitzer.edu/visit-galleries",
+    "url": "https://www.pitzer.edu/visit-galleries"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "GA-048",
+  "relationship": "member_of",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Pitzer visitor page describes gallery and access.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ },
+ {
+  "source_id": "GA-105",
+  "slug": "lenzner-family-art-gallery-claremont",
+  "name": "Lenzner Family Art Gallery",
+  "city": "Claremont",
+  "area": "Inland Empire",
+  "kind": "gallery",
+  "state": "gallery_candidate",
+  "venue_type": "College gallery",
+  "location": "Atherton Hall, 1150 Pitzer Service Rd",
+  "hours_note": "Wed–Sat 1–4; other times by appointment. Check academic closures.",
+  "visit": "check",
+  "focus": "",
+  "phone": "",
+  "email": "pitzer_galleries@pitzer.edu",
+  "show_contact": true,
+  "sources": [
+   {
+    "label": "pitzer.edu/visit-galleries",
+    "url": "https://www.pitzer.edu/visit-galleries"
+   }
+  ],
+  "reviewed_on": "2026-12-21",
+  "parent": "GA-048",
+  "relationship": "member_of",
+  "elsewhere_kind": "",
+  "elsewhere_slug": "",
+  "editorial_note": "Operator or institutional evidence supports a gallery; confirm current visitor details before publication.",
+  "verification_note": "Pitzer visitor page describes gallery and access.",
+  "reverified": true,
+  "public": true,
+  "hidden_reason": ""
+ }
+]

@@ -35,6 +35,10 @@ use App\Http\Controllers\Data\SummaryController;
 use App\Http\Controllers\DetailsController;
 use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\FindHelp\HelpReportAdminController;
+use App\Http\Controllers\FindHelp\HelpReportController;
+use App\Http\Controllers\FindHelp\HelpResourceController;
+use App\Http\Controllers\Galleries\GalleryController;
 use App\Http\Controllers\Groups\AppealController;
 use App\Http\Controllers\Groups\ApplicationsController;
 use App\Http\Controllers\Groups\ApplyController;
@@ -79,12 +83,14 @@ use App\Http\Controllers\Groups\TopicController;
 use App\Http\Controllers\Groups\TopicScheduleController;
 use App\Http\Controllers\Holiday\ReviewController as HolidayReviewController;
 use App\Http\Controllers\Holiday\SignupController as HolidaySignupController;
+use App\Http\Controllers\Leaders\LeaderGuideController;
 use App\Http\Controllers\ManualController;
 use App\Http\Controllers\Markets\MarketController;
 use App\Http\Controllers\Markets\MarketManagerController;
 use App\Http\Controllers\Museums\MuseumController;
 use App\Http\Controllers\Museums\PictureController as MuseumPictureController;
 use App\Http\Controllers\Organizations\ManagerEventController;
+use App\Http\Controllers\Outdoors\OutingController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -106,6 +112,15 @@ Route::get('route-66/{site}', [PublicPageController::class, 'route66Show'])->whe
 Route::get('farmers-markets', [PublicPageController::class, 'markets'])->name('markets.index');
 Route::get('museums', [PublicPageController::class, 'museums'])->name('museums.index');
 Route::get('museums/{slug}', [PublicPageController::class, 'museum'])->where('slug', '[a-z0-9-]{1,120}')->name('museums.show');
+Route::get('galleries', [PublicPageController::class, 'galleries'])->name('galleries.index');
+Route::get('galleries/{slug}', [PublicPageController::class, 'gallery'])->where('slug', '[a-z0-9-]{1,120}')->name('galleries.show');
+Route::get('find-help', [PublicPageController::class, 'findHelp'])->name('findhelp.index');
+Route::get('find-help/{slug}', [PublicPageController::class, 'helpResource'])->where('slug', '[a-z0-9-]{1,120}')->name('findhelp.show');
+Route::post('find-help/{slug}/report', [HelpReportController::class, 'store'])->where('slug', '[a-z0-9-]{1,120}')->middleware('throttle:help-report')->name('findhelp.report');
+Route::get('lead-a-group', [PublicPageController::class, 'leadAGroup'])->name('lead.index');
+Route::get('lead-a-group/{slug}', [PublicPageController::class, 'leaderGuide'])->where('slug', '[a-z0-9-]{1,120}')->name('lead.show');
+Route::get('outdoors', [PublicPageController::class, 'outdoors'])->name('outdoors.index');
+Route::get('outdoors/{slug}', [PublicPageController::class, 'outing'])->where('slug', '[a-z0-9-]{1,120}')->name('outdoors.show');
 Route::get('holiday-lights', [PublicPageController::class, 'holidayLights'])->name('holiday.index');
 Route::get('holiday-lights/add', [HolidaySignupController::class, 'create'])->name('holiday.create');
 Route::post('holiday-lights/add', [HolidaySignupController::class, 'store'])->middleware('throttle:holiday-signups')->name('holiday.store');
@@ -507,6 +522,48 @@ Route::middleware(['auth'])->group(function () {
         Route::post('pictures/{picture}/main', [MuseumPictureController::class, 'main'])->whereNumber('picture')->name('pictures.main');
         Route::post('pictures/{picture}/move', [MuseumPictureController::class, 'move'])->whereNumber('picture')->name('pictures.move');
         Route::delete('pictures/{picture}', [MuseumPictureController::class, 'destroy'])->whereNumber('picture')->name('pictures.destroy');
+    });
+
+    // Art galleries: administrators and editors. Records come in by the import (`galleries:import`) or the Add screen; the cards and pages are at /galleries.
+    Route::prefix('manage/galleries')->name('galleries.manage.')->middleware('role:administrator|editor')->group(function () {
+        Route::get('/', [GalleryController::class, 'index'])->name('index');
+        Route::get('create', [GalleryController::class, 'create'])->name('create');
+        Route::post('/', [GalleryController::class, 'store'])->name('store');
+        Route::get('{gallery}', [GalleryController::class, 'edit'])->whereNumber('gallery')->name('edit');
+        Route::put('{gallery}', [GalleryController::class, 'update'])->whereNumber('gallery')->name('update');
+        Route::post('{gallery}/checked', [GalleryController::class, 'checked'])->whereNumber('gallery')->name('checked');
+    });
+
+    // Find Help: administrators and editors. Records come in by the import (`help:import`) or the Add screen; the cards and pages are at /find-help.
+    Route::prefix('manage/find-help')->name('findhelp.manage.')->middleware('role:administrator|editor')->group(function () {
+        Route::get('/', [HelpResourceController::class, 'index'])->name('index');
+        Route::get('reports', [HelpReportAdminController::class, 'index'])->name('reports');
+        Route::post('reports/{report}/handled', [HelpReportAdminController::class, 'handled'])->whereNumber('report')->name('reports.handled');
+        Route::get('create', [HelpResourceController::class, 'create'])->name('create');
+        Route::post('/', [HelpResourceController::class, 'store'])->name('store');
+        Route::get('{resource}', [HelpResourceController::class, 'edit'])->whereNumber('resource')->name('edit');
+        Route::put('{resource}', [HelpResourceController::class, 'update'])->whereNumber('resource')->name('update');
+        Route::post('{resource}/checked', [HelpResourceController::class, 'checked'])->whereNumber('resource')->name('checked');
+    });
+
+    // Lead a Group: administrators and editors. Guides come in by the import (`leader-guides:import`) or the Add screen; the pages are at /lead-a-group.
+    Route::prefix('manage/lead-a-group')->name('lead.manage.')->middleware('role:administrator|editor')->group(function () {
+        Route::get('/', [LeaderGuideController::class, 'index'])->name('index');
+        Route::get('create', [LeaderGuideController::class, 'create'])->name('create');
+        Route::post('/', [LeaderGuideController::class, 'store'])->name('store');
+        Route::get('{guide}', [LeaderGuideController::class, 'edit'])->whereNumber('guide')->name('edit');
+        Route::put('{guide}', [LeaderGuideController::class, 'update'])->whereNumber('guide')->name('update');
+        Route::post('{guide}/checked', [LeaderGuideController::class, 'checked'])->whereNumber('guide')->name('checked');
+    });
+
+    // Outdoors: administrators and editors. Places come in by the import (`outings:import`) or the Add screen; the cards and pages are at /outdoors.
+    Route::prefix('manage/outdoors')->name('outdoors.manage.')->middleware('role:administrator|editor')->group(function () {
+        Route::get('/', [OutingController::class, 'index'])->name('index');
+        Route::get('create', [OutingController::class, 'create'])->name('create');
+        Route::post('/', [OutingController::class, 'store'])->name('store');
+        Route::get('{outing}', [OutingController::class, 'edit'])->whereNumber('outing')->name('edit');
+        Route::put('{outing}', [OutingController::class, 'update'])->whereNumber('outing')->name('update');
+        Route::post('{outing}/checked', [OutingController::class, 'checked'])->whereNumber('outing')->name('checked');
     });
 
     // A market's manager: only the markets they are assigned to (the controller returns 404 for any other).

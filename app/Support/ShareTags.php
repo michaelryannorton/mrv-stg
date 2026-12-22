@@ -17,7 +17,7 @@ class ShareTags
     private const PUBLIC = [
         'home', 'overview/', 'city/', 'garden/', 'airquality/', 'earthquakes/', 'groundwater/', 'climate/', 'art/', 'route66/',
         'markets/', 'data/', 'events/', 'channels/', 'submit/', 'activities/', 'content/show', 'groups/index', 'groups/public', 'groups/events/public',
-        'museums/',
+        'museums/', 'outdoors/', 'galleries/', 'find-help/', 'lead-a-group/',
     ];
 
     /**

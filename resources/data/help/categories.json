@@ -1,0 +1,560 @@
+[
+ {
+  "id": "FOOD",
+  "parent": "",
+  "label": "Food and nutrition",
+  "definition": "Find food, meals and nutrition benefits."
+ },
+ {
+  "id": "FOOD.PANTRY",
+  "parent": "FOOD",
+  "label": "Groceries and food pantries",
+  "definition": "Grocery distributions and food banks."
+ },
+ {
+  "id": "FOOD.MEALS",
+  "parent": "FOOD",
+  "label": "Prepared meals",
+  "definition": "Hot meals and community dining."
+ },
+ {
+  "id": "FOOD.DELIVERY",
+  "parent": "FOOD",
+  "label": "Home-delivered meals",
+  "definition": "Meals delivered to eligible people at home."
+ },
+ {
+  "id": "FOOD.BENEFITS",
+  "parent": "FOOD",
+  "label": "Food benefits",
+  "definition": "CalFresh and other food purchasing benefits."
+ },
+ {
+  "id": "FOOD.WIC",
+  "parent": "FOOD",
+  "label": "WIC and nutrition support",
+  "definition": "Nutrition and breastfeeding support for eligible families."
+ },
+ {
+  "id": "HOUSING",
+  "parent": "",
+  "label": "Housing and shelter",
+  "definition": "Find shelter, housing and help keeping a home."
+ },
+ {
+  "id": "HOUSING.SHELTER",
+  "parent": "HOUSING",
+  "label": "Emergency shelter",
+  "definition": "Immediate temporary shelter and intake referrals."
+ },
+ {
+  "id": "HOUSING.TRANSITION",
+  "parent": "HOUSING",
+  "label": "Transitional housing",
+  "definition": "Time-limited housing and supportive services."
+ },
+ {
+  "id": "HOUSING.RENT",
+  "parent": "HOUSING",
+  "label": "Rent and eviction prevention",
+  "definition": "Help with rent, deposits or eviction prevention."
+ },
+ {
+  "id": "HOUSING.VOUCHER",
+  "parent": "HOUSING",
+  "label": "Housing vouchers and affordable housing",
+  "definition": "Rental vouchers and affordable housing applications."
+ },
+ {
+  "id": "HOUSING.NAV",
+  "parent": "HOUSING",
+  "label": "Housing navigation and reentry to housing",
+  "definition": "Assessment, case management and housing search support."
+ },
+ {
+  "id": "HOUSING.REPAIR",
+  "parent": "HOUSING",
+  "label": "Home repairs and accessibility",
+  "definition": "Safety repairs and home modifications."
+ },
+ {
+  "id": "BASIC",
+  "parent": "",
+  "label": "Clothing and personal needs",
+  "definition": "Everyday essentials and personal care."
+ },
+ {
+  "id": "BASIC.CLOTHES",
+  "parent": "BASIC",
+  "label": "Clothing",
+  "definition": "Clothing and shoes distributions."
+ },
+ {
+  "id": "BASIC.HYGIENE",
+  "parent": "BASIC",
+  "label": "Hygiene supplies",
+  "definition": "Personal hygiene items and basic toiletries."
+ },
+ {
+  "id": "BASIC.SHOWER",
+  "parent": "BASIC",
+  "label": "Showers and laundry",
+  "definition": "Places to shower or wash clothing."
+ },
+ {
+  "id": "BASIC.ID",
+  "parent": "BASIC",
+  "label": "Identification and documents",
+  "definition": "Help obtaining identification or vital records."
+ },
+ {
+  "id": "MONEY",
+  "parent": "",
+  "label": "Money and benefits",
+  "definition": "Income support, bills and financial guidance."
+ },
+ {
+  "id": "MONEY.CASH",
+  "parent": "MONEY",
+  "label": "Cash assistance",
+  "definition": "Cash aid and general relief applications."
+ },
+ {
+  "id": "MONEY.UTIL",
+  "parent": "MONEY",
+  "label": "Utility bill assistance",
+  "definition": "Energy bill credits, discounts and weatherization."
+ },
+ {
+  "id": "MONEY.TAX",
+  "parent": "MONEY",
+  "label": "Free tax preparation",
+  "definition": "Tax filing help for qualifying households."
+ },
+ {
+  "id": "MONEY.FIN",
+  "parent": "MONEY",
+  "label": "Financial education",
+  "definition": "Budgeting, credit and financial coaching."
+ },
+ {
+  "id": "MONEY.BENEFITS",
+  "parent": "MONEY",
+  "label": "Benefits navigation",
+  "definition": "Help applying for public benefits."
+ },
+ {
+  "id": "WORK",
+  "parent": "",
+  "label": "Jobs and training",
+  "definition": "Find work, career guidance and training."
+ },
+ {
+  "id": "WORK.JOB",
+  "parent": "WORK",
+  "label": "Job search and placement",
+  "definition": "Career advising, job search and placement help."
+ },
+ {
+  "id": "WORK.TRAIN",
+  "parent": "WORK",
+  "label": "Training and apprenticeships",
+  "definition": "Skills training and employment preparation."
+ },
+ {
+  "id": "WORK.UNEMP",
+  "parent": "WORK",
+  "label": "Unemployment benefits",
+  "definition": "Apply for or manage unemployment claims."
+ },
+ {
+  "id": "WORK.REENTRY",
+  "parent": "WORK",
+  "label": "Reentry support",
+  "definition": "Services for people returning from incarceration."
+ },
+ {
+  "id": "LEARN",
+  "parent": "",
+  "label": "Education and learning",
+  "definition": "Find learning and literacy resources."
+ },
+ {
+  "id": "LEARN.LITERACY",
+  "parent": "LEARN",
+  "label": "Adult literacy",
+  "definition": "Reading and writing support for adults."
+ },
+ {
+  "id": "LEARN.ESL",
+  "parent": "LEARN",
+  "label": "English language learning",
+  "definition": "English language classes and learning resources."
+ },
+ {
+  "id": "LEARN.GED",
+  "parent": "LEARN",
+  "label": "High school equivalency",
+  "definition": "GED and adult high school programs."
+ },
+ {
+  "id": "LEARN.STUDENT",
+  "parent": "LEARN",
+  "label": "Student basic needs",
+  "definition": "Basic-needs programs for enrolled students."
+ },
+ {
+  "id": "HEALTH",
+  "parent": "",
+  "label": "Health care",
+  "definition": "Find medical care, coverage and preventive services."
+ },
+ {
+  "id": "HEALTH.CARE",
+  "parent": "HEALTH",
+  "label": "Medical clinics",
+  "definition": "Primary care and clinic services."
+ },
+ {
+  "id": "HEALTH.DENTAL",
+  "parent": "HEALTH",
+  "label": "Dental care",
+  "definition": "Dental treatment and oral health services."
+ },
+ {
+  "id": "HEALTH.COVER",
+  "parent": "HEALTH",
+  "label": "Health coverage",
+  "definition": "Medi-Cal, insurance enrollment and coverage help."
+ },
+ {
+  "id": "HEALTH.REPRO",
+  "parent": "HEALTH",
+  "label": "Reproductive health",
+  "definition": "Sexual and reproductive health services."
+ },
+ {
+  "id": "HEALTH.MATERNAL",
+  "parent": "HEALTH",
+  "label": "Maternal and infant health",
+  "definition": "Pregnancy, postpartum and home visiting support."
+ },
+ {
+  "id": "HEALTH.PREVENT",
+  "parent": "HEALTH",
+  "label": "Vaccines and screenings",
+  "definition": "Immunizations and preventive screenings."
+ },
+ {
+  "id": "HEALTH.ENV",
+  "parent": "HEALTH",
+  "label": "Environmental health",
+  "definition": "Lead exposure and other environmental health support."
+ },
+ {
+  "id": "HEALTH.POISON",
+  "parent": "HEALTH",
+  "label": "Poison information",
+  "definition": "Specialist information for possible poisoning."
+ },
+ {
+  "id": "MIND",
+  "parent": "",
+  "label": "Mental and emotional health",
+  "definition": "Counseling, crisis response and emotional support."
+ },
+ {
+  "id": "MIND.COUNSEL",
+  "parent": "MIND",
+  "label": "Counseling",
+  "definition": "Individual, family or group counseling."
+ },
+ {
+  "id": "MIND.CRISIS",
+  "parent": "MIND",
+  "label": "Crisis support",
+  "definition": "Urgent mental health support and crisis response."
+ },
+ {
+  "id": "MIND.GRIEF",
+  "parent": "MIND",
+  "label": "Grief support",
+  "definition": "Support after loss."
+ },
+ {
+  "id": "RECOVERY",
+  "parent": "",
+  "label": "Substance use and recovery",
+  "definition": "Treatment and peer support for substance use."
+ },
+ {
+  "id": "RECOVERY.TREAT",
+  "parent": "RECOVERY",
+  "label": "Treatment and assessment",
+  "definition": "Substance use screening and treatment referrals."
+ },
+ {
+  "id": "RECOVERY.PEER",
+  "parent": "RECOVERY",
+  "label": "Recovery and peer groups",
+  "definition": "Peer-led recovery and family support groups."
+ },
+ {
+  "id": "SAFETY",
+  "parent": "",
+  "label": "Safety and survivor support",
+  "definition": "Help for people experiencing abuse or violence."
+ },
+ {
+  "id": "SAFETY.DV",
+  "parent": "SAFETY",
+  "label": "Domestic violence support",
+  "definition": "Safety planning, advocacy and shelter referrals."
+ },
+ {
+  "id": "SAFETY.SA",
+  "parent": "SAFETY",
+  "label": "Sexual assault support",
+  "definition": "Survivor advocacy and counseling."
+ },
+ {
+  "id": "SAFETY.TRAFFIC",
+  "parent": "SAFETY",
+  "label": "Human trafficking support",
+  "definition": "Trafficking survivor resources and referrals."
+ },
+ {
+  "id": "SAFETY.ABUSE",
+  "parent": "SAFETY",
+  "label": "Abuse and neglect reporting",
+  "definition": "Reporting and protection for children or vulnerable adults."
+ },
+ {
+  "id": "SAFETY.VICTIM",
+  "parent": "SAFETY",
+  "label": "Crime victim services",
+  "definition": "Victim advocacy and court support."
+ },
+ {
+  "id": "LEGAL",
+  "parent": "",
+  "label": "Legal help and documents",
+  "definition": "Find civil legal help and document guidance."
+ },
+ {
+  "id": "LEGAL.CIVIL",
+  "parent": "LEGAL",
+  "label": "Civil legal aid",
+  "definition": "Legal advice, self-help and representation."
+ },
+ {
+  "id": "LEGAL.TENANT",
+  "parent": "LEGAL",
+  "label": "Tenant rights and fair housing",
+  "definition": "Housing rights, discrimination and mediation."
+ },
+ {
+  "id": "LEGAL.IMM",
+  "parent": "LEGAL",
+  "label": "Immigration and citizenship",
+  "definition": "Qualified immigration legal guidance."
+ },
+ {
+  "id": "LEGAL.RECORDS",
+  "parent": "LEGAL",
+  "label": "Vital records",
+  "definition": "Request birth or death certificates."
+ },
+ {
+  "id": "FAMILY",
+  "parent": "",
+  "label": "Children and family support",
+  "definition": "Child care, parenting and family services."
+ },
+ {
+  "id": "FAMILY.CARE",
+  "parent": "FAMILY",
+  "label": "Child care",
+  "definition": "Find licensed or subsidized child care."
+ },
+ {
+  "id": "FAMILY.PRESCHOOL",
+  "parent": "FAMILY",
+  "label": "Preschool and early learning",
+  "definition": "Head Start and preschool enrollment."
+ },
+ {
+  "id": "FAMILY.KIN",
+  "parent": "FAMILY",
+  "label": "Kinship and foster caregiver support",
+  "definition": "Support for relatives raising children and foster caregivers."
+ },
+ {
+  "id": "FAMILY.PARENT",
+  "parent": "FAMILY",
+  "label": "Parenting support",
+  "definition": "Parent classes, family support and home visiting."
+ },
+ {
+  "id": "FAMILY.DIAPER",
+  "parent": "FAMILY",
+  "label": "Diapers and baby supplies",
+  "definition": "Diapers, wipes and infant essentials."
+ },
+ {
+  "id": "FAMILY.SUPPORT",
+  "parent": "FAMILY",
+  "label": "Child support",
+  "definition": "Parentage and child support services."
+ },
+ {
+  "id": "FAMILY.SEAT",
+  "parent": "FAMILY",
+  "label": "Child passenger safety",
+  "definition": "Car seat education and installation assistance."
+ },
+ {
+  "id": "MOVE",
+  "parent": "",
+  "label": "Transportation",
+  "definition": "Find affordable and accessible transportation."
+ },
+ {
+  "id": "MOVE.TRANSIT",
+  "parent": "MOVE",
+  "label": "Public transit",
+  "definition": "Bus routes, fares and on-demand transit."
+ },
+ {
+  "id": "MOVE.ADA",
+  "parent": "MOVE",
+  "label": "Accessible transportation",
+  "definition": "Paratransit and disability-related ride services."
+ },
+ {
+  "id": "MOVE.MED",
+  "parent": "MOVE",
+  "label": "Medical rides",
+  "definition": "Transportation to covered medical appointments."
+ },
+ {
+  "id": "MOVE.WORK",
+  "parent": "MOVE",
+  "label": "Job-related rides",
+  "definition": "Transportation assistance for work or training."
+ },
+ {
+  "id": "DIGITAL",
+  "parent": "",
+  "label": "Phone, internet and computers",
+  "definition": "Get connected and build digital skills."
+ },
+ {
+  "id": "DIGITAL.PHONE",
+  "parent": "DIGITAL",
+  "label": "Affordable phone and internet",
+  "definition": "Discounted connectivity programs."
+ },
+ {
+  "id": "DIGITAL.ACCESS",
+  "parent": "DIGITAL",
+  "label": "Public computers and Wi-Fi",
+  "definition": "Locations offering public internet or computer access."
+ },
+ {
+  "id": "DIGITAL.SKILLS",
+  "parent": "DIGITAL",
+  "label": "Digital skills",
+  "definition": "Computer classes and technology help."
+ },
+ {
+  "id": "CARE",
+  "parent": "",
+  "label": "Aging and disability support",
+  "definition": "Support for independent living and caregivers."
+ },
+ {
+  "id": "CARE.SENIOR",
+  "parent": "CARE",
+  "label": "Older adult services",
+  "definition": "Referrals and support for older adults."
+ },
+ {
+  "id": "CARE.DIS",
+  "parent": "CARE",
+  "label": "Independent living and disability services",
+  "definition": "Disability-related supports and accommodations."
+ },
+ {
+  "id": "CARE.HOME",
+  "parent": "CARE",
+  "label": "In-home support",
+  "definition": "Help with daily activities at home."
+ },
+ {
+  "id": "CARE.CAREGIVER",
+  "parent": "CARE",
+  "label": "Caregiver support",
+  "definition": "Resources and respite for caregivers."
+ },
+ {
+  "id": "CARE.MEDICARE",
+  "parent": "CARE",
+  "label": "Medicare counseling",
+  "definition": "Help understanding Medicare options."
+ },
+ {
+  "id": "COMMUNITY",
+  "parent": "",
+  "label": "Community and recreation",
+  "definition": "Affordable activities and social connection."
+ },
+ {
+  "id": "COMMUNITY.REC",
+  "parent": "COMMUNITY",
+  "label": "Parks, recreation and sports",
+  "definition": "Community classes, parks and sports."
+ },
+ {
+  "id": "COMMUNITY.YOUTH",
+  "parent": "COMMUNITY",
+  "label": "Youth programs",
+  "definition": "After-school and youth development activities."
+ },
+ {
+  "id": "PET",
+  "parent": "",
+  "label": "Pet support",
+  "definition": "Help caring for pets during financial hardship."
+ },
+ {
+  "id": "PET.CARE",
+  "parent": "PET",
+  "label": "Pet food and veterinary help",
+  "definition": "Pet food, low-cost veterinary care and related assistance."
+ },
+ {
+  "id": "DISASTER",
+  "parent": "",
+  "label": "Disaster assistance",
+  "definition": "Prepare for and recover from emergencies."
+ },
+ {
+  "id": "DISASTER.RECOVERY",
+  "parent": "DISASTER",
+  "label": "Disaster recovery",
+  "definition": "Emergency assistance and recovery resources."
+ },
+ {
+  "id": "NAV",
+  "parent": "",
+  "label": "Find help",
+  "definition": "Directories and referrals across multiple needs."
+ },
+ {
+  "id": "NAV.REFERRAL",
+  "parent": "NAV",
+  "label": "Resource navigation",
+  "definition": "Multi-service directories and human referral services."
+ }
+]

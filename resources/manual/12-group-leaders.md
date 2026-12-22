@@ -2,6 +2,8 @@
 title: Leading a group
 audience: leaders
 ---
+This part of the manual is about the site's screens. For advice on leading a group (choosing an idea, a first gathering, welcoming people, sharing the work, handling a complaint, stepping back), see the [Lead a Group guides](/lead-a-group).
+
 ## What each role does {#help-leaders-roles}
 
 - **Owner.** Everything below, and gives or takes away the roles of co-organizer and moderator. A group has one owner.

@@ -2,6 +2,7 @@
 title: Start here
 audience: everyone
 ---
+
 ## About this manual {#about}
 
 This manual explains what the Mojave River Valley site shows, where the information comes from, and how to read the charts and maps.
@@ -16,7 +17,7 @@ Main parts: [weather and climate pages](#page-overview), [land and water pages](
 ## Finding your way around the site {#finding-pages}
 
 - The pages are grouped in the menu across the top. **Data Explorer** is not in that menu; it is linked at the foot of each page.
-- A grayed menu entry, such as Compare Cities or Art Galleries, is a page that has not been built yet.
+- A grayed menu entry, such as Compare Cities, is a page that has not been built yet.
 - **Channels** and **Groups** appear in the menu only once there is something to show.
 - **Distance.** Events, Public Art and Holiday Lights can show how far away things are, from a ZIP code or your location. It is worked out in your browser, is kept only on your device and is never sent to the site. **Forget it** clears it.
 

@@ -47,6 +47,10 @@ class ScreenHelp
         'holiday.manage.*' => ['help-editor-holiday'],
         'markets.manage.*' => ['help-editor-markets'],
         'museums.manage.*' => ['help-editor-museums'],
+        'outdoors.manage.*' => ['help-editor-outdoors'],
+        'galleries.manage.*' => ['help-editor-galleries'],
+        'findhelp.manage.*' => ['help-editor-find-help'],
+        'lead.manage.*' => ['help-editor-lead-a-group'],
         'my-markets.*' => ['help-market-manager'],
         'my-organization.*' => ['help-organization-manager'],
 

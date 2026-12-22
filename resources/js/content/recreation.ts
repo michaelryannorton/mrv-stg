@@ -34,6 +34,8 @@ export interface Activity {
     summary: string;
     /** The Ziggy route of its page. An activity without one shows as coming soon and is not a link. */
     route?: string;
+    /** Choices added to the address of its page (the Outdoors list narrowed to one activity). */
+    query?: Record<string, string>;
     cost?: string;
     season?: string;
     where?: string;
@@ -87,10 +89,24 @@ export const ACTIVITIES: Activity[] = [
         picture: { wanted: `An art walk evening, or the Santa Fe Trading Co. storefront` },
     },
     {
+        id: 'outdoors',
+        title: `Parks, trails and outdoor programs`,
+        type: `Places to go outside`,
+        summary: `Parks, trails, lakes, campgrounds, courses and volunteer days in the valley and the mountains and desert around it, with what we could and could not confirm.`,
+        route: 'outdoors.index',
+        cost: `Many are free`,
+        season: `Year round, some seasonal`,
+        where: `The valley and the mountains and desert around it`,
+        picture: { wanted: `A park or trail in the valley` },
+    },
+    {
         id: 'hiking',
         title: `Hiking`,
         type: `On foot`,
-        summary: `Trails, washes and ridge walks within a short drive.`,
+        summary: `Trails, washes and ridge walks within a short drive, from the Mojave Narrows to the San Bernardino Mountains.`,
+        route: 'outdoors.index',
+        query: { activity: 'Hike' },
+        where: `The valley and the mountains and desert around it`,
         picture: { wanted: `A trail in the region` },
     },
     {
@@ -98,6 +114,8 @@ export const ACTIVITIES: Activity[] = [
         title: `Stargazing`,
         type: `Night sky`,
         summary: `Where to go when you want a darker sky than your back yard.`,
+        route: 'outdoors.index',
+        query: { activity: 'Stargazing' },
         picture: { wanted: `The night sky over the desert` },
     },
     {
@@ -105,6 +123,8 @@ export const ACTIVITIES: Activity[] = [
         title: `Rockhounding`,
         type: `Rocks and minerals`,
         summary: `What the desert floor holds, and where collecting is allowed.`,
+        route: 'outdoors.index',
+        query: { activity: 'Rockhounding' },
         picture: { wanted: `A hand holding a desert rock or mineral` },
     },
 ];
