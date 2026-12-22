@@ -35,3 +35,5 @@ Main parts: [weather and climate pages](#page-overview), [land and water pages](
 **Dates are Pacific time.** A "day" means a day here.
 
 **On any chart,** point at it (or tap it) to see the exact value. Where a chart has a legend, selecting an entry usually hides or shows that line.
+
+**Under each chart’s heading,** the link **How to read this chart** opens this manual at the part about that chart. **How to read this page** near the top of a page opens the part about the whole page.

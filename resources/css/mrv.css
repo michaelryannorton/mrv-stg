@@ -557,6 +557,16 @@ html:has(.mrv-site) { scroll-behavior: smooth; }
 
   .section-heading p { margin: 0; }
 
+  /* A link from a chart to the manual's section on reading it; on its own line under the heading and its note. */
+  .chart-help {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--color-dusk-soft);
+    text-decoration: underline;
+    margin: 2px 0 8px;
+  }
+  .section-heading .chart-help { flex-basis: 100%; margin: 0; }
+
   /* ---------- Map ---------- */
 
   #map {

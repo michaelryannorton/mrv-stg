@@ -110,6 +110,24 @@ class ManualTest extends TestCase
         }
     }
 
+    /** Each chart's "How to read this chart" link goes to a section that exists, and each chart section is linked from its page. */
+    public function test_each_chart_links_to_its_manual_section(): void
+    {
+        $sections = array_column(array_merge(...array_column((new Manual)->partsFor(null), 'sections')), 'id');
+        $linked = [];
+
+        foreach (glob(resource_path('js/pages/*/index.tsx')) as $file) {
+            preg_match_all('/<ChartHelp id="([^"]+)"/', (string) file_get_contents($file), $found);
+            foreach ($found[1] as $id) {
+                $this->assertContains($id, $sections, "{$id} in {$file}");
+                $linked[] = $id;
+            }
+        }
+
+        $this->assertCount(count($linked), array_unique($linked), 'a section is linked from two charts');
+        $this->assertGreaterThan(30, count($linked));
+    }
+
     /** A new page for visitors is described in the manual before it is finished. */
     public function test_every_public_page_is_linked_from_the_manual(): void
     {

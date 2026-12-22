@@ -1,4 +1,5 @@
 import MrvChart from '@/components/mrv/chart';
+import ChartHelp from '@/components/mrv/chart-help';
 import { DateRangeInput, LiveConditions, StateButtons, YoyNote } from '@/components/mrv/city';
 import { cityFromUrl, CitySelect } from '@/components/mrv/city-select';
 import { MiniMapView } from '@/components/mrv/map';
@@ -374,6 +375,7 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                                 &#8250;
                             </button>
                         </div>
+                        <ChartHelp id="chart-city-daily" />
                     </div>
                     <div className="control-row">
                         <span className="control-row-label">Presets:</span>
@@ -443,6 +445,7 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                     <div className="grid" style={{ gap: '20px' }}>
                         <div className="card chart-card">
                             <h3>Annual Averages Trend</h3>
+                            <ChartHelp id="chart-city-annual" />
                             <p className="card-note" id="annual-trend-note">
                                 {annual?.note ?? 'Avg. daily high & low by year.'}
                             </p>
@@ -450,6 +453,7 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                         </div>
                         <div className="card chart-card">
                             <h3>Compare Specific Years</h3>
+                            <ChartHelp id="chart-city-compare" />
                             <p className="card-note">Daily high/low curves overlaid on the same calendar year — pick up to 6 years to compare.</p>
                             <div className="map-controls" id="overlay-year-controls">
                                 <ToggleButtons
@@ -505,16 +509,19 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                     <div className="grid-charts grid">
                         <div className="card chart-card">
                             <h3>Monthly Temperature Normals</h3>
+                            <ChartHelp id="chart-city-normals" />
                             <p className="card-note">Average daily high &amp; low by month.</p>
                             <MrvChart id="chart-normals" config={normals} />
                         </div>
                         <div className="card chart-card">
                             <h3>Monthly Precipitation</h3>
+                            <ChartHelp id="chart-city-precip" />
                             <p className="card-note">Average total rainfall/snowfall-equivalent by month.</p>
                             <MrvChart id="chart-precip" config={precip} />
                         </div>
                         <div className="card chart-card">
                             <h3>Weather Conditions</h3>
+                            <ChartHelp id="chart-city-conditions" />
                             <p className="card-note">Sky character at a glance, then the full breakdown below. Both bars use a fixed 0–100% scale.</p>
                             <div style={{ height: '150px' }}>
                                 <MrvChart id="chart-sky-groups" config={skyGroups} />
@@ -523,6 +530,7 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                         </div>
                         <div className="card chart-card">
                             <h3>Monthly Wind Gusts</h3>
+                            <ChartHelp id="chart-city-gusts" />
                             <p className="card-note">Average daily max wind gust by month.</p>
                             <MrvChart id="chart-wind" config={wind} />
                         </div>
@@ -542,11 +550,13 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                     <div className="grid-charts grid">
                         <div className="card chart-card">
                             <h3>Daylight &amp; Sunshine</h3>
+                            <ChartHelp id="chart-city-daylight" />
                             <p className="card-note">Average hours per day by month.</p>
                             <MrvChart id="chart-daylight" config={enriched?.daylight ?? null} />
                         </div>
                         <div className="card chart-card">
                             <h3>Solar Radiation</h3>
+                            <ChartHelp id="chart-city-solar" />
                             <p className="card-note">Average total, direct, and diffuse radiation (MJ/m²) by month.</p>
                             <MrvChart id="chart-solar-radiation" config={enriched?.solarRadiation ?? null} />
                         </div>
@@ -566,11 +576,13 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                     <div className="grid-charts grid">
                         <div className="card chart-card">
                             <h3>Wind Rose</h3>
+                            <ChartHelp id="chart-city-windrose" />
                             <p className="card-note">% of days with each dominant wind direction, all years combined.</p>
                             <MrvChart id="chart-wind-rose" config={enriched?.windRose ?? null} />
                         </div>
                         <div className="card chart-card">
                             <h3>Snow Depth</h3>
+                            <ChartHelp id="chart-city-snow" />
                             <p className="card-note" id="snow-depth-note">
                                 {observed ? OBSERVED_SNOW_NOTE : MODELED_SNOW_NOTE}
                             </p>
@@ -591,6 +603,7 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                         </div>
                         <div className="card chart-card" style={{ marginTop: '14px' }}>
                             <h3>Snowfall by Winter</h3>
+                            <ChartHelp id="chart-city-snow-observed" />
                             <p className="card-note">
                                 Total inches of snowfall per winter (July through June). Lighter bars are winters with a noticeable number of missing
                                 days, or the winter still in progress, so their totals are lower bounds.
@@ -617,6 +630,7 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                 <div className="mrv-container">
                     <div className="section-heading">
                         <h2>Where It Is</h2>
+                        <ChartHelp id="chart-city-where" />
                     </div>
                     <MiniMapView id="city-mini-map" lat={cityData?.lat ?? null} lon={cityData?.lon ?? null} label={city ?? ''} />
                 </div>

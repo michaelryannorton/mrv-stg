@@ -1,5 +1,6 @@
 import { DaysBar, DaysLegend } from '@/components/mrv/air-quality';
 import MrvChart from '@/components/mrv/chart';
+import ChartHelp from '@/components/mrv/chart-help';
 import { cityFromUrl, CitySelect, rememberCity } from '@/components/mrv/city-select';
 import { resolveNav } from '@/components/mrv/navigation';
 import { type DataStatus } from '@/components/mrv/site-footer';
@@ -152,6 +153,7 @@ export default function AirQualityIndex({ preview = false }: { preview?: boolean
                     </div>
                     <div className="card" style={{ marginTop: '18px' }}>
                         <h3>Days in Each AQI Category, Past Year</h3>
+                        <ChartHelp id="chart-air-days" />
                         <p className="card-note" id="aq-days-note">
                             {days ? days.note : ''}
                         </p>
@@ -175,6 +177,7 @@ export default function AirQualityIndex({ preview = false }: { preview?: boolean
                     <div className="section-heading">
                         <h2>Compare Specific Years</h2>
                         <p>Daily values overlaid on the same calendar year &mdash; pick a metric and up to 6 years to compare.</p>
+                        <ChartHelp id="chart-air-compare" />
                     </div>
                     <div className="control-row">
                         <span className="control-row-label">Metric:</span>
@@ -231,6 +234,7 @@ export default function AirQualityIndex({ preview = false }: { preview?: boolean
                             Average daily peak US AQI by month, across all years combined. Shaded bands are the EPA health categories; each bar is
                             colored by the category its month falls in.
                         </p>
+                        <ChartHelp id="chart-air-month" />
                     </div>
                     <div className="card chart-card">
                         <MrvChart id="chart-aqi" config={aqi} />
@@ -243,6 +247,7 @@ export default function AirQualityIndex({ preview = false }: { preview?: boolean
                     <div className="section-heading">
                         <h2>Particulates</h2>
                         <p>Average daily PM2.5 and PM10 by month (&micro;g/m&sup3;).</p>
+                        <ChartHelp id="chart-air-particles" />
                     </div>
                     <div className="card chart-card">
                         <MrvChart id="chart-particulates" config={particulates} />
@@ -259,10 +264,12 @@ export default function AirQualityIndex({ preview = false }: { preview?: boolean
                     <div className="grid-charts grid">
                         <div className="card chart-card">
                             <h3>Ozone</h3>
+                            <ChartHelp id="chart-air-ozone" />
                             <MrvChart id="chart-ozone" config={ozone} />
                         </div>
                         <div className="card chart-card">
                             <h3>UV Index</h3>
+                            <ChartHelp id="chart-air-uv" />
                             <MrvChart id="chart-uv" config={uv} />
                         </div>
                     </div>

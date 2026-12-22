@@ -1,4 +1,5 @@
 import MrvChart from '@/components/mrv/chart';
+import ChartHelp from '@/components/mrv/chart-help';
 import { DirectoryHero, mapBoxStyle } from '@/components/mrv/directory-hero';
 import { AreaButtons, ChangesTable, StatusLegend } from '@/components/mrv/groundwater';
 import { WellMap } from '@/components/mrv/map';
@@ -177,6 +178,7 @@ export default function GroundwaterIndex({ preview = false }: { preview?: boolea
                     <div className="section-heading">
                         <h2>Wells and Their Ten-Year Change</h2>
                         <p id="gw-summary-note">{stats?.note ?? ''}</p>
+                        <ChartHelp id="chart-groundwater-map" />
                     </div>
                     <div className={load.status === 'error' ? 'error-panel' : 'loading-panel'} id="gw-loading" hidden={ready}>
                         {load.status === 'error' ? load.message : 'Loading wells…'}
@@ -221,6 +223,7 @@ export default function GroundwaterIndex({ preview = false }: { preview?: boolea
                     <div className="section-heading">
                         <h2 id="gw-well-title">{shownWell ? `Well ${shownWell.name}` : 'A Well'}</h2>
                         <p id="gw-well-sub">{shownWell ? wellSub(shownWell) : ''}</p>
+                        <ChartHelp id="chart-groundwater-well" />
                     </div>
                     <div className="grid-stats grid" id="gw-well-stats" style={{ marginBottom: '16px' }}>
                         {shownWell ? <StatCards cards={wellFacts(shownWell)} /> : null}
@@ -241,6 +244,7 @@ export default function GroundwaterIndex({ preview = false }: { preview?: boolea
                     <div className="section-heading">
                         <h2>Largest Changes</h2>
                         <p>The wells whose water level changed most over about ten years. Select a row to see that well.</p>
+                        <ChartHelp id="chart-groundwater-table" />
                     </div>
                     <div className="chart-scroll" id="gw-table">
                         {ranked.length ? <ChangesTable wells={ranked} onSelect={(siteId) => choose(siteId, true)} /> : null}

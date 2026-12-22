@@ -1,4 +1,5 @@
 import MrvChart from '@/components/mrv/chart';
+import ChartHelp from '@/components/mrv/chart-help';
 import { ModelTable, SourceNote } from '@/components/mrv/climate';
 import { resolveNav } from '@/components/mrv/navigation';
 import { StatCards } from '@/components/mrv/stat-card';
@@ -138,6 +139,7 @@ export default function ClimateIndex({ preview = false }: { preview?: boolean })
                     <div className="section-heading">
                         <h2>Change by Mid-Century</h2>
                         <p id="cl-sub">{stats ? stats.sub : ''}</p>
+                        <ChartHelp id="chart-climate-cards" />
                     </div>
                     <div className="control-row">
                         <span className="control-row-label">Community:</span>
@@ -171,6 +173,7 @@ export default function ClimateIndex({ preview = false }: { preview?: boolean })
                             Ten-year averages, so a single freak year does not dominate. Each thin line is one model; the heavy line is the middle of
                             the seven.
                         </p>
+                        <ChartHelp id="chart-climate-years" />
                     </div>
                     <div className="control-row">
                         <span className="control-row-label">Measure:</span>
@@ -200,6 +203,7 @@ export default function ClimateIndex({ preview = false }: { preview?: boolean })
                             Change in the average daily high for each month, 2035&ndash;2049 compared with 1991&ndash;2020. The bar spans the lowest
                             to the highest of the seven models; the mark is the middle.
                         </p>
+                        <ChartHelp id="chart-climate-months" />
                     </div>
                     <div className="card chart-card">
                         <div className="chart-tall">
@@ -214,6 +218,7 @@ export default function ClimateIndex({ preview = false }: { preview?: boolean })
                     <div className="section-heading">
                         <h2>Model by Model</h2>
                         <p>The same comparison for each model, so you can see the disagreement behind the middle value.</p>
+                        <ChartHelp id="chart-climate-table" />
                     </div>
                     <div className="chart-scroll" id="cl-table">
                         {data ? <ModelTable data={data} /> : null}

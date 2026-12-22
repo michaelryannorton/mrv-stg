@@ -1,4 +1,5 @@
 import MrvChart from '@/components/mrv/chart';
+import ChartHelp from '@/components/mrv/chart-help';
 import { CitySelect, cityFromUrl, rememberCity } from '@/components/mrv/city-select';
 import { resolveNav } from '@/components/mrv/navigation';
 import { type DataStatus } from '@/components/mrv/site-footer';
@@ -162,6 +163,7 @@ export default function GardenIndex({ preview = false }: { preview?: boolean }) 
                             Reference evapotranspiration — how much water a well-watered reference crop loses to the atmosphere per day. Higher ET0
                             means plants need more replacement water to keep pace, all else equal.
                         </p>
+                        <ChartHelp id="chart-garden-et0" />
                     </div>
                     <p className="card-note" id="et0-note">
                         {et0 ? ET0_NOTE : ''}
@@ -180,6 +182,7 @@ export default function GardenIndex({ preview = false }: { preview?: boolean }) 
                             How much drying power the air has — the gap between how much moisture the air is holding and how much it could hold at
                             saturation. Higher VPD pulls water out of plants (and soil) faster.
                         </p>
+                        <ChartHelp id="chart-garden-vpd" />
                     </div>
                     <div className="card chart-card">
                         <MrvChart id="chart-vpd" config={vpd} />
@@ -192,6 +195,7 @@ export default function GardenIndex({ preview = false }: { preview?: boolean }) 
                     <div className="section-heading">
                         <h2>Soil Temperature by Depth</h2>
                         <p>Modeled soil temperature at four depths — shallow soil tracks the surface closely; deeper layers lag and flatten out.</p>
+                        <ChartHelp id="chart-garden-soil-temp" />
                     </div>
                     <div className="card chart-card">
                         <MrvChart id="chart-soil-temp" config={soilTemp} />
@@ -204,6 +208,7 @@ export default function GardenIndex({ preview = false }: { preview?: boolean }) 
                     <div className="section-heading">
                         <h2>Soil Moisture by Depth</h2>
                         <p>Modeled volumetric water content at the same four depths.</p>
+                        <ChartHelp id="chart-garden-soil-moisture" />
                     </div>
                     <div className="card chart-card">
                         <MrvChart id="chart-soil-moisture" config={soilMoisture} />

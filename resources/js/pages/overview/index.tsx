@@ -1,3 +1,4 @@
+import ChartHelp from '@/components/mrv/chart-help';
 import { DroughtBody } from '@/components/mrv/drought';
 import { RegionMapView } from '@/components/mrv/map';
 import { pageById, resolveNav } from '@/components/mrv/navigation';
@@ -123,6 +124,7 @@ export default function OverviewIndex({ preview = false }: { preview?: boolean }
                     <div className="section-heading">
                         <h2>Region Map</h2>
                         <p>Click a city for a quick climate snapshot, or choose a metric below.</p>
+                        <ChartHelp id="chart-overview-map" />
                     </div>
                     <div className="map-controls" id="map-metric-controls">
                         {computed && !noCities ? (
@@ -150,6 +152,7 @@ export default function OverviewIndex({ preview = false }: { preview?: boolean }
                     <div className="section-heading">
                         <h2>The Region, By the Numbers</h2>
                         <p id="region-summary-note">{summary && !noCities ? summary.note : ''}</p>
+                        <ChartHelp id="chart-overview-numbers" />
                     </div>
                     <div className="grid-stats grid" id="region-stats">
                         {summary && !noCities ? <StatCards cards={summary.cards} /> : null}
@@ -163,6 +166,7 @@ export default function OverviewIndex({ preview = false }: { preview?: boolean }
                     <div className="section-heading">
                         <h2>Drought Status</h2>
                         <p>How much of San Bernardino County is in drought, week by week since 2000, from the U.S. Drought Monitor.</p>
+                        <ChartHelp id="chart-overview-drought" />
                     </div>
                     <div
                         className={drought.status === 'message' ? 'error-panel' : 'loading-panel'}

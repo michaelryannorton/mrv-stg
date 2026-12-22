@@ -1,3 +1,4 @@
+import ChartHelp from '@/components/mrv/chart-help';
 import { DirectoryHero, mapBoxStyle } from '@/components/mrv/directory-hero';
 import { QuakeLegend, QuakeRows } from '@/components/mrv/earthquakes';
 import { MarkerMapView } from '@/components/mrv/map';
@@ -117,6 +118,7 @@ export default function EarthquakesIndex({ preview = false }: { preview?: boolea
                 <div className="mrv-container">
                     <div className="section-heading">
                         <h2>Regional Activity Map</h2>
+                        <ChartHelp id="chart-quakes-map" />
                     </div>
 
                     <div className="control-row">
@@ -162,6 +164,7 @@ export default function EarthquakesIndex({ preview = false }: { preview?: boolea
                 <div className="mrv-container">
                     <div className="section-heading">
                         <h2>Recent Events</h2>
+                        <ChartHelp id="chart-quakes-list" />
                     </div>
                     <p className="card-note" id="quake-list-note">
                         {list ? (list.shown.length ? list.note : '') : 'Loading events…'}
