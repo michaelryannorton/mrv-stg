@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Validation\Rule;
 
 /** The Holiday Light Tour signup form: its choices and what each path accepts. The public form and the review screen share it. */
@@ -34,6 +35,15 @@ class HolidayForm
     public static function signupsOpen(): bool
     {
         return now('America/Los_Angeles')->toDateString() <= config('services.holiday_lights.signups_close');
+    }
+
+    /** The season the pages describe: its year and the last day of signups, as the pages print them. @return array{year: int, closes: string} */
+    public static function season(): array
+    {
+        return [
+            'year' => (int) config('services.holiday_lights.year'),
+            'closes' => CarbonImmutable::parse(config('services.holiday_lights.signups_close'), 'America/Los_Angeles')->isoFormat('dddd, MMMM D'),
+        ];
     }
 
     /** The choices the screens offer. @return array<string, mixed> */
@@ -120,7 +130,7 @@ class HolidayForm
 
         return [
             'kind.required' => 'Please choose what you would like to do.',
-            'kind.in' => 'Signups for 2026 are closed.',
+            'kind.in' => 'Signups for '.(int) config('services.holiday_lights.year').' are closed.',
             'contact_name.required' => 'Please tell us your name.',
             'contact_email.required' => 'Please give us your email address.',
             'contact_email.email' => 'Please check the email address.',

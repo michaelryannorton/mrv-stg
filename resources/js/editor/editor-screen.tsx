@@ -1,7 +1,8 @@
 import { Head } from '@inertiajs/react';
 import { Puck, type Data } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { improveEditor } from './accessibility';
 import { send } from './api';
 import { config } from './config';
 import { Library } from './library';
@@ -32,6 +33,15 @@ export default function EditorScreen({ page, content, state: initialState, pictu
         send<{ pictures: LibraryPicture[] }>('GET', route('content.media.list'))
             .then((answer) => setPictures(answer.pictures))
             .catch(() => {});
+    }, []);
+
+    // The library draws its zoom list and left-edge entries after this component mounts, and again as they change.
+    useEffect(() => {
+        improveEditor(document);
+        const watch = new MutationObserver(() => improveEditor(document));
+        watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+        return () => watch.disconnect();
     }, []);
 
     const session = useMemo(() => ({ page, state, setState, saved, setSaved }), [page, state, saved]);

@@ -50,6 +50,8 @@ return [
     // The Holiday Light Tour (/holiday-lights): the organizers' public Google map, read by holiday:sync.
     'holiday_lights' => [
         'map_id' => '1271VXsOAGisPrLUck-LcrLeks4gO42g',
+        // The year of this season's tour, shown in the page titles and text. Change it, the close date and the map for a new season.
+        'year' => 2026,
         // The last day signups are taken, in Pacific time.
         'signups_close' => '2026-12-23',
     ],

@@ -119,3 +119,13 @@ export function flaggedByTitle(rows: QueueRow[], ids: Set<number>): { key: strin
         return hit.length ? [{ key: row.key, title: row.title, count: hit.length, access_scope: hit[0].access_scope }] : [];
     });
 }
+
+/** How many rows the queue draws at first, and how many more each "Show more" adds. */
+export const PAGE_SIZE = 50;
+
+/** The rows to draw for the number asked for, and whether more are held back. */
+export function pageOf<T>(rows: T[], limit: number): { drawn: T[]; held: number } {
+    const drawn = rows.slice(0, Math.max(limit, 0));
+
+    return { drawn, held: rows.length - drawn.length };
+}

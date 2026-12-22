@@ -30,6 +30,7 @@ class SignupController extends Controller
         return Inertia::render('holiday-lights/add', [
             'options' => HolidayForm::options(),
             'signupsOpen' => HolidayForm::signupsOpen(),
+            'season' => HolidayForm::season(),
             'startKind' => isset(HolidayForm::KINDS[$kind]) ? $kind : '',
             'formToken' => SubmissionFormGuard::issue(),
         ]);

@@ -22,6 +22,8 @@ import {
     mapNote,
     NOT_MAPPED,
     ONLINE,
+    PAGE_SIZE,
+    pageOf,
     rowCities,
     rowIds,
     rowInCity,
@@ -76,6 +78,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
     const [settingDetails, setSettingDetails] = useState(false);
     const [sortKey, setSortKey] = useState<SortKey>('start_at');
     const [sortDir, setSortDir] = useState<SortDir>('asc');
+    const [limit, setLimit] = useState(PAGE_SIZE);
     const [selected, setSelected] = useState<Set<number>>(new Set());
     const [open, setOpen] = useState<Set<string>>(new Set());
     const [pendingApproval, setPendingApproval] = useState<{ ids: number[]; flagged: number[] } | null>(null);
@@ -86,7 +89,13 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
         setOpen(new Set());
         setSortKey('start_at');
         setSortDir(status === 'past' ? 'desc' : 'asc');
+        setLimit(PAGE_SIZE);
     }, [status]);
+
+    // A new search, filter or order starts again at the first rows.
+    useEffect(() => {
+        setLimit(PAGE_SIZE);
+    }, [search, categoryFilter, sourceFilter, accessScopeFilter, cityFilter, sortKey, sortDir]);
 
     const categoryOptions = useMemo(() => {
         const seen = new Map<string, string>();
@@ -110,6 +119,8 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
         return filtered.sort((a, b) => (sortDir === 'asc' ? 1 : -1) * compareRows(a, b, sortKey));
     }, [rows, search, categoryFilter, sourceFilter, accessScopeFilter, cityFilter, sortKey, sortDir]);
 
+    const { drawn, held } = useMemo(() => pageOf(shown, limit), [shown, limit]);
+    // "Select everything" covers every row that matches, not only the ones drawn, so a whole search can be approved at once.
     const visibleIds = useMemo(() => shown.flatMap(rowIds), [shown]);
     const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selected.has(id));
     const selectedRows = rows.filter((r) => r.dates.some((d) => selected.has(d.id))).length;
@@ -325,7 +336,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                         <Checkbox
                                             checked={allVisibleSelected}
                                             onCheckedChange={() => select(visibleIds, !allVisibleSelected)}
-                                            aria-label="Select everything shown"
+                                            aria-label={held > 0 ? `Select all ${shown.length} that match` : 'Select everything shown'}
                                         />
                                     </th>
                                     <th className="px-3 py-2">
@@ -345,7 +356,7 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                                 </tr>
                             </thead>
                             <tbody>
-                                {shown.map((row) => {
+                                {drawn.map((row) => {
                                     const ids = rowIds(row);
                                     const first = row.dates[0];
                                     const expanded = open.has(row.key);
@@ -451,9 +462,21 @@ export default function AdminEventsIndex({ rows, status, counts, audiences }: Ad
                 )}
 
                 {shown.length > 0 && (
-                    <p className="text-muted-foreground text-xs">
-                        Showing {shown.length} of {plural(rows.length, 'row')} ({plural(totalDates, 'date')} in this tab).
-                    </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <p className="text-muted-foreground text-xs">
+                            Showing {drawn.length} of {plural(rows.length, 'row')} ({plural(totalDates, 'date')} in this tab).
+                        </p>
+                        {held > 0 && (
+                            <>
+                                <Button type="button" variant="outline" size="sm" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+                                    Show {Math.min(held, PAGE_SIZE)} more
+                                </Button>
+                                <Button type="button" variant="ghost" size="sm" onClick={() => setLimit(shown.length)}>
+                                    Show all {shown.length}
+                                </Button>
+                            </>
+                        )}
+                    </div>
                 )}
             </PageBody>
 

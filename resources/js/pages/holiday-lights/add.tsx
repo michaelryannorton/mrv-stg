@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/public-layout';
 import { classes } from '@/lib/mrv/classes';
+import { type Season } from '@/lib/mrv/holiday';
 import { EMPTY_VALUES, type HolidayOptions } from '@/lib/mrv/holiday-form';
 import { type SharedData } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
@@ -12,11 +13,12 @@ import { useEffect, type FormEventHandler } from 'react';
 interface Props {
     options: HolidayOptions;
     signupsOpen: boolean;
+    season: Season;
     startKind: string;
     formToken: string;
 }
 
-export default function HolidayAdd({ options, signupsOpen, startKind, formToken }: Props) {
+export default function HolidayAdd({ options, signupsOpen, season, startKind, formToken }: Props) {
     const { flash } = usePage<SharedData>().props;
     const kinds = Object.entries(options.kinds).filter(([key]) => signupsOpen || (key !== 'display' && key !== 'event'));
 
@@ -62,13 +64,13 @@ export default function HolidayAdd({ options, signupsOpen, startKind, formToken 
 
     return (
         <PublicLayout activeId="holiday">
-            <Head title="Add to the 2026 High Desert Holiday Light Tour" />
+            <Head title={`Add to the ${season.year} High Desert Holiday Light Tour`} />
 
             <DirectoryHero eyebrow="Holiday Lights" title="Add your lights or holiday event">
-                The 2026 High Desert Holiday Light Tour is a free map for the Victor Valley and Pahrump Valley.{' '}
+                The {season.year} High Desert Holiday Light Tour is a free map for the Victor Valley and Pahrump Valley.{' '}
                 {signupsOpen
-                    ? 'Signups are open through Wednesday, December 23.'
-                    : 'Signups for 2026 are closed. You can still change a listing or ask a question.'}{' '}
+                    ? `Signups are open through ${season.closes}.`
+                    : `Signups for ${season.year} are closed. You can still change a listing or ask a question.`}{' '}
                 <Link href={route('holiday.index')}>See the map</Link>.
             </DirectoryHero>
 

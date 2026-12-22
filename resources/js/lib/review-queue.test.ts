@@ -6,6 +6,8 @@ import {
     mapNote,
     NOT_MAPPED,
     ONLINE,
+    PAGE_SIZE,
+    pageOf,
     rowIds,
     rowInCity,
     rowScope,
@@ -109,5 +111,22 @@ describe('place and cost notes', () => {
         expect(freeNote(row({ is_free: true }, {}))).toBe('Free on some dates');
         expect(freeNote(row({ is_free: true }))).toBe('Free');
         expect(freeNote(row({}))).toBeNull();
+    });
+});
+
+describe('pageOf', () => {
+    const rows = Array.from({ length: 120 }, (_, i) => i);
+
+    it('draws the first page and says how many are held back', () => {
+        const first = pageOf(rows, PAGE_SIZE);
+        expect(first.drawn).toHaveLength(50);
+        expect(first.held).toBe(70);
+        expect(first.drawn[0]).toBe(0);
+    });
+
+    it('draws more each time and holds nothing back once all are drawn', () => {
+        expect(pageOf(rows, 100).held).toBe(20);
+        expect(pageOf(rows, 150)).toEqual({ drawn: rows, held: 0 });
+        expect(pageOf([], PAGE_SIZE)).toEqual({ drawn: [], held: 0 });
     });
 });

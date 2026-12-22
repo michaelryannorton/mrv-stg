@@ -15,11 +15,12 @@ import {
     KINDS,
     lightPins,
     openingChoices,
-    PAGE_TITLE,
+    pageTitle,
     readAt,
     type LightChoices,
     type LightPlace,
     type Listed,
+    type Season,
 } from '@/lib/mrv/holiday';
 import { Head, Link } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
@@ -32,6 +33,7 @@ interface Props {
     fetchedAt: string | null;
     mapUrl: string;
     signupsOpen: boolean;
+    season: Season;
     preview?: boolean;
 }
 
@@ -94,7 +96,7 @@ function PlaceCard({ item }: { item: Listed }) {
     );
 }
 
-export default function HolidayLights({ places, fetchedAt, mapUrl, signupsOpen, preview = false }: Props) {
+export default function HolidayLights({ places, fetchedAt, mapUrl, signupsOpen, season, preview = false }: Props) {
     const { pages, account } = resolveNav(preview);
     const [choices, setChoices] = useState<LightChoices>(() => openingChoices(places));
     const [copied, setCopied] = useState(false);
@@ -114,7 +116,7 @@ export default function HolidayLights({ places, fetchedAt, mapUrl, signupsOpen, 
         const url = window.location.origin + window.location.pathname;
         try {
             if (navigator.share) {
-                await navigator.share({ title: PAGE_TITLE, url });
+                await navigator.share({ title: pageTitle(season), url });
                 return;
             }
             await navigator.clipboard.writeText(url);
@@ -126,11 +128,11 @@ export default function HolidayLights({ places, fetchedAt, mapUrl, signupsOpen, 
 
     return (
         <PublicLayout activeId="holiday" pages={pages} account={account}>
-            <Head title={PAGE_TITLE}>
+            <Head title={pageTitle(season)}>
                 <meta head-key="description" name="description" content={DESCRIPTION} />
             </Head>
 
-            <DirectoryHero eyebrow="Holiday Lights" title="2026 High Desert Holiday Light Tour">
+            <DirectoryHero eyebrow="Holiday Lights" title={`${season.year} High Desert Holiday Light Tour`}>
                 Load up the car, turn up the holiday music and go see the lights. This free map shows Christmas light displays and holiday events that
                 neighbors around the High Desert have shared.
             </DirectoryHero>
@@ -262,7 +264,7 @@ export default function HolidayLights({ places, fetchedAt, mapUrl, signupsOpen, 
                             <>
                                 <p>
                                     Decorating this year, or hosting a holiday event? Add it to the tour. It is free, and signups are open through
-                                    Wednesday, December 23.
+                                    {season.closes}.
                                 </p>
                                 <p>
                                     <Link className="btn-toggle active" href={route('holiday.create')}>
@@ -271,7 +273,7 @@ export default function HolidayLights({ places, fetchedAt, mapUrl, signupsOpen, 
                                 </p>
                             </>
                         ) : (
-                            <p>Signups for 2026 are closed. Thank you to everyone who shared a location.</p>
+                            <p>Signups for {season.year} are closed. Thank you to everyone who shared a location.</p>
                         )}
                         <p className="card-note">
                             Addresses on the map are public. Listings are sent in by the public and are not verified, and the organizers cannot

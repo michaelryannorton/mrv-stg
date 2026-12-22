@@ -104,6 +104,17 @@ class HolidayLightsTest extends TestCase
                 ->where('mapUrl', HolidayLights::mapUrl())));
     }
 
+    public function test_the_season_comes_from_the_settings_for_both_pages(): void
+    {
+        config(['services.holiday_lights.year' => 2027, 'services.holiday_lights.signups_close' => '2027-12-22']);
+        $user = User::factory()->create();
+
+        foreach (['/holiday-lights', '/holiday-lights/add'] as $address) {
+            $this->actingAs($user)->get($address)
+                ->assertInertia(fn (Assert $page) => $page->where('season', ['year' => 2027, 'closes' => 'Wednesday, December 22']));
+        }
+    }
+
     public function test_signups_close_after_the_last_day_in_pacific_time(): void
     {
         $user = User::factory()->create();

@@ -5,7 +5,19 @@ import { miles, type Point } from '@/lib/events-browse';
 import { escapeHtml } from '@/lib/mrv/html';
 import { type PointMarker } from '@/lib/mrv/leaflet-map';
 
-export const PAGE_TITLE = '2026 High Desert Holiday Light Tour Map & Events Calendar';
+export interface Season {
+    year: number;
+    /** The last day of signups as it is printed, such as "Wednesday, December 23". */
+    closes: string;
+}
+
+const TITLE_ENDING = ' High Desert Holiday Light Tour Map & Events Calendar';
+
+/** The tab title of the Holiday Lights page, which keeps the wording the organizers chose for it. */
+export const pageTitle = (season: Season) => `${season.year}${TITLE_ENDING}`;
+
+/** Is this the Holiday Lights page's title, which is shown as written, without the site's name added? */
+export const isHolidayTitle = (title: string) => /^\d{4}/.test(title) && title.endsWith(TITLE_ENDING);
 
 export interface LightPlace {
     id: string;

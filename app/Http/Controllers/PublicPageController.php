@@ -172,6 +172,7 @@ class PublicPageController extends Controller
             'fetchedAt' => $lights->snapshot()['fetchedAt'],
             'mapUrl' => HolidayLights::mapUrl(),
             'signupsOpen' => HolidayForm::signupsOpen(),
+            'season' => HolidayForm::season(),
         ]);
     }
 

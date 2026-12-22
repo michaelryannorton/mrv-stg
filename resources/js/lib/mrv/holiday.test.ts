@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_AREAS, areasOf, browseLights, directionsUrl, lightPins, openingChoices, type LightPlace } from './holiday';
+import { ALL_AREAS, areasOf, browseLights, directionsUrl, isHolidayTitle, lightPins, openingChoices, pageTitle, type LightPlace } from './holiday';
 
 const place = (name: string, over: Partial<LightPlace> = {}): LightPlace => ({
     id: name,
@@ -62,5 +62,17 @@ describe('holiday lights', () => {
 
     it('asks the visitor’s map app for directions to the pin', () => {
         expect(directionsUrl([34.5, -117.3])).toBe('https://www.google.com/maps/dir/?api=1&destination=34.5,-117.3');
+    });
+});
+
+describe('the page title', () => {
+    it('is written from the season and recognised again for any year', () => {
+        const title = pageTitle({ year: 2027, closes: 'Wednesday, December 22' });
+
+        expect(title).toBe('2027 High Desert Holiday Light Tour Map & Events Calendar');
+        expect(isHolidayTitle(title)).toBe(true);
+        expect(isHolidayTitle(pageTitle({ year: 2026, closes: '' }))).toBe(true);
+        expect(isHolidayTitle('Overview')).toBe(false);
+        expect(isHolidayTitle('2027 Weather')).toBe(false);
     });
 });
