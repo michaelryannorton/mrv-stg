@@ -62,7 +62,7 @@ The form is in five parts: **What and when**, **Where**, **Who can see it and co
 
 - **Who can see it.** *Group members* is the default: nobody outside the group sees that the event exists. *Everyone* also puts it in the site's public events list, with the group's name, and gives it a public page with its title, time, place name, details, picture, topics, what to know before going and the number going. A street address you type and the online link are not on either. A venue chosen with **Use a place** from the site's venue list shows that venue's address, unless you keep the location to people who are going. **See the public page for this event** shows the result.
 - Do not type a home address as the place name of a public event.
-- **Places** sets a limit. When it is reached, people join a waitlist in order and move up when someone drops out or you raise the limit. Lowering it removes nobody.
+- **Places** sets a limit. When it is reached, people join a waitlist in order and move up when someone drops out or you raise the limit. Lowering it removes nobody. The hosts of the event take no place for themselves; the people they bring do.
 - **Who sees the guest list:** members see names, members see the number only, or leaders only. You always see the names, and can take a person off the list. A group that hides its member list hides its guest lists too.
 - **Show the address and online link only to people who are going** keeps them from members who have not said they are coming. Anyone in the group can still say they are going, so to vet people turn on approval as well.
 - **Guests each person may bring** is off by default, up to five. Guests count toward the places. Lowering it removes nobody.

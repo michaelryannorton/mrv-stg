@@ -99,6 +99,26 @@ class EventAdmissions
     }
 
     /**
+     * What an answer needs, as needs() says, less the person's own place when they host the event: hosts do not count against the limit.
+     *
+     * @param  list<string|null>|null  $guestKinds
+     * @return array<string, int>
+     */
+    public static function needsOf(Event $event, int $userId, ?string $admission, ?array $guests, ?array $guestKinds): array
+    {
+        $needs = self::needs($admission, $guests, $guestKinds);
+        if (EventHosts::isHost($event, $userId)) {
+            $own = $admission ?? '';
+            $needs[$own]--;
+            if ($needs[$own] === 0) {
+                unset($needs[$own]);
+            }
+        }
+
+        return $needs;
+    }
+
+    /**
      * Places in use: going, those held for people offered them, and those added by name.
      *
      * @return array{total: int, kinds: array<string, int>}

@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Support\Groups\GroupEvents;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -26,7 +27,7 @@ class UserInvitation extends Notification
 
     public function toMail(User $notifiable): MailMessage
     {
-        $expiresAt = now()->addMinutes((int) config('auth.passwords.invitations.expire'));
+        $expiresAt = now()->addMinutes((int) config('auth.passwords.invitations.expire'))->setTimezone(GroupEvents::ZONE);
         $url = route('invitation.show', ['token' => $this->token, 'email' => $notifiable->email]);
 
         return (new MailMessage)

@@ -5,6 +5,7 @@ namespace Tests\Feature\StatusHealth;
 use App\Models\Channel;
 use App\Models\CuratorAssignment;
 use App\Models\Event;
+use App\Models\GroupNotice;
 use App\Models\PublicSubmission;
 use App\Models\Source;
 use App\Models\User;
@@ -760,6 +761,51 @@ class MrvChecksTest extends StatusHealthTestCase
     {
         $this->assertSame('healthy', $this->mrv(sys_get_temp_dir().'/no-such-log-dir')->mailFailures()['status']);
         $this->assertSame('healthy', $this->mrv($this->logDir("[2026-10-18 19:00:00] production.INFO: fine\n"))->mailFailures()['status']);
+    }
+
+    private function notice(array $attributes = []): void
+    {
+        $notice = GroupNotice::create(['user_id' => User::factory()->create()->id, 'kind' => 'message', ...$attributes]);
+        if (isset($attributes['created_at'])) {
+            $notice->forceFill(['created_at' => $attributes['created_at']])->saveQuietly();
+        }
+    }
+
+    public function test_group_mail_is_healthy_when_nothing_waits_long_and_nothing_failed(): void
+    {
+        config(['groups.enabled' => true]);
+        $this->notice(['created_at' => '2026-10-18 19:30:00']); // thirty minutes old: the sender has had its turns
+        $this->notice(['created_at' => '2026-10-18 10:00:00', 'outcome' => 'sent', 'done_at' => '2026-10-18 10:05:00']);
+        $this->notice(['created_at' => '2026-10-18 10:00:00', 'retry_at' => '2026-10-18 23:00:00']); // held for quiet hours
+
+        $check = $this->mrv()->groupMailWaiting();
+
+        $this->assertSame('healthy', $check['status']);
+        $this->assertSame(0, $check['value']);
+    }
+
+    public function test_group_mail_warns_about_messages_waiting_over_an_hour_and_messages_given_up_on(): void
+    {
+        config(['groups.enabled' => true]);
+        $this->notice(['created_at' => '2026-10-18 18:30:00']);
+        $this->notice(['created_at' => '2026-10-18 18:00:00', 'retry_at' => '2026-10-18 18:10:00']); // its retry time has passed
+        $this->notice(['created_at' => '2026-10-18 05:00:00', 'outcome' => 'failed', 'done_at' => '2026-10-18 06:00:00']);
+        $this->notice(['created_at' => '2026-10-15 05:00:00', 'outcome' => 'failed', 'done_at' => '2026-10-15 06:00:00']); // too old to count
+
+        $check = $this->mrv()->groupMailWaiting();
+
+        $this->assertSame('warning', $check['status']);
+        $this->assertSame(3, $check['value']);
+        $this->assertSame('2 messages have waited over an hour to be sent; 1 message was given up on in the last 24 hours', $check['message']);
+        $this->assertStringNotContainsString('@', json_encode($check), 'no address leaves the check');
+    }
+
+    public function test_group_mail_is_not_checked_while_groups_are_off(): void
+    {
+        config(['groups.enabled' => false]);
+        $this->notice(['created_at' => '2026-10-17 10:00:00']);
+
+        $this->assertSame('healthy', $this->mrv()->groupMailWaiting()['status']);
     }
 
     public function test_the_data_endpoints_still_compress(): void

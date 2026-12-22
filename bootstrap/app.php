@@ -17,9 +17,11 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -74,4 +76,26 @@ return Application::configure(basePath: dirname(__DIR__))
         // The fallback route answers GET, so Laravel would call a POST to an address with no route (such as /register)
         // "method not allowed". Only an address some route answers keeps the 405; anything else is the 404 it was.
         $exceptions->map(fn (MethodNotAllowedHttpException $e) => PageAddress::answeredByCode(request()->path()) ? $e : new NotFoundHttpException);
+
+        // A refused, missing, expired or throttled page is shown in the site's own look, with its header and a way back. Not for
+        // a 500 or 503: the page reads the database, which may be what failed. While the site is private, a signed-out visitor
+        // is given the plain page, so the site's menu is not shown to someone the gate has not let in.
+        $exceptions->respond(function (SymfonyResponse $response, Throwable $e, Request $request) {
+            $status = $response->getStatusCode();
+            if (! in_array($status, [403, 404, 419, 429], true) || $request->expectsJson() || $request->user() === null && config('app.invite_only')) {
+                return $response;
+            }
+
+            // An address that matches no route, or one refused before the Inertia middleware ran, has not had the shared props
+            // (the signed-in account, the menu) added yet; the layout needs them.
+            if (Inertia::getShared('auth') === null) {
+                // No session was started (an unknown address is answered before one is), so the page is shown to a signed-out visitor.
+                if (! $request->hasSession()) {
+                    $request->setLaravelSession(app('session')->driver());
+                }
+                Inertia::share(app(HandleInertiaRequests::class)->share($request));
+            }
+
+            return Inertia::render('error', ['status' => $status])->toResponse($request)->setStatusCode($status);
+        });
     })->create();

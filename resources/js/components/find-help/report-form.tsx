@@ -3,7 +3,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { useForm } from '@inertiajs/react';
 
-const FIELD = 'border-input bg-card rounded-md border px-3 py-2 text-sm';
+const FIELD = 'border-input bg-card w-full min-w-0 rounded-md border px-3 py-2 text-sm';
 
 /** Tells the editors that a listing is wrong. Nothing about the visitor is asked for or kept. */
 export function ReportForm({ slug, kinds, formToken }: { slug: string; kinds: Record<string, string>; formToken: string }) {
@@ -18,13 +18,13 @@ export function ReportForm({ slug, kinds, formToken }: { slug: string; kinds: Re
             </p>
             <Flash />
             <form
-                className="grid gap-3"
+                className="grid grid-cols-1 gap-3"
                 onSubmit={(event) => {
                     event.preventDefault();
                     form.post(route('findhelp.report', slug), { preserveScroll: true, onSuccess: () => form.reset('kind', 'description') });
                 }}
             >
-                <div className="grid gap-1">
+                <div className="grid grid-cols-1 gap-1">
                     <label htmlFor="help-report-kind" className="text-sm font-medium">
                         What is wrong?
                     </label>
@@ -44,7 +44,7 @@ export function ReportForm({ slug, kinds, formToken }: { slug: string; kinds: Re
                     </select>
                     <InputError message={form.errors.kind} />
                 </div>
-                <div className="grid gap-1">
+                <div className="grid grid-cols-1 gap-1">
                     <label htmlFor="help-report-description" className="text-sm font-medium">
                         What is it now?
                     </label>

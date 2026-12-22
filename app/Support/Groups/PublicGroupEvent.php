@@ -102,7 +102,7 @@ class PublicGroupEvent
             // A number, never who. A leader who keeps the guest list to leaders keeps its size too.
             'going' => ($settings?->guest_list ?? 'members') === 'leaders'
                 ? null
-                : $event->responses()->where('answer', 'going')->get()->sum(fn (EventResponse $r) => $r->party()),
+                : $event->responses()->where('answer', 'going')->get()->sum(fn (EventResponse $r) => $r->places()),
             'picture' => EventPictures::sources($settings),
         ];
     }

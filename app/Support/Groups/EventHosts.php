@@ -21,6 +21,12 @@ class EventHosts
             ->when($event->group_series_id, fn (Builder $any) => $any->orWhere('group_series_id', $event->group_series_id)));
     }
 
+    /** Is this person (by id) an accepted host of the event or its series? */
+    public static function isHost(Event $event, int $userId): bool
+    {
+        return self::for($event)->where('user_id', $userId)->where('role', 'host')->where('status', 'accepted')->exists();
+    }
+
     public static function has(Event $event, User $user, string $role): bool
     {
         return self::for($event)->where('user_id', $user->id)->where('role', $role)->where('status', 'accepted')->exists();

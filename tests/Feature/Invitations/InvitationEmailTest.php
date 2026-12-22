@@ -4,6 +4,7 @@ namespace Tests\Feature\Invitations;
 
 use App\Models\User;
 use App\Notifications\UserInvitation;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mime\Email;
@@ -57,7 +58,7 @@ class InvitationEmailTest extends TestCase
             $this->assertStringContainsString('Hello Casey Curator,', $body);
             $this->assertStringContainsString('Michael Norton has invited you to help curate community events as a curator.', $body);
             $this->assertStringContainsString('/invitation/tok-9f2?email=casey%40example.test', $body);
-            $this->assertStringContainsString('expires on '.now()->addDays(7)->format('F j, Y'), $body);
+            $this->assertStringContainsString('expires on '.now()->addDays(7)->setTimezone('America/Los_Angeles')->format('F j, Y'), $body);
             $this->assertStringContainsString('If you were not expecting this invitation', $body);
         }
         $this->assertStringContainsString('Set your password', $html);
@@ -92,5 +93,16 @@ class InvitationEmailTest extends TestCase
         $email = $this->send();
 
         $this->assertStringContainsString('https://staging.example.test/invitation/', $email->getTextBody());
+    }
+
+    public function test_the_expiry_date_is_in_pacific_time_late_in_the_evening(): void
+    {
+        // 11:30 PM on December 22 in Pacific time is already December 23 in UTC.
+        $this->travelTo(CarbonImmutable::parse('2026-12-23 07:30:00', 'UTC'));
+
+        $email = $this->send();
+
+        $this->assertStringContainsString('expires on December 29, 2026', $email->getTextBody());
+        $this->assertStringNotContainsString('December 30, 2026', $email->getTextBody());
     }
 }

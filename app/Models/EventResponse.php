@@ -21,16 +21,25 @@ class EventResponse extends Model
         'hide_name' => 'boolean', 'waitlisted_at' => 'datetime', 'guests' => 'array', 'approved_at' => 'datetime', 'refused_at' => 'datetime', 'answers' => 'array', 'offered_at' => 'datetime', 'offer_expires_at' => 'datetime', 'guest_admissions' => 'array', 'guest_answers' => 'array',
     ];
 
-    /** The places this answer takes: the person and the people they bring. */
-    public function party(): int
-    {
-        return 1 + count($this->guests ?? []);
-    }
-
-    /** The places this answer takes, by kind of place. */
+    /**
+     * The places this answer takes, by kind of place. A host of the event takes no place for themself, only for the people
+     * they bring: the spec says hosts do not count against the limit.
+     */
     public function needs(): array
     {
-        return EventAdmissions::needs($this->admission, $this->guests, $this->guest_admissions);
+        return EventAdmissions::needsOf($this->event, $this->user_id, $this->admission, $this->guests, $this->guest_admissions);
+    }
+
+    /** How many places this answer takes in all. */
+    public function places(): int
+    {
+        return array_sum($this->needs());
+    }
+
+    public function event(): BelongsTo
+    {
+        // Group events are hidden from the public-only scope, and this answer belongs to one.
+        return $this->belongsTo(Event::class)->withoutGlobalScope(Event::PUBLIC_ONLY);
     }
 
     public function user(): BelongsTo

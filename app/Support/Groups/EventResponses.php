@@ -70,7 +70,7 @@ class EventResponses
             $admission = $choice === 'going' ? ($admission ?? $response->admission) : null;
             $kinds = $choice === 'going' ? self::aligned($guestAdmissions ?? $response->guest_admissions, count($guests)) : [];
             $guestAnswers = $choice === 'going' ? self::aligned($guestAnswers ?? $response->guest_answers, count($guests)) : [];
-            $needs = EventAdmissions::needs($admission, $guests, $kinds);
+            $needs = EventAdmissions::needsOf($event, $user->id, $admission, $guests, $kinds);
 
             // Someone already going who asks for more places, or for another kind, is told there is no room, and keeps what they had.
             if ($choice === 'going' && $before === 'going') {
@@ -333,7 +333,7 @@ class EventResponses
                 'waiver' => $signed === null ? null : in_array($r->user_id, $signed, true),
             ])->all();
         $added = $event->addedGuests()->orderBy('id')->get(['id', 'name', 'walk_in']);
-        $heads = $going->sum(fn (EventResponse $r) => $r->party()) + $added->count();
+        $heads = $going->sum(fn (EventResponse $r) => $r->places()) + $added->count();
         $window = self::window($event);
         $waitingAt = $waiting->search(fn (EventResponse $r) => $r->user_id === $user->id);
 
@@ -398,7 +398,7 @@ class EventResponses
     /** The places in use: those going and the people they bring, and those a leader added by name. */
     public static function placesTaken(Event $event): int
     {
-        return $event->responses()->where('answer', 'going')->get()->sum(fn (EventResponse $r) => $r->party())
+        return $event->responses()->where('answer', 'going')->get()->sum(fn (EventResponse $r) => $r->places())
             + $event->addedGuests()->count();
     }
 

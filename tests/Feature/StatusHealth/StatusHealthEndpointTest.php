@@ -166,7 +166,7 @@ class StatusHealthEndpointTest extends StatusHealthTestCase
     {
         $keys = array_keys($this->checks());
 
-        foreach ([...self::STANDARD_KEYS, ...self::WEATHER_KEYS, 'ingest_ics_age', 'sources_failing', 'exposure_invite_gate', 'mail_failures', 'data_compression_enabled'] as $key) {
+        foreach ([...self::STANDARD_KEYS, ...self::WEATHER_KEYS, 'ingest_ics_age', 'sources_failing', 'exposure_invite_gate', 'mail_failures', 'group_mail_waiting', 'data_compression_enabled'] as $key) {
             $this->assertContains($key, $keys);
         }
         $this->assertNotContains('events_upcoming_published', $keys, 'This is a metric, not a check.');

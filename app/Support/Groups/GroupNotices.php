@@ -19,6 +19,7 @@ use App\Notifications\GroupDigestMail;
 use App\Notifications\GroupEventMail;
 use App\Notifications\GroupMessageMail;
 use App\Notifications\GroupReplyMail;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -316,10 +317,25 @@ class GroupNotices
         return self::due()->exists() || self::scheduledDue()->exists() || (self::digestHourHasCome() && self::digestDue()->exists());
     }
 
-    /** Waiting, not holding back after a failed send or for quiet hours, and not one for a summary. */
-    private static function due(): Builder
+    /**
+     * How many messages that could have been sent by $now have waited since before $before. The sender runs every five minutes,
+     * so a count above zero an hour after they were made means it has stopped, or the day's limit holds them (the status check).
+     */
+    public static function waitingSince(CarbonInterface $now, CarbonInterface $before): int
     {
-        return self::unheld()->whereNot(fn (Builder $query) => $query->whereIn('kind', self::DIGEST_KINDS)
+        return self::due($now)->where('created_at', '<', $before)->count();
+    }
+
+    /** Messages given up on after every try, since $since. */
+    public static function failedSince(CarbonInterface $since): int
+    {
+        return GroupNotice::where('outcome', 'failed')->where('done_at', '>=', $since)->count();
+    }
+
+    /** Waiting, not holding back after a failed send or for quiet hours, and not one for a summary. */
+    private static function due(?CarbonInterface $now = null): Builder
+    {
+        return self::unheld($now)->whereNot(fn (Builder $query) => $query->whereIn('kind', self::DIGEST_KINDS)
             ->whereIn('user_id', UserProfile::where('email_digest', true)->select('user_id')));
     }
 
@@ -330,9 +346,11 @@ class GroupNotices
             ->whereIn('user_id', UserProfile::where('email_digest', true)->select('user_id'));
     }
 
-    private static function unheld(): Builder
+    private static function unheld(?CarbonInterface $now = null): Builder
     {
-        return GroupNotice::whereNull('outcome')->where(fn (Builder $query) => $query->whereNull('retry_at')->orWhere('retry_at', '<=', now()));
+        $now ??= now();
+
+        return GroupNotice::whereNull('outcome')->where(fn (Builder $query) => $query->whereNull('retry_at')->orWhere('retry_at', '<=', $now));
     }
 
     private static function digestHourHasCome(): bool

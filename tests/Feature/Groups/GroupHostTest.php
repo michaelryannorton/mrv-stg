@@ -6,8 +6,10 @@ use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Models\EventCheckin;
 use App\Models\EventHost;
+use App\Models\EventResponse;
 use App\Models\User;
 use App\Notifications\GroupEventMail;
+use App\Support\Groups\EventAdmissions;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\Invitations;
 use Carbon\CarbonImmutable;
@@ -95,6 +97,34 @@ class GroupHostTest extends TestCase
     private function rsvp(Event $event, User $user, string $answer = 'going'): void
     {
         $this->actingAs($user)->post($this->url($event, '/response'), ['answer' => $answer])->assertRedirect();
+    }
+
+    public function test_a_host_takes_no_place_against_the_limit_but_their_guests_do(): void
+    {
+        $event = $this->event(['capacity' => 1, 'guest_limit' => 2]);
+        $this->ask($event, $this->ana)->assertSessionHasNoErrors();
+        $this->accept($event, $this->ana);
+
+        // The host answers first and the one place is still free for a member.
+        $this->rsvp($event, $this->ana);
+        $this->rsvp($event, $this->ben);
+        $answers = fn (User $user) => EventResponse::where('event_id', $event->id)->where('user_id', $user->id)->value('answer');
+        $this->assertSame(['going', 'going'], [$answers($this->ana), $answers($this->ben)]);
+
+        // The next member finds it full, and the number shown does not include the host.
+        $this->rsvp($event, $this->cy);
+        $this->assertSame('waitlisted', $answers($this->cy));
+        $this->assertSame(1, $this->page($event, $this->owner)['rsvp']['goingCount']);
+        $this->assertSame(1, EventAdmissions::taken($event)['total']);
+
+        // A host's guest is a person who comes, so it does take a place: with Ben gone, the guest has the one place.
+        $this->rsvp($event, $this->ben, 'declined');
+        $this->assertSame('going', $answers($this->cy), 'the free place went to the next person waiting');
+        $this->rsvp($event, $this->cy, 'declined');
+        $this->actingAs($this->ana)->post($this->url($event, '/response'), ['answer' => 'going', 'guests' => ['Sam']]);
+        $this->assertSame(1, EventAdmissions::taken($event)['total']);
+        $this->rsvp($event, $this->ben);
+        $this->assertSame('waitlisted', $answers($this->ben));
     }
 
     public function test_a_person_asked_to_host_accepts_and_then_runs_that_event_only(): void

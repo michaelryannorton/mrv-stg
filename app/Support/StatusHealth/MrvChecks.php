@@ -10,6 +10,7 @@ use App\Models\CuratorAssignment;
 use App\Models\Event;
 use App\Models\PublicSubmission;
 use App\Models\Source;
+use App\Support\Groups\GroupNotices;
 use Carbon\CarbonImmutable;
 use DateTimeZone;
 use Illuminate\Database\Connection;
@@ -129,6 +130,7 @@ final class MrvChecks
         'ingest_ics_age' => ['risk', 'visible', 'Check the ingest:ics run and the dispatcher on the server (Michael); calendar feeds are fetched every 30 minutes.'],
         'sources_failing' => ['risk', 'risk', 'Read the last error of each failing source in the admin and fix it or switch it off (Michael).'],
         'mail_failures' => ['visible', 'visible', 'Read the Mailer exception in laravel.log; check the Postmark server and token (Michael).'],
+        'group_mail_waiting' => ['visible', 'visible', 'Check that groups:send-mail ran (scheduler line in dispatch.log) and the Postmark account; the daily limit also holds mail (Michael).'],
         'data_compression_enabled' => ['risk', 'risk', 'Restore the zlib extension or the CompressesJson trait on the data endpoints (Claude; Michael for the PHP extension).'],
     ];
 
@@ -955,6 +957,36 @@ final class MrvChecks
             'value' => $count,
             'unit' => 'count',
             'message' => $count > 0 ? $count.' mail '.($count === 1 ? 'send' : 'sends').' failed in the last 24 hours (at least)' : null,
+        ];
+    }
+
+    /**
+     * Group email (event, reply, welcome and leader messages) that could have gone out but has waited over an hour, and
+     * messages given up on in the last 24 hours. The sender runs every five minutes, so a message that old means it has stopped,
+     * the daily limit is holding mail, or the mail service is refusing. Counts only; no address or text leaves here.
+     */
+    public function groupMailWaiting(): array
+    {
+        $base = ['key' => 'group_mail_waiting', 'label' => 'Group email waiting or failed'];
+        if (! config('groups.enabled')) {
+            return $base + ['status' => 'healthy', 'value' => 0, 'unit' => 'count'];
+        }
+        $now = $this->now->setTimezone((string) config('app.timezone', 'UTC'));
+        $waiting = GroupNotices::waitingSince($now, $now->subHour());
+        $failed = GroupNotices::failedSince($now->subDay());
+        $parts = [];
+        if ($waiting > 0) {
+            $parts[] = $waiting.' '.($waiting === 1 ? 'message has' : 'messages have').' waited over an hour to be sent';
+        }
+        if ($failed > 0) {
+            $parts[] = $failed.' '.($failed === 1 ? 'message was' : 'messages were').' given up on in the last 24 hours';
+        }
+
+        return $base + [
+            'status' => $parts === [] ? 'healthy' : 'warning',
+            'value' => $waiting + $failed,
+            'unit' => 'count',
+            'message' => $parts === [] ? null : ucfirst(implode('; ', $parts)),
         ];
     }
 

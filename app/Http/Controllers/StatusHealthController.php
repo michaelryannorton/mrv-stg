@@ -1148,9 +1148,10 @@ class StatusHealthController
                 ])),
             ],
             'mail' => [
-                'keys' => ['mail_failures' => 'Mail send failures'],
+                'keys' => ['mail_failures' => 'Mail send failures', 'group_mail_waiting' => 'Group email waiting or failed'],
                 'checks' => fn () => [
                     $this->cached('mail_failures', 300, fn () => $mrv->guard('mail_failures', 'Mail send failures', fn () => $mrv->mailFailures()), 900),
+                    $this->cached('group_mail_waiting', 300, fn () => $mrv->guard('group_mail_waiting', 'Group email waiting or failed', fn () => $mrv->groupMailWaiting()), 900),
                 ],
                 'metrics' => fn () => [],
             ],
