@@ -22,7 +22,7 @@ The street maps behind the pins come from [OpenStreetMap](https://www.openstreet
 
 ## Turning addresses into map points {#connect-geocoding}
 
-To place an event venue, a holiday listing or a farmers market on a map, the site sends **the street address only** to [Geocodio](https://www.geocod.io/). Public art addresses are looked up with the U.S. Census Bureau's geocoder. This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
+To place an event venue, a holiday listing, a farmers market or a museum on a map, the site sends **the street address only** to [Geocodio](https://www.geocod.io/). Public art addresses are looked up with the U.S. Census Bureau's geocoder. This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
 
 ## Holiday light tour map {#connect-google-map}
 

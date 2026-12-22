@@ -1,55 +1,27 @@
 **This is a draft. It has not been reviewed by a lawyer.**
 
+We do not sell your information and do not share it for advertising. Companies that help run the site, such as hosting, email and mapping services, process it for us.
+
 This is what the Groups part of Mojave River Valley keeps about you, who can see it and what you can do about it.
 
 ## What we keep
 
-- **Your account:** your name, your email address, your password in a scrambled form that we cannot read, and the date you accepted these terms and stated that you are 18 or over.
-- **Your profile**, if you fill it in: a picture, your city and a few words about you.
-- **Your groups:** which you belong to, your role, the dates, and who invited you.
-- **Events:** your answers, the first names of guests you bring, your replies to a host’s questions, waivers you accepted, and check-ins. Opening an event’s online link through the site is recorded.
-- **What you write and add:** messages, conversations, photos, files, feedback, questions to organizers, reports and appeals.
-- **What you have opened:** when you last opened each conversation, so that new posts can be marked for you. Other people are not shown this.
-- **Decisions about you** made by a group’s leaders or an administrator.
+- **Your account and profile:** your name, email address, a scrambled password we cannot read, the date you accepted these terms and stated that you are 18 or over, and the picture, city and few words about you that you choose to add.
+- **What you do in groups:** which groups you belong to and your role, your answers to events, guests' first names, replies to hosts' questions, waivers, check-ins, what you write and add, reports and appeals, which conversations you have opened, and decisions made about you.
 - **Your devices:** while you are signed in, the internet address and browser you use.
-- **If you report a page without an account:** what you write, and your email address if you give it.
 
 ## Who can see it
 
-- **Members of your group** can see your name, your profile and what you post to the group. They are not shown your email address.
-- **People who run an event** see your answer, your guests’ first names, your replies to questions, your waiver and whether you came. You can hide your name from other members.
-- **Feedback** you leave about an event is read by those who run it. Leaving your name off hides it from them, not from an administrator if the feedback is reported.
-- **If you answer a public event of a group you are not in**, those who run it see your name. Members can see it unless you hide it.
-- **If you send organizers a question**, the group’s owner and co-organizers see your name. Neither side is given the other’s email address.
-- **Public pages** never name members. An owner, co-organizer or host is named, with their picture, only after agreeing.
-- **A photo** appears on a group’s public page only if the person who added it allowed that and a leader picked it. Its author can take it off again.
-- **Reports** are read by the site’s administrators. Some are also read by the group’s leaders, who are not told who sent them.
-- **Site administrators** can see what is held on the site, including your email address.
-- **Leaders can download lists** of members or of who answered an event. The lists have no email addresses. Each download is recorded.
+- **Members of your group** see your name, your profile and what you post there, not your email address.
+- **People who run an event** see your answer, your guests' first names, your replies, your waiver and whether you came, even if you are not in the group. You can hide your name from other members. If you send organizers a question, they see your name; neither side is given the other's email address.
+- **People outside a group** see only its public page, which never names members. An owner, co-organizer or host is named, with their picture, only after agreeing. A photo appears there only if the person who added it allowed that and a leader picked it.
+- **Site administrators** can see what is held on the site, including your email address, and read reports. Some reports are also read by the group's leaders, who are not told who sent them.
+- **Leaders can download lists** of members or of who answered an event, without email addresses. Each download is recorded.
 
-## Email
+## Email and cookies
 
-We send email about your account, sign-in codes and, as your settings allow, about your groups and events. A mail service delivers it for us. Every message from a group has a link to change or stop it.
+We send email about your account, sign-in codes and, as your settings allow, about your groups and events. Every message from a group has a link to change or stop it. We use cookies to keep you signed in, protect forms and remember your choices, and none for advertising or tracking.
 
-## Other services
+## Keeping it and your choices
 
-The site is hosted by a hosting company and delivered through Cloudflare. Pages with maps load them from OpenStreetMap. Those services see your internet address, as any website’s do.
-
-## Cookies
-
-We use cookies to keep you signed in, to protect forms, to remember a device you chose to remember at sign-in, and to remember how you like the site to look. We do not use advertising or tracking cookies.
-
-## How long it is kept
-
-Your account is kept until it is removed. When it is removed, your profile, memberships, answers, replies and photos are deleted. Some records stay: waivers you accepted, reports and the decisions made on them, messages you sent for a group (without your name), titles of topics other people replied to, and a photo while a report is about it. How long those are kept has not been decided yet.
-
-We keep personal information for as long as we need it to run the site, meet legal obligations, resolve disputes and enforce our policies.
-
-## What you can do
-
-- **Download your data** under Settings.
-- **Ask for your account to be deleted** under Settings.
-- **Change your profile**, your email and what you are sent.
-- **Report** anything that shows you or concerns you.
-
-We do not sell your information or show advertising.
+We keep your account until it is removed. Then your profile, memberships, answers, replies and photos are deleted; a few records stay, such as waivers you accepted and reports and the decisions made on them. Under Settings you can download your data, ask for your account to be deleted, and change your profile, your email and what you are sent. You can report anything that shows you or concerns you.

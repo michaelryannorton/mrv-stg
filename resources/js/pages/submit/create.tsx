@@ -221,8 +221,7 @@ export default function SubmitCreate({ prefilled, sourceUrl, formToken }: Submit
                         <section className="card form-section">
                             <p className="card-note">
                                 Your name and email are optional — especially useful if you'd like to help curate this list. We use them only to
-                                contact you about this submission or about helping curate the list, and we never show them publicly. Contact details
-                                are deleted about 12 months after a submission is reviewed.
+                                contact you about this submission or about helping curate the list, and we never show them publicly.
                             </p>
 
                             <div className="form-pair">

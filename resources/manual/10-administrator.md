@@ -8,7 +8,7 @@ Under **Users**, invite a person with **Invite user**; the link is valid for 7 d
 
 | Role | Can use |
 |---|---|
-| Editor | [Pages and pictures](#help-editor-pages), the [menu](#help-editor-menu), [footer](#help-editor-footer) and [site settings](#help-editor-settings), [art](#help-editor-art), [Holiday Lights](#help-editor-holiday), [farmers markets](#help-editor-markets), [museums](#help-editor-museums), [curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
+| Editor | [Pages and pictures](#help-editor-pages), the [menu](#help-editor-menu), [footer](#help-editor-footer) and [site settings](#help-editor-settings), [art](#help-editor-art), [Holiday Lights](#help-editor-holiday), [farmers markets](#help-editor-markets), [museums](#help-editor-museums), [outdoor places](#help-editor-outdoors), [art galleries](#help-editor-galleries), [Find Help listings](#help-editor-find-help), the [Lead a Group guides](#help-editor-lead-a-group), [curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Curator | [Curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Artist | [Their own artist page](#help-artist-page) |
 | Market manager | [The page of each market assigned to them](#help-market-manager), and no other market |
@@ -53,7 +53,7 @@ This is a draft of the steps for a threat, an assault, a child at risk, or anyth
 
 ## Sign-in {#help-admin-sign-in}
 
-Administrators and group leaders enter a code sent by email after their password. If the site cannot send email, nobody who needs a code can sign in: set `SECOND_STEP=false` in the server’s settings file, run `php artisan optimize:clear`, and set it back once mail works.
+Administrators, editors and curators, and anyone who owns, co-organizes or moderates a group, enter a code sent by email after their password. If the site cannot send email, nobody who needs a code can sign in: set `SECOND_STEP=false` in the server’s settings file, run `php artisan optimize:clear`, and set it back once mail works.
 
 ## Reviewing events {#help-admin-queue}
 

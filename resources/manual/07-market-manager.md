@@ -30,11 +30,11 @@ Three things stay with the site's editors and are not on your screen: hiding a m
 
 ## The reminder email {#help-market-manager-reminder}
 
-If a market's details have not been checked for 90 days, the people who look after it may get an email asking whether they are still current. It is sent at most once a month for each market.
+Occasionally you may receive an email asking whether a market's details are still current.
 
-- The email has one button, **Review and confirm**. It signs you in and opens the market's screen, the same one you use to change it. The link works for 3 days and can be opened again in that time. If you need the second sign-in step, it asks for the code first.
+- The email has one button, **Review and confirm**. It signs you in and opens the market's screen, the same one you use to change it. If you need the second sign-in step, it asks for the code first.
 - Near the top of the screen a box asks **Are these details still current?** and shows when they were last checked. Look the details over. If they are right, choose **Confirm current**. The screen says "Thanks for confirming!" and the market's page shows today as the date it was last checked.
 - If something has changed, change it and choose **Save**, then choose **Confirm current**. Saving does not mark the details as checked by itself.
-- The box shows whenever a market has gone 90 days without a check, whether or not you came from the email. **Mark as checked today** at the top of the screen does the same as **Confirm current**.
+- The box also shows whenever a market's details are overdue for a check, whether or not you came from the email. **Mark as checked today** at the top of the screen does the same as **Confirm current**.
 - Opening the link does not mark anything. Only **Confirm current** and **Mark as checked today** do.
 - If the link no longer works, [sign in](/login) the usual way.

@@ -625,6 +625,9 @@ export default function ShowGroup({
                                 )}
                             </ManagePanel>
                         )}
+                        <ManagePanel title={t('manage.learn')}>
+                            <ManageLink href={route('lead.index')} label={t('manage.learnGuides')} about={t('manage.learnAbout')} />
+                        </ManagePanel>
                         <ManagePanel title={t('manage.page')}>
                             {manage.settings && (
                                 <ManageLink href={route('groups.settings.edit', group.slug)} label={t('group.edit')} about={t('manage.pageEdit')} />

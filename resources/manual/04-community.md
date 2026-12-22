@@ -21,12 +21,12 @@ audience: everyone
 
 ## Groups {#page-groups}
 
-**Groups** appears in the Community menu when there is a group to show. It lists local community groups. A group's page says what the group is about and lists its public events, and each of those has a page of its own. Joining a group is by invitation. **Report this group** or **Report this event** on these pages tells the site's administrators about a problem.
+**Groups** appears in the Community menu when there is a group to show. It lists local community groups. A group's page says what the group is about and lists its public events, and each of those has a page of its own. How a person joins depends on the group, and its page says which: by invitation, on their own with an account (**Join this group**), or by asking and being approved (**Ask to join this group**). **Report this group** or **Report this event** on these pages tells the site's administrators about a problem.
 To start or lead a group, see [Lead a Group](#page-lead).
 
 ## Submit an Event {#page-submit}
 
-[Send in an event](/submit-event). Paste a link to the event's page, or fill in what you know. A person reviews it before it appears. Your name and email are optional, are not shown, and are deleted about 12 months after review.
+[Send in an event](/submit-event). Paste a link to the event's page, or fill in what you know. A person reviews it before it appears. Your name and email are optional and are not shown.
 
 ## Find Help {#page-help}
 
@@ -93,7 +93,7 @@ To start or lead a group, see [Lead a Group](#page-lead).
 
 ## Recreation {#page-recreation}
 
-[Activities](/activities), [Outdoors](/outdoors) and a [Geocaching](/activities/geocaching) guide. A card marked "Not meeting right now" is something that is listed but is not happening at present, such as DV8 Artwalk; a card with no page of its own links to where to follow it. This section is new, and more pages are planned.
+[Activities](/activities), [Outdoors](/outdoors) and a [Geocaching](/activities/geocaching) guide. A card marked "Not meeting right now" is something that is listed but is not happening at present, such as DV8 Artwalk; a card with no page of its own links to where to follow it.
 
 ### Outdoors {#page-outdoors}
 

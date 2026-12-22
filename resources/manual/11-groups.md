@@ -4,7 +4,7 @@ audience: groups
 ---
 ## The directory {#help-groups-directory}
 
-- **Groups** at [/groups](/groups) lists the groups. It is in the Community menu, and in the dashboard's sidebar once you are signed in. Every group screen, including the ones a group's leaders use, has the same header and footer as the rest of the site, with a path back and a **Help with this screen** link at the top. The link opens in a new tab, so what you have typed is not lost. A group may be joined by invitation or, if it is set that way, on your own; neither is needed to see it. While the site is private, you have to be signed in; after that no account is needed.
+- **Groups** at [/groups](/groups) lists the groups. It is in the Community menu, and, for site staff, in the dashboard's sidebar once signed in. Every group screen, including the ones a group's leaders use, has the same header and footer as the rest of the site, with a path back and a **Help with this screen** link at the top. The link opens in a new tab, so what you have typed is not lost. A group may be joined by invitation or, if it is set that way, on your own; neither is needed to see it. While the site is private, you have to be signed in; after that no account is needed.
 - A group is **Public** unless an administrator chooses otherwise. Its leaders cannot change this unless the administrators have allowed them. A Public group has a page showing what it is about, its links, who it is for and what to expect, its coming and past public events, and how many members it has unless the group hides that. A **Listed** group shows its name, description and city. A group set to **Hidden** is not mentioned at all.
 - Each public event has its own page: time, place name, description, picture, what to know before going, and how many people are going unless the guest list is for leaders only. A street address a leader typed and the online link are not on it. A venue chosen from the site's list shows that venue's address.
 - These pages never name a group's members. Leaders and hosts are named, with their profile picture, only if they agree. How a person joins depends on the group: some are by invitation only, and a Public group may let anyone with an account join (see [Joining a group](#help-groups-join)).
@@ -163,7 +163,7 @@ They are under **Library** on your group's page. Only the group's members see wh
 
 ## Your account {#help-groups-account}
 
-Select your name at the foot of the menu, then **Settings**.
+Open **Account** at the top of the site, then **Settings**. Site staff also find **Settings** under their name at the foot of the sidebar.
 
 - **Name and email.** To change your email address, type the new one and your password. You keep signing in with the old one until you open the message sent to the new one and confirm it. The old address is told that a change was asked for. **Cancel the change**, shown with the waiting address under the **Save** button, drops it while it waits.
 - **What your groups see.** Add a picture, a short description and your city, or leave them empty. The location and camera details in a photo are removed.

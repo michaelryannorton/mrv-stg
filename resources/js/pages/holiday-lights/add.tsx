@@ -107,10 +107,7 @@ export default function HolidayAdd({ options, signupsOpen, startKind, formToken 
 
                                 <section className="card form-section">
                                     <h2>How to reach you</h2>
-                                    <p className="card-note">
-                                        Used only to confirm details or reply. Never shown on the map, and deleted about 12 months after we have
-                                        looked at what you sent.
-                                    </p>
+                                    <p className="card-note">Never shown on the map.</p>
                                     <div className="form-pair">
                                         <div className="form-field">
                                             <Label htmlFor="contact_name">Full name</Label>
