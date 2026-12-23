@@ -53,7 +53,7 @@ export interface Rsvp {
     /** People a leader put on the list by name; null for anyone who is not a leader of the event. */
     added: { id: number; name: string; walkIn: boolean }[] | null;
     /** Where the event lets a member mark themselves present and check-in is open. */
-    selfCheckIn: { done: boolean } | null;
+    selfCheckIn: { done: boolean; needsCode: boolean } | null;
     canRemove: boolean;
     canRemindWaiver: boolean;
     guestLimit: number;
@@ -93,6 +93,7 @@ export function RsvpSection({
     /** Only the answer, or only who is going. Left out, both. */
     part?: 'answer' | 'people';
 }) {
+    const [doorCode, setDoorCode] = useState('');
     const [hide, setHide] = useState(rsvp.hideName);
     const [guests, setGuests] = useState(rsvp.guests);
     const [admission, setAdmission] = useState(rsvp.admission ?? '');
@@ -219,11 +220,33 @@ export function RsvpSection({
                             {t('checkin.youAreHere')}
                         </p>
                     ) : (
-                        <div>
-                            <Button type="button" onClick={() => router.post(route('groups.events.check-in.self', [group, uuid]), {}, options)}>
-                                {t('checkin.imHere')}
-                            </Button>
-                        </div>
+                        <form
+                            className="flex flex-wrap items-end gap-2"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                router.post(
+                                    route('groups.events.check-in.self', [group, uuid]),
+                                    { code: doorCode },
+                                    { ...options, onSuccess: () => setDoorCode('') },
+                                );
+                            }}
+                        >
+                            {rsvp.selfCheckIn.needsCode && (
+                                <div className="grid gap-1">
+                                    <Label htmlFor="door-code">{t('checkin.codeLabel')}</Label>
+                                    <Input
+                                        id="door-code"
+                                        inputMode="numeric"
+                                        autoComplete="off"
+                                        maxLength={6}
+                                        className="w-32"
+                                        value={doorCode}
+                                        onChange={(e) => setDoorCode(e.target.value)}
+                                    />
+                                </div>
+                            )}
+                            <Button type="submit">{t('checkin.imHere')}</Button>
+                        </form>
                     )}
                 </section>
             )}

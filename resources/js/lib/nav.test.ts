@@ -12,7 +12,7 @@ describe('sidebarGroups', () => {
 
         expect(all.map(([label]) => label)).toEqual(['', 'My work', 'Events', 'Site content', 'Listings', 'People and safety']);
         expect(all[0][1]).toEqual(['Dashboard', 'Groups', 'Manual']);
-        expect(all[5][1]).toEqual(['Users', 'Manage groups', 'Reports', 'Removed photos']);
+        expect(all[5][1]).toEqual(['Users', 'Manage groups', 'Reports', 'Removed photos', 'Attendance']);
     });
 
     it('leaves out a group with nothing in it', () => {

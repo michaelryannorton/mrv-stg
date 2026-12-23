@@ -75,6 +75,8 @@ class PersonalData
         'artworks.funded_by' => 'not an account',
         'community_groups.created_by' => 'the group’s own record',
         'community_groups.closing_by' => 'the group’s own record, of who set its closing day',
+        'event_attendance_marks.user_id' => 'administrators’ record of who came, which the person is not shown (decision of 2026-12-22)',
+        'event_attendance_notes.noted_by' => 'another person’s note',
         'event_checkins.checked_by' => 'another person’s check-in',
         'event_guest_checkins.checked_by' => 'another person’s check-in',
         'event_guests.added_by' => 'the event’s own list of guests a leader named, who are not account holders',

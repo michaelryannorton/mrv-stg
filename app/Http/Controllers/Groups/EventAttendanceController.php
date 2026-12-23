@@ -31,6 +31,9 @@ class EventAttendanceController extends Controller
             'people' => CheckIns::people($group, $event, $request->user()),
             'added' => CheckIns::added($event),
             'guestByGuest' => (bool) $event->settings?->guest_check_in,
+            // Read out or shown to members who mark themselves present, where the event asks for it.
+            'doorCode' => $event->settings?->require_code ? $event->settings->check_in_code : null,
+            'groupPage' => in_array($group->visibility, ['public', 'listed'], true) && $group->status === 'active' ? route('groups.show', $group->slug) : null,
             // Who did not come, for those who run the event, once it is over.
             'summary' => GroupRules::for($group, $request->user())->managesEvent($event) ? CheckIns::summary($event) : null,
         ]);
@@ -71,6 +74,16 @@ class EventAttendanceController extends Controller
         return back()->with('success', trans_choice('groups.done.checked_in_all', $count, ['count' => $count]));
     }
 
+    /** A new door code, replacing the one in use. */
+    public function newCode(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
+    {
+        $event = $this->forChecking($request, $group, $uuid);
+        abort_unless($event->settings?->require_code, 404);
+        CheckIns::renewCode($event);
+
+        return back()->with('success', __('groups.done.check_in_code_renewed'));
+    }
+
     /** Someone who came to the door and was not on the list. */
     public function walkIn(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
     {
@@ -86,8 +99,14 @@ class EventAttendanceController extends Controller
     {
         $event = $this->find($request, $group, $uuid);
         abort_unless($group->membershipFor($request->user()) !== null, 403);
-        if (! CheckIns::checkInSelf($event, $request->user())) {
-            return back()->with('error', __('groups.refused.self_check_in'));
+        $data = $request->validate(['code' => 'nullable|string|max:20']);
+        $result = CheckIns::trySelf($event, $request->user(), $data['code'] ?? null);
+        if ($result !== 'ok') {
+            return back()->with('error', __('groups.refused.'.match ($result) {
+                'wrong' => 'self_check_in_wrong_code',
+                'paused' => 'self_check_in_paused',
+                default => 'self_check_in',
+            }));
         }
 
         return back()->with('success', __('groups.done.self_checked_in'));

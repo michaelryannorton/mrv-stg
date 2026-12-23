@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** That a person was at an event, and who recorded it. */
 class EventCheckin extends Model
 {
-    protected $fillable = ['event_id', 'user_id', 'checked_by'];
+    protected $fillable = ['event_id', 'user_id', 'checked_by', 'used_code'];
 
     public function user(): BelongsTo
     {

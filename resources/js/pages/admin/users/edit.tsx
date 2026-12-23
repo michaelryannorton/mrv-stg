@@ -49,6 +49,11 @@ const GROUP_POWERS: { name: string; label: string; help: string }[] = [
         label: 'May add or change a waiver on an event',
         help: 'A waiver already on an event stays in force whoever may change it. Without this, a leader can edit everything else about the event.',
     },
+    {
+        name: 'groups.note-attendance',
+        label: 'The people who run this person’s groups are asked who came, after each event',
+        help: 'Held by the group’s owner. The answers are read only by administrators, under Attendance. Leaders are not shown them.',
+    },
 ];
 
 interface EditUserProps {

@@ -1,3 +1,4 @@
+import { QrCode } from '@/components/groups/qr-code';
 import { guestText } from '@/components/groups/rsvp';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { Panel } from '@/components/layout/panel';
@@ -36,9 +37,12 @@ interface CheckInProps {
     added: Added[];
     guestByGuest: boolean;
     summary: { present: number; going: number; walkIns: number; absent: string[] } | null;
+    doorCode: string | null;
+    groupPage: string | null;
 }
 
-export default function CheckIn({ group, event, people, added, guestByGuest, summary }: CheckInProps) {
+export default function CheckIn({ group, event, people, added, guestByGuest, summary, doorCode, groupPage }: CheckInProps) {
+    const [showPage, setShowPage] = useState(false);
     const [search, setSearch] = useState('');
     const [door, setDoor] = useState('');
     const at = [group.slug, event.uuid];
@@ -84,6 +88,24 @@ export default function CheckIn({ group, event, people, added, guestByGuest, sum
                     </Button>
                 </PageHeader>
 
+                {doorCode && (
+                    <Panel title={t('checkin.codeTitle')}>
+                        <p className="text-4xl font-bold tracking-widest" aria-label={doorCode.split('').join(' ')}>
+                            {doorCode}
+                        </p>
+                        <p className="text-muted-foreground mt-1 text-xs">{t('checkin.codeHelp')}</p>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="mt-2"
+                            onClick={() => router.post(route('groups.events.check-in.code', at), {}, options)}
+                        >
+                            {t('checkin.codeNew')}
+                        </Button>
+                    </Panel>
+                )}
+
                 <Panel tone="tools">
                     <p className="mb-3 text-base font-semibold" role="status">
                         {t('checkin.count', {
@@ -115,6 +137,14 @@ export default function CheckIn({ group, event, people, added, guestByGuest, sum
                             {t('checkin.doorAdd')}
                         </Button>
                     </form>
+                    {groupPage && (
+                        <div className="mt-3">
+                            <Button type="button" variant="outline" size="sm" onClick={() => setShowPage(true)}>
+                                {t('checkin.groupPage')}
+                            </Button>
+                            <p className="text-muted-foreground mt-1 text-xs">{t('checkin.groupPageHelp')}</p>
+                        </div>
+                    )}
                 </Panel>
 
                 {summary && (
@@ -208,6 +238,23 @@ export default function CheckIn({ group, event, people, added, guestByGuest, sum
                     </Panel>
                 )}
             </PageBody>
+            {showPage && groupPage && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={group.name}
+                    className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white p-6 text-black"
+                >
+                    <h2 className="text-center text-2xl font-bold">{group.name}</h2>
+                    <div className="[&_button]:hidden [&_img]:size-72 [&_img]:sm:size-96">
+                        <QrCode address={groupPage} label={group.name} filename={group.slug} />
+                    </div>
+                    <p className="text-lg break-all">{groupPage}</p>
+                    <Button type="button" onClick={() => setShowPage(false)}>
+                        {t('checkin.close')}
+                    </Button>
+                </div>
+            )}
         </MemberLayout>
     );
 }

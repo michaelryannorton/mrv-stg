@@ -5,13 +5,14 @@ interface SheetProps {
     group: { name: string; slug: string };
     event: { uuid: string; title: string; when: string; place: string | null };
     waiver: string | null;
+    doorCode: string | null;
     people: { name: string; guests: string[]; accepted: boolean | null }[];
 }
 
 const BLANK_ROWS = 10;
 
 /** The names of those going, with a line to sign, for places with no signal. */
-export default function SignInSheet({ group, event, waiver, people }: SheetProps) {
+export default function SignInSheet({ group, event, waiver, doorCode, people }: SheetProps) {
     const rows = people.flatMap((person) => [
         { name: person.name, accepted: person.accepted },
         // A guest has no account, so nothing was accepted for them on the site.
@@ -32,6 +33,7 @@ export default function SignInSheet({ group, event, waiver, people }: SheetProps
                     </Link>
                 </div>
                 <p>{t('print.sheetCare')}</p>
+                {doorCode && <p className="font-semibold">{t('print.doorCode', { code: doorCode })}</p>}
             </div>
             <h1 className="text-2xl font-bold break-words">{event.title}</h1>
             <p>{[group.name, event.when, event.place].filter(Boolean).join(' · ')}</p>

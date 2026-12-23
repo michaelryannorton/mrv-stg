@@ -18,6 +18,7 @@ use App\Models\SavedEvent;
 use App\Models\User;
 use App\Models\Venue;
 use App\Support\ExternalUrl;
+use App\Support\Groups\AttendanceNotes;
 use App\Support\Groups\Blocks;
 use App\Support\Groups\CheckIns;
 use App\Support\Groups\Conversations;
@@ -128,6 +129,7 @@ class GroupEventController extends Controller
                 ? route('groups.events.calendar', [$group->slug, $event->uuid])
                 : null,
             'canManage' => $manages,
+            'attendanceNote' => AttendanceNotes::panel($group, $event, $user),
             'canDuplicate' => $rules->createsEvents(),
             'pin' => ['pinned' => $event->settings?->pinned_at !== null, 'can' => PinnedEvents::mayPin($group, $event, $user)],
             'canPostpone' => $manages && $event->status === 'scheduled' && $event->lastMoment()->isFuture(),

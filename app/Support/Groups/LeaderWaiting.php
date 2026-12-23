@@ -57,6 +57,17 @@ class LeaderWaiting
                 $add('reports', $reports, '1 report to read', '%d reports to read', route('groups.reports.index', $group->slug), 'Read');
             }
 
+            // After an event, those who run it are asked who came, where an administrator has switched that on.
+            if (AttendanceNotes::enabled($group)) {
+                $ended = $group->events()->where('events.status', 'scheduled')->where('events.start_at', '<', now())->where('events.start_at', '>', now()->subDays(AttendanceNotes::DAYS + 3))
+                    ->orderByDesc('start_at')->limit(5)->get();
+                foreach ($ended as $event) {
+                    if (AttendanceNotes::panel($group, $event, $user) !== null) {
+                        $add("noted-{$event->uuid}", 1, "Note who came to {$event->title}", '', route('groups.events.show', [$group->slug, $event->uuid]), 'Note');
+                    }
+                }
+            }
+
             $asking = $group->events()->upcoming()->where('events.status', 'scheduled')
                 ->whereHas('responses', fn (Builder $q) => $q->where('answer', 'requested'))
                 ->withCount(['responses as asking' => fn (Builder $q) => $q->where('answer', 'requested')])

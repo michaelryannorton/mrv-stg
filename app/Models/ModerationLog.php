@@ -79,6 +79,7 @@ class ModerationLog extends Model
         'reply_removed' => 'Removed a reply',
         'photo_removed' => 'Removed a photo',
         'photo_erased' => 'Deleted the picture of a removed photo',
+        'attendance_deleted' => 'Deleted attendance notes',
         'file_removed' => 'Removed a file',
         'guide_removed' => 'Removed a guide',
         'post_approved' => 'Approved a post',

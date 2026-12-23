@@ -8,6 +8,7 @@ use App\Models\EventCheckin;
 use App\Models\EventGuestCheckin;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 
 /** Recording who came. */
 class CheckIns
@@ -100,6 +101,49 @@ class CheckIns
             ->map(fn ($guest) => ['id' => $guest->id, 'name' => $guest->name, 'walkIn' => $guest->walk_in, 'present' => $guest->checked_in_at !== null])->all();
     }
 
+    /** Six digits, read out or shown at the door. */
+    public static function newCode(): string
+    {
+        return str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    }
+
+    /** A new code for this event, replacing the one in use. */
+    public static function renewCode(Event $event): void
+    {
+        $event->settings?->update(['check_in_code' => self::newCode()]);
+    }
+
+    private static function codeKey(Event $event, User $user): string
+    {
+        return "check-in-code:{$event->id}:{$user->id}";
+    }
+
+    /** Five wrong codes pause this person's tries for this event for ten minutes. */
+    public static function codePaused(Event $event, User $user): bool
+    {
+        return RateLimiter::tooManyAttempts(self::codeKey($event, $user), 5);
+    }
+
+    /** What the member is told when the code was wrong or they are paused: 'wrong', 'paused' or 'ok'. */
+    public static function codeFrom(Event $event, User $user, ?string $given): string
+    {
+        $settings = $event->settings;
+        if (! $settings?->require_code || blank($settings->check_in_code)) {
+            return 'ok';
+        }
+        if (self::codePaused($event, $user)) {
+            return 'paused';
+        }
+        if (is_string($given) && hash_equals($settings->check_in_code, trim($given))) {
+            RateLimiter::clear(self::codeKey($event, $user));
+
+            return 'ok';
+        }
+        RateLimiter::hit(self::codeKey($event, $user), 600);
+
+        return 'wrong';
+    }
+
     /** A member going to the event marks themselves present, where the event allows it. */
     public static function checkInSelf(Event $event, User $user): bool
     {
@@ -107,9 +151,28 @@ class CheckIns
         if (! $event->settings?->self_check_in || ! $going || ! self::isOpen($event)) {
             return false;
         }
-        EventCheckin::firstOrCreate(['event_id' => $event->id, 'user_id' => $user->id], ['checked_by' => null]);
+        EventCheckin::firstOrCreate(['event_id' => $event->id, 'user_id' => $user->id], ['checked_by' => null, 'used_code' => (bool) $event->settings?->require_code]);
 
         return true;
+    }
+
+    /**
+     * A member marks themselves present, giving the code where the event asks for one.
+     *
+     * @return string 'ok', 'refused' (not allowed or not open), 'wrong' or 'paused'
+     */
+    public static function trySelf(Event $event, User $user, ?string $code): string
+    {
+        $going = $event->responses()->where('user_id', $user->id)->where('answer', 'going')->exists();
+        if (! $event->settings?->self_check_in || ! $going || ! self::isOpen($event)) {
+            return 'refused';
+        }
+        if (EventCheckin::where('event_id', $event->id)->where('user_id', $user->id)->exists()) {
+            return 'ok';
+        }
+        $code = self::codeFrom($event, $user, $code);
+
+        return $code === 'ok' && self::checkInSelf($event, $user) ? 'ok' : ($code === 'ok' ? 'refused' : $code);
     }
 
     /** One of the guests a member named, checked in or out; the member is not changed. */

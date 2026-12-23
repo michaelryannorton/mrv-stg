@@ -101,7 +101,7 @@ class AdminAccessTest extends TestCase
         foreach ($this->adminRoutes() as $route) {
             $response = $this->request($route, $event);
 
-            $this->assertNotSame(403, $response->status(), "Administrator was blocked on {$route->getName()}.");
+            $this->assertNotSame(403, $response->getStatusCode(), "Administrator was blocked on {$route->getName()}.");
             $this->assertFalse(
                 $response->isRedirect() && str_contains($response->headers->get('Location'), '/login'),
                 "Administrator was sent to login on {$route->getName()}."

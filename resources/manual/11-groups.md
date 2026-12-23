@@ -60,7 +60,7 @@ If your group allows it, members can invite someone by email from **Invite peopl
 - A repeating event is answered one date at a time. Its page lists the other dates.
 - Answer with **Going**, **Interested** or **Can’t go**. You can change your answer until the event starts.
 - If the event is full, **Going** puts you on a waitlist. You move up when a place opens, and are emailed. Some events hold the place for you instead: you are emailed, and the event's page shows **Take the place** and **No thanks** until the time shown. If you do not take it in time you come off the waitlist, and can answer Going again to rejoin at the back. Some events leave it to a leader to let people in.
-- Where the event allows it, **I am here** appears on its page from two hours before the start, if you answered Going. It marks you present. The person running the event can also mark you, or someone you named as a guest.
+- Where the event allows it, **I am here** appears on its page from two hours before the start, if you answered Going. It marks you present. Some events also ask for a code that the host reads out or shows at the door; type it in the box beside **I am here**. After five wrong tries you wait ten minutes. The person running the event can also mark you, or someone you named as a guest.
 - Where the event shows who is going, tick **Hide my name from other members** to be left off that list. The group’s leaders still see it.
 - A leader may choose to show the street address and online link only to people who are going.
 - If you leave the group, your answers to events still to come are removed.

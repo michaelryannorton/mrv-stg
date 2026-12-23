@@ -7,6 +7,7 @@ import {
     Building2,
     CalendarCheck,
     CircleUser,
+    ClipboardCheck,
     FileText,
     Files,
     Flag,
@@ -122,6 +123,7 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
                 admin && auth.groups && { title: 'Manage groups', url: '/admin/groups', icon: UsersRound },
                 admin && auth.groups && { title: 'Reports', url: '/admin/reports', icon: Flag, count: waiting.reports },
                 admin && auth.groups && { title: 'Removed photos', url: '/admin/photos', icon: ImageOff },
+                admin && auth.groups && { title: 'Attendance', url: '/admin/attendance', icon: ClipboardCheck },
             ),
         },
     ].filter((group) => group.items.length > 0);

@@ -24,6 +24,7 @@ type Values = {
     waitlist_mode: string;
     offer_hours: string;
     self_check_in: boolean;
+    require_code: boolean;
     guest_check_in: boolean;
     date: string;
     days: string;
@@ -91,6 +92,7 @@ const BLANK: Values = {
     waitlist_mode: 'auto',
     offer_hours: '24',
     self_check_in: false,
+    require_code: false,
     guest_check_in: false,
     date: '',
     days: '',
@@ -430,6 +432,12 @@ export default function EventForm(props: FormProps) {
                             {t('event.selfCheckIn')}
                         </label>
                         <p className="text-muted-foreground -mt-2 text-xs">{t('event.selfCheckInHelp')}</p>
+                        {form.data.self_check_in && (
+                            <label className="flex items-center gap-2 pl-6 text-sm">
+                                <Checkbox checked={form.data.require_code} onCheckedChange={(on) => form.setData('require_code', on === true)} />
+                                {t('event.requireCode')}
+                            </label>
+                        )}
                         <label className="flex items-center gap-2 text-sm">
                             <Checkbox checked={form.data.guest_check_in} onCheckedChange={(on) => form.setData('guest_check_in', on === true)} />
                             {t('event.guestCheckIn')}

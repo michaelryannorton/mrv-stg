@@ -8,5 +8,5 @@ namespace App\Support\Groups;
  */
 class GrantablePermissions
 {
-    public const NAMES = [GroupRules::SET_ACCESS, GroupRules::USE_WAIVERS];
+    public const NAMES = [GroupRules::SET_ACCESS, GroupRules::USE_WAIVERS, GroupRules::NOTE_ATTENDANCE];
 }

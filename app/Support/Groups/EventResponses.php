@@ -383,7 +383,7 @@ class EventResponses
             ] : null,
             'added' => $leads ? $added->map(fn ($g) => ['id' => $g->id, 'name' => $g->name, 'walkIn' => $g->walk_in])->all() : null,
             'selfCheckIn' => $member && $event->settings?->self_check_in && $mine?->answer === 'going' && CheckIns::isOpen($event)
-                ? ['done' => EventCheckin::where('event_id', $event->id)->where('user_id', $user->id)->exists()]
+                ? ['done' => EventCheckin::where('event_id', $event->id)->where('user_id', $user->id)->exists(), 'needsCode' => (bool) $event->settings?->require_code]
                 : null,
             'canRemove' => $rules->managesEvent($event),
             'canRemindWaiver' => $rules->usesWaivers() && $signed !== null && $going->merge($waiting)->contains(fn (EventResponse $r) => ! in_array($r->user_id, $signed, true)),

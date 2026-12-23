@@ -1,5 +1,6 @@
 import { type TextNode } from '@/blocks/rich-text';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { AttendanceNote, type AttendanceNoteData } from '@/components/groups/attendance-note';
 import { EventCover, GoodToKnow, PictureManager, type Details, type Picture } from '@/components/groups/event-details';
 import { EventFeedback, type FeedbackData } from '@/components/groups/event-feedback';
 import { EventInvites, type Invites } from '@/components/groups/event-invites';
@@ -75,6 +76,7 @@ interface ShowEventProps {
     reportCategories: Record<string, string>;
     weather: Weather | null;
     feedback: FeedbackData | null;
+    attendanceNote: AttendanceNoteData | null;
     printUrls: { flyer: string | null; sheet: string | null; export: string | null };
 }
 
@@ -112,7 +114,7 @@ export default function ShowEvent(props: ShowEventProps) {
         canSaveTemplate,
         pin,
     } = props;
-    const { weather, feedback, printUrls } = props;
+    const { weather, feedback, attendanceNote, printUrls } = props;
     const [asking, setAsking] = useState<'cancel' | 'delete' | 'end' | 'postpone' | null>(null);
     const [reporting, setReporting] = useState(false);
     const at = [group.slug, event.uuid];
@@ -324,6 +326,7 @@ export default function ShowEvent(props: ShowEventProps) {
                                 </div>
                             </Panel>
                         )}
+                        {attendanceNote && <AttendanceNote key={`note-${event.uuid}`} at={at} note={attendanceNote} />}
                         {/* Keyed on the event so that one date's words are not shown under another. */}
                         {feedback && <EventFeedback key={event.uuid} at={at} feedback={feedback} categories={reportCategories} />}
                         {messages.length > 0 && (

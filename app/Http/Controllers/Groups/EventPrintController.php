@@ -54,6 +54,7 @@ class EventPrintController extends Controller
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'event' => ['uuid' => $event->uuid, 'title' => $event->title, 'when' => GroupEvents::when($event), 'place' => $event->location_name_override],
             'waiver' => $event->settings?->waiver ?: null,
+            'doorCode' => $event->settings?->require_code ? $event->settings->check_in_code : null,
             'people' => User::whereIn('id', $going->keys())->get(['id', 'name'])
                 ->sortBy(fn (User $user) => mb_strtolower($user->name))
                 ->map(fn (User $user) => [

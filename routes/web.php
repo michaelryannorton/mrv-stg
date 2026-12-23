@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\EventModerationController;
 use App\Http\Controllers\Admin\GroupApplicationsController as AdminGroupApplicationsController;
 use App\Http\Controllers\Admin\GroupController as AdminGroupController;
 use App\Http\Controllers\Admin\PlaceController;
+use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\RemovedPhotoController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SourceSettingsController;
@@ -59,6 +60,7 @@ use App\Http\Controllers\Groups\GroupActivityController;
 use App\Http\Controllers\Groups\GroupClosingController;
 use App\Http\Controllers\Groups\GroupConcernController;
 use App\Http\Controllers\Groups\GroupController;
+use App\Http\Controllers\Groups\AttendanceNoteController;
 use App\Http\Controllers\Groups\GroupEventController;
 use App\Http\Controllers\Groups\GroupExportController;
 use App\Http\Controllers\Groups\GroupHelpController;
@@ -372,7 +374,10 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('check-in', [EventAttendanceController::class, 'show'])->name('check-in.show');
                 Route::post('check-in', [EventAttendanceController::class, 'store'])->name('check-in.store');
                 Route::post('check-in/all', [EventAttendanceController::class, 'all'])->name('check-in.all');
+                Route::post('attendance-note', [AttendanceNoteController::class, 'store'])->middleware('throttle:group-report')->name('attendance-note');
+                Route::post('attendance-note/later', [AttendanceNoteController::class, 'later'])->name('attendance-note.later');
                 Route::post('waiver-reminder', [GroupEventController::class, 'remindWaiver'])->middleware('throttle:group-report')->name('waiver-reminder');
+                Route::post('check-in/code', [EventAttendanceController::class, 'newCode'])->name('check-in.code');
                 Route::post('check-in/walk-in', [EventAttendanceController::class, 'walkIn'])->name('check-in.walk-in');
                 Route::post('check-in/self', [EventAttendanceController::class, 'self'])->name('check-in.self');
                 Route::get('join', [EventAttendanceController::class, 'join'])->name('join');
@@ -439,6 +444,15 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [RemovedPhotoController::class, 'index'])->name('index');
         Route::get('{uuid}/{size}', [RemovedPhotoController::class, 'image'])->name('image');
         Route::post('delete', [RemovedPhotoController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('admin/attendance')->name('admin.attendance.')->middleware('role:administrator')->group(function () {
+        Route::get('/', [AttendanceController::class, 'index'])->name('index');
+        Route::get('events.csv', [AttendanceController::class, 'eventsCsv'])->name('events-csv');
+        Route::get('marks.csv', [AttendanceController::class, 'marksCsv'])->name('marks-csv');
+        Route::get('event/{event}', [AttendanceController::class, 'show'])->whereNumber('event')->name('show');
+        Route::post('event/{event}/delete', [AttendanceController::class, 'destroyEvent'])->whereNumber('event')->name('destroy-event');
+        Route::post('group/{group}/delete', [AttendanceController::class, 'destroyGroup'])->whereNumber('group')->name('destroy-group');
     });
 
     Route::prefix('admin/groups')->name('admin.groups.')->middleware('role:administrator')->group(function () {
