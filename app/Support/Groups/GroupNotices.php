@@ -36,7 +36,7 @@ class GroupNotices
     public const LEVELS = ['all', 'changes', 'none'];
 
     /** What still goes to someone who chose changes only: anything that alters their plans. */
-    private const CHANGE_KINDS = ['moved_up', 'offered', 'offer_lapsed', 'approved_waiting', 'not_approved', 'postponed', 'rescheduled', 'changed', 'changed_series', 'cancelled', 'cancelled_series', 'restored', 'message'];
+    private const CHANGE_KINDS = ['moved_up', 'offered', 'offer_lapsed', 'approved_waiting', 'not_approved', 'postponed', 'rescheduled', 'changed', 'changed_series', 'cancelled', 'cancelled_series', 'restored', 'message', 'waiver_changed'];
 
     /** An announcement still unsent after this long is old news and is dropped. */
     private const ANNOUNCEMENT_DAYS = 7;
@@ -206,6 +206,29 @@ class GroupNotices
         $hosts = EventHosts::for($event)->where('role', 'host')->where('status', 'accepted')->pluck('user_id');
 
         return $hosts->isEmpty() ? collect([$event->created_by_user_id])->filter()->values() : $hosts->values();
+    }
+
+    /**
+     * The people going or waiting who have not accepted the waiver as it reads now, told once. Where a notice for the event
+     * is already waiting for them, it is the same one.
+     */
+    public static function queueWaiverChanged(Event $event, ?User $by = null): int
+    {
+        $accepted = EventQuestions::acceptedBy($event);
+        if ($accepted === null) {
+            return 0;
+        }
+        $ids = $event->responses()->whereIn('answer', ['going', 'waitlisted'])->whereNotIn('user_id', $accepted)
+            ->when($by, fn ($query) => $query->where('user_id', '!=', $by->id))->pluck('user_id');
+        self::queue($event, $ids, 'waiver_changed');
+
+        return $ids->count();
+    }
+
+    /** Whether a waiver notice for this event has gone out, or been queued, within a day. */
+    public static function waiverNoticeRecent(Event $event): bool
+    {
+        return GroupNotice::where('event_id', $event->id)->where('kind', 'waiver_changed')->where('created_at', '>', now()->subDay())->exists();
     }
 
     /** Tells the people who had said they might come. The person who made the change is not told of it. */

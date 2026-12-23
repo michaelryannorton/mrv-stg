@@ -7,7 +7,7 @@ use App\Models\User;
 
 /**
  * What a person has reported, which is then not shown to them again: a conversation, a reply, a photo, a message from
- * a leader, or an event. The report keeps its own copy, so hiding changes nothing for anyone else and nothing for the
+ * a leader, an event, or (for a leader) feedback on an event or a question sent to the group. The report keeps its own copy, so hiding changes nothing for anyone else and nothing for the
  * people who handle the report. A report about a member, a group, feedback or a question hides nothing here: for a
  * member there is blocking, and the other three are not shown to the person in a list of their own. A person can choose
  * to see an item again; that only ends the hiding, and the report is handled as before.
@@ -21,6 +21,8 @@ class ReportedItems
         'photo' => 'group_photo_id',
         'message' => 'group_message_id',
         'event' => 'event_id',
+        'feedback' => 'event_feedback_id',
+        'question' => 'group_question_id',
     ];
 
     /** @return list<int> the ids this person reported, of one kind */
@@ -58,6 +60,12 @@ class ReportedItems
             $seen[$key] = true;
             $snapshot = $report->snapshot ?? [];
             $text = (string) ($snapshot['title'] ?? $snapshot['subject'] ?? $snapshot['name'] ?? $snapshot['text'] ?? $snapshot['message'] ?? $snapshot['caption'] ?? '');
+            // The name in these two snapshots is the writer's, which a leader may not be told for anonymous feedback.
+            if ($report->subject_type === 'question') {
+                $text = (string) ($snapshot['text'] ?? '');
+            } elseif ($report->subject_type === 'feedback') {
+                $text = trim(($snapshot['title'] ?? '').': '.($snapshot['text'] ?? ''), ': ');
+            }
             $lines[] = [
                 'id' => $report->id,
                 'kind' => $report->subject_type,

@@ -19,6 +19,8 @@ A person with several roles can use all of what their roles allow. They land on 
 
 Under **Group powers** on the same screen, tick **May change who can see a group and who can join it** to let that person change a group's visibility (Hidden, Listed or Public) and whether people join by invitation or on their own, in the groups they lead. Without it a group's leaders see these settings but cannot change them; you can always change it yourself. Save the panel with **Save group powers**; it does not change the roles. Each time you give or take back a power it is written to the moderation record with your name and the date.
 
+A second box under **Group powers**, **May add or change a waiver on an event**, lets a leader write a waiver. Without it the event form has no waiver box, and a waiver already on an event stays in force.
+
 ## Groups and reports {#help-admin-groups}
 
 **Groups** is switched on or off by a server setting (`GROUPS_ENABLED`). While it is off, its pages and its help are open to administrators only.

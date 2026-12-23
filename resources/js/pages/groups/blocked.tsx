@@ -16,7 +16,11 @@ const kindLabel = (kind: string): string =>
             ? t('blocked.kind.photo')
             : kind === 'message'
               ? t('blocked.kind.message')
-              : t('blocked.kind.event');
+              : kind === 'feedback'
+                ? t('blocked.kind.feedback')
+                : kind === 'question'
+                  ? t('blocked.kind.question')
+                  : t('blocked.kind.event');
 
 type Hidden = { id: number; kind: string; text: string; group: string | null; reported: string };
 

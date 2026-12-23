@@ -55,6 +55,8 @@ type Values = {
     admissions: Admission[];
     guest_questions: boolean;
     waiver: string;
+    /** Whether to email those going or waiting if the waiver text is changed by this save. */
+    notify_waiver: boolean;
     outdoors: boolean;
     weather_city_id: string;
 };
@@ -76,6 +78,7 @@ interface FormProps {
     postponed: boolean;
     /** A waiver speaks for the group, so only its leaders write one. */
     canSetWaiver: boolean;
+    waiverAudience: number;
     towns: { id: number; name: string }[];
     groupCity: string | null;
 }
@@ -119,12 +122,28 @@ const BLANK: Values = {
     admissions: [],
     guest_questions: false,
     waiver: '',
+    notify_waiver: true,
     outdoors: false,
     weather_city_id: '',
 };
 
 export default function EventForm(props: FormProps) {
-    const { group, event, copy, series, canBePublic, places, categories, groupTopics, templates, postponed, canSetWaiver, towns, groupCity } = props;
+    const {
+        group,
+        event,
+        copy,
+        series,
+        canBePublic,
+        places,
+        categories,
+        groupTopics,
+        templates,
+        postponed,
+        canSetWaiver,
+        waiverAudience,
+        towns,
+        groupCity,
+    } = props;
     const form = useForm<Values>({ ...BLANK, category_ids: groupTopics, ...(event ?? copy ?? {}) });
     const heading = event ? t('event.editTitle', { title: event.title }) : t('event.newTitle', { group: group.name });
     const back = event ? route('groups.events.show', [group.slug, event.uuid]) : route('groups.show', group.slug);
@@ -479,6 +498,18 @@ export default function EventForm(props: FormProps) {
                                     {t('event.waiverHelp')}
                                 </p>
                                 <InputError message={form.errors.waiver} />
+                                {event &&
+                                    waiverAudience > 0 &&
+                                    form.data.waiver.trim() !== '' &&
+                                    form.data.waiver.trim() !== (event.waiver ?? '').trim() && (
+                                        <label className="flex items-center gap-2 text-sm">
+                                            <Checkbox
+                                                checked={form.data.notify_waiver}
+                                                onCheckedChange={(on) => form.setData('notify_waiver', on === true)}
+                                            />
+                                            {t('event.waiverTell', { count: waiverAudience })}
+                                        </label>
+                                    )}
                             </div>
                         ) : (
                             <p className="text-muted-foreground text-sm">{t('event.waiverLeaders')}</p>

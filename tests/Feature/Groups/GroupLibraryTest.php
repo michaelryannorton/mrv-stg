@@ -316,4 +316,15 @@ class GroupLibraryTest extends TestCase
         $this->actingAs($owner)->delete("/groups/walkers/guides/{$guide->uuid}")->assertSessionHas('success');
         $this->assertDatabaseCount('group_guides', 0);
     }
+
+    public function test_uploads_are_limited_to_thirty_a_minute_for_one_person(): void
+    {
+        $member = $this->person('member');
+
+        foreach (range(1, 30) as $number) {
+            $this->add($member)->assertSessionHasNoErrors();
+        }
+
+        $this->add($member)->assertStatus(429);
+    }
 }

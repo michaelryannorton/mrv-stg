@@ -250,8 +250,8 @@ class GroupEventController extends Controller
     {
         $rules = $this->authorizeCreator($request, $group);
         $data = $request->validate(GroupEvents::rules($group, null, $rules->schedulesEvents()), GroupEvents::messages());
-        // A waiver speaks for the group, so it is the leaders' to write.
-        if (! $rules->schedulesEvents()) {
+        // A waiver speaks for the group, so it is written only by a leader an administrator has given waivers to.
+        if (! $rules->usesWaivers()) {
             $data['waiver'] = null;
         }
         $event = empty($data['repeat'])
@@ -278,10 +278,11 @@ class GroupEventController extends Controller
     {
         [$event, $rules] = $this->authorizeManager($request, $group, $uuid);
         $data = $request->validate(GroupEvents::rules($group, $event, $rules->schedulesEvents()), GroupEvents::messages());
-        if (! $rules->schedulesEvents()) {
+        if (! $rules->usesWaivers()) {
             $data['waiver'] = $event->settings?->waiver;
         }
         $wasDraft = $event->status === 'draft';
+        $oldWaiver = $event->settings?->waiver;
         if ($event->group_series_id !== null && ($data['scope'] ?? 'one') === 'following') {
             abort_unless($event->start_at->isFuture() && $rules->changesSeries($event), 403);
             RepeatingEvents::changeFollowing($group, $request->user(), $event, $data);
@@ -299,7 +300,27 @@ class GroupEventController extends Controller
         }
         ModerationLog::record('event_changed', $group, $request->user(), null, $event->title);
 
+        // The one who changed the waiver chose, when saving, whether to tell the people it affects.
+        $newWaiver = $event->refresh()->load('settings')->settings?->waiver;
+        if ($rules->usesWaivers() && $request->boolean('notify_waiver') && $newWaiver !== null && $newWaiver !== $oldWaiver
+            && GroupNotices::queueWaiverChanged($event, $request->user()) > 0) {
+            return $this->toEvent($group, $event, 'waiver_told');
+        }
+
         return $this->toEvent($group, $event, $event->status === 'draft' ? 'event_draft_saved' : 'saved');
+    }
+
+    /** Asks the people going or waiting who have not accepted the waiver to do so. Once a day at most. */
+    public function remindWaiver(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
+    {
+        [$event, $rules] = $this->authorizeManager($request, $group, $uuid);
+        abort_unless($rules->usesWaivers() && $event->settings?->waiver !== null, 403);
+        if (GroupNotices::waiverNoticeRecent($event)) {
+            return back()->with('error', __('groups.refused.waiver_reminded_today'));
+        }
+        GroupNotices::queueWaiverChanged($event);
+
+        return back()->with('success', __('groups.done.waiver_reminded'));
     }
 
     public function cancel(Request $request, CommunityGroup $group, string $uuid): RedirectResponse
@@ -406,6 +427,8 @@ class GroupEventController extends Controller
                 ...$copy, 'uuid' => null, 'date' => $date ?? '', 'draft' => false, 'publish_at' => '',
                 ...$canBePublic ? [] : ['audience' => 'group'],
             ],
+            // How many are going or waiting who would be asked to accept a changed waiver.
+            'waiverAudience' => $event === null ? 0 : $event->responses()->whereIn('answer', ['going', 'waitlisted'])->count(),
             'templates' => $event === null && $rules->schedulesEvents() ? EventTemplates::names($group) : [],
             'postponed' => $event?->status === 'postponed',
             'series' => $series && $series->ended_at === null && $event->start_at->isFuture() && $rules->changesSeries($event)
@@ -415,7 +438,7 @@ class GroupEventController extends Controller
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
             'groupTopics' => $group->categories()->pluck('categories.id'),
             'canBePublic' => $canBePublic,
-            'canSetWaiver' => $rules->schedulesEvents(),
+            'canSetWaiver' => $rules->usesWaivers(),
             'towns' => collect(OutdoorWeather::towns())->map(fn (string $name, int $id) => ['id' => $id, 'name' => $name])->values(),
             // Offered first when a leader ticks "outdoors".
             'groupCity' => $group->city,

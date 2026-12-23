@@ -12,6 +12,7 @@ use App\Support\Groups\MemberAccess;
 use App\Support\Groups\ModerationLog;
 use App\Support\Groups\PublicGroupEvent;
 use App\Support\Groups\Questions;
+use App\Support\Groups\ReportedItems;
 use App\Support\Groups\Reports;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class GroupQuestionController extends Controller
     public function index(Request $request, CommunityGroup $group): Response
     {
         $this->authorizeLeader($request, $group);
-        $questions = GroupQuestion::where('community_group_id', $group->id)->with('user:id,name', 'event')
+        $questions = GroupQuestion::where('community_group_id', $group->id)->whereNotIn('id', ReportedItems::of($request->user(), 'question'))->with('user:id,name', 'event')
             ->orderByRaw('replied_at is not null')->latest('id')->limit(100)->get();
 
         return Inertia::render('groups/questions', [
@@ -88,7 +89,7 @@ class GroupQuestionController extends Controller
         abort_unless($question->community_group_id === $group->id, 404);
         $reports->aboutQuestion($question, $request->user(), GroupSafetyController::reportData($request));
 
-        return back()->with('success', __('groups.done.report_sent'));
+        return back()->with('success', __('groups.done.report_sent_hidden'));
     }
 
     private function authorizeLeader(Request $request, CommunityGroup $group): void

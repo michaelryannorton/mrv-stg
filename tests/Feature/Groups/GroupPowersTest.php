@@ -5,7 +5,6 @@ namespace Tests\Feature\Groups;
 use App\Models\CommunityGroup;
 use App\Models\ModerationLog;
 use App\Models\User;
-use App\Support\Groups\GrantablePermissions;
 use App\Support\Groups\GroupDetails;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\Invitations;
@@ -106,7 +105,7 @@ class GroupPowersTest extends TestCase
         $this->save($this->admin, $this->leader, [GroupRules::SET_ACCESS]);
 
         $this->actingAs($this->admin)->get(route('admin.users.edit', $this->leader->id))->assertInertia(fn (Assert $page) => $page
-            ->where('group_powers.granted', GrantablePermissions::NAMES)
+            ->where('group_powers.granted', [GroupRules::SET_ACCESS])
             ->where('group_powers.leads.0.name', 'Walkers')
             ->where('group_powers.leads.0.role', 'Owner'));
 

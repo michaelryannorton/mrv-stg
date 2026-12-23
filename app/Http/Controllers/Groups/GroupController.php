@@ -7,7 +7,6 @@ use App\Http\Middleware\RequireGroupTerms;
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
 use App\Models\GroupPhoto;
-use App\Models\GroupQuestion;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\Report;
@@ -86,7 +85,7 @@ class GroupController extends Controller
             ],
             'publicUrl' => route('groups.show', [$group->slug, 'view' => 'public']),
             // Asked of leaders and hosts: whether public pages may name them.
-            'questionsWaiting' => $manage->editsSettings() ? GroupQuestion::where('community_group_id', $group->id)->whereNull('replied_at')->count() : null,
+            'questionsWaiting' => $manage->editsSettings() ? Questions::waiting($group, $user) : null,
             'naming' => $mine && PublicHosts::mayBeNamed($group, $user) ? ['answer' => $mine->named_publicly] : null,
             'visibility' => $group->visibility,
             'role' => $mine ? GroupMembership::roleLabel($mine->role) : null,

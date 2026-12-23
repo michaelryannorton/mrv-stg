@@ -8,7 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useReturnFocus } from '@/hooks/use-return-focus';
+import { MOST_AT_ONCE, choose, runQueue, type Outcome, type Result } from '@/lib/groups/photo-queue';
 import { t } from '@/lib/i18n';
+import { type SharedData } from '@/types';
 import { Link, router, useForm } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 
@@ -180,31 +182,69 @@ function ShowPubliclyDialog({ group, photo, onClose }: { group: string; photo: P
     );
 }
 
-/** A button that opens the form for one photo, for the group or for one event. */
+/** A button that opens the form for photos, for the group or for one event. Up to MOST_AT_ONCE can be added together. */
 export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: number; event?: string }) {
     const [open, setOpen] = useState(false);
-    const form = useForm<{ picture: File | null; caption: string; consent: boolean; public: boolean; event: string | null }>({
-        picture: null,
-        caption: '',
-        consent: false,
-        public: false,
-        event: event ?? null,
-    });
+    const [files, setFiles] = useState<File[]>([]);
+    const [caption, setCaption] = useState('');
+    const [consent, setConsent] = useState(false);
+    const [publicly, setPublicly] = useState(false);
+    const [sending, setSending] = useState(false);
+    const [results, setResults] = useState<Result[]>([]);
+    const [pickerKey, setPickerKey] = useState(0);
 
     const limit = Math.floor(maxBytes / 1048576);
-    // Said before sending, because the server refuses it without saying why.
-    const tooLarge = (form.data.picture?.size ?? 0) > maxBytes;
+    const { send, left } = choose(files, maxBytes);
+    const reason = (result: Result): string =>
+        result.message === 'tooLarge'
+            ? t('upload.tooLarge', { size: limit })
+            : result.message === 'tooMany'
+              ? t('photo.tooMany', { count: MOST_AT_ONCE })
+              : result.message === 'failed'
+                ? t('photo.failed')
+                : (result.message ?? '');
 
-    const submit: FormEventHandler = (e) => {
-        e.preventDefault();
-        form.post(route('groups.photos.store', group), {
-            preserveScroll: true,
-            forceFormData: true,
-            onSuccess: () => {
-                form.reset();
-                setOpen(false);
-            },
+    // One request for one file; the page answers with what happened, which is read from its flash message and errors.
+    const sendOne = (file: File) =>
+        new Promise<Outcome>((resolve) => {
+            router.post(
+                route('groups.photos.store', group),
+                { picture: file, caption, consent, public: publicly, event: event ?? null },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    forceFormData: true,
+                    onSuccess: (page) => {
+                        const flash = (page.props as unknown as SharedData).flash;
+                        resolve(flash?.error ? { status: 'stopped', message: flash.error } : { status: 'added' });
+                    },
+                    onError: (errors) =>
+                        resolve({ status: 'refused', message: errors.picture ?? errors.consent ?? errors.caption ?? t('photo.failed') }),
+                    onCancel: () => resolve({ status: 'refused', message: t('photo.failed') }),
+                },
+            );
         });
+
+    const submit: FormEventHandler = async (e) => {
+        e.preventDefault();
+        setSending(true);
+        setResults(left);
+        const done = await runQueue(send, sendOne, (result) => setResults((now) => [...now, result]));
+        setSending(false);
+        if ([...left, ...done].every((result) => result.status === 'added')) {
+            setFiles([]);
+            setResults([]);
+            setCaption('');
+            setConsent(false);
+            setPublicly(false);
+            setPickerKey((key) => key + 1);
+            setOpen(false);
+        } else {
+            // What went in is no longer in the list; what did not is left to try again or to leave.
+            const failed = new Set([...left, ...done].filter((result) => result.status !== 'added').map((result) => result.name));
+            setFiles(files.filter((file) => failed.has(file.name)));
+            setPickerKey((key) => key + 1);
+        }
     };
 
     if (!open) {
@@ -222,39 +262,56 @@ export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: 
             <div className="grid gap-2">
                 <Label htmlFor="photo-file">{t('photo.file')}</Label>
                 <Input
+                    key={pickerKey}
                     id="photo-file"
                     type="file"
+                    multiple
                     accept="image/jpeg,image/png,image/webp"
-                    required
-                    onChange={(e) => form.setData('picture', e.target.files?.[0] ?? null)}
+                    required={files.length === 0}
+                    disabled={sending}
+                    onChange={(e) => {
+                        setFiles(Array.from(e.target.files ?? []));
+                        setResults([]);
+                    }}
                 />
-                <p className="text-muted-foreground text-xs">{t('photo.limit', { size: limit })}</p>
-                <InputError message={tooLarge ? t('upload.tooLarge', { size: limit }) : form.errors.picture} />
+                <p className="text-muted-foreground text-xs">{t('photo.limitMany', { size: limit, count: MOST_AT_ONCE })}</p>
+                {results.length > 0 && (
+                    <ul className="text-sm" role="status">
+                        {results.map((result) => (
+                            <li key={result.name} className={result.status === 'added' ? 'text-muted-foreground' : 'text-destructive'}>
+                                {result.name}:{' '}
+                                {result.status === 'added'
+                                    ? t('photo.added')
+                                    : result.status === 'notSent'
+                                      ? `${t('photo.notSent')} ${reason(result)}`
+                                      : reason(result)}
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </div>
             <div className="grid gap-2">
                 <Label htmlFor="photo-caption">{t('photo.caption')}</Label>
-                <Input id="photo-caption" maxLength={200} value={form.data.caption} onChange={(e) => form.setData('caption', e.target.value)} />
-                <InputError message={form.errors.caption} />
+                <Input id="photo-caption" maxLength={200} value={caption} onChange={(e) => setCaption(e.target.value)} />
             </div>
             <div className="flex items-start gap-2">
-                <Checkbox id="photo-consent" checked={form.data.consent} onCheckedChange={(checked) => form.setData('consent', checked === true)} />
+                <Checkbox id="photo-consent" checked={consent} onCheckedChange={(checked) => setConsent(checked === true)} />
                 <Label htmlFor="photo-consent" className="leading-snug">
                     {t('photo.consent')}
                 </Label>
             </div>
-            <InputError message={form.errors.consent} />
             <div className="flex items-start gap-2">
-                <Checkbox id="photo-public" checked={form.data.public} onCheckedChange={(checked) => form.setData('public', checked === true)} />
+                <Checkbox id="photo-public" checked={publicly} onCheckedChange={(checked) => setPublicly(checked === true)} />
                 <Label htmlFor="photo-public" className="leading-snug">
                     {t('photo.publicConsent')}
                 </Label>
             </div>
             <p className="text-muted-foreground text-xs">{event ? t('photo.whoSeesEvent') : t('photo.whoSees')}</p>
             <div className="flex gap-2">
-                <Button type="submit" size="sm" disabled={form.processing || !form.data.consent || !form.data.picture || tooLarge}>
-                    {form.processing ? t('photo.sending') : t('photo.send')}
+                <Button type="submit" size="sm" disabled={sending || !consent || send.length === 0}>
+                    {sending ? t('photo.sending') : send.length > 1 ? t('photo.sendMany', { count: send.length }) : t('photo.send')}
                 </Button>
-                <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>
+                <Button type="button" variant="outline" size="sm" disabled={sending} onClick={() => setOpen(false)}>
                     {t('common.cancel')}
                 </Button>
             </div>

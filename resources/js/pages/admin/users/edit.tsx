@@ -44,6 +44,11 @@ const GROUP_POWERS: { name: string; label: string; help: string }[] = [
         label: 'May change who can see a group and who can join it',
         help: 'Hidden, Listed or Public, and whether people join by invitation or on their own. Without this, a group leader sees these settings but cannot change them.',
     },
+    {
+        name: 'groups.use-waivers',
+        label: 'May add or change a waiver on an event',
+        help: 'A waiver already on an event stays in force whoever may change it. Without this, a leader can edit everything else about the event.',
+    },
 ];
 
 interface EditUserProps {

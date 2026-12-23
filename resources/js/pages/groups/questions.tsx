@@ -121,6 +121,7 @@ export default function Questions({ group, questions, reportCategories }: Questi
                     title={t('questions.reportTitle')}
                     action={route('groups.questions.report', [group.slug, reporting.id])}
                     categories={reportCategories}
+                    hides
                     onClose={() => setReporting(null)}
                 />
             )}

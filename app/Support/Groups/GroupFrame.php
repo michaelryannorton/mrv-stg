@@ -4,7 +4,6 @@ namespace App\Support\Groups;
 
 use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
-use App\Models\GroupQuestion;
 use App\Models\Report;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -45,7 +44,7 @@ class GroupFrame
                 ? Report::where('community_group_id', $group->id)->where('admin_only', false)->whereIn('status', Report::WAITING)->count()
                 : 0,
             'questions' => $rules->editsSettings()
-                ? GroupQuestion::where('community_group_id', $group->id)->whereNull('replied_at')->count()
+                ? Questions::waiting($group, $user)
                 : 0,
             'joins' => $rules->decidesJoins() ? Applications::waiting($group) : 0,
         ];

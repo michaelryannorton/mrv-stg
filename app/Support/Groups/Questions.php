@@ -19,6 +19,13 @@ class Questions
     /** How many one person may send one group in a day. */
     private const PER_DAY = 3;
 
+    /** Questions waiting for an answer, less any this leader reported and so no longer sees. */
+    public static function waiting(CommunityGroup $group, User $viewer): int
+    {
+        return GroupQuestion::where('community_group_id', $group->id)->whereNull('replied_at')
+            ->whereNotIn('id', ReportedItems::of($viewer, 'question'))->count();
+    }
+
     /** May this person ask this group something? Members have its conversations instead. */
     public static function mayAsk(CommunityGroup $group, User $user, ?Event $event = null): bool
     {

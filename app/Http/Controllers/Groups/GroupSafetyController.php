@@ -117,7 +117,7 @@ class GroupSafetyController extends Controller
 
         $reports->aboutFeedback($group, $event, $row, $user, self::reportData($request));
 
-        return back()->with('success', __('groups.done.report_sent'));
+        return back()->with('success', __('groups.done.report_sent_hidden'));
     }
 
     /** A topic this person can read now; only what can be seen can be reported. */

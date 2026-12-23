@@ -22,6 +22,8 @@ use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\Invitations;
+use App\Support\Groups\Questions;
+use App\Support\Groups\ReportedItems;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -311,6 +313,44 @@ class GroupOutsiderTest extends TestCase
         $report = Report::firstOrFail();
         $this->assertSame(['question', $this->olly->id, true], [$report->subject_type, $report->subject_user_id, (bool) $report->admin_only]);
         $this->assertSame('A question sent by Olly Outsider', $report->about());
+    }
+
+    public function test_a_leader_who_reports_a_question_stops_seeing_it_and_can_bring_it_back(): void
+    {
+        $second = $this->person('Cora Coorganizer', 'co_organizer');
+        foreach (['Rude one', 'Fair one'] as $body) {
+            $this->actingAs($this->olly)->post('/groups/walkers/questions', ['body' => $body])->assertSessionHas('success');
+        }
+        $rude = GroupQuestion::where('body', 'Rude one')->firstOrFail();
+
+        $this->actingAs($this->owner)->post("/groups/walkers/questions/{$rude->id}/report", ['category' => Report::CATEGORIES[0]])
+            ->assertSessionHas('success', __('groups.done.report_sent_hidden'));
+
+        $this->assertSame($rude->id, Report::firstOrFail()->group_question_id);
+        $this->actingAs($this->owner)->get('/groups/walkers/questions')
+            ->assertInertia(fn (Assert $page) => $page->has('questions', 1)->where('questions.0.body', 'Fair one'));
+        $this->actingAs($second)->get('/groups/walkers/questions')->assertInertia(fn (Assert $page) => $page->has('questions', 2));
+        $this->assertSame(1, Questions::waiting($this->group, $this->owner));
+        $this->assertSame(2, Questions::waiting($this->group, $second));
+
+        $this->actingAs($this->owner)->get('/groups/blocked')
+            ->assertInertia(fn (Assert $page) => $page->has('hidden', 1)->where('hidden.0.kind', 'question')->where('hidden.0.text', 'Rude one'));
+        $this->post('/groups/blocked/hidden/'.Report::firstOrFail()->id.'/show')->assertSessionHas('success');
+        $this->get('/groups/walkers/questions')->assertInertia(fn (Assert $page) => $page->has('questions', 2));
+    }
+
+    public function test_a_report_filed_before_the_question_was_recorded_hides_nothing_and_deleting_the_question_keeps_the_report(): void
+    {
+        $this->actingAs($this->olly)->post('/groups/walkers/questions', ['body' => 'Old one'])->assertSessionHas('success');
+        $question = GroupQuestion::firstOrFail();
+        $this->actingAs($this->owner)->post("/groups/walkers/questions/{$question->id}/report", ['category' => Report::CATEGORIES[0]]);
+        $report = Report::firstOrFail();
+
+        $question->delete();
+
+        $this->assertNull($report->fresh()->group_question_id);
+        $report->update(['group_question_id' => null]);
+        $this->assertSame([], ReportedItems::of($this->owner, 'question'));
     }
 
     public function test_an_administrator_invites_a_community_member(): void

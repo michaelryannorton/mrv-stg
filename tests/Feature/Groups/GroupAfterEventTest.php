@@ -172,6 +172,34 @@ class GroupAfterEventTest extends TestCase
         $this->assertStringNotContainsString('Gil', $filed->about());
     }
 
+    public function test_a_leader_who_reports_feedback_stops_seeing_it_and_the_average_changes_for_them_only(): void
+    {
+        $second = $this->person('Cora Coorganizer', 'co_organizer');
+        $went = $this->person('Gil Going');
+        $also = $this->person('Ann Also');
+        $event = $this->past($went);
+        $event->responses()->create(['user_id' => $also->id, 'answer' => 'going']);
+        $this->actingAs($went)->post($this->url($event, 'feedback'), ['rating' => 1, 'comment' => 'Awful and rude']);
+        $this->actingAs($also)->post($this->url($event, 'feedback'), ['rating' => 5, 'comment' => 'Lovely']);
+        $row = EventFeedback::where('user_id', $went->id)->firstOrFail();
+
+        $this->actingAs($this->owner)->post($this->url($event, "feedback/{$row->uuid}/report"), ['category' => Report::CATEGORIES[0]])
+            ->assertSessionHas('success', __('groups.done.report_sent_hidden'));
+
+        $this->assertSame($row->id, Report::sole()->event_feedback_id);
+        $mine = $this->props($this->owner, $event)['feedback']['received'];
+        $this->assertSame(1, $mine['count']);
+        $this->assertEquals(5, $mine['average']);
+        $theirs = $this->props($second, $event)['feedback']['received'];
+        $this->assertSame(2, $theirs['count']);
+        $this->assertEquals(3, $theirs['average']);
+
+        $this->actingAs($this->owner)->get('/groups/blocked')
+            ->assertInertia(fn ($page) => $page->has('hidden', 1)->where('hidden.0.kind', 'feedback')->where('hidden.0.text', fn ($text) => str_contains($text, 'Awful and rude')));
+        $this->post('/groups/blocked/hidden/'.Report::sole()->id.'/show')->assertSessionHas('success');
+        $this->assertSame(2, $this->props($this->owner, $event)['feedback']['received']['count']);
+    }
+
     public function test_removing_an_account_removes_what_that_person_wrote(): void
     {
         $went = $this->person('Gil Going');

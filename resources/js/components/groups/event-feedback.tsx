@@ -141,6 +141,7 @@ export function EventFeedback({ at, feedback, categories }: { at: string[]; feed
                     title={t('feedback.report')}
                     action={route('groups.events.feedback.report', [...at, reporting.uuid])}
                     categories={categories}
+                    hides
                     onClose={() => setReporting(null)}
                 />
             )}

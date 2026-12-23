@@ -386,6 +386,7 @@ class EventResponses
                 ? ['done' => EventCheckin::where('event_id', $event->id)->where('user_id', $user->id)->exists()]
                 : null,
             'canRemove' => $rules->managesEvent($event),
+            'canRemindWaiver' => $rules->usesWaivers() && $signed !== null && $going->merge($waiting)->contains(fn (EventResponse $r) => ! in_array($r->user_id, $signed, true)),
             'canBlock' => $rules->editsSettings(),
         ];
     }

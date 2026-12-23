@@ -57,7 +57,8 @@ class Feedback
         }
         $mine = EventFeedback::where('event_id', $event->id)->where('user_id', $user->id)->first();
         $rows = $runs
-            ? EventFeedback::with('user:id,name')->where('event_id', $event->id)->whereNull('removed_at')->orderBy('uuid')->get()
+            ? EventFeedback::with('user:id,name')->where('event_id', $event->id)->whereNull('removed_at')
+                ->whereNotIn('id', ReportedItems::of($user, 'feedback'))->orderBy('uuid')->get()
             : collect();
 
         return [

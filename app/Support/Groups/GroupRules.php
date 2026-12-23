@@ -58,6 +58,25 @@ class GroupRules
         return $this->admin || ($this->isLeader() && $this->actor->can(self::SET_ACCESS));
     }
 
+    /** The permission an administrator gives a leader so that they may add or change the waiver of an event. */
+    public const USE_WAIVERS = 'groups.use-waivers';
+
+    /**
+     * The permission an administrator gives a group's owner so that the people who run the group's events are asked, once
+     * an event is over, who came. See AttendanceNotes.
+     */
+    public const NOTE_ATTENDANCE = 'groups.note-attendance';
+
+    /**
+     * Add or change an event's waiver. A waiver speaks for the group and has consequences for the people who accept it,
+     * so it is a feature an administrator turns on for a leader: an administrator, or a leader given the permission. A
+     * waiver already on an event keeps applying to those who sign up whoever may change it.
+     */
+    public function usesWaivers(): bool
+    {
+        return $this->group->status !== 'archived' && ($this->admin || ($this->isLeader() && $this->actor->can(self::USE_WAIVERS)));
+    }
+
     /** Read the requests to join a group and decide them: the owner, co-organizers and moderators, and administrators. */
     public function decidesJoins(): bool
     {

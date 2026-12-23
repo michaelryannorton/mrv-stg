@@ -55,6 +55,7 @@ export interface Rsvp {
     /** Where the event lets a member mark themselves present and check-in is open. */
     selfCheckIn: { done: boolean } | null;
     canRemove: boolean;
+    canRemindWaiver: boolean;
     guestLimit: number;
     guests: string[];
     approval: boolean;
@@ -568,6 +569,19 @@ export function RsvpSection({
                                 </Button>
                             </form>
                             <p className="text-muted-foreground text-xs">{t('rsvp.addedHelp')}</p>
+                        </div>
+                    )}
+                    {rsvp.canRemindWaiver && (
+                        <div className="flex flex-col gap-1">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="w-fit"
+                                onClick={() => router.post(route('groups.events.waiver-reminder', [group, uuid]), {}, options)}
+                            >
+                                {t('rsvp.waiverRemind')}
+                            </Button>
                         </div>
                     )}
                     {rosterParts.map((part) => (

@@ -105,6 +105,7 @@ class Reports
         return $this->file($question->group, $reporter, $data, [
             'subject_type' => 'question',
             'subject_user_id' => $question->user_id,
+            'group_question_id' => $question->id,
             'admin_only' => true,
             'snapshot' => array_filter(['name' => $question->user->name, 'group' => $question->group->name, 'text' => $question->body]),
         ]);
@@ -140,6 +141,7 @@ class Reports
             'subject_type' => 'feedback',
             'subject_user_id' => $feedback->user_id,
             'event_id' => $event->id,
+            'event_feedback_id' => $feedback->id,
             'admin_only' => true,
             'snapshot' => array_filter([
                 'name' => $feedback->user?->name,

@@ -6,7 +6,6 @@ use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Models\GroupMembership;
 use App\Models\GroupPhoto;
-use App\Models\GroupQuestion;
 use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\Report;
@@ -42,7 +41,7 @@ class LeaderWaiting
                     route('groups.moderation.index', $group->slug), 'Review');
             }
             if (in_array($rules->role(), GroupMembership::LEADERS, true)) {
-                $add('questions', GroupQuestion::where('community_group_id', $group->id)->whereNull('replied_at')->count(),
+                $add('questions', Questions::waiting($group, $user),
                     '1 question from someone outside the group', '%d questions from people outside the group',
                     route('groups.questions.index', $group->slug), 'Answer');
             }

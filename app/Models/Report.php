@@ -22,7 +22,7 @@ class Report extends Model
     public const WAITING = ['open', 'under_review'];
 
     protected $fillable = [
-        'community_group_id', 'reporter_id', 'reporter_email', 'subject_type', 'subject_user_id', 'group_message_id', 'event_id', 'group_topic_id', 'group_reply_id', 'group_photo_id', 'category', 'description',
+        'community_group_id', 'reporter_id', 'reporter_email', 'subject_type', 'subject_user_id', 'group_message_id', 'event_id', 'group_topic_id', 'group_reply_id', 'group_photo_id', 'event_feedback_id', 'group_question_id', 'category', 'description',
         'wants_contact', 'snapshot', 'urgent', 'admin_only', 'status', 'resolved_at',
     ];
 

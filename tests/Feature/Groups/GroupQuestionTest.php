@@ -6,17 +6,23 @@ use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Models\EventResponse;
 use App\Models\EventWaiverAcceptance;
+use App\Models\GroupNotice;
 use App\Models\User;
+use App\Notifications\GroupEventMail;
 use App\Support\Account\AccountRemoval;
 use App\Support\Groups\EventHosts;
 use App\Support\Groups\EventQuestions;
 use App\Support\Groups\GroupEvents;
+use App\Support\Groups\GroupNotices;
+use App\Support\Groups\GroupRules;
 use App\Support\Groups\Invitations;
 use App\Support\Groups\RepeatingEvents;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -181,12 +187,95 @@ class GroupQuestionTest extends TestCase
         $this->assertSame('You walk at your own risk.', $event->settings()->value('waiver'));
         $this->actingAs($host)->put($address, $this->data(['waiver' => '']))->assertSessionHasNoErrors();
         $this->assertSame('You walk at your own risk.', $event->settings()->value('waiver'));
+        // The owner has no waiver permission yet, so the waiver stays as it was.
+        $this->actingAs($this->owner)->put($address, $this->data(['waiver' => '']))->assertSessionHasNoErrors();
+        $this->assertSame('You walk at your own risk.', $event->settings()->value('waiver'));
+        $this->owner->givePermissionTo(Permission::findOrCreate(GroupRules::USE_WAIVERS, 'web'));
         $this->actingAs($this->owner)->put($address, $this->data(['waiver' => '']))->assertSessionHasNoErrors();
         $this->assertNull($event->settings()->value('waiver'));
 
         $this->group->update(['members_can_schedule' => true]);
         $this->actingAs($this->member())->post(route('groups.events.store', 'mojave-makers'), $this->data(['title' => 'Member walk']))->assertSessionHasNoErrors();
         $this->assertNull(Event::withoutGlobalScope(Event::PUBLIC_ONLY)->where('title', 'Member walk')->sole()->settings->waiver);
+    }
+
+    public function test_a_leader_needs_the_waiver_permission_to_add_or_change_a_waiver_and_an_administrator_does_not(): void
+    {
+        $event = $this->event();
+        $address = route('groups.events.update', ['mojave-makers', $event->uuid]);
+        $coOrganizer = $this->member('co_organizer');
+        $administrator = User::factory()->create()->assignRole('administrator');
+        $new = route('groups.events.store', 'mojave-makers');
+
+        // Without the permission the form has no waiver box, a posted waiver is dropped, and the one on the event stays.
+        $this->actingAs($coOrganizer)->get(route('groups.events.edit', ['mojave-makers', $event->uuid]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('canSetWaiver', false));
+        $this->actingAs($coOrganizer)->put($address, $this->data(['waiver' => 'Changed.']))->assertSessionHasNoErrors();
+        $this->assertSame('You walk at your own risk.', $event->settings()->value('waiver'));
+        $this->actingAs($coOrganizer)->post($new, $this->data(['title' => 'Second walk', 'waiver' => 'Sneaky.']))->assertSessionHasNoErrors();
+        $this->assertNull(Event::withoutGlobalScope(Event::PUBLIC_ONLY)->where('title', 'Second walk')->sole()->settings->waiver);
+
+        // People are still asked to accept the waiver that is on the event.
+        $this->signUp($this->member(), $event)->assertSessionHasErrors('waiver');
+
+        // The permission is the co-organizer's own, so the owner's does not carry across.
+        $this->owner->givePermissionTo(Permission::findOrCreate(GroupRules::USE_WAIVERS, 'web'));
+        $this->actingAs($coOrganizer)->put($address, $this->data(['waiver' => 'Still no.']))->assertSessionHasNoErrors();
+        $this->assertSame('You walk at your own risk.', $event->settings()->value('waiver'));
+
+        $coOrganizer->givePermissionTo(GroupRules::USE_WAIVERS);
+        $this->actingAs($coOrganizer)->get(route('groups.events.edit', ['mojave-makers', $event->uuid]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('canSetWaiver', true));
+        $this->actingAs($coOrganizer)->put($address, $this->data(['waiver' => 'Now mine.']))->assertSessionHasNoErrors();
+        $this->assertSame('Now mine.', $event->settings()->value('waiver'));
+
+        // Taking the permission back stops edits and leaves the waiver in force.
+        $coOrganizer->revokePermissionTo(GroupRules::USE_WAIVERS);
+        $coOrganizer = User::find($coOrganizer->id);
+        $this->actingAs($coOrganizer)->put($address, $this->data(['waiver' => '']))->assertSessionHasNoErrors();
+        $this->assertSame('Now mine.', $event->settings()->value('waiver'));
+
+        // An administrator needs none.
+        $this->actingAs($administrator)->put($address, $this->data(['waiver' => 'Administrator words.']))->assertSessionHasNoErrors();
+        $this->assertSame('Administrator words.', $event->settings()->value('waiver'));
+    }
+
+    public function test_changing_a_waiver_can_tell_those_who_have_not_accepted_it_and_a_reminder_is_limited_to_once_a_day(): void
+    {
+        Notification::fake();
+        $this->owner->givePermissionTo(Permission::findOrCreate(GroupRules::USE_WAIVERS, 'web'));
+        $event = $this->event();
+        $address = route('groups.events.update', ['mojave-makers', $event->uuid]);
+        [$one, $two, $quiet] = [$this->member(), $this->member(), $this->member()];
+        foreach ([$one, $two, $quiet] as $member) {
+            $this->signUp($member, $event, $this->full($event))->assertSessionHasNoErrors();
+        }
+        $this->group->membershipFor($quiet)->update(['event_email' => 'none']);
+
+        // Saved without ticking the box: nobody is told.
+        $this->actingAs($this->owner)->put($address, $this->data(['waiver' => 'Words one.']))->assertSessionHas('success', __('groups.done.saved'));
+        $this->assertSame(0, GroupNotice::where('kind', 'waiver_changed')->count());
+
+        $this->actingAs($this->owner)->put($address, $this->data(['waiver' => 'Words two.', 'notify_waiver' => true]))
+            ->assertSessionHas('success', __('groups.done.waiver_told'));
+        $this->assertEqualsCanonicalizing([$one->id, $two->id, $quiet->id], GroupNotice::where('kind', 'waiver_changed')->pluck('user_id')->all());
+
+        // Someone who accepts the new wording is not reminded, and a reminder within a day of a notice is refused.
+        $this->signUp($one, $event, ['waiver' => EventQuestions::version($event->fresh())])->assertSessionHasNoErrors();
+        $this->actingAs($this->owner)->post(route('groups.events.waiver-reminder', ['mojave-makers', $event->uuid]))->assertSessionHas('error');
+
+        GroupNotices::send();
+        Notification::assertSentTo($two, GroupEventMail::class, fn (GroupEventMail $mail) => $mail->kind === 'waiver_changed');
+        Notification::assertNotSentTo($quiet, GroupEventMail::class);
+
+        // A day later the reminder reaches only those who have not accepted.
+        GroupNotice::query()->update(['created_at' => now()->subDays(2)]);
+        $this->actingAs($this->owner)->post(route('groups.events.waiver-reminder', ['mojave-makers', $event->uuid]))->assertSessionHas('success');
+        $this->assertEqualsCanonicalizing([$two->id, $quiet->id], GroupNotice::where('kind', 'waiver_changed')->whereNull('outcome')->pluck('user_id')->all());
+
+        // Only a leader who has been given waivers may send it.
+        $coOrganizer = $this->member('co_organizer');
+        $this->actingAs($coOrganizer)->post(route('groups.events.waiver-reminder', ['mojave-makers', $event->uuid]))->assertForbidden();
     }
 
     public function test_every_date_of_a_series_carries_them(): void

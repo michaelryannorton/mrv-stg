@@ -302,7 +302,7 @@ Route::middleware(['auth'])->group(function () {
 
             Route::prefix('photos')->name('photos.')->group(function () {
                 Route::get('/', [PhotoController::class, 'index'])->name('index');
-                Route::post('/', [PhotoController::class, 'store'])->name('store');
+                Route::post('/', [PhotoController::class, 'store'])->middleware('throttle:30,1')->name('store');
                 Route::get('{photo}/{size}', [PhotoController::class, 'image'])->whereUuid('photo')->whereIn('size', Photos::SIZES)->name('image');
                 Route::delete('{photo}', [PhotoController::class, 'destroy'])->whereUuid('photo')->name('destroy');
                 Route::post('{photo}/public', [PhotoController::class, 'showPublicly'])->whereUuid('photo')->name('public');
@@ -371,6 +371,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('check-in', [EventAttendanceController::class, 'show'])->name('check-in.show');
                 Route::post('check-in', [EventAttendanceController::class, 'store'])->name('check-in.store');
                 Route::post('check-in/all', [EventAttendanceController::class, 'all'])->name('check-in.all');
+                Route::post('waiver-reminder', [GroupEventController::class, 'remindWaiver'])->middleware('throttle:group-report')->name('waiver-reminder');
                 Route::post('check-in/walk-in', [EventAttendanceController::class, 'walkIn'])->name('check-in.walk-in');
                 Route::post('check-in/self', [EventAttendanceController::class, 'self'])->name('check-in.self');
                 Route::get('join', [EventAttendanceController::class, 'join'])->name('join');
