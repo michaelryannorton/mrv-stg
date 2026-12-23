@@ -35,7 +35,7 @@ Use the Area buttons to choose the High Desert, the San Bernardino Valley (a dif
 - **Rising:** more than 3 feet shallower.
 - **Hollow marker:** no comparison, because there are no two suitable readings about ten years apart.
 
-The cards count the wells in each group and give the typical (middle) change.
+The cards count the wells in each group and give the typical (middle) change. Select **Water level falling**, **Steady**, **Water level rising** or **No ten-year comparison** above the map to hide or show those wells; a line under the map says how many of the wells are shown.
 
 ### A well's record {#chart-groundwater-well}
 

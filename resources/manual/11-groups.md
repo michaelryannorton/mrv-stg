@@ -58,7 +58,7 @@ If your group allows it, members can invite someone by email from **Invite peopl
 - A postponed event is marked as postponed and keeps your answer. You are emailed when it has a new date.
 - An event over several days takes one answer for all of them.
 - A repeating event is answered one date at a time. Its page lists the other dates.
-- Answer with **Going**, **Interested** or **Can’t go**. You can change your answer until the event starts.
+- Answer (your RSVP) with **Going**, **Interested** or **Can’t go**. You can change your answer until the event starts.
 - If the event is full, **Going** puts you on a waitlist. You move up when a place opens, and are emailed. Some events hold the place for you instead: you are emailed, and the event's page shows **Take the place** and **No thanks** until the time shown. If you do not take it in time you come off the waitlist, and can answer Going again to rejoin at the back. Some events leave it to a leader to let people in.
 - Where the event allows it, **I am here** appears on its page from two hours before the start, if you answered Going. It marks you present. Some events also ask for a code that the host reads out or shows at the door; type it in the box beside **I am here**. After five wrong tries you wait ten minutes. The person running the event can also mark you, or someone you named as a guest.
 - Where the event shows who is going, tick **Hide my name from other members** to be left off that list. The group’s leaders still see it.
@@ -73,7 +73,7 @@ If your group allows it, members can invite someone by email from **Invite peopl
 - A record of the waiver text you accepted, your name and the time is kept, also after you cancel. If the waiver changes, you keep your place and are asked to accept the new text.
 - Some events are only for people invited. If you are not invited, you do not see them.
 - An online event's link goes through the site, which records that you opened it. The event's leaders and hosts can see that.
-- Some events with an online link also offer an online place. Under **How will you take part?** choose **In person** or **Online**, each with its own places left. An online place is one place with no guests and no kind of place. You can change your choice on the event's page; if the other side is full you keep the place you have. Online, you open the link from the event's page, and opening it counts as coming. A change of address does not email you if you are going online.
+- Some events with an online link also offer an online place (a hybrid event). Under **How will you take part?** choose **In person** or **Online**, each with its own places left. An online place is one place with no guests and no kind of place. You can change your choice on the event's page; if the other side is full you keep the place you have. Online, you open the link from the event's page, and opening it counts as coming. A change of address does not email you if you are going online.
 - **Saved events**, at the foot of the Groups page, is a list of your own. Use **Save this event** on an event's page to add it, and **Remove from saved events** to take it off. Nobody else sees the list. An event leaves it when you leave the group or the event is taken down.
 - **Your attendance**, at the foot of the Groups page, lists the events you were checked in to. Other members do not see your list. A group's leaders and an event's hosts see who attended their own events.
 
@@ -157,7 +157,7 @@ They are under **Library** on your group's page. Only the group's members see wh
 - **Changes only** leaves out the confirmation and the reminder. **Nothing** stops the rest, but you are still told when an event you answered is cancelled, so that you do not travel to it. Only **Email me from my groups**, unticked in your settings, stops cancellations too.
 - **Announcements**, **new events** and **replies** each have their own tick box. The welcome message a group sends new members follows the **Announcements** box.
 - Choose under **Your settings for this group** on a group's **Overview**, or with the link at the foot of any of these messages, which needs no sign-in.
-- To stop email from all your groups, untick **Email me from my groups** in your settings.
+- To stop email from all your groups (to unsubscribe), untick **Email me from my groups** in your settings.
 - **Quiet hours**, under **Settings** in the **Group email** panel, are a start and an end hour in Pacific time. Email from your groups that falls in those hours is held and sent when they end. News that an event starting within the next 12 hours is cancelled, put off or changed is still sent, since waiting would make it useless.
 - **Summary email**, in the same panel, sends new events, new conversations, replies and announcements as one email each morning, from about 8 AM Pacific time, instead of one by one. It lists each as a title and a link, and a summary counts as one email. What concerns your own plans (your answer confirmed, a reminder, a change or cancellation of an event you answered, an invitation, a request to host) still comes by itself, at once. Quiet hours can hold the summary to the end of the hours.
 - A message about an event gives its title, time and place name. The street address and online link are on the event's page.
