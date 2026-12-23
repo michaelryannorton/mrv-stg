@@ -137,6 +137,8 @@ const en = {
     'publicEvent.online': 'Held online. The link is not public.',
     'publicEvent.goingOne': '1 person is going.',
     'publicEvent.going': '{count} people are going.',
+    'publicEvent.goingOnlineOne': '1 person is taking part online.',
+    'publicEvent.goingOnline': '{count} people are taking part online.',
     'publicEvent.membersAnswer': 'Only members of this group can answer that they are coming.',
     'publicEvent.signInToAnswer': 'To say you are coming you need an account, and accounts are by invitation.',
     'publicEvent.signIn': 'Sign in',
@@ -642,6 +644,7 @@ const en = {
     'photo.failed': 'It could not be sent. Try it again.',
     'photo.added': 'Added.',
     'photo.notSent': 'Not sent.',
+    'photo.stillToSend': 'Still to send: {names}. Press the button to try again, or choose other files.',
     'photo.sendMany': 'Add {count} photos',
     'upload.tooLarge': 'That file is larger than {size} MB. Choose a smaller one.',
     'photo.caption': 'Caption (optional)',
@@ -1241,6 +1244,8 @@ const en = {
     'event.waiverHelp':
         'People accept this text to sign up, and a record of what each accepted is kept. A waiver does not replace insurance; have the wording checked by someone qualified.',
     'event.waiverTell': 'Email the {count} people going or waiting who have not accepted this wording',
+    'event.waiverTellOne': 'Email the 1 person going or waiting who has not accepted this wording',
+    'event.waiverNote': 'Why it changed (optional, shown in the email)',
     'event.waiverLeaders': 'Waivers are a feature the site’s administrators turn on for a group’s leaders. Ask them if you need one.',
     'joinQuestion.title': 'Questions for people who ask to join',
     'joinQuestion.help':

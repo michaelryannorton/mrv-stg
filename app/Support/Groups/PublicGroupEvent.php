@@ -103,6 +103,10 @@ class PublicGroupEvent
             'going' => ($settings?->guest_list ?? 'members') === 'leaders'
                 ? null
                 : $event->responses()->where('answer', 'going')->get()->sum(fn (EventResponse $r) => $r->places()),
+            // Where the event also offers an online place, how many take part that way (the number above counts the room).
+            'goingOnline' => ($settings?->guest_list ?? 'members') === 'leaders' || ! EventAdmissions::hybrid($event)
+                ? null
+                : $event->responses()->where('answer', 'going')->get()->sum(fn (EventResponse $r) => $r->onlinePlaces()),
             'picture' => EventPictures::sources($settings),
         ];
     }

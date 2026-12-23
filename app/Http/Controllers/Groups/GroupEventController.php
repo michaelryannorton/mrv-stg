@@ -284,9 +284,17 @@ class GroupEventController extends Controller
         if (! $rules->usesWaivers()) {
             $data['waiver'] = $event->settings?->waiver;
         }
+        $note = $request->validate(['waiver_note' => ['nullable', 'string', 'max:200']])['waiver_note'] ?? null;
+        $note = $note === null || trim($note) === '' ? null : trim($note);
         $wasDraft = $event->status === 'draft';
         $oldWaiver = $event->settings?->waiver;
-        if ($event->group_series_id !== null && ($data['scope'] ?? 'one') === 'following') {
+        $following = $event->group_series_id !== null && ($data['scope'] ?? 'one') === 'following';
+        // The waivers of this and the later dates as they stand, to see which of them the change alters.
+        $waiversBefore = $following
+            ? Event::withoutGlobalScope(Event::PUBLIC_ONLY)->where('group_series_id', $event->group_series_id)->where('series_index', '>=', $event->series_index)
+                ->with('settings')->get()->mapWithKeys(fn (Event $other) => [$other->id => $other->settings?->waiver])
+            : collect();
+        if ($following) {
             abort_unless($event->start_at->isFuture() && $rules->changesSeries($event), 403);
             RepeatingEvents::changeFollowing($group, $request->user(), $event, $data);
         } else {
@@ -305,9 +313,19 @@ class GroupEventController extends Controller
 
         // The one who changed the waiver chose, when saving, whether to tell the people it affects.
         $newWaiver = $event->refresh()->load('settings')->settings?->waiver;
-        if ($rules->usesWaivers() && $request->boolean('notify_waiver') && $newWaiver !== null && $newWaiver !== $oldWaiver
-            && GroupNotices::queueWaiverChanged($event, $request->user()) > 0) {
-            return $this->toEvent($group, $event, 'waiver_told');
+        if ($rules->usesWaivers() && $request->boolean('notify_waiver') && $newWaiver !== null) {
+            $told = $following
+                ? GroupNotices::queueWaiverChangedSeries(
+                    Event::withoutGlobalScope(Event::PUBLIC_ONLY)->where('group_series_id', $event->group_series_id)->where('series_index', '>=', $event->series_index)
+                        ->whereIn('id', $waiversBefore->keys())->with('settings')->orderBy('series_index')->get()
+                        ->filter(fn (Event $other) => $other->settings?->waiver !== null && $other->settings->waiver !== $waiversBefore->get($other->id)),
+                    $request->user(),
+                    $note,
+                )
+                : ($newWaiver !== $oldWaiver ? GroupNotices::queueWaiverChanged($event, $request->user(), $note) : 0);
+            if ($told > 0) {
+                return $this->toEvent($group, $event, 'waiver_told');
+            }
         }
 
         return $this->toEvent($group, $event, $event->status === 'draft' ? 'event_draft_saved' : 'saved');

@@ -359,6 +359,7 @@ return [
             'approved_waiting' => ['subject' => 'Approved, on the waitlist: :title', 'intro' => 'Your request for this event of :group was approved. It is full, so you are on the waitlist.'],
             'not_approved' => ['subject' => 'Not approved: :title', 'intro' => 'Your request to come to this event of :group was not approved.'],
             'members_only' => ['subject' => 'Now for members only: :title', 'intro' => ':group has made this event one for its members only, so your answer to it has been removed.'],
+            'note' => 'Reason given: :note',
             'when' => 'When: :when (Pacific time)',
             'where' => 'Where: :place',
             'action' => 'See the event',

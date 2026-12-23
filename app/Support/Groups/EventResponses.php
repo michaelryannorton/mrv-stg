@@ -226,6 +226,10 @@ class EventResponses
         DB::transaction(function () use ($event, $response, $move) {
             self::lock($event);
             $line = $event->responses()->where('answer', 'waitlisted')->orderBy('waitlisted_at')->orderBy('id')->get();
+            // Where the event offers the room and an online place, each has its own line, and a move is within it.
+            if (EventAdmissions::hybrid($event)) {
+                $line = $line->filter(fn (EventResponse $r) => $r->mode === $response->mode)->values();
+            }
             $at = $line->search(fn (EventResponse $r) => $r->id === $response->id);
             if ($at === false) {
                 return;
@@ -343,7 +347,9 @@ class EventResponses
         $heads = $going->sum(fn (EventResponse $r) => $r->places()) + $added->count();
         $online = $going->sum(fn (EventResponse $r) => $r->onlinePlaces());
         $window = self::window($event);
-        $waitingAt = $waiting->search(fn (EventResponse $r) => $r->user_id === $user->id);
+        // Where the event offers the room and an online place, each has its own waitlist.
+        $waitingLine = $mine !== null && EventAdmissions::hybrid($event) ? $waiting->filter(fn (EventResponse $r) => $r->mode === $mine->mode)->values() : $waiting;
+        $waitingAt = $waitingLine->search(fn (EventResponse $r) => $r->user_id === $user->id);
 
         // A group that keeps its member list to its leaders keeps its guest lists too.
         $names = ! $leads && $member && $list === 'members' && $group->showsMembersTo($user)

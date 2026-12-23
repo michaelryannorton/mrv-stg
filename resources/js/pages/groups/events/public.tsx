@@ -35,6 +35,7 @@ interface PublicEventProps {
         ages: 'adults' | 'family' | null;
         photos: boolean;
         going: number | null;
+        goingOnline: number | null;
         picture: { src: string; srcSet: string; alt: string } | null;
     };
     hosts: PublicHost[];
@@ -148,6 +149,15 @@ export default function PublicEventPage({
                             {event.going !== null && event.going > 0 && (
                                 <p>
                                     <strong>{event.going === 1 ? t('publicEvent.goingOne') : t('publicEvent.going', { count: event.going })}</strong>
+                                </p>
+                            )}
+                            {event.goingOnline !== null && event.goingOnline > 0 && (
+                                <p>
+                                    <strong>
+                                        {event.goingOnline === 1
+                                            ? t('publicEvent.goingOnlineOne')
+                                            : t('publicEvent.goingOnline', { count: event.goingOnline })}
+                                    </strong>
                                 </p>
                             )}
                             {answering?.rsvp ? null : answering?.needsTerms ? (

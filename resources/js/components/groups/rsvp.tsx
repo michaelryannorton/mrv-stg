@@ -176,6 +176,9 @@ export function RsvpSection({
             (admission !== (rsvp.admission ?? '') ||
                 JSON.stringify(guestKinds) !== JSON.stringify(rsvp.guests.map((_, at) => rsvp.guestAdmissions[at] ?? '')))) ||
         (rsvp.guestQuestions && JSON.stringify(guestAnswers) !== JSON.stringify(rsvp.guests.map((_, at) => rsvp.guestAnswers[at] ?? {})));
+    // Where the event offers the room and an online place, each has its own waitlist; the others in a row's line are those on its side.
+    const sideRows = (rows: Row[], row: Row) =>
+        rsvp.hybrid === null ? rows : rows.filter((other) => (other.mode ?? 'in_person') === (row.mode ?? 'in_person'));
     const placeLabel = (kind: Rsvp['admissions'][number]) =>
         kind.left === null
             ? kind.name
@@ -668,10 +671,12 @@ export function RsvpSection({
                         <div key={part.heading} className="flex flex-col gap-1">
                             <h3 className="text-sm font-medium">{part.heading}</h3>
                             <ul className="flex flex-col gap-1 text-sm">
-                                {part.rows.map((row, place) => (
+                                {part.rows.map((row) => (
                                     <li key={row.id} className="flex items-center justify-between gap-3">
                                         <span>
-                                            {part.line && <span className="text-muted-foreground">{place + 1}. </span>}
+                                            {part.line && (
+                                                <span className="text-muted-foreground">{sideRows(part.rows, row).indexOf(row) + 1}. </span>
+                                            )}
                                             {row.name}
                                             {row.offeredUntil && (
                                                 <span className="text-muted-foreground block">
@@ -708,7 +713,7 @@ export function RsvpSection({
                                                             {t('rsvp.letIn')}
                                                             <span className="sr-only"> {row.name}</span>
                                                         </Button>
-                                                        {place > 0 && (
+                                                        {sideRows(part.rows, row).indexOf(row) > 0 && (
                                                             <button
                                                                 type="button"
                                                                 className="text-muted-foreground text-xs underline underline-offset-4"
@@ -718,7 +723,7 @@ export function RsvpSection({
                                                                 <span className="sr-only"> {row.name}</span>
                                                             </button>
                                                         )}
-                                                        {place < part.rows.length - 1 && (
+                                                        {sideRows(part.rows, row).indexOf(row) < sideRows(part.rows, row).length - 1 && (
                                                             <button
                                                                 type="button"
                                                                 className="text-muted-foreground text-xs underline underline-offset-4"

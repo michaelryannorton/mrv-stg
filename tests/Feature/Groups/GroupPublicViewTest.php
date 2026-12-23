@@ -283,4 +283,23 @@ class GroupPublicViewTest extends TestCase
         $this->group->update(['visibility' => 'listed']);
         $this->get('/groups/walkers')->assertDontSee('application/ld+json', false);
     }
+
+    public function test_a_hybrid_event_tells_a_visitor_how_many_take_part_online_and_a_plain_one_does_not(): void
+    {
+        $event = GroupEvents::save($this->group, $this->owner, [
+            'title' => 'Talk', 'date' => CarbonImmutable::now(GroupEvents::ZONE)->addDays(10)->toDateString(), 'start_time' => '09:00', 'audience' => 'public',
+            'place' => 'Town park', 'join_url' => 'https://video.example.org/room', 'online_option' => true, 'capacity' => 5, 'online_capacity' => 5,
+        ]);
+        $event->responses()->create(['user_id' => $this->person('Rita Room')->id, 'answer' => 'going', 'mode' => 'in_person']);
+        foreach (['Oscar Online', 'Olga Online'] as $name) {
+            $event->responses()->create(['user_id' => $this->person($name)->id, 'answer' => 'going', 'mode' => 'online']);
+        }
+
+        $this->get($this->path($event))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('event.going', 1)->where('event.goingOnline', 2));
+
+        $plain = $this->event();
+        $this->going($plain, 'Gina Going');
+        $this->get($this->path($plain))->assertOk()->assertInertia(fn (Assert $page) => $page->where('event.goingOnline', null));
+    }
 }

@@ -60,6 +60,8 @@ type Values = {
     waiver: string;
     /** Whether to email those going or waiting if the waiver text is changed by this save. */
     notify_waiver: boolean;
+    /** A short reason for the change, shown in the email. */
+    waiver_note: string;
     outdoors: boolean;
     weather_city_id: string;
 };
@@ -129,6 +131,7 @@ const BLANK: Values = {
     guest_questions: false,
     waiver: '',
     notify_waiver: true,
+    waiver_note: '',
     outdoors: false,
     weather_city_id: '',
 };
@@ -529,13 +532,27 @@ export default function EventForm(props: FormProps) {
                                     waiverAudience > 0 &&
                                     form.data.waiver.trim() !== '' &&
                                     form.data.waiver.trim() !== (event.waiver ?? '').trim() && (
-                                        <label className="flex items-center gap-2 text-sm">
-                                            <Checkbox
-                                                checked={form.data.notify_waiver}
-                                                onCheckedChange={(on) => form.setData('notify_waiver', on === true)}
-                                            />
-                                            {t('event.waiverTell', { count: waiverAudience })}
-                                        </label>
+                                        <div className="flex flex-col gap-2">
+                                            <label className="flex items-center gap-2 text-sm">
+                                                <Checkbox
+                                                    checked={form.data.notify_waiver}
+                                                    onCheckedChange={(on) => form.setData('notify_waiver', on === true)}
+                                                />
+                                                {waiverAudience === 1 ? t('event.waiverTellOne') : t('event.waiverTell', { count: waiverAudience })}
+                                            </label>
+                                            {form.data.notify_waiver && (
+                                                <div className="grid gap-1">
+                                                    <Label htmlFor="waiver-note">{t('event.waiverNote')}</Label>
+                                                    <Input
+                                                        id="waiver-note"
+                                                        maxLength={200}
+                                                        value={form.data.waiver_note}
+                                                        onChange={(e) => form.setData('waiver_note', e.target.value)}
+                                                    />
+                                                    <InputError message={form.errors.waiver_note} />
+                                                </div>
+                                            )}
+                                        </div>
                                     )}
                             </div>
                         ) : (

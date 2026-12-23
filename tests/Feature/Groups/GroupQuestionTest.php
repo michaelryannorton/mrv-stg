@@ -316,4 +316,43 @@ class GroupQuestionTest extends TestCase
         $this->assertNull($record->user_id);
         $this->assertSame($member->name, $record->name);
     }
+
+    public function test_a_reason_for_a_changed_waiver_goes_in_the_email_and_a_series_change_tells_each_person_once(): void
+    {
+        Notification::fake();
+        $this->owner->givePermissionTo(Permission::findOrCreate(GroupRules::USE_WAIVERS, 'web'));
+        $first = RepeatingEvents::create($this->group, $this->owner, $this->data(['repeat' => 'weekly']));
+        $dates = $first->series->events()->orderBy('series_index')->get();
+        $member = $this->member();
+        foreach ([$dates[0], $dates[1]] as $date) {
+            $this->signUp($member, $date, $this->full($date))->assertSessionHasNoErrors();
+        }
+
+        $this->actingAs($this->owner)->put(
+            route('groups.events.update', ['mojave-makers', $dates[0]->uuid]),
+            $this->data(['waiver' => 'New words.', 'scope' => 'following', 'notify_waiver' => true, 'waiver_note' => '  The insurer asked for it.  ']),
+        )->assertSessionHasNoErrors()->assertSessionHas('success', __('groups.done.waiver_told'));
+
+        // One notice for the person, about the first date they answered, with the reason as written.
+        $notices = GroupNotice::where('kind', 'waiver_changed')->get();
+        $this->assertCount(1, $notices);
+        $this->assertSame($dates[0]->id, $notices[0]->event_id);
+        $this->assertSame('The insurer asked for it.', $notices[0]->note);
+        $this->assertSame('New words.', $dates[1]->refresh()->settings->waiver);
+
+        GroupNotices::send();
+        Notification::assertSentTo($member, GroupEventMail::class, fn (GroupEventMail $mail) => $mail->kind === 'waiver_changed'
+            && str_contains(implode(' ', $mail->toMail($member)->introLines), 'Reason given: The insurer asked for it.'));
+    }
+
+    public function test_a_reason_longer_than_200_characters_is_refused(): void
+    {
+        $this->owner->givePermissionTo(Permission::findOrCreate(GroupRules::USE_WAIVERS, 'web'));
+        $event = $this->event();
+
+        $this->actingAs($this->owner)->put(
+            route('groups.events.update', ['mojave-makers', $event->uuid]),
+            $this->data(['waiver' => 'Other words.', 'notify_waiver' => true, 'waiver_note' => str_repeat('x', 201)]),
+        )->assertSessionHasErrors('waiver_note');
+    }
 }

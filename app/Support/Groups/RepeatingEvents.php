@@ -140,6 +140,7 @@ class RepeatingEvents
 
             $later = $series->events()->where('series_index', '>', $event->series_index)->where('start_at', '>', now())->orderBy('series_index')->get();
             $moved = collect();
+            $roomOnly = [];
             $past = collect();
             foreach ($later as $other) {
                 $date = self::dateAt($series->frequency, $anchor, $other->series_index - $event->series_index);
@@ -163,6 +164,9 @@ class RepeatingEvents
                 ], $other, tell: false);
                 if ($other->status === 'scheduled' && GroupEvents::moved($other)) {
                     $moved->push($other);
+                    if (! $other->wasChanged(['start_at', 'end_at', 'join_url'])) {
+                        $roomOnly[] = $other->id;
+                    }
                 }
             }
 
@@ -170,8 +174,11 @@ class RepeatingEvents
             $event->forceFill(['series_exception' => false])->save();
             if ($event->status === 'scheduled' && GroupEvents::moved($event)) {
                 $moved->prepend($event);
+                if (! $event->wasChanged(['start_at', 'end_at', 'join_url'])) {
+                    $roomOnly[] = $event->id;
+                }
             }
-            GroupNotices::queueForSeries($moved, 'changed_series', $actor);
+            GroupNotices::queueForSeries($moved, 'changed_series', $actor, $roomOnly);
 
             // A nearer end date takes away what lies past it; a later one adds.
             self::takeAway($past, $actor);
@@ -250,6 +257,17 @@ class RepeatingEvents
             'closes_hours' => $data['closes_hours'] ?? null,
             'questions' => $data['questions'] ?? [],
             'waiver' => $data['waiver'] ?? null,
+            'formatted' => (bool) ($data['formatted'] ?? false),
+            'self_check_in' => (bool) ($data['self_check_in'] ?? false),
+            'require_code' => (bool) ($data['require_code'] ?? false),
+            'guest_check_in' => (bool) ($data['guest_check_in'] ?? false),
+            'online_option' => (bool) ($data['online_option'] ?? false),
+            'online_capacity' => $data['online_capacity'] ?? null,
+            // Cleaned here so that the kinds keep one id on every date and through later changes.
+            'admissions' => EventAdmissions::clean($data['admissions'] ?? null),
+            'guest_questions' => (bool) ($data['guest_questions'] ?? false),
+            'waitlist_mode' => $data['waitlist_mode'] ?? 'auto',
+            'offer_hours' => $data['offer_hours'] ?? null,
             'outdoors' => (bool) ($data['outdoors'] ?? false),
             'weather_city_id' => $data['weather_city_id'] ?? null,
         ];

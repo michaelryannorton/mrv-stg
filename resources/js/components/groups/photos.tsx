@@ -275,6 +275,9 @@ export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: 
                     }}
                 />
                 <p className="text-muted-foreground text-xs">{t('photo.limitMany', { size: limit, count: MOST_AT_ONCE })}</p>
+                {!sending && files.length > 0 && results.length > 0 && (
+                    <p className="text-sm">{t('photo.stillToSend', { names: files.map((file) => file.name).join(', ') })}</p>
+                )}
                 {results.length > 0 && (
                     <ul className="text-sm" role="status">
                         {results.map((result) => (

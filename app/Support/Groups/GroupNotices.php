@@ -60,15 +60,18 @@ class GroupNotices
     private const DIGEST_HOUR = 8;
 
     /** @param  iterable<int>  $userIds */
-    public static function queue(Event $event, iterable $userIds, string $kind): void
+    public static function queue(Event $event, iterable $userIds, string $kind, ?string $note = null): void
     {
         if ($event->status === 'draft' || ! $event->stillAhead()) {
             return;
         }
 
         foreach ($userIds as $userId) {
-            // Several changes before the message goes make one message.
-            GroupNotice::firstOrCreate(['event_id' => $event->id, 'user_id' => $userId, 'kind' => $kind, 'outcome' => null]);
+            // Several changes before the message goes make one message; the latest note is the one sent.
+            $notice = GroupNotice::firstOrCreate(['event_id' => $event->id, 'user_id' => $userId, 'kind' => $kind, 'outcome' => null], ['note' => $note]);
+            if ($note !== null && $notice->note !== $note) {
+                $notice->update(['note' => $note]);
+            }
         }
     }
 
@@ -212,7 +215,7 @@ class GroupNotices
      * The people going or waiting who have not accepted the waiver as it reads now, told once. Where a notice for the event
      * is already waiting for them, it is the same one.
      */
-    public static function queueWaiverChanged(Event $event, ?User $by = null): int
+    public static function queueWaiverChanged(Event $event, ?User $by = null, ?string $note = null): int
     {
         $accepted = EventQuestions::acceptedBy($event);
         if ($accepted === null) {
@@ -220,9 +223,33 @@ class GroupNotices
         }
         $ids = $event->responses()->whereIn('answer', ['going', 'waitlisted'])->whereNotIn('user_id', $accepted)
             ->when($by, fn ($query) => $query->where('user_id', '!=', $by->id))->pluck('user_id');
-        self::queue($event, $ids, 'waiver_changed');
+        self::queue($event, $ids, 'waiver_changed', $note);
 
         return $ids->count();
+    }
+
+    /**
+     * The same for several dates of a series whose waiver changed together: each person is told once, about the first of
+     * them that they answered.
+     *
+     * @param  iterable<Event>  $events  in date order
+     */
+    public static function queueWaiverChangedSeries(iterable $events, ?User $by = null, ?string $note = null): int
+    {
+        $told = [];
+        foreach ($events as $event) {
+            $accepted = EventQuestions::acceptedBy($event);
+            if ($accepted === null) {
+                continue;
+            }
+            $ids = $event->responses()->whereIn('answer', ['going', 'waitlisted'])->whereNotIn('user_id', $accepted)
+                ->when($by, fn ($query) => $query->where('user_id', '!=', $by->id))
+                ->whereNotIn('user_id', $told)->pluck('user_id')->all();
+            self::queue($event, $ids, 'waiver_changed', $note);
+            $told = [...$told, ...$ids];
+        }
+
+        return count($told);
     }
 
     /** Whether a waiver notice for this event has gone out, or been queued, within a day. */
@@ -265,13 +292,15 @@ class GroupNotices
      * One message for a change to several dates: each person hears once, about the first of them that they answered.
      *
      * @param  iterable<Event>  $events  in date order
+     * @param  list<int>  $roomOnly  ids of the dates where only the address or room changed, which is not news to someone online
      */
-    public static function queueForSeries(iterable $events, string $kind, ?User $by = null): void
+    public static function queueForSeries(iterable $events, string $kind, ?User $by = null, array $roomOnly = []): void
     {
         $told = [];
         foreach ($events as $event) {
             $userIds = $event->responses()->whereIn('answer', self::TOLD_OF_CHANGES)
                 ->when($by, fn ($query) => $query->where('user_id', '!=', $by->id))
+                ->when(in_array($event->id, $roomOnly, true) && EventAdmissions::hybrid($event), fn ($query) => $query->where('mode', '!=', 'online'))
                 ->whereNotIn('user_id', $told)->pluck('user_id')->all();
             self::queue($event, $userIds, $kind);
             $told = [...$told, ...$userIds];
@@ -624,7 +653,7 @@ class GroupNotices
                 : null;
         }
 
-        return self::stillApplies($notice, $event) ? self::eventMail($notice->kind, $event, $group, $membership) : null;
+        return self::stillApplies($notice, $event) ? self::eventMail($notice->kind, $event, $group, $membership, note: $notice->note) : null;
     }
 
     /** Does the person's own answer still make this news theirs? */
@@ -654,7 +683,7 @@ class GroupNotices
             return null;
         }
 
-        return self::eventMail($notice->kind, $event, $group, null, $notice->user);
+        return self::eventMail($notice->kind, $event, $group, null, $notice->user, $notice->note);
     }
 
     /** The one message that goes after an event stops being public: that the person's answer was taken back. */
@@ -682,7 +711,7 @@ class GroupNotices
     }
 
     /** No street address or online link: those stay on the page, which asks who is looking. */
-    private static function eventMail(string $kind, Event $event, CommunityGroup $group, ?GroupMembership $membership, ?User $outsider = null): GroupEventMail
+    private static function eventMail(string $kind, Event $event, CommunityGroup $group, ?GroupMembership $membership, ?User $outsider = null, ?string $note = null): GroupEventMail
     {
         return new GroupEventMail(
             $kind,
@@ -693,6 +722,7 @@ class GroupNotices
             route('groups.events.show', [$group->slug, $event->uuid]),
             $membership ? self::settingsLink($membership) : Outsiders::settingsLink($outsider),
             outsider: $membership === null,
+            note: $note,
         );
     }
 

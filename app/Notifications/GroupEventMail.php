@@ -20,6 +20,8 @@ class GroupEventMail extends Notification
         public string $settingsUrl,
         /** To a person who is not a member: the link stops all email from groups, and says so. */
         public bool $outsider = false,
+        /** A short reason the leader gave, shown under the first line. */
+        public ?string $note = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -36,8 +38,11 @@ class GroupEventMail extends Notification
             // The subject is plain text, so the title keeps its punctuation there; the lines below are read as Markdown.
             ->subject(__("groups.mail.event.{$this->kind}.subject", ['title' => Str::squish($this->title)]))
             ->greeting(__('groups.mail.greeting'))
-            ->line(__("groups.mail.event.{$this->kind}.intro", ['group' => $group]))
-            ->line($title)
+            ->line(__("groups.mail.event.{$this->kind}.intro", ['group' => $group]));
+        if ($this->note !== null && trim($this->note) !== '') {
+            $mail->line(__('groups.mail.event.note', ['note' => MailText::plain($this->note)]));
+        }
+        $mail->line($title)
             ->line(__('groups.mail.event.when', ['when' => $this->when]));
         if ($this->place !== null) {
             $mail->line(__('groups.mail.event.where', ['place' => MailText::plain($this->place)]));

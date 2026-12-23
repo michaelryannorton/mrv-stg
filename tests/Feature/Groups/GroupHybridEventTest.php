@@ -13,6 +13,7 @@ use App\Support\Groups\CheckIns;
 use App\Support\Groups\EventResponses;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\Invitations;
+use App\Support\Groups\RepeatingEvents;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
@@ -262,5 +263,84 @@ class GroupHybridEventTest extends TestCase
         $told = GroupNotice::where('event_id', $event->id)->pluck('user_id')->all();
         $this->assertContains($room->id, $told);
         $this->assertNotContains($link->id, $told);
+    }
+
+    public function test_a_change_of_address_to_later_dates_of_a_series_does_not_tell_those_online(): void
+    {
+        $first = RepeatingEvents::create($this->group, $this->owner, [
+            'title' => 'Talk', 'date' => CarbonImmutable::now(GroupEvents::ZONE)->addDays(10)->toDateString(), 'start_time' => '09:00', 'audience' => 'group',
+            'join_url' => 'https://meet.example.org/talk', 'online_option' => true, 'capacity' => 2, 'online_capacity' => 3, 'guest_limit' => 2, 'repeat' => 'weekly',
+        ]);
+        $dates = $first->series->events()->orderBy('series_index')->get();
+        [$room, $link] = [$this->person('Rita Room'), $this->person('Oscar Online')];
+        foreach ([$dates[0], $dates[1]] as $date) {
+            $this->say($room, $date, ['mode' => 'in_person']);
+            $this->say($link, $date, ['mode' => 'online']);
+        }
+        GroupNotice::query()->delete();
+
+        $this->actingAs($this->owner)->put("/groups/walkers/events/{$dates[0]->uuid}", [
+            'title' => 'Talk', 'date' => $dates[0]->start_at->copy()->setTimezone(GroupEvents::ZONE)->toDateString(), 'start_time' => '09:00', 'audience' => 'group',
+            'join_url' => 'https://meet.example.org/talk', 'online_option' => true, 'capacity' => 2, 'online_capacity' => 3, 'guest_limit' => 2,
+            'address' => '99 New Rd', 'scope' => 'following',
+        ])->assertSessionHasNoErrors();
+
+        $told = GroupNotice::whereIn('event_id', $dates->pluck('id'))->where('kind', 'changed_series')->pluck('user_id')->all();
+        $this->assertContains($room->id, $told);
+        $this->assertNotContains($link->id, $told);
+    }
+
+    public function test_the_room_and_the_link_each_have_a_waitlist_of_their_own_to_reorder_and_to_see_a_place_in(): void
+    {
+        $event = $this->event(['capacity' => 1, 'online_capacity' => 1]);
+        [$a, $b, $c, $d, $e] = collect(range(1, 5))->map(fn ($n) => $this->person("Person {$n}"))->all();
+        $this->say($a, $event, ['mode' => 'in_person']);
+        $this->say($d, $event, ['mode' => 'online']);
+        $this->say($b, $event, ['mode' => 'in_person']);
+        $this->say($e, $event, ['mode' => 'online']);
+        $this->say($c, $event, ['mode' => 'in_person']);
+        $line = fn () => $event->responses()->where('answer', 'waitlisted')->orderBy('waitlisted_at')->orderBy('id')->pluck('user_id')->all();
+        $this->assertSame([$b->id, $e->id, $c->id], $line());
+
+        // Each sees a place in the line of its own side.
+        $this->assertSame(2, EventResponses::view($this->group, $event->refresh(), $c)['waitlistPlace']);
+        $this->assertSame(1, EventResponses::view($this->group, $event, $e)['waitlistPlace']);
+
+        // Moving the third person for the room up once puts them above the second, though a person online sits between.
+        $row = $event->responses()->where('user_id', $c->id)->first();
+        $this->actingAs($this->owner)->post("/groups/walkers/events/{$event->uuid}/responses/{$row->id}/move", ['move' => 'up'])->assertSessionHasNoErrors();
+        $room = $event->responses()->where('answer', 'waitlisted')->where('mode', 'in_person')->orderBy('waitlisted_at')->orderBy('id')->pluck('user_id')->all();
+        $this->assertSame([$c->id, $b->id], $room);
+        $this->assertSame(1, EventResponses::view($this->group, $event->refresh(), $c)['waitlistPlace']);
+    }
+
+    public function test_every_date_of_a_series_carries_the_online_place_check_in_and_waitlist_settings(): void
+    {
+        $first = RepeatingEvents::create($this->group, $this->owner, [
+            'title' => 'Talk', 'date' => CarbonImmutable::now(GroupEvents::ZONE)->addDays(10)->toDateString(), 'start_time' => '09:00', 'audience' => 'group',
+            'join_url' => 'https://meet.example.org/talk', 'online_option' => true, 'capacity' => 4, 'online_capacity' => 7, 'self_check_in' => true, 'require_code' => true,
+            'waitlist_mode' => 'manual', 'offer_hours' => 6, 'guest_check_in' => true, 'guest_questions' => true, 'repeat' => 'weekly',
+            'admissions' => [['name' => 'Adult', 'capacity' => 3]],
+        ]);
+        $dates = $first->series->events()->with('settings')->orderBy('series_index')->get();
+
+        $this->assertGreaterThan(1, $dates->count());
+        foreach ($dates as $date) {
+            $settings = $date->settings;
+            $this->assertTrue($settings->online_option);
+            $this->assertSame(7, $settings->online_capacity);
+            $this->assertTrue($settings->self_check_in);
+            $this->assertTrue($settings->require_code);
+            $this->assertNotNull($settings->check_in_code);
+            $this->assertSame('manual', $settings->waitlist_mode);
+            $this->assertSame(6, $settings->offer_hours);
+            $this->assertTrue($settings->guest_check_in);
+            $this->assertTrue($settings->guest_questions);
+            $this->assertSame('Adult', $settings->admissions[0]['name']);
+        }
+        // Each date has a code of its own.
+        $this->assertCount($dates->count(), $dates->pluck('settings.check_in_code')->unique());
+        // And the kind of place keeps one id from date to date.
+        $this->assertCount(1, $dates->map(fn ($date) => $date->settings->admissions[0]['id'])->unique());
     }
 }
