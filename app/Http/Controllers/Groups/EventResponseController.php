@@ -53,6 +53,7 @@ class EventResponseController extends Controller
             'guests' => ['nullable', 'array', 'list', "max:{$most}"],
             'guests.*' => 'nullable|string|max:80',
             'admission' => 'nullable|string|max:8',
+            'mode' => ['nullable', Rule::in(['in_person', 'online'])],
             'guest_admissions' => 'nullable|array|list',
             'guest_admissions.*' => 'nullable|string|max:8',
             'guest_answers' => 'nullable|array|list',
@@ -69,7 +70,12 @@ class EventResponseController extends Controller
         $admission = $request->has('admission') ? ($data['admission'] ?? null) : null;
         $kinds = array_key_exists('guest_admissions', $data) ? array_values($data['guest_admissions'] ?? []) : null;
         $typed = EventAdmissions::of($event) !== [];
-        if ($typed && $data['answer'] === 'going') {
+        // An online place has no kind of place and no guests.
+        $online = EventAdmissions::hybrid($event) && ($data['mode'] ?? $mine?->mode) === 'online';
+        if ($online) {
+            $guests = null;
+        }
+        if ($typed && ! $online && $data['answer'] === 'going') {
             $errors = [];
             $holdsKind = $mine?->admission !== null && EventAdmissions::has($event, $mine->admission);
             $member = $group->membershipFor($user) !== null;
@@ -142,7 +148,7 @@ class EventResponseController extends Controller
                 throw ValidationException::withMessages($errors);
             }
         }
-        $response = EventResponses::answer($event, $user, $data['answer'], (bool) ($data['hide_name'] ?? false), $guests, $answers, $admission, $kinds, $guestAnswers);
+        $response = EventResponses::answer($event, $user, $data['answer'], (bool) ($data['hide_name'] ?? false), $guests, $answers, $admission, $kinds, $guestAnswers, EventAdmissions::hybrid($event) ? ($data['mode'] ?? null) : null);
         if ($response === null) {
             return back()->with('error', __('groups.refused.no_room'));
         }

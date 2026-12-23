@@ -37,11 +37,12 @@ interface CheckInProps {
     added: Added[];
     guestByGuest: boolean;
     summary: { present: number; going: number; walkIns: number; absent: string[] } | null;
+    online: { id: number; name: string; opened: boolean }[] | null;
     doorCode: string | null;
     groupPage: string | null;
 }
 
-export default function CheckIn({ group, event, people, added, guestByGuest, summary, doorCode, groupPage }: CheckInProps) {
+export default function CheckIn({ group, event, people, added, guestByGuest, summary, online, doorCode, groupPage }: CheckInProps) {
     const [showPage, setShowPage] = useState(false);
     const [search, setSearch] = useState('');
     const [door, setDoor] = useState('');
@@ -146,6 +147,27 @@ export default function CheckIn({ group, event, people, added, guestByGuest, sum
                         </div>
                     )}
                 </Panel>
+
+                {online && (
+                    <Panel title={t('checkin.onlineTitle')}>
+                        <p className="text-muted-foreground mb-2 text-xs">{t('checkin.onlineHelp')}</p>
+                        {online.length === 0 ? (
+                            <p className="text-sm">{t('checkin.onlineNone')}</p>
+                        ) : (
+                            <ul className="text-sm">
+                                {online.map((person) => (
+                                    <li key={person.id}>
+                                        {person.name}
+                                        <span className="text-muted-foreground">
+                                            {' '}
+                                            · {person.opened ? t('checkin.opened') : t('checkin.notOpened')}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </Panel>
+                )}
 
                 {summary && (
                     <Panel title={t('checkin.summaryTitle')}>

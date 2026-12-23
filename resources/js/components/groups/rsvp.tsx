@@ -23,6 +23,7 @@ interface Row {
     offeredUntil: string | null;
     /** The kind of place, where the event has kinds. */
     admission: string | null;
+    mode?: 'in_person' | 'online';
     guestAnswers: { question: string; answer: string }[][];
 }
 
@@ -40,6 +41,13 @@ export interface Rsvp {
     /** Every kind of place is for members and the person is not one. */
     noPlaceForYou: boolean;
     admission: string | null;
+    /** Where the event offers the room and an online place: the person's choice, what is left of each, and how many are going online. */
+    hybrid: {
+        mine: 'in_person' | 'online';
+        onlineGoing: number;
+        room: { left: number | null; full: boolean };
+        online: { left: number | null; full: boolean };
+    } | null;
     guestAdmissions: (string | null)[];
     guestQuestions: boolean;
     guestAnswers: Record<string, string>[];
@@ -94,6 +102,8 @@ export function RsvpSection({
     part?: 'answer' | 'people';
 }) {
     const [doorCode, setDoorCode] = useState('');
+    const [mode, setMode] = useState<'in_person' | 'online'>(rsvp.hybrid?.mine ?? 'in_person');
+    const online = rsvp.hybrid !== null && mode === 'online';
     const [hide, setHide] = useState(rsvp.hideName);
     const [guests, setGuests] = useState(rsvp.guests);
     const [admission, setAdmission] = useState(rsvp.admission ?? '');
@@ -115,8 +125,9 @@ export function RsvpSection({
             {
                 answer: choice,
                 hide_name: hideName,
-                guests: withGuests,
-                ...(rsvp.admissions.length > 0 && choice === 'going' ? { admission, guest_admissions: guestKinds } : {}),
+                guests: online ? [] : withGuests,
+                ...(rsvp.hybrid !== null && choice === 'going' ? { mode } : {}),
+                ...(rsvp.admissions.length > 0 && choice === 'going' && !online ? { admission, guest_admissions: guestKinds } : {}),
                 ...(rsvp.guestQuestions && choice === 'going' ? { guest_answers: guestAnswers } : {}),
                 ...(withForm && rsvp.questions.length > 0 ? { answers } : {}),
                 ...(choice === 'going' && accepts && rsvp.waiver ? { waiver: rsvp.waiver.version } : {}),
@@ -258,7 +269,41 @@ export function RsvpSection({
                     {rsvp.window === 'after' && <p className="text-sm">{t('rsvp.closed', { when: rsvp.closes ?? '' })}</p>}
                     {rsvp.window === 'open' && rsvp.closes !== null && <p className="text-sm">{t('rsvp.closes', { when: rsvp.closes })}</p>}
                     {rsvp.approval && !holds && rsvp.mine !== 'not_approved' && <p className="text-sm">{t('rsvp.approvalNote')}</p>}
-                    {rsvp.window !== 'before' && rsvp.admissions.length > 0 && asks && (
+                    {rsvp.window !== 'before' && rsvp.hybrid !== null && asks && (
+                        <fieldset className="grid gap-2">
+                            <legend className="mb-1 text-sm font-medium">{t('rsvp.howTakePart')}</legend>
+                            {(['in_person', 'online'] as const).map((choice) => {
+                                const side = choice === 'online' ? rsvp.hybrid!.online : rsvp.hybrid!.room;
+                                const mineNow = rsvp.hybrid!.mine === choice && holds;
+                                return (
+                                    <label key={choice} className="flex items-center gap-2 text-sm">
+                                        <input
+                                            type="radio"
+                                            name="mode"
+                                            checked={mode === choice}
+                                            disabled={side.full && !mineNow && rsvp.mine === 'going'}
+                                            onChange={() => setMode(choice)}
+                                        />
+                                        {choice === 'online' ? t('rsvp.online') : t('rsvp.inPerson')}
+                                        {side.left !== null && (
+                                            <span className="text-muted-foreground">
+                                                {side.full ? t('rsvp.sideFull') : t('rsvp.sideLeft', { left: side.left })}
+                                            </span>
+                                        )}
+                                    </label>
+                                );
+                            })}
+                            <InputError message={errors.mode} />
+                            {holds && mode !== rsvp.hybrid.mine && (
+                                <div>
+                                    <Button type="button" size="sm" onClick={() => answer('going', hide)}>
+                                        {t('rsvp.saveMode')}
+                                    </Button>
+                                </div>
+                            )}
+                        </fieldset>
+                    )}
+                    {rsvp.window !== 'before' && rsvp.admissions.length > 0 && asks && !online && (
                         <div className="grid gap-1">
                             <Label htmlFor="admission-own">{t('rsvp.admission')}</Label>
                             <select
@@ -284,7 +329,7 @@ export function RsvpSection({
                             )}
                         </div>
                     )}
-                    {rsvp.window !== 'before' && (rsvp.guestLimit > 0 || guests.length > 0) && asks && (
+                    {rsvp.window !== 'before' && (rsvp.guestLimit > 0 || guests.length > 0) && asks && !online && (
                         <fieldset className="grid gap-2">
                             <legend className="mb-1 text-sm font-medium">{t('rsvp.guests')}</legend>
                             {guests.map((name, index) => (
@@ -524,7 +569,15 @@ export function RsvpSection({
             {part !== 'answer' && (count !== null || rsvp.names !== null || rsvp.roster !== null) && (
                 <section className="flex flex-col gap-2">
                     <h2 className="text-lg font-medium">{t('rsvp.whoIsGoing')}</h2>
-                    {count !== null && <p className="text-sm">{count}</p>}
+                    {count !== null && <p className="text-sm">{rsvp.hybrid !== null ? `${t('rsvp.inPerson')}: ${count}` : count}</p>}
+                    {rsvp.hybrid !== null && rsvp.goingCount !== null && (
+                        <p className="text-sm">
+                            {t('rsvp.online')}:{' '}
+                            {rsvp.hybrid.online.left === null
+                                ? rsvp.hybrid.onlineGoing
+                                : `${rsvp.hybrid.onlineGoing} / ${rsvp.hybrid.onlineGoing + rsvp.hybrid.online.left}`}
+                        </p>
+                    )}
                     {rsvp.names !== null && rsvp.names.length > 0 && (
                         <ul className="flex flex-col gap-1 text-sm">
                             {rsvp.names.map((name, index) => (
@@ -624,6 +677,7 @@ export function RsvpSection({
                                             {!row.member && <span className="text-muted-foreground"> ({t('rsvp.notMember')})</span>}
                                             {row.nameHidden && <span className="text-muted-foreground"> ({t('rsvp.nameHidden')})</span>}
                                             {row.admission && <span className="text-muted-foreground"> ({row.admission})</span>}
+                                            {row.mode === 'online' && <span className="text-muted-foreground"> ({t('rsvp.online')})</span>}
                                             {row.guests.length > 0 && <span className="text-muted-foreground block">{guestText(row.guests)}</span>}
                                             {row.guestAnswers.map((given, at) =>
                                                 given.map((line) => (

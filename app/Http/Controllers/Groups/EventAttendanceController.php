@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\EventCheckin;
 use App\Support\ExternalUrl;
 use App\Support\Groups\CheckIns;
+use App\Support\Groups\EventAdmissions;
 use App\Support\Groups\EventInvites;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupRules;
@@ -30,6 +31,7 @@ class EventAttendanceController extends Controller
             'event' => ['uuid' => $event->uuid, 'title' => $event->title, 'when' => GroupEvents::when($event)],
             'people' => CheckIns::people($group, $event, $request->user()),
             'added' => CheckIns::added($event),
+            'online' => EventAdmissions::hybrid($event) ? CheckIns::online($event) : null,
             'guestByGuest' => (bool) $event->settings?->guest_check_in,
             // Read out or shown to members who mark themselves present, where the event asks for it.
             'doorCode' => $event->settings?->require_code ? $event->settings->check_in_code : null,

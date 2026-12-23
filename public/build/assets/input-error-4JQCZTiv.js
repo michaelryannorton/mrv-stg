@@ -1,0 +1,1 @@
+import{j as o}from"./app-Cmp7yOtM.js";import{c as n}from"./utils-CmkGzwBd.js";function i({message:r,className:t="",...e}){return r?o.jsx("p",{role:"alert",...e,className:n("text-destructive text-sm",t),children:r}):null}export{i as I};

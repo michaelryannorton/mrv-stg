@@ -53,7 +53,7 @@ class AttendanceNotes
         if (in_array($event->uuid, session('attendance_not_now', []), true)) {
             return null;
         }
-        $present = EventCheckin::where('event_id', $event->id)->pluck('user_id')->flip();
+        $present = EventCheckin::where('event_id', $event->id)->pluck('user_id')->merge(CheckIns::onlineAttended($event))->flip();
 
         return [
             'people' => $event->responses()->with('user:id,name')->where('answer', 'going')->get()

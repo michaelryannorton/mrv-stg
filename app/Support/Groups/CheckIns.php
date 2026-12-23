@@ -6,6 +6,7 @@ use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Models\EventCheckin;
 use App\Models\EventGuestCheckin;
+use App\Models\EventResponse;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -33,7 +34,9 @@ class CheckIns
     {
         $rules = GroupRules::for($group, $viewer);
         $sees = $rules->managesEvent($event);
-        $answers = $event->responses()->whereIn('answer', GroupNotices::COMING)->pluck('answer', 'user_id');
+        // Those taking part online are not at the door: they are listed by online() and counted by how they opened the link.
+        $online = self::onlineIds($event);
+        $answers = $event->responses()->whereIn('answer', GroupNotices::COMING)->whereNotIn('user_id', $online)->pluck('answer', 'user_id');
         $guests = $event->responses()->where('answer', 'going')->whereNotNull('guests')->pluck('guests', 'user_id');
         $present = EventCheckin::with('checkedBy:id,name')->where('event_id', $event->id)->get()->keyBy('user_id');
         $guestsHere = $event->settings?->guest_check_in
@@ -48,6 +51,7 @@ class CheckIns
         if ($rules->editsSettings()) {
             $ids = $ids->merge($group->activeMemberships()->pluck('user_id'));
         }
+        $ids = $ids->diff($online);
         $order = ['going' => 0, 'waitlisted' => 1, 'interested' => 2];
 
         return User::whereIn('id', $ids->unique())->get(['id', 'name'])
@@ -71,6 +75,36 @@ class CheckIns
             ])->values()->all();
     }
 
+    /** @return list<int> those who said Going and chose to take part online, where the event offers it */
+    public static function onlineIds(Event $event): array
+    {
+        return EventAdmissions::hybrid($event)
+            ? $event->responses()->where('answer', 'going')->where('mode', 'online')->pluck('user_id')->all()
+            : [];
+    }
+
+    /**
+     * Those taking part online, each with whether they opened the link. Nobody checks them in by hand.
+     *
+     * @return list<array{id: int, name: string, opened: bool}>
+     */
+    public static function online(Event $event): array
+    {
+        $ids = self::onlineIds($event);
+        $opened = DB::table('event_joins')->where('event_id', $event->id)->whereIn('user_id', $ids)->pluck('user_id')->all();
+
+        return User::whereIn('id', $ids)->get(['id', 'name'])->sortBy(fn (User $user) => mb_strtolower($user->name))
+            ->map(fn (User $user) => ['id' => $user->id, 'name' => $user->name, 'opened' => in_array($user->id, $opened, true)])->values()->all();
+    }
+
+    /** @return list<int> people taking part online who opened the link: they count as present */
+    public static function onlineAttended(Event $event): array
+    {
+        $ids = self::onlineIds($event);
+
+        return $ids === [] ? [] : DB::table('event_joins')->where('event_id', $event->id)->whereIn('user_id', $ids)->pluck('user_id')->all();
+    }
+
     /**
      * One person's own record, newest first. The event's page is linked only while they can still open it.
      *
@@ -78,7 +112,8 @@ class CheckIns
      */
     public static function history(User $user): array
     {
-        $ids = EventCheckin::where('user_id', $user->id)->pluck('event_id');
+        $ids = EventCheckin::where('user_id', $user->id)->pluck('event_id')
+            ->merge(DB::table('event_joins')->where('user_id', $user->id)->whereIn('event_id', EventResponse::where('user_id', $user->id)->where('answer', 'going')->where('mode', 'online')->select('event_id'))->pluck('event_id'))->unique();
 
         return Event::withoutGlobalScope(Event::PUBLIC_ONLY)->with('group')->whereIn('id', $ids)->orderByDesc('start_at')->limit(200)->get()
             ->map(fn (Event $event) => [
@@ -164,7 +199,7 @@ class CheckIns
     public static function trySelf(Event $event, User $user, ?string $code): string
     {
         $going = $event->responses()->where('user_id', $user->id)->where('answer', 'going')->exists();
-        if (! $event->settings?->self_check_in || ! $going || ! self::isOpen($event)) {
+        if (! $event->settings?->self_check_in || ! $going || ! self::isOpen($event) || in_array($user->id, self::onlineIds($event), true)) {
             return 'refused';
         }
         if (EventCheckin::where('event_id', $event->id)->where('user_id', $user->id)->exists()) {
@@ -213,7 +248,8 @@ class CheckIns
     {
         $new = 0;
         $withGuests = (bool) $event->settings?->guest_check_in;
-        foreach ($event->responses()->where('answer', 'going')->get() as $response) {
+        $online = self::onlineIds($event);
+        foreach ($event->responses()->where('answer', 'going')->whereNotIn('user_id', $online)->get() as $response) {
             $new += EventCheckin::firstOrCreate(['event_id' => $event->id, 'user_id' => $response->user_id], ['checked_by' => $by->id])->wasRecentlyCreated ? 1 : 0;
             if ($withGuests) {
                 foreach (array_keys($response->guests ?? []) as $position) {
@@ -233,7 +269,8 @@ class CheckIns
      */
     public static function summary(Event $event): ?array
     {
-        $recorded = EventCheckin::where('event_id', $event->id)->pluck('user_id');
+        // Someone online who opened the link counts as present.
+        $recorded = EventCheckin::where('event_id', $event->id)->pluck('user_id')->merge(self::onlineAttended($event))->unique()->values();
         $added = $event->addedGuests()->get();
         if ($event->lastMoment()->isFuture() || ($recorded->isEmpty() && $added->whereNotNull('checked_in_at')->isEmpty())) {
             return null;

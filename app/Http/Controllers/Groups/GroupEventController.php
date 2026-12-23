@@ -150,7 +150,8 @@ class GroupEventController extends Controller
             ] : null,
             // Who came, for those who run the event: it stays after check-in has closed.
             'attended' => $manages && $event->start_at->isPast()
-                ? EventCheckin::where('event_id', $event->id)->with('user:id,name')->get()->map(fn (EventCheckin $row) => $row->user->name)->sort()->values()
+                ? EventCheckin::where('event_id', $event->id)->with('user:id,name')->get()->map(fn (EventCheckin $row) => $row->user->name)
+                    ->merge(User::whereIn('id', CheckIns::onlineAttended($event))->pluck('name'))->sort()->values()
                 : null,
             'checkInUrl' => $rules->checksIn($event) && CheckIns::isOpen($event)
                 ? route('groups.events.check-in.show', [$group->slug, $event->uuid])

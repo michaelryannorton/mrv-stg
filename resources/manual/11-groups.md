@@ -73,6 +73,7 @@ If your group allows it, members can invite someone by email from **Invite peopl
 - A record of the waiver text you accepted, your name and the time is kept, also after you cancel. If the waiver changes, you keep your place and are asked to accept the new text.
 - Some events are only for people invited. If you are not invited, you do not see them.
 - An online event's link goes through the site, which records that you opened it. The event's leaders and hosts can see that.
+- Some events with an online link also offer an online place. Under **How will you take part?** choose **In person** or **Online**, each with its own places left. An online place is one place with no guests and no kind of place. You can change your choice on the event's page; if the other side is full you keep the place you have. Online, you open the link from the event's page, and opening it counts as coming. A change of address does not email you if you are going online.
 - **Saved events**, at the foot of the Groups page, is a list of your own. Use **Save this event** on an event's page to add it, and **Remove from saved events** to take it off. Nobody else sees the list. An event leaves it when you leave the group or the event is taken down.
 - **Your attendance**, at the foot of the Groups page, lists the events you were checked in to. Other members do not see your list. A group's leaders and an event's hosts see who attended their own events.
 

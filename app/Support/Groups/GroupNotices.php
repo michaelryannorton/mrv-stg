@@ -232,10 +232,12 @@ class GroupNotices
     }
 
     /** Tells the people who had said they might come. The person who made the change is not told of it. */
-    public static function queueForAnswered(Event $event, string $kind, ?User $by = null): void
+    public static function queueForAnswered(Event $event, string $kind, ?User $by = null, bool $roomOnly = false): void
     {
         self::queue($event, $event->responses()->whereIn('answer', self::TOLD_OF_CHANGES)
             ->when($by, fn ($query) => $query->where('user_id', '!=', $by->id))
+            // A change of address or room is not news to someone taking part online.
+            ->when($roomOnly && EventAdmissions::hybrid($event), fn ($query) => $query->where('mode', '!=', 'online'))
             ->pluck('user_id'), $kind);
     }
 

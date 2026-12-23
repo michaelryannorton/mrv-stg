@@ -58,9 +58,9 @@ class EventResponses
      * @param  list<array{id: string, question: string, answer: string}>|null  $answers  null leaves them as they are
      * @return EventResponse|null null when there is not room for that many more, and nothing was changed
      */
-    public static function answer(Event $event, User $user, string $choice, bool $hideName, ?array $guests = null, ?array $answers = null, ?string $admission = null, ?array $guestAdmissions = null, ?array $guestAnswers = null): ?EventResponse
+    public static function answer(Event $event, User $user, string $choice, bool $hideName, ?array $guests = null, ?array $answers = null, ?string $admission = null, ?array $guestAdmissions = null, ?array $guestAnswers = null, ?string $mode = null): ?EventResponse
     {
-        return DB::transaction(function () use ($event, $user, $choice, $hideName, $guests, $answers, $admission, $guestAdmissions, $guestAnswers) {
+        return DB::transaction(function () use ($event, $user, $choice, $hideName, $guests, $answers, $admission, $guestAdmissions, $guestAnswers, $mode) {
             self::lock($event);
             $response = $event->responses()->firstOrNew(['user_id' => $user->id]);
             $before = $response->answer;
@@ -70,7 +70,12 @@ class EventResponses
             $admission = $choice === 'going' ? ($admission ?? $response->admission) : null;
             $kinds = $choice === 'going' ? self::aligned($guestAdmissions ?? $response->guest_admissions, count($guests)) : [];
             $guestAnswers = $choice === 'going' ? self::aligned($guestAnswers ?? $response->guest_answers, count($guests)) : [];
-            $needs = EventAdmissions::needsOf($event, $user->id, $admission, $guests, $kinds);
+            // In an event that offers both, a person is in the room or online. Online is one place: no guests, no kind of place.
+            $mode = EventAdmissions::hybrid($event) && $choice === 'going' ? ($mode ?? $response->mode ?? 'in_person') : ($response->mode ?? 'in_person');
+            if ($mode === 'online' && $choice === 'going') {
+                [$guests, $admission, $kinds, $guestAnswers] = [[], null, [], []];
+            }
+            $needs = EventAdmissions::needsOf($event, $user->id, $admission, $guests, $kinds, $mode);
 
             // Someone already going who asks for more places, or for another kind, is told there is no room, and keeps what they had.
             if ($choice === 'going' && $before === 'going') {
@@ -93,6 +98,7 @@ class EventResponses
                 'hide_name' => $hideName,
                 'guests' => $guests === [] ? null : $guests,
                 'admission' => $admission,
+                'mode' => $mode,
                 'guest_admissions' => $guests === [] || array_filter($kinds) === [] ? null : $kinds,
                 'guest_answers' => $guests === [] || array_filter($guestAnswers) === [] ? null : $guestAnswers,
                 // Asked of those signing up, and not kept for anyone else.
@@ -325,6 +331,7 @@ class EventResponses
             ->map(fn (EventResponse $r) => [
                 'id' => $r->id, 'name' => $r->user->name, 'nameHidden' => $r->hide_name,
                 'admission' => EventAdmissions::name($event, $r->admission),
+                'mode' => $r->mode,
                 'guests' => collect($r->guests ?? [])->map(fn ($guest, $at) => trim($guest.(($kind = EventAdmissions::name($event, ($r->guest_admissions[$at] ?? null) ?: $r->admission)) ? ' ('.$kind.')' : '')))->all(),
                 'guestAnswers' => collect($r->guest_answers ?? [])->map(fn ($given) => array_map(fn (array $a) => ['question' => $a['question'], 'answer' => $a['answer']], $given ?? []))->all(),
                 'member' => isset($members[$r->user_id]),
@@ -334,6 +341,7 @@ class EventResponses
             ])->all();
         $added = $event->addedGuests()->orderBy('id')->get(['id', 'name', 'walk_in']);
         $heads = $going->sum(fn (EventResponse $r) => $r->places()) + $added->count();
+        $online = $going->sum(fn (EventResponse $r) => $r->onlinePlaces());
         $window = self::window($event);
         $waitingAt = $waiting->search(fn (EventResponse $r) => $r->user_id === $user->id);
 
@@ -350,6 +358,8 @@ class EventResponses
             'admissions' => EventAdmissions::status($event, $member),
             'noPlaceForYou' => $noPlace,
             'admission' => $mine?->admission,
+            // Where the event offers the room and an online place: which the person chose and what is left of each.
+            'hybrid' => ($modes = EventAdmissions::modes($event)) === null ? null : ['mine' => $mine?->mode ?? 'in_person', 'onlineGoing' => $online, ...$modes],
             'guestAdmissions' => array_values($mine?->guest_admissions ?? []),
             'guestQuestions' => (bool) $event->settings?->guest_questions && ! empty($event->settings?->questions),
             'guestAnswers' => array_values($mine?->guest_answers ?? []),

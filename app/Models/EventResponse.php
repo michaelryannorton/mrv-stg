@@ -15,7 +15,7 @@ class EventResponse extends Model
      */
     public const CHOICES = ['going', 'interested', 'declined'];
 
-    protected $fillable = ['user_id', 'answer', 'hide_name', 'waitlisted_at', 'guests', 'approved_at', 'refused_at', 'answers', 'offered_at', 'offer_expires_at', 'admission', 'guest_admissions', 'guest_answers'];
+    protected $fillable = ['user_id', 'answer', 'hide_name', 'waitlisted_at', 'guests', 'approved_at', 'refused_at', 'answers', 'offered_at', 'offer_expires_at', 'admission', 'guest_admissions', 'guest_answers', 'mode'];
 
     protected $casts = [
         'hide_name' => 'boolean', 'waitlisted_at' => 'datetime', 'guests' => 'array', 'approved_at' => 'datetime', 'refused_at' => 'datetime', 'answers' => 'array', 'offered_at' => 'datetime', 'offer_expires_at' => 'datetime', 'guest_admissions' => 'array', 'guest_answers' => 'array',
@@ -27,13 +27,24 @@ class EventResponse extends Model
      */
     public function needs(): array
     {
-        return EventAdmissions::needsOf($this->event, $this->user_id, $this->admission, $this->guests, $this->guest_admissions);
+        return EventAdmissions::needsOf($this->event, $this->user_id, $this->admission, $this->guests, $this->guest_admissions, $this->mode ?? 'in_person');
     }
 
-    /** How many places this answer takes in all. */
+    /** How many places in the room this answer takes in all; an online place is counted by onlinePlaces(). */
     public function places(): int
     {
-        return array_sum($this->needs());
+        return array_sum(array_diff_key($this->needs(), [EventAdmissions::ONLINE => 0]));
+    }
+
+    /** 1 where this answer holds an online place. */
+    public function onlinePlaces(): int
+    {
+        return $this->needs()[EventAdmissions::ONLINE] ?? 0;
+    }
+
+    public function isOnline(): bool
+    {
+        return $this->mode === 'online';
     }
 
     public function event(): BelongsTo

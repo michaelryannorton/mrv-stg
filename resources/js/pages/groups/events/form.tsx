@@ -25,6 +25,8 @@ type Values = {
     offer_hours: string;
     self_check_in: boolean;
     require_code: boolean;
+    online_option: boolean;
+    online_capacity: string;
     guest_check_in: boolean;
     date: string;
     days: string;
@@ -93,6 +95,8 @@ const BLANK: Values = {
     offer_hours: '24',
     self_check_in: false,
     require_code: false,
+    online_option: false,
+    online_capacity: '',
     guest_check_in: false,
     date: '',
     days: '',
@@ -188,6 +192,7 @@ export default function EventForm(props: FormProps) {
             | 'join_url'
             | 'signup_url'
             | 'capacity'
+            | 'online_capacity'
             | 'until'
             | 'opens_days'
             | 'closes_hours'
@@ -326,6 +331,20 @@ export default function EventForm(props: FormProps) {
                         {field('place', t('event.place'), 'text', t('event.placeHelp'))}
                         {field('address', t('event.address'), 'text', t('event.addressHelp'))}
                         {field('join_url', t('event.link'), 'url', t('event.linkHelp'))}
+                        {form.data.join_url.trim() !== '' && (
+                            <>
+                                <label className="flex items-center gap-2 text-sm">
+                                    <Checkbox
+                                        checked={form.data.online_option}
+                                        onCheckedChange={(on) => form.setData('online_option', on === true)}
+                                    />
+                                    {t('event.onlineOption')}
+                                </label>
+                                <InputError message={form.errors.online_option} />
+                                {form.data.online_option &&
+                                    field('online_capacity', t('event.onlineCapacity'), 'number', t('event.onlineCapacityHelp'))}
+                            </>
+                        )}
                         <label className="flex items-center gap-2 text-sm">
                             <Checkbox checked={form.data.hide_location} onCheckedChange={(on) => form.setData('hide_location', on === true)} />
                             {t('event.hideLocation')}

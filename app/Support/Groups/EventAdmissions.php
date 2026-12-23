@@ -16,6 +16,15 @@ class EventAdmissions
 {
     public const MOST = 6;
 
+    /** The key under which an online place is counted. It is not a kind of place and no event can name one this way. */
+    public const ONLINE = '@online';
+
+    /** Does the event offer an online place as well as the room? It needs an online link. */
+    public static function hybrid(Event $event): bool
+    {
+        return (bool) $event->settings?->online_option && filled($event->join_url);
+    }
+
     /** @return array<string, mixed> for the event form */
     public static function rules(): array
     {
@@ -104,11 +113,13 @@ class EventAdmissions
      * @param  list<string|null>|null  $guestKinds
      * @return array<string, int>
      */
-    public static function needsOf(Event $event, int $userId, ?string $admission, ?array $guests, ?array $guestKinds): array
+    public static function needsOf(Event $event, int $userId, ?string $admission, ?array $guests, ?array $guestKinds, string $mode = 'in_person'): array
     {
-        $needs = self::needs($admission, $guests, $guestKinds);
+        // An online place is one place, with no guests and no kind of place.
+        $online = $mode === 'online' && self::hybrid($event);
+        $needs = $online ? [self::ONLINE => 1] : self::needs($admission, $guests, $guestKinds);
         if (EventHosts::isHost($event, $userId)) {
-            $own = $admission ?? '';
+            $own = $online ? self::ONLINE : ($admission ?? '');
             $needs[$own]--;
             if ($needs[$own] === 0) {
                 unset($needs[$own]);
@@ -130,7 +141,8 @@ class EventAdmissions
         $count = function (array $needs) use (&$kinds, &$total) {
             foreach ($needs as $kind => $places) {
                 $kinds[$kind] = ($kinds[$kind] ?? 0) + $places;
-                $total += $places;
+                // The room's total does not count the online places.
+                $total += $kind === self::ONLINE ? 0 : $places;
             }
         };
         $holding = $event->responses()->where(fn ($query) => $query->where('answer', 'going')->orWhere(fn ($held) => $held->where('answer', 'waitlisted')->whereNotNull('offered_at')))
@@ -154,7 +166,13 @@ class EventAdmissions
     {
         $capacity = $event->settings?->capacity;
         $taken = self::taken($event, $ignoring);
-        if ($capacity !== null && $capacity < $taken['total'] + array_sum($needs)) {
+        $online = $needs[self::ONLINE] ?? 0;
+        $room = array_sum($needs) - $online;
+        if ($capacity !== null && $capacity < $taken['total'] + $room) {
+            return false;
+        }
+        $onlineLimit = $event->settings?->online_capacity;
+        if ($online > 0 && $onlineLimit !== null && ($taken['kinds'][self::ONLINE] ?? 0) + $online > $onlineLimit) {
             return false;
         }
         foreach (self::of($event) as $type) {
@@ -181,6 +199,23 @@ class EventAdmissions
 
             return ['id' => $type['id'], 'name' => $type['name'], 'left' => $left, 'full' => $left === 0, 'membersOnly' => (bool) ($type['members_only'] ?? false)];
         }, $open);
+    }
+
+    /**
+     * The places left in the room and online, for an event that offers both; null where it does not.
+     *
+     * @return array{room: array{left: int|null, full: bool}, online: array{left: int|null, full: bool}}|null
+     */
+    public static function modes(Event $event): ?array
+    {
+        if (! self::hybrid($event)) {
+            return null;
+        }
+        $taken = self::taken($event);
+        $room = $event->settings?->capacity === null ? null : max(0, $event->settings->capacity - $taken['total']);
+        $online = $event->settings?->online_capacity === null ? null : max(0, $event->settings->online_capacity - ($taken['kinds'][self::ONLINE] ?? 0));
+
+        return ['room' => ['left' => $room, 'full' => $room === 0], 'online' => ['left' => $online, 'full' => $online === 0]];
     }
 
     /**

@@ -70,7 +70,10 @@ class Calendars
     /** @return array<string, mixed> */
     public static function entry(CommunityGroup $group, Event $event, User $user): array
     {
-        $answer = $event->responses()->where('user_id', $user->id)->value('answer');
+        $mine = $event->responses()->where('user_id', $user->id)->first(['answer', 'mode']);
+        $answer = $mine?->answer;
+        // Someone taking part online is sent the site's join address, not the room's address.
+        $online = $answer === 'going' && $mine->mode === 'online' && EventAdmissions::hybrid($event);
         $told = GroupRules::for($group, $user)->knowsPlace($event, $answer);
         $page = route('groups.events.show', [$group->slug, $event->uuid]);
         $signup = $event->settings?->signup_url;
@@ -90,7 +93,9 @@ class Calendars
             // The sign-up link is kept beside the event, so either may be the newer.
             'changed' => collect([$event->updated_at, $event->settings?->updated_at])->filter()->max() ?? now(),
             'summary' => $title,
-            'location' => implode(', ', array_filter([$event->location_name_override, $told ? $event->address_override : null])) ?: null,
+            'location' => $online
+                ? route('groups.events.join', [$group->slug, $event->uuid])
+                : (implode(', ', array_filter([$event->location_name_override, $told ? $event->address_override : null])) ?: null),
             'description' => implode("\n\n", array_filter([
                 $group->name,
                 $event->description,
@@ -101,7 +106,7 @@ class Calendars
                 $signup ? __('groups.calendar.signup', ['url' => $signup]) : null,
                 __('groups.calendar.page', ['url' => $page]),
             ])),
-            'url' => $page,
+            'url' => $online ? route('groups.events.join', [$group->slug, $event->uuid]) : $page,
             'status' => match (true) {
                 // A postponed event is not happening at the time the calendar shows.
                 in_array($event->status, ['cancelled', 'postponed'], true) => 'CANCELLED',

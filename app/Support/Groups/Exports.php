@@ -37,7 +37,9 @@ class Exports
     public static function event(CommunityGroup $group, Event $event, User $actor): StreamedResponse
     {
         $responses = EventResponse::where('event_id', $event->id)->get()->keyBy('user_id');
-        $present = EventCheckin::where('event_id', $event->id)->pluck('user_id')->flip();
+        // Someone taking part online who opened the link counts as present.
+        $present = EventCheckin::where('event_id', $event->id)->pluck('user_id')->merge(CheckIns::onlineAttended($event))->flip();
+        $hybrid = EventAdmissions::hybrid($event);
         $signed = EventQuestions::acceptedBy($event);
         $signed = $signed === null ? null : array_flip($signed);
         // The questions as they stand, and any a person answered before it was changed or dropped.
@@ -50,13 +52,14 @@ class Exports
 
         $rows = User::whereIn('id', $responses->keys()->merge($present->keys())->unique())->get(['id', 'name'])
             ->sortBy(fn (User $user) => mb_strtolower($user->name))
-            ->map(function (User $user) use ($responses, $present, $signed, $questions) {
+            ->map(function (User $user) use ($responses, $present, $signed, $questions, $hybrid) {
                 $response = $responses->get($user->id);
                 $answers = array_column($response?->answers ?? [], 'answer', 'id');
 
                 return [
                     $user->name,
                     $response === null ? '' : __("groups.export.answer.{$response->answer}"),
+                    ...$hybrid ? [$response === null || $response->answer !== 'going' ? '' : __($response->mode === 'online' ? 'groups.export.online' : 'groups.export.in_person')] : [],
                     implode('; ', $response?->guests ?? []),
                     $present->has($user->id) ? __('groups.export.yes') : __('groups.export.no'),
                     ...$signed === null ? [] : [isset($signed[$user->id]) ? __('groups.export.yes') : __('groups.export.no')],
@@ -67,7 +70,7 @@ class Exports
         self::record($group, $event, $actor, 'event', count($rows));
 
         return self::csv("{$group->slug}-event-".$event->start_at->copy()->setTimezone(GroupEvents::ZONE)->toDateString(), [
-            __('groups.export.name'), __('groups.export.reply'), __('groups.export.guests'), __('groups.export.came'),
+            __('groups.export.name'), __('groups.export.reply'), ...$hybrid ? [__('groups.export.mode')] : [], __('groups.export.guests'), __('groups.export.came'),
             ...$signed === null ? [] : [__('groups.export.waiver')],
             ...array_values($questions),
         ], $rows);

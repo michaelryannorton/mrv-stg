@@ -94,6 +94,12 @@ class GroupEvents
             'formatted' => 'boolean',
             'self_check_in' => 'boolean',
             'require_code' => 'boolean',
+            'online_option' => ['boolean', function (string $attribute, mixed $value, callable $fail) {
+                if ($value && blank(request()->input('join_url'))) {
+                    $fail(__('groups.refused.online_needs_link'));
+                }
+            }],
+            'online_capacity' => 'nullable|integer|min:1|max:1000',
             'waitlist_mode' => ['nullable', Rule::in(EventSetting::WAITLIST_MODES)],
             'offer_hours' => 'nullable|integer|min:1|max:168',
             'guest_check_in' => 'boolean',
@@ -222,6 +228,8 @@ class GroupEvents
             'formatted' => (bool) ($data['formatted'] ?? false),
             'self_check_in' => (bool) ($data['self_check_in'] ?? false),
             // The code is made once, when it is first asked for, and kept while it is.
+            'online_option' => $online = (bool) ($data['online_option'] ?? false) && filled($data['join_url'] ?? null),
+            'online_capacity' => $online ? $number('online_capacity') : null,
             'require_code' => $needsCode = (bool) ($data['self_check_in'] ?? false) && (bool) ($data['require_code'] ?? false),
             'check_in_code' => $needsCode ? ($event->settings?->check_in_code ?: CheckIns::newCode()) : null,
             'admissions' => EventAdmissions::clean($data['admissions'] ?? null),
@@ -259,7 +267,7 @@ class GroupEvents
         if ($newDate && $event->status === 'scheduled') {
             GroupNotices::rescheduled($event, $actor);
         } elseif ($tell && $moved && $event->status === 'scheduled') {
-            GroupNotices::queueForAnswered($event, 'changed', $actor);
+            GroupNotices::queueForAnswered($event, 'changed', $actor, roomOnly: ! $event->wasChanged(['start_at', 'end_at', 'join_url']));
         }
 
         return $event;
@@ -350,6 +358,8 @@ class GroupEvents
             'formatted' => (bool) $event->settings?->formatted,
             'self_check_in' => (bool) $event->settings?->self_check_in,
             'require_code' => (bool) $event->settings?->require_code,
+            'online_option' => (bool) $event->settings?->online_option,
+            'online_capacity' => (string) ($event->settings?->online_capacity ?: ''),
             'admissions' => $event->settings?->admissions ?? [],
             'guest_questions' => (bool) $event->settings?->guest_questions,
             'waitlist_mode' => $event->settings?->waitlist_mode ?? 'auto',

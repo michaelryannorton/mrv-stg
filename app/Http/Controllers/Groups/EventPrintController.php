@@ -7,6 +7,7 @@ use App\Models\CommunityGroup;
 use App\Models\Event;
 use App\Models\User;
 use App\Support\ExternalUrl;
+use App\Support\Groups\CheckIns;
 use App\Support\Groups\EventQuestions;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupRules;
@@ -47,7 +48,8 @@ class EventPrintController extends Controller
     {
         [$event, $rules] = $this->find($request, $group, $uuid);
         abort_unless($rules->checksIn($event), 403);
-        $going = $event->responses()->where('answer', 'going')->get()->keyBy('user_id');
+        // The sheet is for the room; those taking part online are not at the door.
+        $going = $event->responses()->where('answer', 'going')->whereNotIn('user_id', CheckIns::onlineIds($event))->get()->keyBy('user_id');
         $signed = EventQuestions::acceptedBy($event);
 
         return Inertia::render('groups/events/sign-in-sheet', [
