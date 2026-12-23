@@ -249,4 +249,17 @@ class GroupAttendanceNoteTest extends TestCase
             ->assertInertia(fn ($page) => $page->where('came', ['Deleted account', 'Sam Stays']));
         $this->assertSame(2, EventAttendanceMark::where('event_id', $event->id)->count());
     }
+
+    public function test_the_administrator_screen_counts_every_person_who_came_not_only_whether_anyone_did(): void
+    {
+        $this->allow();
+        [$one, $two, $three] = [$this->person('Anna Here'), $this->person('Cy Here'), $this->person('Ben Away')];
+        $event = $this->over($one, $two, $three);
+        $this->actingAs($this->owner)->post("/groups/walkers/events/{$event->uuid}/attendance-note", ['came' => [$one->id, $two->id], 'others' => 1]);
+        $admin = $this->person('Ada Admin', null, true);
+
+        $this->actingAs($admin)->get('/admin/attendance?from='.now()->subDays(10)->toDateString().'&to='.now()->toDateString())->assertOk()
+            ->assertInertia(fn ($page) => $page->where('total.going', 3)->where('total.came', 2)->where('total.notCame', 1)->where('total.share', 67)
+                ->where('events.0.came', 2)->where('events.0.notCame', 1));
+    }
 }

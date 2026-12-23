@@ -125,13 +125,13 @@ class AttendanceController extends Controller
     {
         $notes = EventAttendanceNote::with(['event' => fn ($q) => $q->withoutGlobalScopes()->with('group:id,name')])
             ->whereHas('event', fn ($q) => $q->withoutGlobalScopes()->whereBetween('start_at', [$from->copy()->utc(), $to->copy()->utc()]))->get();
-        $marks = EventAttendanceMark::selectRaw('event_id, count(*) as total, sum(case when came then 1 else 0 end) as came')
+        $marks = EventAttendanceMark::selectRaw('event_id, count(*) as total, sum(case when came then 1 else 0 end) as came_count')
             ->whereIn('event_id', $notes->pluck('event_id'))->groupBy('event_id')->get()->keyBy('event_id');
 
         return $notes->map(function (EventAttendanceNote $note) use ($marks) {
             $event = $note->event;
             $going = (int) ($marks[$note->event_id]->total ?? 0);
-            $came = (int) ($marks[$note->event_id]->came ?? 0);
+            $came = (int) ($marks[$note->event_id]->came_count ?? 0);
             $local = $event->start_at->copy()->setTimezone(GroupEvents::ZONE);
 
             return [
