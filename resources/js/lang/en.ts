@@ -915,6 +915,7 @@ const en = {
     'rsvp.online': 'Online',
     'rsvp.sideFull': 'full',
     'rsvp.sideLeft': '{left} places left',
+    'rsvp.sideLeftOne': '1 place left',
     'rsvp.saveMode': 'Save how I will take part',
     'event.onlineOption': 'Offer an online place as well as one in the room',
     'event.onlineCapacity': 'Online places (optional)',

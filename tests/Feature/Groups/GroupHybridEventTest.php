@@ -204,6 +204,8 @@ class GroupHybridEventTest extends TestCase
         $this->actingAs($this->owner)->post("/groups/walkers/events/{$event->uuid}/check-in/all");
         $this->assertSame([$room->id], EventCheckin::where('event_id', $event->id)->pluck('user_id')->all());
         $this->actingAs($quiet)->post("/groups/walkers/events/{$event->uuid}/check-in/self")->assertSessionHas('error');
+        $this->assertNull(EventResponses::view($this->group, $event, $quiet)['selfCheckIn']);
+        $this->assertNotNull(EventResponses::view($this->group, $event, $room)['selfCheckIn']);
 
         // Once it is over: the one who opened the link came, the one who did not is absent.
         $event->update(['start_at' => now()->subDays(2), 'end_at' => now()->subDays(2)->addHour()]);

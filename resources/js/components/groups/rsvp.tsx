@@ -287,7 +287,11 @@ export function RsvpSection({
                                         {choice === 'online' ? t('rsvp.online') : t('rsvp.inPerson')}
                                         {side.left !== null && (
                                             <span className="text-muted-foreground">
-                                                {side.full ? t('rsvp.sideFull') : t('rsvp.sideLeft', { left: side.left })}
+                                                {side.full
+                                                    ? t('rsvp.sideFull')
+                                                    : side.left === 1
+                                                      ? t('rsvp.sideLeftOne')
+                                                      : t('rsvp.sideLeft', { left: side.left })}
                                             </span>
                                         )}
                                     </label>
