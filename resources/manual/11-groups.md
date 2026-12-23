@@ -139,7 +139,7 @@ They are under **Library** on your group's page. Only the group's members see wh
 - **Photos**: **Add a photo** takes up to 10 pictures at once, each up to 15 MB, from **Library** on the group's page or **Photos** on an event's page. You tick once that everyone recognizable agreed and that no child is shown without a parent's permission, and the tick, the caption and the choice about the public page apply to all of them. Each picture shows whether it was added; one that is refused does not stop the others, and a full album stops the rest. Where and when it was taken is removed.
 - An event's photos are seen by those who can see the event.
 - A second, optional box lets the group show the photo on its public page, which anyone can see. Leave it unticked and only members see the photo. Press **Take off the public page** under your photo to change your mind.
-- If you are in a photo and want it gone, use **Report** under it and choose **A photo of me**. **Remove** takes down your own.
+- If you are in a photo and want it gone, use **Report** under it and choose **A photo of me**. **Remove** takes down your own. A photo a moderator removes is kept so that it can be appealed and reviewed; the site's administrators may delete the picture later, and no period is promised.
 - **Files** are documents your leaders share. Click a name to download it. Files are checked only for their kind, and for macros in office files, not for viruses, so open only what you expect.
 - **Guides** are how-to pages your leaders write.
 

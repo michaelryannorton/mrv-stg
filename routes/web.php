@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\EventModerationController;
 use App\Http\Controllers\Admin\GroupApplicationsController as AdminGroupApplicationsController;
 use App\Http\Controllers\Admin\GroupController as AdminGroupController;
 use App\Http\Controllers\Admin\PlaceController;
+use App\Http\Controllers\Admin\RemovedPhotoController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SourceSettingsController;
 use App\Http\Controllers\Admin\SubmissionModerationController;
@@ -432,6 +433,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [AdminReportController::class, 'index'])->name('index');
         Route::get('{report}', [AdminReportController::class, 'show'])->whereNumber('report')->name('show');
         Route::put('{report}', [AdminReportController::class, 'update'])->whereNumber('report')->name('update');
+    });
+
+    Route::prefix('admin/photos')->name('admin.photos.')->middleware('role:administrator')->group(function () {
+        Route::get('/', [RemovedPhotoController::class, 'index'])->name('index');
+        Route::get('{uuid}/{size}', [RemovedPhotoController::class, 'image'])->name('image');
+        Route::post('delete', [RemovedPhotoController::class, 'destroy'])->name('destroy');
     });
 
     Route::prefix('admin/groups')->name('admin.groups.')->middleware('role:administrator')->group(function () {

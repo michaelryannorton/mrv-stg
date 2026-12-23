@@ -57,7 +57,7 @@ class Appeals
             'removed', 'banned' => $membership()->where('status', $decision->action)->exists(),
             'blocked' => $membership()->where('status', 'banned')->exists(),
             'posting_paused' => $membership()->where('posting_paused_until', '>', now())->exists(),
-            default => self::post($decision)?->removed_at !== null,
+            default => ($post = self::post($decision))?->removed_at !== null && ! ($post instanceof GroupPhoto && $post->erased_at !== null),
         };
     }
 

@@ -4,6 +4,7 @@ namespace App\Support\Groups;
 
 use App\Models\CommunityGroup;
 use App\Models\Event;
+use App\Models\GroupAppeal;
 use App\Models\GroupPhoto;
 use App\Models\ModerationLog;
 use App\Models\Report;
@@ -85,6 +86,9 @@ class Photos
      */
     public static function maySee(CommunityGroup $group, GroupPhoto $photo, User $viewer): bool
     {
+        if ($photo->erased_at !== null) {
+            return false;
+        }
         $event = $photo->event_id === null ? null : $group->events()->with('settings')->find($photo->event_id);
         if ($photo->event_id !== null && $event === null) {
             return false;
@@ -192,6 +196,28 @@ class Photos
             self::erase($photo);
             $photo->delete();
         }
+    }
+
+    /**
+     * Whether something about this removed photo is still being looked at: a report not yet settled, or an appeal not yet
+     * decided.
+     */
+    public static function underReview(GroupPhoto $photo): bool
+    {
+        return Report::where('group_photo_id', $photo->id)->whereIn('status', Report::WAITING)->exists()
+            || GroupAppeal::where('status', 'open')
+                ->whereIn('moderation_log_id', ModerationLog::where('group_photo_id', $photo->id)->select('id'))->exists();
+    }
+
+    /**
+     * An administrator deletes the files of a photo that was removed. The row, the report and the moderation log stay;
+     * the caption goes, since it described a picture that is no longer kept.
+     */
+    public static function purge(GroupPhoto $photo, User $actor): void
+    {
+        self::erase($photo);
+        $photo->update(['erased_at' => now(), 'caption' => null]);
+        ModerationLog::record('photo_erased', $photo->group, $actor, $photo->author_id, null, null, photoId: $photo->id);
     }
 
     private static function reported(GroupPhoto $photo): bool

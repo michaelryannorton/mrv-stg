@@ -188,7 +188,7 @@ class ModerationController extends Controller
                     'topic' => null,
                     'title' => (string) $post->caption,
                     'body' => null,
-                    'picture' => Photos::url($group, $post, 'small'),
+                    'picture' => $post->erased_at === null ? Photos::url($group, $post, 'small') : null,
                     'author' => $post->author?->name,
                     'made' => Conversations::when($post->created_at),
                     'reason' => __("groups.held.{$post->held_reason}"),

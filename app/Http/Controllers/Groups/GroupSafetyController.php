@@ -209,7 +209,7 @@ class GroupSafetyController extends Controller
                     'url' => $r->topic !== null && $r->topic->removed_at === null
                         ? route('groups.topics.show', [$group->slug, $r->topic->uuid])
                         : null,
-                    'picture' => $r->photo === null ? null : Photos::url($group, $r->photo, 'small'),
+                    'picture' => $r->photo === null || $r->photo->erased_at !== null ? null : Photos::url($group, $r->photo, 'small'),
                 ]),
         ]);
     }

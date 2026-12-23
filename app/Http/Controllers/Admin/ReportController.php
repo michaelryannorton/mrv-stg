@@ -81,7 +81,7 @@ class ReportController extends Controller
             'canSuspend' => $this->suspendable($report) !== null,
             'canRemoveMessage' => $report->message !== null && $report->message->removed_at === null,
             'canRemovePost' => $this->reportedPost($report) !== null,
-            'picture' => $report->photo === null || $report->group === null ? null : Photos::url($report->group, $report->photo, 'large'),
+            'picture' => $report->photo === null || $report->photo->erased_at !== null || $report->group === null ? null : Photos::url($report->group, $report->photo, 'large'),
             'topicUrl' => $report->topic !== null && $report->topic->removed_at === null && $report->group !== null
                 ? route('groups.topics.show', [$report->group->slug, $report->topic->uuid])
                 : null,

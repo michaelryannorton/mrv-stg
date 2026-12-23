@@ -99,7 +99,7 @@ class AppealController extends Controller
         }
         $post = Appeals::post($decision);
         if ($post instanceof GroupPhoto) {
-            return ['title' => null, 'text' => $post->caption, 'picture' => Photos::url($post->group, $post, 'small')];
+            return ['title' => null, 'text' => $post->caption, 'picture' => $post->erased_at === null ? Photos::url($post->group, $post, 'small') : null];
         }
 
         return [

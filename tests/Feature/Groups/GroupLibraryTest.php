@@ -12,6 +12,7 @@ use App\Models\ModerationLog;
 use App\Models\Report;
 use App\Models\User;
 use App\Support\Account\AccountRemoval;
+use App\Support\Groups\Appeals;
 use App\Support\Groups\GroupFiles;
 use App\Support\Groups\Invitations;
 use App\Support\Groups\Photos;
@@ -326,5 +327,69 @@ class GroupLibraryTest extends TestCase
         }
 
         $this->add($member)->assertStatus(429);
+    }
+
+    public function test_only_an_administrator_sees_removed_photos_and_deletes_their_pictures(): void
+    {
+        [$writer, $moderator, $owner] = [$this->person('member'), $this->person('moderator'), $this->person('owner')];
+        $admin = $this->person(account: 'administrator');
+        $this->add($writer, ['caption' => 'Gone']);
+        $this->add($writer, ['caption' => 'Kept']);
+        [$gone, $kept] = [GroupPhoto::where('caption', 'Gone')->sole(), GroupPhoto::where('caption', 'Kept')->sole()];
+        $this->actingAs($moderator)->delete("/groups/walkers/photos/{$gone->uuid}");
+
+        // The screen and the picture are for administrators, not the author, the owner or the moderator who removed it.
+        foreach ([$writer, $owner, $moderator] as $other) {
+            $this->actingAs($other)->get('/admin/photos')->assertRedirect();
+            $this->actingAs($other)->get("/admin/photos/{$gone->uuid}/small")->assertRedirect();
+            $this->actingAs($other)->post('/admin/photos/delete', ['photos' => [$gone->uuid]])->assertForbidden();
+        }
+        $this->actingAs($admin)->get('/admin/photos')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('admin/photos/index')->has('photos', 1)->where('photos.0.caption', 'Gone')->where('photos.0.removedBy', $moderator->name)
+            ->where('photos.0.underReview', false)->where('total', 1));
+        $this->actingAs($admin)->get("/admin/photos/{$gone->uuid}/small")->assertOk();
+        // A photo still on show is not here, and its picture is not served here.
+        $this->actingAs($admin)->get("/admin/photos/{$kept->uuid}/small")->assertNotFound();
+        $this->actingAs($admin)->post('/admin/photos/delete', ['photos' => [$kept->uuid]])->assertSessionHasNoErrors();
+        Storage::disk('local')->assertExists(Photos::path($this->group->id, $kept->key, 'large'));
+
+        $this->actingAs($admin)->post('/admin/photos/delete', ['photos' => [$gone->uuid]])->assertSessionHas('success');
+
+        $gone->refresh();
+        $this->assertNotNull($gone->erased_at);
+        $this->assertNull($gone->caption);
+        $this->assertNotNull($gone->removed_at);
+        Storage::disk('local')->assertMissing(Photos::path($this->group->id, $gone->key, 'large'));
+        Storage::disk('local')->assertMissing(Photos::path($this->group->id, $gone->key, 'small'));
+        $this->assertSame(1, ModerationLog::where(['action' => 'photo_erased', 'group_photo_id' => $gone->id, 'actor_id' => $admin->id])->count());
+        $this->assertSame(1, ModerationLog::where('action', 'photo_removed')->where('group_photo_id', $gone->id)->count());
+        $this->actingAs($admin)->get('/admin/photos')->assertInertia(fn ($page) => $page->has('photos', 0));
+        $this->actingAs($admin)->get("/admin/photos/{$gone->uuid}/small")->assertNotFound();
+    }
+
+    public function test_a_photo_with_an_open_appeal_or_report_is_deleted_only_after_a_second_confirmation_and_cannot_then_be_appealed(): void
+    {
+        [$writer, $moderator, $pictured] = [$this->person('member'), $this->person('moderator'), $this->person('member')];
+        $admin = $this->person(account: 'administrator');
+        $this->add($writer);
+        $photo = GroupPhoto::sole();
+        $this->actingAs($pictured)->post("/groups/walkers/photos/{$photo->uuid}/report", ['category' => 'photo_of_me']);
+        $this->actingAs($moderator)->delete("/groups/walkers/photos/{$photo->uuid}");
+        $decision = ModerationLog::where('action', 'photo_removed')->sole();
+        $this->actingAs($writer)->post("/groups/decisions/{$decision->id}", ['body' => 'Please'])->assertSessionHas('success');
+
+        $this->actingAs($admin)->get('/admin/photos')->assertInertia(fn ($page) => $page->where('photos.0.underReview', true));
+        $this->actingAs($admin)->post('/admin/photos/delete', ['photos' => [$photo->uuid]])->assertSessionHas('error');
+        $this->assertNull($photo->refresh()->erased_at);
+        Storage::disk('local')->assertExists(Photos::path($this->group->id, $photo->key, 'large'));
+
+        $this->actingAs($admin)->post('/admin/photos/delete', ['photos' => [$photo->uuid], 'confirm_open' => true])->assertSessionHas('success');
+        $this->assertNotNull($photo->refresh()->erased_at);
+        Storage::disk('local')->assertMissing(Photos::path($this->group->id, $photo->key, 'large'));
+
+        // Nothing shows a picture any more, and the decision can no longer be appealed on its own.
+        $this->actingAs($admin)->get('/admin/reports/'.Report::sole()->id)->assertOk()->assertInertia(fn ($page) => $page->where('picture', null)->etc());
+        $this->actingAs($writer)->get('/groups/decisions')->assertInertia(fn ($page) => $page->where('decisions.0.picture', null));
+        $this->assertFalse(Appeals::mayAppeal($decision->fresh(), $writer));
     }
 }

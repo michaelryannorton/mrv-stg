@@ -13,6 +13,7 @@ import {
     Frame,
     GraduationCap,
     Image as ImageIcon,
+    ImageOff,
     Inbox,
     Landmark,
     Layers,
@@ -120,6 +121,7 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
                 admin && { title: 'Users', url: '/admin/users', icon: Users },
                 admin && auth.groups && { title: 'Manage groups', url: '/admin/groups', icon: UsersRound },
                 admin && auth.groups && { title: 'Reports', url: '/admin/reports', icon: Flag, count: waiting.reports },
+                admin && auth.groups && { title: 'Removed photos', url: '/admin/photos', icon: ImageOff },
             ),
         },
     ].filter((group) => group.items.length > 0);

@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A photo in a group's album. Read and written only through App\Support\Groups\Photos. */
 class GroupPhoto extends Model
 {
-    protected $fillable = ['uuid', 'community_group_id', 'event_id', 'author_id', 'key', 'width', 'height', 'caption', 'held_at', 'held_reason', 'removed_at', 'public_consent_at', 'public_at', 'public_by', 'public_note'];
+    protected $fillable = ['uuid', 'community_group_id', 'event_id', 'author_id', 'key', 'width', 'height', 'caption', 'held_at', 'held_reason', 'removed_at', 'erased_at', 'public_consent_at', 'public_at', 'public_by', 'public_note'];
 
-    protected $casts = ['held_at' => 'datetime', 'removed_at' => 'datetime', 'public_consent_at' => 'datetime', 'public_at' => 'datetime'];
+    protected $casts = ['held_at' => 'datetime', 'removed_at' => 'datetime', 'erased_at' => 'datetime', 'public_consent_at' => 'datetime', 'public_at' => 'datetime'];
 
     protected static function booted(): void
     {
