@@ -8,6 +8,8 @@ use App\Models\EventResponse;
 use App\Models\EventWaiverAcceptance;
 use App\Models\GroupNotice;
 use App\Models\User;
+use App\Models\UserProfile;
+use App\Notifications\GroupDigestMail;
 use App\Notifications\GroupEventMail;
 use App\Support\Account\AccountRemoval;
 use App\Support\Groups\EventHosts;
@@ -354,5 +356,25 @@ class GroupQuestionTest extends TestCase
             route('groups.events.update', ['mojave-makers', $event->uuid]),
             $this->data(['waiver' => 'Other words.', 'notify_waiver' => true, 'waiver_note' => str_repeat('x', 201)]),
         )->assertSessionHasErrors('waiver_note');
+    }
+
+    public function test_a_waiver_notice_goes_as_its_own_email_with_the_reason_even_to_someone_who_gets_a_summary(): void
+    {
+        Notification::fake();
+        $this->owner->givePermissionTo(Permission::findOrCreate(GroupRules::USE_WAIVERS, 'web'));
+        $event = $this->event();
+        $member = $this->member();
+        UserProfile::updateOrCreate(['user_id' => $member->id], ['email_digest' => true]);
+        $this->signUp($member, $event, $this->full($event))->assertSessionHasNoErrors();
+        GroupNotice::query()->delete();
+
+        $this->actingAs($this->owner)->put(
+            route('groups.events.update', ['mojave-makers', $event->uuid]),
+            $this->data(['waiver' => 'Other words.', 'notify_waiver' => true, 'waiver_note' => 'Insurance changed.']),
+        )->assertSessionHas('success', __('groups.done.waiver_told'));
+        GroupNotices::send();
+
+        Notification::assertSentTo($member, GroupEventMail::class, fn (GroupEventMail $mail) => $mail->kind === 'waiver_changed' && $mail->note === 'Insurance changed.');
+        Notification::assertNotSentTo($member, GroupDigestMail::class);
     }
 }
