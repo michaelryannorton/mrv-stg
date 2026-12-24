@@ -56,8 +56,11 @@ class FindHelpTest extends TestCase
 
         $this->assertSame(count($rows), HelpResource::count());
         $this->assertSame(0, HelpResource::where('status', 'ready')->count());
-        $this->assertSame(count(array_filter($rows, fn ($r) => $r['status'] !== 'pending')), HelpResource::where('is_hidden', true)->count());
-        $this->assertSame(0, HelpResource::whereIn('status', ['hold', 'closed'])->where('is_hidden', false)->count());
+        // Nothing is shown until an administrator makes it Public; the file's own answer is kept for the review.
+        $this->assertSame(count($rows), HelpResource::where('is_hidden', true)->count());
+        $this->assertSame(count($rows), HelpResource::where('review_state', 'in_progress')->count());
+        $this->assertSame(count(array_filter($rows, fn ($r) => $r['status'] === 'pending')), HelpResource::where('research_shown', true)->count());
+        $this->assertSame(0, HelpResource::whereIn('status', ['hold', 'closed'])->where('research_shown', true)->count());
         $this->assertSame(0, HelpResource::whereNotNull('confirmed_on')->count());
 
         HelpResource::where('source_id', 'HD-009')->update(['description' => 'Edited by hand.']);

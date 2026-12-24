@@ -40,10 +40,13 @@ class GalleriesTest extends TestCase
         $this->artisan('galleries:import')->assertSuccessful();
 
         $this->assertSame(count($rows), Gallery::count());
-        $this->assertSame(count(array_filter($rows, fn ($r) => $r['public'])), Gallery::where('is_hidden', false)->count());
-        $this->assertSame([], Gallery::where('is_hidden', false)->whereNotIn('state', ['gallery_candidate', 'adjacent_candidate', 'program'])->pluck('source_id')->all());
-        $this->assertSame([], Gallery::where('is_hidden', false)->whereNotIn('area', ['Victor Valley', 'Mountains', 'Barstow', 'Antelope Valley', 'Morongo Basin', 'Inland Empire'])->pluck('source_id')->all());
-        $this->assertSame(26, Gallery::where('is_hidden', false)->where('area', 'Inland Empire')->count());
+        // Nothing is shown until an administrator makes it Public; the file's own answer is kept for the review.
+        $this->assertSame(0, Gallery::where('is_hidden', false)->count());
+        $this->assertSame(count($rows), Gallery::where('review_state', 'in_progress')->count());
+        $this->assertSame(count(array_filter($rows, fn ($r) => $r['public'])), Gallery::where('research_shown', true)->count());
+        $this->assertSame([], Gallery::where('research_shown', true)->whereNotIn('state', ['gallery_candidate', 'adjacent_candidate', 'program'])->pluck('source_id')->all());
+        $this->assertSame([], Gallery::where('research_shown', true)->whereNotIn('area', ['Victor Valley', 'Mountains', 'Barstow', 'Antelope Valley', 'Morongo Basin', 'Inland Empire'])->pluck('source_id')->all());
+        $this->assertSame(26, Gallery::where('research_shown', true)->where('area', 'Inland Empire')->count());
         // Every record starts marked as not confirmed, and a personal address is kept for staff only.
         $this->assertSame(0, Gallery::where('needs_check', false)->count());
         $this->assertSame(0, Gallery::where('email', 'like', '%@gmail.%')->where('show_contact', true)->count());

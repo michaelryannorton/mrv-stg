@@ -1,4 +1,8 @@
 import { selectClass } from '@/components/arts/shared';
+import { BulkBar } from '@/components/collections/bulk-bar';
+import { ExportLinks } from '@/components/collections/export-links';
+import { ReviewBadges } from '@/components/collections/review-badges';
+import { ReviewFilters } from '@/components/collections/review-filters';
 import { Flash } from '@/components/groups/flash';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { EmptyState, Panel, RowList } from '@/components/layout/panel';
@@ -7,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { type ReviewProps } from '@/lib/collections';
 import { galleryListQuery, type GalleryListChoices, type GalleryOptions, type GalleryRow } from '@/lib/galleries-admin';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
@@ -18,10 +23,12 @@ interface Props {
     statuses: Record<string, string>;
     options: GalleryOptions;
     counts: { shown: number; wording: number; all: number };
+    review: ReviewProps;
 }
 
-export default function GalleriesAdminIndex({ galleries, page, choices, statuses, options, counts }: Props) {
+export default function GalleriesAdminIndex({ galleries, page, choices, statuses, options, counts, review }: Props) {
     const [q, setQ] = useState(choices.q);
+    const [selected, setSelected] = useState<number[]>([]);
 
     const go = (next: Partial<GalleryListChoices>, to = 1) =>
         router.get(route('galleries.manage.index'), galleryListQuery({ ...choices, ...next }, to), { preserveScroll: true });
@@ -32,7 +39,7 @@ export default function GalleriesAdminIndex({ galleries, page, choices, statuses
             <PageBody>
                 <PageHeader
                     title={`Art galleries (${counts.all})`}
-                    facts={`${counts.shown} shown on the page, ${counts.wording} of them with no visitor wording yet. Saving a change puts it on the page at once.`}
+                    facts={`${counts.shown} shown on the page, ${counts.wording} of them with no visitor wording yet. Only an administrator makes a record Public.`}
                 >
                     <Button size="sm" variant="outline" asChild>
                         <a href={route('galleries.index')} target="_blank" rel="noopener">
@@ -42,6 +49,7 @@ export default function GalleriesAdminIndex({ galleries, page, choices, statuses
                     <Button size="sm" asChild>
                         <Link href={route('galleries.manage.create')}>Add a record</Link>
                     </Button>
+                    <ExportLinks review={review} filters={galleryListQuery(choices)} />
                 </PageHeader>
                 <Flash />
 
@@ -77,18 +85,35 @@ export default function GalleriesAdminIndex({ galleries, page, choices, statuses
                             ))}
                         </select>
                     </div>
+                    <ReviewFilters review={review} attention={choices.attention} state={choices.state} onChange={(n) => go(n)} />
                 </form>
 
                 {galleries.length === 0 ? (
                     <EmptyState title="No records match." />
                 ) : (
                     <Panel title={`${page.total} ${page.total === 1 ? 'record' : 'records'}, page ${page.current} of ${page.last}`}>
+                        <BulkBar
+                            review={review}
+                            routeName="galleries.manage.bulk"
+                            ids={galleries.map((x) => x.id)}
+                            selected={selected}
+                            onSelect={setSelected}
+                            total={page.total}
+                            filters={galleryListQuery(choices)}
+                        />
                         <RowList>
                             {galleries.map((g) => (
                                 <li
                                     key={g.id}
                                     className="flex flex-col items-start gap-3 py-3 text-sm first:pt-0 last:pb-0 sm:flex-row sm:justify-between"
                                 >
+                                    <input
+                                        type="checkbox"
+                                        className="mt-1"
+                                        aria-label={`Select ${g.name}`}
+                                        checked={selected.includes(g.id)}
+                                        onChange={(e) => setSelected(e.target.checked ? [...selected, g.id] : selected.filter((id) => id !== g.id))}
+                                    />
                                     <div className="flex w-full min-w-0 flex-col gap-1 sm:flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <Link
@@ -98,7 +123,7 @@ export default function GalleriesAdminIndex({ galleries, page, choices, statuses
                                                 {g.name}
                                             </Link>
                                             <span className="text-muted-foreground">{g.city}</span>
-                                            {g.hidden && <Badge variant="secondary">Hidden</Badge>}
+                                            <ReviewBadges row={g} />
                                             {g.attention.map((reason) => (
                                                 <Badge key={reason} variant="outline">
                                                     {reason}

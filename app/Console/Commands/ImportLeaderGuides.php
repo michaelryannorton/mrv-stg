@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\LeaderGuide;
+use App\Support\Collections\ImportedRecord;
 use App\Support\Leaders\LeaderGuides;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -49,7 +50,7 @@ class ImportLeaderGuides extends Command
         if (! $this->option('dry-run')) {
             DB::transaction(function () use ($new) {
                 foreach ($new as $row) {
-                    LeaderGuide::create([...$row, 'status' => 'draft', 'is_hidden' => false]);
+                    LeaderGuide::create(ImportedRecord::stamp([...$row, 'status' => 'draft'], true));
                 }
             });
         }
@@ -60,6 +61,29 @@ class ImportLeaderGuides extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /** The guides in a folder (used by `collections:update`), or null when one is malformed or none is there. @return list<array<string, mixed>>|null */
+    public function rowsFrom(?string $dir = null): ?array
+    {
+        $files = glob(rtrim($dir ?? resource_path('data/leader-guides'), '/').'/*.md') ?: [];
+        sort($files);
+        $rows = [];
+        foreach ($files as $file) {
+            $row = $this->parse((string) file_get_contents($file));
+            if ($row === null) {
+                return null;
+            }
+            $rows[] = $row;
+        }
+
+        return $rows === [] ? null : $rows;
+    }
+
+    /** The columns a guide would be written with. @param array<string, mixed> $row @return array<string, mixed> */
+    public function recordFor(array $row): array
+    {
+        return [...$row, 'status' => 'draft'];
     }
 
     /** @return array<string, mixed>|null */

@@ -1,7 +1,10 @@
 // The Art Galleries staff screens: the shape of the form and of the list, as the controller sends them
 // (App\Support\Galleries\GalleryForm::values and App\Http\Controllers\Galleries\GalleryController).
 
+import { type ReviewChoices, type ReviewRecord, type ReviewRow } from '@/lib/collections';
+
 export type GalleryValues = {
+    version: string;
     name: string;
     city: string;
     area: string;
@@ -19,13 +22,14 @@ export type GalleryValues = {
     elsewhere_kind: string;
     elsewhere_slug: string;
     sources: { label: string; url: string }[];
-    needs_check: boolean;
+    confirmed_on: string;
+    confirmed_method: string;
     checked_on: string;
     internal_notes: string;
-    is_hidden: boolean;
 };
 
 export interface GalleryOptions {
+    confirm_methods: Record<string, string>;
     types: Record<string, string>;
     visit: Record<string, string>;
     areas: string[];
@@ -38,7 +42,7 @@ export interface GalleryParent {
     city: string;
 }
 
-export interface GalleryRecord {
+export interface GalleryRecord extends ReviewRecord {
     id: number;
     name: string;
     slug: string;
@@ -50,7 +54,7 @@ export interface GalleryRecord {
     saved: string | null;
 }
 
-export interface GalleryRow {
+export interface GalleryRow extends ReviewRow {
     id: number;
     name: string;
     city: string;
@@ -61,7 +65,7 @@ export interface GalleryRow {
     attention: string[];
 }
 
-export interface GalleryListChoices {
+export interface GalleryListChoices extends ReviewChoices {
     status: string;
     q: string;
     area: string;
@@ -73,6 +77,8 @@ export function galleryListQuery(choices: GalleryListChoices, page = 1): Record<
     if (choices.status !== 'shown') query.status = choices.status;
     if (choices.q !== '') query.q = choices.q;
     if (choices.area !== '') query.area = choices.area;
+    if (choices.attention !== '') query.attention = choices.attention;
+    if (choices.state !== '') query.state = choices.state;
     if (page > 1) query.page = String(page);
 
     return query;

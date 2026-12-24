@@ -3,6 +3,7 @@
 namespace App\Support\Galleries;
 
 use App\Models\Gallery;
+use App\Support\Collections\Collections;
 use App\Support\Listings\ListingForm;
 use Illuminate\Validation\Rule;
 
@@ -34,6 +35,7 @@ class GalleryForm
     {
         return [
             'types' => self::TYPES,
+            'confirm_methods' => Collections::CONFIRM_METHODS,
             'visit' => self::VISIT,
             'areas' => Gallery::query()->distinct()->orderBy('area')->pluck('area')->all(),
             'cities' => Gallery::query()->distinct()->orderBy('city')->pluck('city')->all(),
@@ -83,10 +85,10 @@ class GalleryForm
             'sources' => 'nullable|array|max:15',
             'sources.*.label' => 'required|string|max:200',
             'sources.*.url' => 'required|string|max:1000|url:http,https',
-            'needs_check' => 'boolean',
+            'confirmed_on' => 'nullable|date|before_or_equal:today',
+            'confirmed_method' => ['nullable', Rule::in(['', ...array_keys(Collections::CONFIRM_METHODS)])],
             'checked_on' => 'nullable|date',
             'internal_notes' => 'nullable|string|max:5000',
-            'is_hidden' => 'boolean',
         ];
     }
 
@@ -131,10 +133,10 @@ class GalleryForm
             'show_contact' => $g ? (bool) $g->show_contact : true,
             'elsewhere_kind' => $s($g?->elsewhere_kind), 'elsewhere_slug' => $s($g?->elsewhere_slug),
             'sources' => array_map(fn (array $row) => ['label' => $s($row['label'] ?? ''), 'url' => $s($row['url'] ?? '')], $g?->sources ?? []),
-            'needs_check' => $g ? (bool) $g->needs_check : true,
+            'confirmed_on' => $g?->confirmed_on ? $g->confirmed_on->format('Y-m-d') : '',
+            'confirmed_method' => $s($g?->confirmed_method),
             'checked_on' => $g?->checked_on ? $g->checked_on->format('Y-m-d') : '',
             'internal_notes' => $s($g?->internal_notes),
-            'is_hidden' => $g ? (bool) $g->is_hidden : true,
         ];
     }
 
@@ -164,10 +166,10 @@ class GalleryForm
             'show_contact' => (bool) ($data['show_contact'] ?? true),
             'elsewhere_kind' => $text('elsewhere_kind'), 'elsewhere_slug' => $text('elsewhere_slug'),
             'sources' => array_values(array_map(fn (array $row) => ['label' => trim($row['label']), 'url' => trim($row['url'])], $data['sources'] ?? [])),
-            'needs_check' => (bool) ($data['needs_check'] ?? false),
+            'confirmed_on' => ($data['confirmed_on'] ?? null) ?: null, 'confirmed_method' => (string) ($data['confirmed_method'] ?? ''),
+            'needs_check' => empty($data['confirmed_on']),
             'checked_on' => ($data['checked_on'] ?? null) ?: null,
             'internal_notes' => $orNull('internal_notes'),
-            'is_hidden' => (bool) ($data['is_hidden'] ?? false),
         ];
     }
 }

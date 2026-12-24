@@ -27,6 +27,29 @@ describe('sidebarGroups', () => {
         expect(shown({ roles: ['editor'], permissions: ['art.manage'] }).map(([label]) => label)).toEqual(['', 'Site content', 'Listings']);
     });
 
+    it('lists a collection only to a person who may edit it', () => {
+        const listings = (changes: Partial<Auth>) => shown(changes).find(([label]) => label === 'Listings')?.[1] ?? [];
+        const all = ['collection.outdoors.edit', 'collection.galleries.edit', 'collection.find-help.edit', 'collection.lead-a-group.edit'];
+
+        expect(listings({ roles: ['editor'], permissions: ['art.manage', ...all] })).toEqual([
+            'Art',
+            'Farmers Markets',
+            'Museums',
+            'Outdoors',
+            'Art galleries',
+            'Find Help',
+            'Lead a Group',
+        ]);
+        // A member given Outdoors alone sees that one entry, and none of the site-editing groups.
+        expect(shown({ roles: ['resident', 'collection_editor'], permissions: ['collection.outdoors.edit'] })).toEqual([
+            ['', ['Dashboard', 'Groups', 'Manual']],
+            ['Listings', ['Outdoors']],
+        ]);
+        expect(
+            listings({ roles: ['resident', 'collection_editor'], permissions: ['collection.galleries.edit', 'collection.lead-a-group.edit'] }),
+        ).toEqual(['Art galleries', 'Lead a Group']);
+    });
+
     it('keeps the short list for a community member', () => {
         expect(shown({ limited: true, roles: ['resident'] })).toEqual([['', ['Groups', 'Help']]]);
         expect(shown({ limited: true, groups: false })).toEqual([]);

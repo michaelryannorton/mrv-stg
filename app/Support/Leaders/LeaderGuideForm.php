@@ -33,7 +33,6 @@ class LeaderGuideForm
             'status' => ['required', Rule::in(array_keys(self::STATUSES))],
             'reviewed_on' => ['nullable', 'date', 'before_or_equal:today'],
             'internal_notes' => ['nullable', 'string', 'max:4000'],
-            'is_hidden' => ['boolean'],
         ];
     }
 
@@ -61,7 +60,6 @@ class LeaderGuideForm
             'status' => $guide?->status ?? 'draft',
             'reviewed_on' => $guide?->reviewed_on?->format('Y-m-d') ?? '',
             'internal_notes' => $guide?->internal_notes ?? '',
-            'is_hidden' => $guide?->is_hidden ?? true,
         ];
     }
 
@@ -83,7 +81,6 @@ class LeaderGuideForm
             'status' => $data['status'],
             'reviewed_on' => ($data['reviewed_on'] ?? '') === '' ? null : $data['reviewed_on'],
             'internal_notes' => ($data['internal_notes'] ?? '') === '' ? null : trim($data['internal_notes']),
-            'is_hidden' => (bool) ($data['is_hidden'] ?? false),
         ];
     }
 }

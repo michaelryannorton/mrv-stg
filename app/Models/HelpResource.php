@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ReviewedRecord;
 use Illuminate\Database\Eloquent\Model;
 
 /** A program, referral or directory that helps people in the High Desert. Public pages read it only through App\Support\FindHelp\HelpDirectory. */
 class HelpResource extends Model
 {
+    use ReviewedRecord;
+
     protected $fillable = [
         'source_id', 'slug', 'name', 'scope', 'type', 'description', 'intake', 'phone', 'email', 'show_email', 'address', 'show_address',
         'cta_url', 'cta_directory', 'categories', 'areas', 'audience', 'hours', 'eligibility', 'cost', 'languages', 'organization', 'sources',

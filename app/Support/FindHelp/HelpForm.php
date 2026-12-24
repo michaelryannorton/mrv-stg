@@ -84,7 +84,6 @@ class HelpForm
             'confirmed_method' => ['nullable', Rule::in(['', ...array_keys(HelpDirectory::METHODS)])],
             'checked_on' => 'nullable|date',
             'internal_notes' => 'nullable|string|max:5000',
-            'is_hidden' => 'boolean',
         ];
     }
 
@@ -132,7 +131,6 @@ class HelpForm
             'confirmed_method' => $s($r?->confirmed_method),
             'checked_on' => $r?->checked_on ? $r->checked_on->format('Y-m-d') : '',
             'internal_notes' => $s($r?->internal_notes),
-            'is_hidden' => $r ? (bool) $r->is_hidden : true,
         ];
     }
 
@@ -169,7 +167,6 @@ class HelpForm
             'confirmed_on' => ($data['confirmed_on'] ?? null) ?: null, 'confirmed_method' => (string) ($data['confirmed_method'] ?? ''),
             'checked_on' => ($data['checked_on'] ?? null) ?: null,
             'internal_notes' => $orNull('internal_notes'),
-            'is_hidden' => (bool) ($data['is_hidden'] ?? false),
         ];
     }
 }

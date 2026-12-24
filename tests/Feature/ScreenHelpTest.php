@@ -25,6 +25,7 @@ class ScreenHelpTest extends TestCase
         'groups.index', 'groups.help', 'groups.accept', 'groups.concern.create', // the public layout, or help itself
         'content.media.list', 'content.pages.preview', 'profile.data', // data, or a page as a visitor sees it
         'groups.public-calendar', 'groups.events.public-calendar', 'groups.events.calendar', 'groups.events.join', // files and redirects
+        'collections.export', // a download, not a screen
         'groups.events.export', 'groups.members.export', 'groups.files.download', 'groups.photos.image', 'groups.public-photo',
         'groups.events.flyer', 'groups.events.sheet', // pages to print
         'holiday.manage.index', 'holiday.manage.edit', // hidden until 2027-09-01 (held/holiday-lights/README.md); its manual text was removed with it

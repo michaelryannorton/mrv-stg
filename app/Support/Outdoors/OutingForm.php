@@ -3,6 +3,7 @@
 namespace App\Support\Outdoors;
 
 use App\Models\Outing;
+use App\Support\Collections\Collections;
 use App\Support\Listings\ListingForm;
 use Illuminate\Validation\Rule;
 
@@ -20,6 +21,7 @@ class OutingForm
         return [
             'reach' => self::REACH,
             'access' => self::ACCESS,
+            'confirm_methods' => Collections::CONFIRM_METHODS,
             'regions' => Outing::query()->distinct()->orderBy('region')->pluck('region')->all(),
             'kinds' => Outing::query()->distinct()->orderBy('kind')->pluck('kind')->all(),
             'localities' => Outing::query()->distinct()->orderBy('locality')->pluck('locality')->all(),
@@ -75,10 +77,10 @@ class OutingForm
             'sources' => 'nullable|array|max:15',
             'sources.*.label' => 'required|string|max:200',
             'sources.*.url' => 'required|string|max:1000|url:http,https',
-            'needs_check' => 'boolean',
+            'confirmed_on' => 'nullable|date|before_or_equal:today',
+            'confirmed_method' => ['nullable', Rule::in(['', ...array_keys(Collections::CONFIRM_METHODS)])],
             'checked_on' => 'nullable|date',
             'internal_notes' => 'nullable|string|max:5000',
-            'is_hidden' => 'boolean',
         ];
     }
 
@@ -110,10 +112,10 @@ class OutingForm
             'location_hint' => $s($o?->location_hint), 'map_search' => $s($o?->map_search),
             'miles' => $s($o?->miles), 'distance_basis' => $s($o?->distance_basis), 'effort' => $s($o?->effort), 'gain_ft' => $s($o?->gain_ft),
             'sources' => array_map(fn (array $row) => ['label' => $s($row['label'] ?? ''), 'url' => $s($row['url'] ?? '')], $o?->sources ?? []),
-            'needs_check' => $o ? (bool) $o->needs_check : true,
+            'confirmed_on' => $o?->confirmed_on ? $o->confirmed_on->format('Y-m-d') : '',
+            'confirmed_method' => $s($o?->confirmed_method),
             'checked_on' => $o?->checked_on ? $o?->checked_on->format('Y-m-d') : '',
             'internal_notes' => $s($o?->internal_notes),
-            'is_hidden' => $o ? (bool) $o->is_hidden : true,
         ];
     }
 
@@ -140,10 +142,10 @@ class OutingForm
             'distance_basis' => $text('distance_basis'), 'effort' => $text('effort'),
             'gain_ft' => ($data['gain_ft'] ?? '') === '' || $data['gain_ft'] === null ? null : (int) $data['gain_ft'],
             'sources' => array_values(array_map(fn (array $row) => ['label' => trim($row['label']), 'url' => trim($row['url'])], $data['sources'] ?? [])),
-            'needs_check' => (bool) ($data['needs_check'] ?? false),
+            'confirmed_on' => ($data['confirmed_on'] ?? null) ?: null, 'confirmed_method' => (string) ($data['confirmed_method'] ?? ''),
+            'needs_check' => empty($data['confirmed_on']),
             'checked_on' => ($data['checked_on'] ?? null) ?: null,
             'internal_notes' => $orNull('internal_notes'),
-            'is_hidden' => (bool) ($data['is_hidden'] ?? false),
         ];
     }
 }

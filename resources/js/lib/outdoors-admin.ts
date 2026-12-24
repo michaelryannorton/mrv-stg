@@ -1,7 +1,10 @@
 // The Outdoors staff screens: the shape of the form and of the list, as the controller sends them
 // (App\Support\Outdoors\OutingForm::values and App\Http\Controllers\Outdoors\OutingController).
 
+import { type ReviewChoices, type ReviewRecord, type ReviewRow } from '@/lib/collections';
+
 export type OutingValues = {
+    version: string;
     name: string;
     parent_id: string;
     locality: string;
@@ -23,13 +26,14 @@ export type OutingValues = {
     effort: string;
     gain_ft: string;
     sources: { label: string; url: string }[];
-    needs_check: boolean;
+    confirmed_on: string;
+    confirmed_method: string;
     checked_on: string;
     internal_notes: string;
-    is_hidden: boolean;
 };
 
 export interface OutingOptions {
+    confirm_methods: Record<string, string>;
     reach: Record<string, string>;
     access: Record<string, string>;
     regions: string[];
@@ -43,7 +47,7 @@ export interface OutingParent {
     locality: string;
 }
 
-export interface OutingRecord {
+export interface OutingRecord extends ReviewRecord {
     id: number;
     name: string;
     slug: string;
@@ -54,7 +58,7 @@ export interface OutingRecord {
     saved: string | null;
 }
 
-export interface OutingRow {
+export interface OutingRow extends ReviewRow {
     id: number;
     name: string;
     locality: string;
@@ -66,7 +70,7 @@ export interface OutingRow {
     attention: string[];
 }
 
-export interface OutingListChoices {
+export interface OutingListChoices extends ReviewChoices {
     status: string;
     q: string;
     region: string;
@@ -80,6 +84,8 @@ export function listQuery(choices: OutingListChoices, page = 1): Record<string, 
     if (choices.q !== '') query.q = choices.q;
     if (choices.region !== '') query.region = choices.region;
     if (choices.reach !== '') query.reach = choices.reach;
+    if (choices.attention !== '') query.attention = choices.attention;
+    if (choices.state !== '') query.state = choices.state;
     if (page > 1) query.page = String(page);
 
     return query;

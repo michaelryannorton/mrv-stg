@@ -158,7 +158,7 @@ class FindHelpAdminTest extends TestCase
         config(['app.invite_only' => false]);
         $editor = $this->staff('editor');
         $this->actingAs($editor)->get('/manage/find-help/create')->assertInertia(fn (Assert $p) => $p->component('find-help-admin/edit')
-            ->where('resource', null)->where('values.is_hidden', true)->where('values.status', 'pending')->where('values.show_address', true)->has('options.needs', 19));
+            ->where('resource', null)->where('review.canPublish', false)->where('values.status', 'pending')->where('values.show_address', true)->has('options.needs', 19));
 
         $fields = [...HelpForm::values(null), 'name' => 'New Clinic', 'description' => 'Primary care.', 'categories' => ['HEALTH.CARE'], 'areas' => ['hesperia'], 'phone' => '760-555-0111'];
         $this->actingAs($editor)->post('/manage/find-help', $fields)->assertSessionHasNoErrors()->assertSessionHas('success');
@@ -169,6 +169,7 @@ class FindHelpAdminTest extends TestCase
         $this->assertSame('new-clinic-2', HelpResource::where('source_id', 'MRV-H002')->value('slug'));
         $this->assertTrue($first->is_hidden);
         $this->assertSame('pending', $first->status);
+        $this->assertSame('in_progress', $first->review_state);
         $this->get('/find-help/new-clinic')->assertNotFound();
 
         $this->actingAs($editor)->post('/manage/find-help', HelpForm::values(null))->assertSessionHasErrors(['name', 'description', 'categories', 'areas']);

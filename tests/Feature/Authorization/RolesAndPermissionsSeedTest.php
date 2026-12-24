@@ -19,10 +19,10 @@ class RolesAndPermissionsSeedTest extends TestCase
         $migration->up();
     }
 
-    public function test_the_seven_roles_exist(): void
+    public function test_the_eight_roles_exist(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['administrator', 'editor', 'curator', 'organization_manager', 'market_manager', 'artist', 'resident'],
+            ['administrator', 'editor', 'curator', 'organization_manager', 'market_manager', 'artist', 'resident', 'collection_editor'],
             Role::pluck('name')->all()
         );
     }
@@ -39,7 +39,8 @@ class RolesAndPermissionsSeedTest extends TestCase
 
     public function test_editors_and_curators_get_only_their_permissions(): void
     {
-        foreach (['editor' => ['channels.curate', 'profile.edit', 'art.manage'], 'curator' => ['channels.curate', 'profile.edit']] as $role => $permissions) {
+        $collections = ['collection.outdoors.edit', 'collection.galleries.edit', 'collection.find-help.edit', 'collection.lead-a-group.edit'];
+        foreach (['editor' => ['channels.curate', 'profile.edit', 'art.manage', ...$collections], 'curator' => ['channels.curate', 'profile.edit']] as $role => $permissions) {
             $this->assertEqualsCanonicalizing($permissions, Role::findByName($role)->permissions->pluck('name')->all());
         }
     }

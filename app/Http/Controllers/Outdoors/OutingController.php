@@ -2,11 +2,18 @@
 
 namespace App\Http\Controllers\Outdoors;
 
+use App\Http\Controllers\Concerns\ReviewsCollection;
 use App\Http\Controllers\Controller;
 use App\Models\Outing;
 use App\Models\User;
+use App\Support\Collections\CollectionAccess;
+use App\Support\Collections\CollectionFilters;
+use App\Support\Collections\Collections;
+use App\Support\Collections\Review;
+use App\Support\Collections\Revisions;
 use App\Support\Outdoors\OutingAttention;
 use App\Support\Outdoors\OutingForm;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -14,15 +21,22 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Administrators and editors: the outdoor records behind /outdoors. Saving goes live at once. */
+/** Editors of Outdoors: the outdoor records behind /outdoors. A record reaches the page only when an administrator makes it Public. */
 class OutingController extends Controller
 {
+    use ReviewsCollection;
+
     private const PER_PAGE = 40;
 
     /** The choices on the list, as they come in the address. */
     private const STATUSES = ['shown' => 'Shown on the page', 'wording' => 'Shown, no visitor wording yet', 'hidden' => 'Hidden', 'hold' => 'On hold', 'all' => 'All'];
 
-    public function index(Request $request): Response
+    protected function collectionKey(): string
+    {
+        return 'outdoors';
+    }
+
+    protected function filteredQuery(Request $request): Builder
     {
         $status = array_key_exists((string) $request->query('status'), self::STATUSES) ? (string) $request->query('status') : 'shown';
         $q = mb_substr(trim((string) $request->query('q', '')), 0, 80);
@@ -38,7 +52,17 @@ class OutingController extends Controller
             ->when($reach !== '', fn ($b) => $b->where('reach', $reach))
             ->when($q !== '', fn ($b) => $b->where(fn ($w) => $w->where('name', 'like', '%'.addcslashes($q, '%_\\').'%')->orWhere('locality', 'like', '%'.addcslashes($q, '%_\\').'%')->orWhere('source_id', $q)));
 
-        $page = $query->orderBy('name')->paginate(self::PER_PAGE)->withQueryString();
+        return CollectionFilters::apply($query, 'outdoors', $request, $request->user());
+    }
+
+    public function index(Request $request): Response
+    {
+        $status = array_key_exists((string) $request->query('status'), self::STATUSES) ? (string) $request->query('status') : 'shown';
+        $q = mb_substr(trim((string) $request->query('q', '')), 0, 80);
+        $region = (string) $request->query('region', '');
+        $reach = array_key_exists((string) $request->query('reach'), OutingForm::REACH) ? (string) $request->query('reach') : '';
+
+        $page = $this->filteredQuery($request)->with(['assignee:id,name', 'checker:id,name'])->orderBy('name')->paginate(self::PER_PAGE)->withQueryString();
 
         return Inertia::render('outdoors-admin/index', [
             'outings' => $page->getCollection()->map(fn (Outing $o) => [
@@ -51,9 +75,13 @@ class OutingController extends Controller
                 'hidden' => $o->is_hidden,
                 'checked' => $o->checked_on ? $o->checked_on->format('M j, Y') : 'Never',
                 'attention' => OutingAttention::reasons($o),
+                ...$this->reviewRow($o),
             ])->values(),
             'page' => ['current' => $page->currentPage(), 'last' => $page->lastPage(), 'total' => $page->total()],
-            'choices' => ['status' => $status, 'q' => $q, 'region' => $region, 'reach' => $reach],
+            'choices' => [
+                'status' => $status, 'q' => $q, 'region' => $region, 'reach' => $reach,
+                'attention' => (string) $request->query('attention', ''), 'state' => (string) $request->query('state', ''),
+            ],
             'statuses' => self::STATUSES,
             'options' => OutingForm::options(),
             'counts' => [
@@ -61,10 +89,11 @@ class OutingController extends Controller
                 'wording' => Outing::where('is_hidden', false)->where(fn ($w) => $w->whereNull('summary')->orWhere('summary', ''))->count(),
                 'all' => Outing::count(),
             ],
+            'review' => $this->reviewProps($request),
         ]);
     }
 
-    public function edit(Outing $outing): Response
+    public function edit(Request $request, Outing $outing): Response
     {
         $editor = $outing->updated_by ? User::find($outing->updated_by)?->name : null;
 
@@ -81,18 +110,25 @@ class OutingController extends Controller
                 'parts' => $outing->children()->count(),
                 'onPage' => ! $outing->is_hidden && $outing->access !== 'hold',
                 'saved' => $editor ? "Last saved {$outing->updated_at->timezone('America/Los_Angeles')->format('M j, Y')} by {$editor}." : null,
+                'version' => $outing->updated_at?->toIso8601String(),
+                ...$this->reviewRow($outing->loadMissing(['assignee:id,name', 'checker:id,name'])),
+                'unmet' => Collections::get('outdoors')->unmet($outing),
+                'blockers' => Collections::get('outdoors')->blockers($outing),
             ],
+            'review' => $this->reviewProps($request),
+            'history' => Revisions::recent($outing, CollectionAccess::canReadNotes($request->user(), 'outdoors')),
         ]);
     }
 
     /** A new place starts hidden and marked as not confirmed, so nothing reaches the page until an editor decides. */
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return Inertia::render('outdoors-admin/edit', [
             'options' => OutingForm::options(),
             'parents' => OutingForm::parents(),
             'values' => OutingForm::values(null),
             'outing' => null,
+            'review' => $this->reviewProps($request),
         ]);
     }
 
@@ -105,28 +141,31 @@ class OutingController extends Controller
             'source_id' => $this->nextSourceId(),
             'slug' => $this->slug($record['name'], $record['locality']),
             'updated_by' => $request->user()->id,
+            'review_state' => 'in_progress',
         ]);
+        Revisions::record($outing, 'created', $request->user());
 
-        return redirect()->route('outdoors.manage.edit', $outing)->with('success', $outing->is_hidden
-            ? 'Added. This place is hidden from the page until you untick Hide.'
-            : 'Added. It is on the Outdoors page now.');
+        return redirect()->route('outdoors.manage.edit', $outing)->with('success', 'Added. It is In progress and is not on the page. Mark it Complete when it is ready for an administrator to review.');
     }
 
     public function update(Request $request, Outing $outing): RedirectResponse
     {
         $data = $this->validated($request, $outing);
-        $outing->fill([...OutingForm::record($data), 'updated_by' => $request->user()->id])->save();
+        if ($stale = $this->changedSince($request, $outing)) {
+            return back()->withInput()->with('error', $stale);
+        }
+        $changed = Revisions::save($outing, [...OutingForm::record($data), 'updated_by' => $request->user()->id], $request->user());
 
         return redirect()->route('outdoors.manage.edit', $outing)
-            ->with('success', $outing->is_hidden ? 'Saved. This place is hidden from the page.' : 'Saved. It is on the Outdoors page now.');
+            ->with('success', $changed ? ($outing->is_hidden ? 'Saved.' : 'Saved. It is on the Outdoors page now.') : 'Nothing had changed.');
     }
 
     /** For when the details were confirmed and nothing changed. */
     public function checked(Request $request, Outing $outing): RedirectResponse
     {
-        $outing->update(['checked_on' => now('America/Los_Angeles')->toDateString(), 'updated_by' => $request->user()->id]);
+        $refusal = Review::apply($outing, 'checked', $request->user());
 
-        return back()->with('success', "{$outing->name}: marked as checked today.");
+        return $refusal ? back()->with('error', $refusal) : back()->with('success', "{$outing->name}: marked as checked today.");
     }
 
     /**
@@ -140,9 +179,6 @@ class OutingController extends Controller
         $request->merge(OutingForm::withSchemes($request->only('sources')));
         $validator = Validator::make($request->all(), OutingForm::rules(), OutingForm::messages());
         $validator->after(function ($v) use ($request, $outing) {
-            if ($request->input('access') === 'hold' && ! $request->boolean('is_hidden')) {
-                $v->errors()->add('is_hidden', 'A place on hold is never shown. Hide it, or change its visiting status.');
-            }
             $parent = $request->filled('parent_id') ? Outing::find($request->input('parent_id')) : null;
             if ($parent === null) {
                 return;

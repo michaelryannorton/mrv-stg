@@ -1,7 +1,10 @@
 // The Lead a Group staff screens: the shape of the form and of the list, as the controller sends them
 // (App\Support\Leaders\LeaderGuideForm::values and App\Http\Controllers\Leaders\LeaderGuideController).
 
+import { type ReviewChoices, type ReviewRecord, type ReviewRow } from '@/lib/collections';
+
 export type GuideValues = {
+    version: string;
     title: string;
     summary: string;
     stage: string;
@@ -11,7 +14,6 @@ export type GuideValues = {
     status: string;
     reviewed_on: string;
     internal_notes: string;
-    is_hidden: boolean;
 };
 
 export interface GuideOptions {
@@ -20,7 +22,7 @@ export interface GuideOptions {
     statuses: Record<string, string>;
 }
 
-export interface GuideRecord {
+export interface GuideRecord extends ReviewRecord {
     id: number;
     title: string;
     slug: string;
@@ -29,7 +31,7 @@ export interface GuideRecord {
     reviewed_by: string | null;
 }
 
-export interface GuideRow {
+export interface GuideRow extends ReviewRow {
     id: number;
     title: string;
     stage: string;
@@ -40,7 +42,7 @@ export interface GuideRow {
     reviewed: string;
 }
 
-export interface GuideListChoices {
+export interface GuideListChoices extends ReviewChoices {
     status: string;
     stage: string;
     q: string;
@@ -53,5 +55,7 @@ export function guideListQuery(choices: GuideListChoices): Record<string, string
     if (choices.stage !== '') query.stage = choices.stage;
     if (choices.q !== '') query.q = choices.q;
 
+    if (choices.attention !== '') query.attention = choices.attention;
+    if (choices.state !== '') query.state = choices.state;
     return query;
 }

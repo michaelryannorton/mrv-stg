@@ -110,12 +110,14 @@ class LeaderGuideAdminTest extends TestCase
         $editor = $this->staff('editor');
         $this->guide('A new idea');
 
-        $this->actingAs($editor)->get('/manage/lead-a-group/create')->assertInertia(fn (Assert $p) => $p->where('values.is_hidden', true)->where('values.status', 'draft'));
+        $this->actingAs($editor)->get('/manage/lead-a-group/create')->assertInertia(fn (Assert $p) => $p->where('review.canPublish', false)->where('values.status', 'draft'));
         $this->actingAs($editor)->post('/manage/lead-a-group', $this->form($this->guide('Other'), ['title' => 'A new idea', 'summary' => 'Another.', 'body' => 'Words.']))->assertRedirect();
 
         $second = LeaderGuide::where('title', 'A new idea')->orderByDesc('id')->first();
         $this->assertSame('a-new-idea-2', $second->slug);
         $this->assertSame($editor->id, $second->updated_by);
+        $this->assertSame('in_progress', $second->review_state);
+        $this->assertTrue($second->is_hidden);
     }
 
     public function test_mark_as_checked_is_not_a_review(): void

@@ -69,6 +69,7 @@ class Manual
             'markets' => (bool) $viewer?->hasAnyRole(['market_manager', 'administrator']),
             'organizations' => (bool) $viewer?->hasAnyRole(['organization_manager', 'administrator']),
             'curator' => (bool) $viewer?->can('channels.curate'),
+            'collections' => (bool) $viewer?->hasAnyRole(['collection_editor', 'editor', 'administrator']),
             'editor' => (bool) $viewer?->hasAnyRole(['editor', 'administrator']),
             'administrator' => (bool) $viewer?->hasRole('administrator'),
             default => false,

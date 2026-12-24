@@ -1,4 +1,7 @@
 import { Field, selectClass, Tick } from '@/components/arts/shared';
+import { HistoryPanel } from '@/components/collections/history-panel';
+import { PrivateNotes } from '@/components/collections/private-notes';
+import { ReviewPanel } from '@/components/collections/review-panel';
 import { Flash } from '@/components/groups/flash';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageHeader } from '@/components/layout/page';
@@ -6,6 +9,7 @@ import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { type HistoryLine, type ReviewProps } from '@/lib/collections';
 import { toggleId, type HelpOptions, type HelpRecord, type HelpValues } from '@/lib/find-help-admin';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
@@ -19,8 +23,20 @@ const EVIDENCE: Record<string, Record<string, string>> = {
     address: { match: 'The street address appears in the source text.', no_match: 'The street address does not appear in the source text.' },
 };
 
-export default function FindHelpAdminEdit({ resource, values, options }: { resource: HelpRecord | null; values: HelpValues; options: HelpOptions }) {
-    const form = useForm<HelpValues>(values);
+export default function FindHelpAdminEdit({
+    resource,
+    values,
+    options,
+    review,
+    history,
+}: {
+    resource: HelpRecord | null;
+    values: HelpValues;
+    options: HelpOptions;
+    review: ReviewProps;
+    history?: HistoryLine[];
+}) {
+    const form = useForm<HelpValues>({ ...values, version: resource?.version ?? '' });
     const { data, setData, processing } = form;
     const errors = form.errors as Record<string, string>;
 
@@ -104,9 +120,11 @@ export default function FindHelpAdminEdit({ resource, values, options }: { resou
                     </p>
                 ) : (
                     <p className="text-muted-foreground text-xs">
-                        A new record starts hidden and listed as not confirmed. It reaches the page when you untick Hide and save.
+                        A new record starts In progress and is not on the page. Fill it in, then mark it Complete so an administrator can review it.
                     </p>
                 )}
+
+                {resource && <ReviewPanel review={review} record={resource} routeName="findhelp.manage.review" />}
 
                 <form onSubmit={save} className="flex flex-col gap-6">
                     <FormSection title="Who it is">
@@ -300,25 +318,24 @@ export default function FindHelpAdminEdit({ resource, values, options }: { resou
                                 {choose('confirmed_method', 'How it was confirmed', options.methods, undefined, 'Not confirmed')}
                             </div>
                             {text('closed_until', 'Closed until', { type: 'date', help: 'For a record closed for a time.' })}
-                            <Tick
-                                id="is_hidden"
-                                label="Hide this record from the public page"
-                                checked={data.is_hidden}
-                                onChange={(v) => setData('is_hidden', v)}
-                            />
-                            {errors.is_hidden && <p className="text-destructive text-sm">{errors.is_hidden}</p>}
                         </div>
                     </Panel>
 
+                    <PrivateNotes
+                        value={data.internal_notes}
+                        onChange={(v) => setData('internal_notes', v)}
+                        error={errors.internal_notes}
+                        notes={review.notes}
+                    />
+
                     <FormSection
-                        title="Ours only"
-                        description="Never shown to the public."
+                        title="The research notes and related records"
+                        description="Read only."
                         collapsible
                         errors={errors}
-                        open={data.internal_notes !== '' || errors.internal_notes !== undefined}
-                        summary="Notes, the research notes and related records"
+                        open={false}
+                        summary="The research notes and related records"
                     >
-                        {text('internal_notes', 'Notes', { rows: 4 })}
                         {resource?.editorial_note && (
                             <div className="text-sm">
                                 <p className="font-medium">The research notes (read only)</p>
@@ -352,6 +369,8 @@ export default function FindHelpAdminEdit({ resource, values, options }: { resou
                         </Button>
                     </SaveBar>
                 </form>
+
+                {resource && <HistoryPanel history={history ?? []} />}
             </div>
         </AppLayout>
     );

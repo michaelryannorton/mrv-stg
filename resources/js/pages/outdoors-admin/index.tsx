@@ -1,4 +1,8 @@
 import { selectClass } from '@/components/arts/shared';
+import { BulkBar } from '@/components/collections/bulk-bar';
+import { ExportLinks } from '@/components/collections/export-links';
+import { ReviewBadges } from '@/components/collections/review-badges';
+import { ReviewFilters } from '@/components/collections/review-filters';
 import { Flash } from '@/components/groups/flash';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { EmptyState, Panel, RowList } from '@/components/layout/panel';
@@ -7,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { type ReviewProps } from '@/lib/collections';
 import { listQuery, type OutingListChoices, type OutingOptions, type OutingRow } from '@/lib/outdoors-admin';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
@@ -18,10 +23,12 @@ interface Props {
     statuses: Record<string, string>;
     options: OutingOptions;
     counts: { shown: number; wording: number; all: number };
+    review: ReviewProps;
 }
 
-export default function OutdoorsAdminIndex({ outings, page, choices, statuses, options, counts }: Props) {
+export default function OutdoorsAdminIndex({ outings, page, choices, statuses, options, counts, review }: Props) {
     const [q, setQ] = useState(choices.q);
+    const [selected, setSelected] = useState<number[]>([]);
 
     const go = (next: Partial<OutingListChoices>, to = 1) =>
         router.get(route('outdoors.manage.index'), listQuery({ ...choices, ...next }, to), { preserveScroll: true });
@@ -32,7 +39,7 @@ export default function OutdoorsAdminIndex({ outings, page, choices, statuses, o
             <PageBody>
                 <PageHeader
                     title={`Outdoors (${counts.all})`}
-                    facts={`${counts.shown} shown on the page, ${counts.wording} of them with no visitor wording yet. Saving a change puts it on the page at once.`}
+                    facts={`${counts.shown} shown on the page, ${counts.wording} of them with no visitor wording yet. Only an administrator makes a record Public.`}
                 >
                     <Button size="sm" variant="outline" asChild>
                         <a href={route('outdoors.index')} target="_blank" rel="noopener">
@@ -42,6 +49,7 @@ export default function OutdoorsAdminIndex({ outings, page, choices, statuses, o
                     <Button size="sm" asChild>
                         <Link href={route('outdoors.manage.create')}>Add a place</Link>
                     </Button>
+                    <ExportLinks review={review} filters={listQuery(choices)} />
                 </PageHeader>
                 <Flash />
 
@@ -88,18 +96,35 @@ export default function OutdoorsAdminIndex({ outings, page, choices, statuses, o
                             ))}
                         </select>
                     </div>
+                    <ReviewFilters review={review} attention={choices.attention} state={choices.state} onChange={(n) => go(n)} />
                 </form>
 
                 {outings.length === 0 ? (
                     <EmptyState title="No places match." />
                 ) : (
                     <Panel title={`${page.total} ${page.total === 1 ? 'place' : 'places'}, page ${page.current} of ${page.last}`}>
+                        <BulkBar
+                            review={review}
+                            routeName="outdoors.manage.bulk"
+                            ids={outings.map((x) => x.id)}
+                            selected={selected}
+                            onSelect={setSelected}
+                            total={page.total}
+                            filters={listQuery(choices)}
+                        />
                         <RowList>
                             {outings.map((o) => (
                                 <li
                                     key={o.id}
                                     className="flex flex-col items-start gap-3 py-3 text-sm first:pt-0 last:pb-0 sm:flex-row sm:justify-between"
                                 >
+                                    <input
+                                        type="checkbox"
+                                        className="mt-1"
+                                        aria-label={`Select ${o.name}`}
+                                        checked={selected.includes(o.id)}
+                                        onChange={(e) => setSelected(e.target.checked ? [...selected, o.id] : selected.filter((id) => id !== o.id))}
+                                    />
                                     <div className="flex w-full min-w-0 flex-col gap-1 sm:flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <Link
@@ -109,7 +134,7 @@ export default function OutdoorsAdminIndex({ outings, page, choices, statuses, o
                                                 {o.name}
                                             </Link>
                                             <span className="text-muted-foreground">{o.locality}</span>
-                                            {o.hidden && <Badge variant="secondary">Hidden</Badge>}
+                                            <ReviewBadges row={o} />
                                             {o.attention.map((reason) => (
                                                 <Badge key={reason} variant="outline">
                                                     {reason}

@@ -1,4 +1,8 @@
 import { selectClass } from '@/components/arts/shared';
+import { BulkBar } from '@/components/collections/bulk-bar';
+import { ExportLinks } from '@/components/collections/export-links';
+import { ReviewBadges } from '@/components/collections/review-badges';
+import { ReviewFilters } from '@/components/collections/review-filters';
 import { Flash } from '@/components/groups/flash';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { EmptyState, Panel, RowList } from '@/components/layout/panel';
@@ -7,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { type ReviewProps } from '@/lib/collections';
 import { helpListQuery, type HelpListChoices, type HelpOptions, type HelpRow } from '@/lib/find-help-admin';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
@@ -18,10 +23,12 @@ interface Props {
     statuses: Record<string, string>;
     options: HelpOptions;
     counts: { pending: number; ready: number; hold: number; all: number; notes: number };
+    review: ReviewProps;
 }
 
-export default function FindHelpAdminIndex({ resources, page, choices, statuses, options, counts }: Props) {
+export default function FindHelpAdminIndex({ resources, page, choices, statuses, options, counts, review }: Props) {
     const [q, setQ] = useState(choices.q);
+    const [selected, setSelected] = useState<number[]>([]);
 
     const go = (next: Partial<HelpListChoices>, to = 1) =>
         router.get(route('findhelp.manage.index'), helpListQuery({ ...choices, ...next }, to), { preserveScroll: true });
@@ -45,6 +52,7 @@ export default function FindHelpAdminIndex({ resources, page, choices, statuses,
                     <Button size="sm" asChild>
                         <Link href={route('findhelp.manage.create')}>Add a record</Link>
                     </Button>
+                    <ExportLinks review={review} filters={helpListQuery(choices)} />
                 </PageHeader>
                 <Flash />
 
@@ -97,18 +105,35 @@ export default function FindHelpAdminIndex({ resources, page, choices, statuses,
                             ))}
                         </select>
                     </div>
+                    <ReviewFilters review={review} attention={choices.attention} state={choices.state} onChange={(n) => go(n)} />
                 </form>
 
                 {resources.length === 0 ? (
                     <EmptyState title="No records match." />
                 ) : (
                     <Panel title={`${page.total} ${page.total === 1 ? 'record' : 'records'}, page ${page.current} of ${page.last}`}>
+                        <BulkBar
+                            review={review}
+                            routeName="findhelp.manage.bulk"
+                            ids={resources.map((x) => x.id)}
+                            selected={selected}
+                            onSelect={setSelected}
+                            total={page.total}
+                            filters={helpListQuery(choices)}
+                        />
                         <RowList>
                             {resources.map((r) => (
                                 <li
                                     key={r.id}
                                     className="flex flex-col items-start gap-3 py-3 text-sm first:pt-0 last:pb-0 sm:flex-row sm:justify-between"
                                 >
+                                    <input
+                                        type="checkbox"
+                                        className="mt-1"
+                                        aria-label={`Select ${r.name}`}
+                                        checked={selected.includes(r.id)}
+                                        onChange={(e) => setSelected(e.target.checked ? [...selected, r.id] : selected.filter((id) => id !== r.id))}
+                                    />
                                     <div className="flex w-full min-w-0 flex-col gap-1 sm:flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <Link
@@ -119,7 +144,7 @@ export default function FindHelpAdminIndex({ resources, page, choices, statuses,
                                             </Link>
                                             <span className="text-muted-foreground">{r.source_id}</span>
                                             {r.status_key === 'ready' ? <Badge>Confirmed</Badge> : null}
-                                            {r.hidden ? <Badge variant="secondary">Hidden</Badge> : null}
+                                            <ReviewBadges row={r} />
                                             {r.priority === 'high' ? <Badge variant="outline">High priority</Badge> : null}
                                             {r.attention.map((reason) => (
                                                 <Badge key={reason} variant="outline">

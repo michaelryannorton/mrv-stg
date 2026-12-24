@@ -1,11 +1,14 @@
-import { Field, selectClass, Tick } from '@/components/arts/shared';
+import { Field, selectClass } from '@/components/arts/shared';
+import { HistoryPanel } from '@/components/collections/history-panel';
+import { PrivateNotes } from '@/components/collections/private-notes';
+import { ReviewPanel } from '@/components/collections/review-panel';
 import { Flash } from '@/components/groups/flash';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageHeader } from '@/components/layout/page';
-import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { type HistoryLine, type ReviewProps } from '@/lib/collections';
 import type { OutingOptions, OutingParent, OutingRecord, OutingValues } from '@/lib/outdoors-admin';
 import { Head, router, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
@@ -17,13 +20,17 @@ export default function OutdoorsAdminEdit({
     values,
     options,
     parents,
+    review,
+    history,
 }: {
     outing: OutingRecord | null;
     values: OutingValues;
     options: OutingOptions;
     parents: OutingParent[];
+    review: ReviewProps;
+    history?: HistoryLine[];
 }) {
-    const form = useForm<OutingValues>(values);
+    const form = useForm<OutingValues>({ ...values, version: outing?.version ?? '' });
     const { data, setData, processing } = form;
     const errors = form.errors as Record<string, string>;
 
@@ -99,9 +106,11 @@ export default function OutdoorsAdminEdit({
                     </p>
                 ) : (
                     <p className="text-muted-foreground text-xs">
-                        A new place starts hidden and marked as not confirmed. It reaches the page when you untick Hide and save.
+                        A new record starts In progress and is not on the page. Fill it in, then mark it Complete so an administrator can review it.
                     </p>
                 )}
+
+                {outing && <ReviewPanel review={review} record={outing} routeName="outdoors.manage.review" />}
 
                 <form onSubmit={save} className="flex flex-col gap-6">
                     <FormSection title="Who and where">
@@ -239,35 +248,37 @@ export default function OutdoorsAdminEdit({
                         >
                             Add a source page
                         </Button>
-                        <Tick
-                            id="needs_check"
-                            label="Details not confirmed (the page says so)"
-                            checked={data.needs_check}
-                            onChange={(v) => setData('needs_check', v)}
-                        />
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            {text('confirmed_on', 'Details confirmed on', {
+                                type: 'date',
+                                help: 'The day the details on this page were confirmed with the source.',
+                            })}
+                            <div className="grid gap-2">
+                                <Label htmlFor="confirmed_method">How they were confirmed</Label>
+                                <select
+                                    id="confirmed_method"
+                                    className={selectClass}
+                                    value={data.confirmed_method}
+                                    onChange={(e) => setData('confirmed_method', e.target.value)}
+                                >
+                                    <option value="">Not confirmed</option>
+                                    {Object.entries(options.confirm_methods).map(([value, name]) => (
+                                        <option key={value} value={value}>
+                                            {name}
+                                        </option>
+                                    ))}
+                                </select>
+                                {errors.confirmed_method && <p className="text-destructive text-sm">{errors.confirmed_method}</p>}
+                            </div>
+                        </div>
                         {text('checked_on', 'Researched or checked on', { type: 'date' })}
                     </FormSection>
-
-                    <FormSection
-                        title="Ours only"
-                        description="Never shown to the public."
-                        collapsible
-                        errors={errors}
-                        open={data.internal_notes !== '' || errors.internal_notes !== undefined}
-                        summary="Notes"
-                    >
-                        {text('internal_notes', 'Notes', { rows: 4 })}
-                    </FormSection>
-
-                    <Panel tone="tools" title="On the public page">
-                        <Tick
-                            id="is_hidden"
-                            label="Hide this place from the public page"
-                            checked={data.is_hidden}
-                            onChange={(v) => setData('is_hidden', v)}
-                        />
-                        {errors.is_hidden && <p className="text-destructive mt-2 text-sm">{errors.is_hidden}</p>}
-                    </Panel>
+                    <PrivateNotes
+                        value={data.internal_notes}
+                        onChange={(v) => setData('internal_notes', v)}
+                        error={errors.internal_notes}
+                        notes={review.notes}
+                    />
 
                     <SaveBar problem={Object.keys(errors).length > 0 ? 'Not saved. Correct the answers marked above.' : undefined}>
                         <Button type="submit" disabled={processing}>
@@ -275,6 +286,8 @@ export default function OutdoorsAdminEdit({
                         </Button>
                     </SaveBar>
                 </form>
+
+                {outing && <HistoryPanel history={history ?? []} />}
             </div>
         </AppLayout>
     );

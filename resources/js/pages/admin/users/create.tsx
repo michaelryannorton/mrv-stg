@@ -1,3 +1,4 @@
+import { CollectionPicker } from '@/components/admin/collection-picker';
 import { RolePicker } from '@/components/admin/role-picker';
 import { ArtistSelect } from '@/components/arts/artist-select';
 import InputError from '@/components/input-error';
@@ -19,11 +20,13 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function InviteUser({
     roles,
+    collection_options,
     artists,
     markets,
     organizations,
 }: {
     roles: string[];
+    collection_options: Record<string, string>;
     artists: { id: number; name: string }[];
     markets: { id: number; name: string; city: string }[];
     organizations: { id: number; name: string }[];
@@ -33,6 +36,7 @@ export default function InviteUser({
         name: '',
         email: '',
         roles: [] as string[],
+        collections: [] as string[],
         artist_id: '',
         market_ids: [] as number[],
         organization_ids: [] as number[],
@@ -79,6 +83,8 @@ export default function InviteUser({
                             onChange={(value) => setData('roles', value)}
                             error={errors.roles ?? (errors as Record<string, string>)['roles.0']}
                         />
+
+                        <CollectionPicker options={collection_options} value={data.collections} onChange={(value) => setData('collections', value)} />
 
                         {data.roles.includes('market_manager') && (
                             <fieldset className="grid gap-2">

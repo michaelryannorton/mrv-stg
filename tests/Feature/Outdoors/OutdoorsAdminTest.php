@@ -92,19 +92,22 @@ class OutdoorsAdminTest extends TestCase
         $this->get('/outdoors/mojave-narrows')->assertInertia(fn (Assert $p) => $p->where('outing.name', 'Mojave Narrows'));
     }
 
-    public function test_a_place_on_hold_cannot_be_saved_unhidden_and_a_bad_source_is_refused(): void
+    public function test_a_place_put_on_hold_comes_off_the_page_and_a_bad_source_is_refused(): void
     {
         $o = $this->outing();
         $editor = $this->staff('editor');
 
-        $this->actingAs($editor)->put("/manage/outdoors/{$o->id}", $this->form($o, ['access' => 'hold', 'is_hidden' => false]))->assertSessionHasErrors('is_hidden');
-        $this->assertSame('listed', $o->fresh()->access);
+        $this->actingAs($editor)->put("/manage/outdoors/{$o->id}", $this->form($o, ['access' => 'hold']))->assertSessionHasNoErrors();
+        $this->assertSame('hold', $o->fresh()->access);
+        $this->assertTrue($o->fresh()->is_hidden);
+        $this->assertSame('hidden', $o->fresh()->review_state);
+        $o->forceFill(['access' => 'listed'])->saveQuietly();
 
         $this->actingAs($editor)->put("/manage/outdoors/{$o->id}", $this->form($o, ['sources' => [['label' => 'Bad', 'url' => 'javascript:alert(1)']]]))->assertSessionHasErrors('sources.0.url');
         $this->actingAs($editor)->put("/manage/outdoors/{$o->id}", $this->form($o, ['access' => 'open']))->assertSessionHasErrors('access');
         $this->actingAs($editor)->put("/manage/outdoors/{$o->id}", $this->form($o, ['summary' => str_repeat('x', 501)]))->assertSessionHasErrors('summary');
 
-        $this->actingAs($editor)->put("/manage/outdoors/{$o->id}", $this->form($o, ['access' => 'hold', 'is_hidden' => true]))->assertSessionHasNoErrors();
+        $this->actingAs($editor)->put("/manage/outdoors/{$o->id}", $this->form($o->fresh(), ['access' => 'hold']))->assertSessionHasNoErrors();
         $this->get('/outdoors/mojave-narrows')->assertNotFound();
     }
 
@@ -135,7 +138,7 @@ class OutdoorsAdminTest extends TestCase
         $this->actingAs(User::factory()->create())->post('/manage/outdoors', [])->assertForbidden();
 
         $this->actingAs($this->staff('editor'))->get('/manage/outdoors/create')->assertInertia(fn (Assert $p) => $p->component('outdoors-admin/edit')
-            ->where('outing', null)->where('values.is_hidden', true)->where('values.needs_check', true)->where('values.reach', 'local')->where('values.access', 'check'));
+            ->where('outing', null)->where('values.confirmed_on', '')->where('review.canPublish', false)->where('values.reach', 'local')->where('values.access', 'check'));
     }
 
     public function test_adding_a_place_numbers_it_makes_a_page_address_and_keeps_it_off_the_page_until_unhidden(): void
@@ -151,10 +154,16 @@ class OutdoorsAdminTest extends TestCase
         $this->assertSame('sunset-park-hesperia', $first->slug);
         $this->assertSame('sunset-park-hesperia-2', Outing::where('source_id', 'MRV0002')->value('slug'));
         $this->assertTrue($first->is_hidden);
+        $this->assertSame('in_progress', $first->review_state);
         $this->assertSame($editor->id, $first->updated_by);
         $this->get('/outdoors/sunset-park-hesperia')->assertNotFound();
 
-        $this->actingAs($editor)->put("/manage/outdoors/{$first->id}", [...OutingForm::values($first), 'is_hidden' => false, 'access' => 'listed'])->assertSessionHasNoErrors();
+        // An editor's save never publishes; only an administrator makes the place Public.
+        $this->actingAs($editor)->put("/manage/outdoors/{$first->id}", [...OutingForm::values($first), 'access' => 'listed'])->assertSessionHasNoErrors();
+        $this->assertTrue($first->fresh()->is_hidden);
+        $this->actingAs($editor)->post("/manage/outdoors/{$first->id}/review", ['action' => 'publish'])->assertSessionHas('error');
+        $this->get('/outdoors/sunset-park-hesperia')->assertNotFound();
+        $this->actingAs($this->staff('administrator'))->post("/manage/outdoors/{$first->id}/review", ['action' => 'publish'])->assertSessionHas('success');
         $this->get('/outdoors/sunset-park-hesperia')->assertOk();
     }
 
@@ -164,7 +173,6 @@ class OutdoorsAdminTest extends TestCase
         $blank = OutingForm::values(null);
 
         $this->actingAs($editor)->post('/manage/outdoors', $blank)->assertSessionHasErrors(['name', 'locality', 'region', 'kind']);
-        $this->actingAs($editor)->post('/manage/outdoors', [...$blank, 'name' => 'X', 'locality' => 'Y', 'region' => 'Z', 'kind' => 'Park', 'access' => 'hold', 'is_hidden' => false])->assertSessionHasErrors('is_hidden');
         $this->assertSame(0, Outing::count());
     }
 

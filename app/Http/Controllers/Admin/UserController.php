@@ -16,6 +16,8 @@ use App\Models\User;
 use App\Notifications\UserInvitation;
 use App\Support\Account\AccountRemoval;
 use App\Support\Account\Suspension;
+use App\Support\Collections\CollectionGrants;
+use App\Support\Collections\Collections;
 use App\Support\Groups\GrantablePermissions;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -58,6 +60,7 @@ class UserController extends Controller
     {
         return Inertia::render('admin/users/create', [
             'roles' => self::INVITABLE_ROLES,
+            'collection_options' => CollectionGrants::options(),
             'artists' => $this->artistChoices(),
             'markets' => Market::orderBy('name')->get(['id', 'name', 'city']),
             'organizations' => Organization::orderBy('name')->get(['id', 'name']),
@@ -73,6 +76,8 @@ class UserController extends Controller
             'email' => 'required|email|max:255',
             'roles' => ['nullable', 'array'],
             'roles.*' => ['string', 'distinct', Rule::in(self::INVITABLE_ROLES)],
+            'collections' => ['nullable', 'array'],
+            'collections.*' => ['string', 'distinct', Rule::in(Collections::keys())],
             'artist_id' => $this->artistRule($request),
             'market_ids' => $this->marketRule($request),
             'market_ids.*' => ['integer', 'distinct', Rule::exists('markets', 'id')],
@@ -101,11 +106,12 @@ class UserController extends Controller
                 ]);
                 $user->forceFill(['invited_at' => now(), 'invited_by_user_id' => $request->user()->id])->save();
                 $user->assignRole($roles);
+                CollectionGrants::sync($user, $data['collections'] ?? [], $request->user());
                 $this->tieArtist($user, $roles, $data);
                 $this->assignMarkets($user, $roles, $data, $request->user());
                 $this->assignOrganizations($user, $roles, $data, $request->user());
 
-                $this->sendInvitation($user, $request->user(), $roles);
+                $this->sendInvitation($user, $request->user(), $roles, array_map(fn (string $k) => Collections::get($k)->label, CollectionGrants::granted($user)));
 
                 return $user;
             });
@@ -138,6 +144,8 @@ class UserController extends Controller
                 ] : null,
             ],
             'roles' => self::INVITABLE_ROLES,
+            'collection_options' => CollectionGrants::options(),
+            'collections_granted' => CollectionGrants::granted($user),
             'group_powers' => [
                 'granted' => array_values(array_intersect(GrantablePermissions::NAMES, $user->permissions()->pluck('name')->all())),
                 'leads' => GroupMembership::query()->with('group:id,name,slug')->where('user_id', $user->id)->where('status', 'active')
@@ -184,6 +192,7 @@ class UserController extends Controller
 
         DB::transaction(function () use ($user, $roles, $data) {
             $user->syncRoles($roles);
+            CollectionGrants::alignRole($user);
             $this->tieArtist($user, $roles, $data);
             // Without the role an assignment reaches nothing, so it is ended rather than left to come back by surprise.
             if (! in_array('market_manager', $roles, true)) {
@@ -206,7 +215,7 @@ class UserController extends Controller
         }
 
         try {
-            $this->sendInvitation($user, $request->user(), $user->roles->pluck('name')->all() ?: ['curator']);
+            $this->sendInvitation($user, $request->user(), $user->roles->pluck('name')->reject(fn ($n) => $n === 'collection_editor')->values()->all() ?: ['curator'], array_map(fn (string $k) => Collections::get($k)->label, CollectionGrants::granted($user)));
         } catch (Throwable $e) {
             report($e);
 
@@ -369,12 +378,15 @@ class UserController extends Controller
         return Artist::whereNull('user_id')->orWhere('user_id', $user?->id)->orderBy('name')->get(['id', 'name']);
     }
 
-    /** @param  list<string>  $roles */
-    private function sendInvitation(User $user, User $inviter, array $roles): void
+    /**
+     * @param  list<string>  $roles
+     * @param  list<string>  $collections  the names of the collections the person is invited to work on
+     */
+    private function sendInvitation(User $user, User $inviter, array $roles, array $collections = []): void
     {
         $token = Password::broker('invitations')->createToken($user);
 
-        $user->notify(new UserInvitation($token, $inviter->name, $roles));
+        $user->notify(new UserInvitation($token, $inviter->name, $roles, $collections));
     }
 
     private function sendFailureMessage(Throwable $e, string $outcome): string

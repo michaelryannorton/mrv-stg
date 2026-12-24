@@ -2,14 +2,21 @@
 
 namespace App\Http\Controllers\FindHelp;
 
+use App\Http\Controllers\Concerns\ReviewsCollection;
 use App\Http\Controllers\Controller;
 use App\Models\HelpReport;
 use App\Models\HelpResource;
 use App\Models\User;
+use App\Support\Collections\CollectionAccess;
+use App\Support\Collections\CollectionFilters;
+use App\Support\Collections\Collections;
+use App\Support\Collections\Review;
+use App\Support\Collections\Revisions;
 use App\Support\FindHelp\HelpAttention;
 use App\Support\FindHelp\HelpCategories;
 use App\Support\FindHelp\HelpDirectory;
 use App\Support\FindHelp\HelpForm;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -17,9 +24,11 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Administrators and editors: the Find Help records behind /find-help. Saving goes live at once. */
+/** Editors of Find Help: the records behind /find-help. A record reaches the page only when an administrator makes it Public. */
 class HelpResourceController extends Controller
 {
+    use ReviewsCollection;
+
     private const PER_PAGE = 40;
 
     /** The choices on the list, as they come in the address. */
@@ -27,7 +36,12 @@ class HelpResourceController extends Controller
         'queue' => 'To confirm, in the order to do them', 'ready' => 'Confirmed', 'hold' => 'On hold or closed', 'hidden' => 'Hidden', 'all' => 'All',
     ];
 
-    public function index(Request $request): Response
+    protected function collectionKey(): string
+    {
+        return 'find-help';
+    }
+
+    protected function filteredQuery(Request $request): Builder
     {
         $status = array_key_exists((string) $request->query('status'), self::STATUSES) ? (string) $request->query('status') : 'queue';
         $q = mb_substr(trim((string) $request->query('q', '')), 0, 80);
@@ -46,7 +60,18 @@ class HelpResourceController extends Controller
             ->when($area !== '', fn ($b) => $b->where('areas', 'like', '%"'.$area.'"%'))
             ->when($q !== '', fn ($b) => $b->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('organization', 'like', $like)->orWhere('source_id', $q)));
 
-        $page = $query->orderBy('name')->paginate(self::PER_PAGE)->withQueryString();
+        return CollectionFilters::apply($query, 'find-help', $request, $request->user());
+    }
+
+    public function index(Request $request): Response
+    {
+        $status = array_key_exists((string) $request->query('status'), self::STATUSES) ? (string) $request->query('status') : 'queue';
+        $q = mb_substr(trim((string) $request->query('q', '')), 0, 80);
+        $need = (string) $request->query('need', '');
+        $need = in_array($need, array_column(HelpCategories::tree(), 'id'), true) ? $need : '';
+        $area = array_key_exists((string) $request->query('area'), HelpDirectory::AREAS) ? (string) $request->query('area') : '';
+
+        $page = $this->filteredQuery($request)->with(['assignee:id,name', 'checker:id,name'])->orderBy('name')->paginate(self::PER_PAGE)->withQueryString();
 
         return Inertia::render('find-help-admin/index', [
             'resources' => $page->getCollection()->map(fn (HelpResource $r) => [
@@ -61,9 +86,13 @@ class HelpResourceController extends Controller
                 'hidden' => $r->is_hidden,
                 'confirmed' => $r->confirmed_on ? $r->confirmed_on->format('M j, Y') : 'Never',
                 'attention' => HelpAttention::reasons($r),
+                ...$this->reviewRow($r),
             ])->values(),
             'page' => ['current' => $page->currentPage(), 'last' => $page->lastPage(), 'total' => $page->total()],
-            'choices' => ['status' => $status, 'q' => $q, 'need' => $need, 'area' => $area],
+            'choices' => [
+                'status' => $status, 'q' => $q, 'need' => $need, 'area' => $area,
+                'attention' => (string) $request->query('attention', ''), 'state' => (string) $request->query('state', ''),
+            ],
             'statuses' => self::STATUSES,
             'options' => HelpForm::options(),
             'counts' => [
@@ -73,20 +102,22 @@ class HelpResourceController extends Controller
                 'all' => HelpResource::count(),
                 'notes' => HelpReport::where('status', 'open')->count(),
             ],
+            'review' => $this->reviewProps($request),
         ]);
     }
 
     /** A new record starts hidden and listed (not confirmed), so nothing reaches the page until an editor decides. */
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return Inertia::render('find-help-admin/edit', [
             'options' => HelpForm::options(),
             'values' => HelpForm::values(null),
             'resource' => null,
+            'review' => $this->reviewProps($request),
         ]);
     }
 
-    public function edit(HelpResource $resource, HelpDirectory $directory): Response
+    public function edit(Request $request, HelpResource $resource, HelpDirectory $directory): Response
     {
         $names = fn (?int $id) => $id ? User::find($id)?->name : null;
         $editor = $names($resource->updated_by);
@@ -110,7 +141,13 @@ class HelpResourceController extends Controller
                 ])->values(),
                 'saved' => $editor ? "Last saved {$resource->updated_at->timezone('America/Los_Angeles')->format('M j, Y')} by {$editor}." : null,
                 'confirmed_by' => $confirmer,
+                'version' => $resource->updated_at?->toIso8601String(),
+                ...$this->reviewRow($resource->loadMissing(['assignee:id,name', 'checker:id,name'])),
+                'unmet' => Collections::get('find-help')->unmet($resource),
+                'blockers' => Collections::get('find-help')->blockers($resource),
             ],
+            'review' => $this->reviewProps($request),
+            'history' => Revisions::recent($resource, CollectionAccess::canReadNotes($request->user(), 'find-help')),
         ]);
     }
 
@@ -124,11 +161,11 @@ class HelpResourceController extends Controller
             'slug' => $this->slug($record['name']),
             'confirmed_by' => $record['confirmed_on'] ? $request->user()->id : null,
             'updated_by' => $request->user()->id,
+            'review_state' => 'in_progress',
         ]);
+        Revisions::record($resource, 'created', $request->user());
 
-        return redirect()->route('findhelp.manage.edit', $resource)->with('success', $resource->is_hidden
-            ? 'Added. This record is hidden from the page until you untick Hide.'
-            : 'Added.');
+        return redirect()->route('findhelp.manage.edit', $resource)->with('success', 'Added. It is In progress and is not on the page. Mark it Complete when it is ready for an administrator to review.');
     }
 
     public function update(Request $request, HelpResource $resource): RedirectResponse
@@ -137,22 +174,24 @@ class HelpResourceController extends Controller
         $record = HelpForm::record($data);
         // The editor who first records or changes a confirmation is the one named as confirming it.
         $changed = ($record['confirmed_on'] ?? null) !== ($resource->confirmed_on?->format('Y-m-d')) || $record['confirmed_method'] !== $resource->confirmed_method;
-        $resource->fill([
+        if ($stale = $this->changedSince($request, $resource)) {
+            return back()->withInput()->with('error', $stale);
+        }
+        $saved = Revisions::save($resource, [
             ...$record,
             'confirmed_by' => $record['confirmed_on'] === null ? null : ($changed ? $request->user()->id : $resource->confirmed_by),
             'updated_by' => $request->user()->id,
-        ])->save();
+        ], $request->user());
 
-        return redirect()->route('findhelp.manage.edit', $resource)
-            ->with('success', $resource->is_hidden ? 'Saved. This record is hidden from the page.' : 'Saved.');
+        return redirect()->route('findhelp.manage.edit', $resource)->with('success', $saved ? 'Saved.' : 'Nothing had changed.');
     }
 
     /** For when the listing was looked at again and nothing changed. It is not a confirmation with the provider. */
     public function checked(Request $request, HelpResource $resource): RedirectResponse
     {
-        $resource->update(['checked_on' => now('America/Los_Angeles')->toDateString(), 'updated_by' => $request->user()->id]);
+        $refusal = Review::apply($resource, 'checked', $request->user());
 
-        return back()->with('success', "{$resource->name}: marked as checked today.");
+        return $refusal ? back()->with('error', $refusal) : back()->with('success', "{$resource->name}: marked as checked today.");
     }
 
     /**

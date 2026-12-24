@@ -1,18 +1,34 @@
-import { Field, selectClass, Tick } from '@/components/arts/shared';
+import { Field, selectClass } from '@/components/arts/shared';
+import { HistoryPanel } from '@/components/collections/history-panel';
+import { PrivateNotes } from '@/components/collections/private-notes';
+import { ReviewPanel } from '@/components/collections/review-panel';
 import { Flash } from '@/components/groups/flash';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageHeader } from '@/components/layout/page';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { type HistoryLine, type ReviewProps } from '@/lib/collections';
 import { type GuideOptions, type GuideRecord, type GuideValues } from '@/lib/lead-a-group-admin';
 import { Head, router, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
 type TextKey = 'title' | 'summary' | 'body' | 'reviewed_on' | 'internal_notes';
 
-export default function LeadAGroupAdminEdit({ guide, values, options }: { guide: GuideRecord | null; values: GuideValues; options: GuideOptions }) {
-    const form = useForm<GuideValues>(values);
+export default function LeadAGroupAdminEdit({
+    guide,
+    values,
+    options,
+    review,
+    history,
+}: {
+    guide: GuideRecord | null;
+    values: GuideValues;
+    options: GuideOptions;
+    review: ReviewProps;
+    history?: HistoryLine[];
+}) {
+    const form = useForm<GuideValues>({ ...values, version: guide?.version ?? '' });
     const { data, setData, processing } = form;
     const errors = form.errors as Record<string, string>;
 
@@ -81,9 +97,11 @@ export default function LeadAGroupAdminEdit({ guide, values, options }: { guide:
                     </p>
                 ) : (
                     <p className="text-muted-foreground text-xs">
-                        A new guide starts hidden and as a draft. It reaches the page when you untick Hide and save.
+                        A new record starts In progress and is not on the page. Fill it in, then mark it Complete so an administrator can review it.
                     </p>
                 )}
+
+                {guide && <ReviewPanel review={review} record={guide} routeName="lead.manage.review" />}
 
                 <form onSubmit={save} className="flex flex-col gap-6">
                     <FormSection title="The guide">
@@ -120,25 +138,13 @@ export default function LeadAGroupAdminEdit({ guide, values, options }: { guide:
                             'Mark a guide Reviewed only after you have read it and checked the facts it states about this site.',
                         )}
                         {text('reviewed_on', 'Date of the review', { type: 'date' })}
-                        <Tick
-                            id="is_hidden"
-                            label="Hide this guide from the public page"
-                            checked={data.is_hidden}
-                            onChange={(v) => setData('is_hidden', v)}
-                        />
-                        {errors.is_hidden && <p className="text-destructive text-sm">{errors.is_hidden}</p>}
                     </FormSection>
-
-                    <FormSection
-                        title="Ours only"
-                        description="Never shown to the public."
-                        collapsible
-                        errors={errors}
-                        open={data.internal_notes !== '' || errors.internal_notes !== undefined}
-                        summary="Notes"
-                    >
-                        {text('internal_notes', 'Notes', { rows: 4 })}
-                    </FormSection>
+                    <PrivateNotes
+                        value={data.internal_notes}
+                        onChange={(v) => setData('internal_notes', v)}
+                        error={errors.internal_notes}
+                        notes={review.notes}
+                    />
 
                     <SaveBar problem={Object.keys(errors).length > 0 ? 'Not saved. Correct the answers marked above.' : undefined}>
                         <Button type="submit" disabled={processing}>
@@ -146,6 +152,8 @@ export default function LeadAGroupAdminEdit({ guide, values, options }: { guide:
                         </Button>
                     </SaveBar>
                 </form>
+
+                {guide && <HistoryPanel history={history ?? []} />}
             </div>
         </AppLayout>
     );

@@ -53,16 +53,17 @@ class ManualTest extends TestCase
         $this->assertSame(['Your account', 'For curators', ...self::PUBLIC_PARTS], $this->titles($this->userWith('curator')));
         $this->assertSame(['Your account', 'For market managers', ...self::PUBLIC_PARTS], $this->titles($this->userWith('market_manager')));
         $this->assertSame(['Your account', 'For organization managers', ...self::PUBLIC_PARTS], $this->titles($this->userWith('organization_manager')));
-        $this->assertSame(['Your account', 'For curators', 'For editors', ...self::PUBLIC_PARTS], $this->titles($this->userWith('editor')));
+        $this->assertSame(['Your account', 'For curators', 'Working on collections', 'For editors', ...self::PUBLIC_PARTS], $this->titles($this->userWith('editor')));
+        $this->assertSame(['Your account', 'Working on collections', ...self::PUBLIC_PARTS], $this->titles($this->userWith('collection_editor')));
         $this->assertSame(
-            ['Your account', 'For artists', 'For market managers', 'For organization managers', 'For curators', 'For editors', 'For administrators', 'Groups', 'Leading a group', ...self::PUBLIC_PARTS],
+            ['Your account', 'For artists', 'For market managers', 'For organization managers', 'For curators', 'Working on collections', 'For editors', 'For administrators', 'Groups', 'Leading a group', ...self::PUBLIC_PARTS],
             $this->titles($this->userWith('administrator')),
         );
     }
 
     public function test_every_section_address_is_used_once_and_every_link_within_the_manual_lands(): void
     {
-        $viewers = [null, ...array_map(fn (string $role) => $this->userWith($role), ['artist', 'curator', 'editor', 'administrator'])];
+        $viewers = [null, ...array_map(fn (string $role) => $this->userWith($role), ['artist', 'curator', 'collection_editor', 'editor', 'administrator'])];
 
         foreach ($viewers as $viewer) {
             $sections = array_merge(...array_column((new Manual)->partsFor($viewer), 'sections'));

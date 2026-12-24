@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\StatusHealthController;
+use App\Http\Middleware\EnsureCollectionAccess;
 use App\Http\Middleware\EnsureHolidayLightsOn;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InviteOnlyGate;
@@ -57,6 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'collection' => EnsureCollectionAccess::class,
         ]);
 
         // The invite-only gate must see a signed-out visitor before the auth middleware (which would
@@ -72,7 +74,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Decide authorization before route-model binding, so a user without access gets a 403 for
         // every event id and cannot tell which ids exist from 404-versus-403.
-        foreach ([RoleMiddleware::class, PermissionMiddleware::class, RoleOrPermissionMiddleware::class] as $authorizer) {
+        foreach ([RoleMiddleware::class, PermissionMiddleware::class, RoleOrPermissionMiddleware::class, EnsureCollectionAccess::class] as $authorizer) {
             $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: $authorizer);
         }
     })

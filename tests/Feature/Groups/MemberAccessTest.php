@@ -50,6 +50,7 @@ class MemberAccessTest extends TestCase
             $uri = preg_replace_callback('/\{([^}?]+)\??\}/', fn (array $m) => match ($m[1]) {
                 'uuid' => (string) Str::uuid(),
                 'action' => 'feature',
+                'collection' => 'outdoors',
                 default => '1',
             }, $route->uri());
             $method = $route->methods()[0];

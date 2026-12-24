@@ -18,6 +18,8 @@ class UserInvitation extends Notification
         public readonly string $inviterName,
         /** @var list<string> */
         public readonly array $roles,
+        /** @var list<string> The names of the collections the person is also invited to work on. */
+        public readonly array $collections = [],
     ) {}
 
     public function via(object $notifiable): array
@@ -38,10 +40,18 @@ class UserInvitation extends Notification
                 fn (MailMessage $mail) => $this->severalRoles($mail),
                 fn (MailMessage $mail) => $mail->line($this->oneRole($this->roles[0] ?? 'curator')),
             )
+            ->when($this->collections !== [], fn (MailMessage $mail) => $mail->line($this->collectionLine()))
             ->action('Set your password', $url)
             ->line('This link can be used once and expires on '.$expiresAt->format('F j, Y').'.')
             ->line('If you were not expecting this invitation, you can ignore this email.')
             ->salutation('Mojave River Valley');
+    }
+
+    private function collectionLine(): string
+    {
+        $list = count($this->collections) > 1 ? implode(', ', array_slice($this->collections, 0, -1)).' and '.end($this->collections) : $this->collections[0];
+
+        return "You have also been asked to help with {$list}. After you sign in you will find it in the menu; you can edit records there and mark them Complete, and an administrator reviews them before visitors see them.";
     }
 
     /** The clause about Holiday Lights signups (with its commas), empty while that section is hidden. */

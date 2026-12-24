@@ -1,7 +1,10 @@
 // The Find Help staff screens: the shape of the form and of the list, as the controller sends them
 // (App\Support\FindHelp\HelpForm::values and App\Http\Controllers\FindHelp\HelpResourceController).
 
+import { type ReviewChoices, type ReviewRecord, type ReviewRow } from '@/lib/collections';
+
 export type HelpValues = {
+    version: string;
     name: string;
     scope: string;
     type: string;
@@ -31,7 +34,6 @@ export type HelpValues = {
     confirmed_method: string;
     checked_on: string;
     internal_notes: string;
-    is_hidden: boolean;
 };
 
 export interface HelpOptions {
@@ -44,7 +46,7 @@ export interface HelpOptions {
     needs: { id: string; label: string; definition: string; children: { id: string; label: string }[] }[];
 }
 
-export interface HelpRecord {
+export interface HelpRecord extends ReviewRecord {
     id: number;
     name: string;
     slug: string;
@@ -57,7 +59,7 @@ export interface HelpRecord {
     confirmed_by: string | null;
 }
 
-export interface HelpRow {
+export interface HelpRow extends ReviewRow {
     id: number;
     name: string;
     source_id: string;
@@ -71,7 +73,7 @@ export interface HelpRow {
     attention: string[];
 }
 
-export interface HelpListChoices {
+export interface HelpListChoices extends ReviewChoices {
     status: string;
     q: string;
     need: string;
@@ -85,6 +87,8 @@ export function helpListQuery(choices: HelpListChoices, page = 1): Record<string
     if (choices.q !== '') query.q = choices.q;
     if (choices.need !== '') query.need = choices.need;
     if (choices.area !== '') query.area = choices.area;
+    if (choices.attention !== '') query.attention = choices.attention;
+    if (choices.state !== '') query.state = choices.state;
     if (page > 1) query.page = String(page);
 
     return query;

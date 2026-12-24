@@ -1,4 +1,4 @@
-import { isStaff } from '@/lib/audience';
+import { editsSite } from '@/lib/audience';
 import { t } from '@/lib/i18n';
 import { type Auth, type NavGroup, type NavItem } from '@/types';
 import {
@@ -57,7 +57,7 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
     }
 
     const admin = auth.roles.includes('administrator');
-    const staff = isStaff(auth);
+    const staff = editsSite(auth);
     const can = (permission: string) => auth.permissions.includes(permission);
     const items = (...entries: (NavItem | false)[]) => entries.filter((entry): entry is NavItem => entry !== false);
 
@@ -108,10 +108,10 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
                 can('art.manage') && { title: 'Art', url: '/manage/arts/artworks', under: '/manage/arts', icon: Palette, count: waiting.art },
                 staff && { title: 'Farmers Markets', url: '/manage/markets', icon: Store },
                 staff && { title: 'Museums', url: '/manage/museums', icon: Landmark },
-                staff && { title: 'Outdoors', url: '/manage/outdoors', icon: Trees },
-                staff && { title: 'Art galleries', url: '/manage/galleries', icon: Frame },
-                staff && { title: 'Find Help', url: '/manage/find-help', icon: LifeBuoy },
-                staff && { title: 'Lead a Group', url: '/manage/lead-a-group', icon: GraduationCap },
+                can('collection.outdoors.edit') && { title: 'Outdoors', url: '/manage/outdoors', icon: Trees },
+                can('collection.galleries.edit') && { title: 'Art galleries', url: '/manage/galleries', icon: Frame },
+                can('collection.find-help.edit') && { title: 'Find Help', url: '/manage/find-help', icon: LifeBuoy },
+                can('collection.lead-a-group.edit') && { title: 'Lead a Group', url: '/manage/lead-a-group', icon: GraduationCap },
             ),
         },
         {

@@ -30,7 +30,7 @@ class OutdoorsTest extends TestCase
         ]);
     }
 
-    public function test_the_import_adds_every_record_hides_the_ones_outside_the_first_set_and_never_shows_a_hold(): void
+    public function test_the_import_adds_every_record_in_progress_and_hidden_and_keeps_what_the_file_said_about_showing_it(): void
     {
         $this->artisan('outings:import', ['--dry-run' => true])->expectsOutputToContain('Nothing was written')->assertSuccessful();
         $this->assertSame(0, Outing::count());
@@ -39,10 +39,13 @@ class OutdoorsTest extends TestCase
         $this->artisan('outings:import')->assertSuccessful();
 
         $this->assertSame(count($rows), Outing::count());
-        $this->assertSame(count(array_filter($rows, fn ($r) => $r['public'] && $r['access'] !== 'hold')), Outing::where('is_hidden', false)->count());
-        $this->assertSame(0, Outing::where('access', 'hold')->where('is_hidden', false)->count());
-        // Only Local and Nearby records are public at first.
-        $this->assertSame([], Outing::where('is_hidden', false)->whereNotIn('reach', ['local', 'nearby'])->pluck('source_id')->all());
+        // Nothing is shown until an administrator makes it Public; the file's own answer is kept for the review.
+        $this->assertSame(0, Outing::where('is_hidden', false)->count());
+        $this->assertSame(count($rows), Outing::where('review_state', 'in_progress')->count());
+        $this->assertSame(count(array_filter($rows, fn ($r) => $r['public'] && $r['access'] !== 'hold')), Outing::where('research_shown', true)->count());
+        $this->assertSame(0, Outing::where('access', 'hold')->where('research_shown', true)->count());
+        $this->assertSame([], Outing::where('research_shown', true)->whereNotIn('reach', ['local', 'nearby'])->pluck('source_id')->all());
+        $this->assertNotNull(Outing::where('source_id', 'VV0001')->value('import_snapshot'));
         // Parents are linked.
         $withParent = count(array_filter($rows, fn ($r) => $r['parent']));
         $this->assertSame($withParent, Outing::whereNotNull('parent_id')->count());

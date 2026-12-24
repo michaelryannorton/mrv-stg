@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Gallery;
+use App\Support\Collections\ImportedRecord;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -37,7 +38,7 @@ class ImportGalleries extends Command
         if (! $dry) {
             DB::transaction(function () use ($new, $have) {
                 foreach ($new as $row) {
-                    $have[$row['source_id']] = Gallery::create($this->record($row))->id;
+                    $have[$row['source_id']] = Gallery::create($this->stamped($row))->id;
                 }
                 // Parents second: a child can come before its parent in the file.
                 foreach ($new as $row) {
@@ -49,13 +50,41 @@ class ImportGalleries extends Command
         }
 
         $public = count(array_filter($new, fn (array $row) => $row['public']));
-        $this->info(($dry ? 'Would add ' : 'Added ').count($new)." records ({$public} shown, ".(count($new) - $public).' hidden). '
+        $this->info(($dry ? 'Would add ' : 'Added ').count($new)." records, all In progress and not shown ({$public} marked to show in the research file, ".(count($new) - $public).' marked hidden). '
             .(count($rows) - count($new)).' were already there.');
         if ($dry) {
             $this->line('Nothing was written.');
         }
 
         return self::SUCCESS;
+    }
+
+    /** @param array<string, mixed> $row @return array<string, mixed> */
+    private function stamped(array $row): array
+    {
+        $record = $this->record($row);
+        $shown = (bool) $record['research_shown'];
+        unset($record['research_shown']);
+
+        return ImportedRecord::stamp($record, $shown);
+    }
+
+    /** The rows of a research file, or null when it cannot be read (used by `collections:update`). @return list<array<string, mixed>>|null */
+    public function rowsFrom(?string $file = null): ?array
+    {
+        $file ??= resource_path('data/galleries/galleries.json');
+        $rows = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+
+        return is_array($rows) && $rows !== [] ? $rows : null;
+    }
+
+    /** The columns a research row would write, without the review bookkeeping. @param array<string, mixed> $row @return array<string, mixed> */
+    public function recordFor(array $row): array
+    {
+        $record = $this->record($row);
+        unset($record['research_shown']);
+
+        return $record;
     }
 
     /**
@@ -88,8 +117,8 @@ class ImportGalleries extends Command
             'editorial_note' => $row['editorial_note'] !== '' ? $row['editorial_note'] : null,
             'verification_note' => $row['verification_note'] !== '' ? $row['verification_note'] : null,
             'needs_check' => true,
-            // A record that may never be shown stays hidden whatever else is set.
-            'is_hidden' => ! $row['public'],
+            // The record starts In progress and not shown; the file's answer is kept for the review.
+            'research_shown' => (bool) $row['public'],
         ];
     }
 }

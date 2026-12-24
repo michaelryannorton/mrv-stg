@@ -2,12 +2,19 @@
 
 namespace App\Http\Controllers\Galleries;
 
+use App\Http\Controllers\Concerns\ReviewsCollection;
 use App\Http\Controllers\Controller;
 use App\Models\Gallery;
 use App\Models\User;
+use App\Support\Collections\CollectionAccess;
+use App\Support\Collections\CollectionFilters;
+use App\Support\Collections\Collections;
+use App\Support\Collections\Review;
+use App\Support\Collections\Revisions;
 use App\Support\Galleries\GalleryAttention;
 use App\Support\Galleries\GalleryDirectory;
 use App\Support\Galleries\GalleryForm;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -15,9 +22,11 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Administrators and editors: the art gallery records behind /galleries. Saving goes live at once. */
+/** Editors of Art Galleries: the records behind /galleries. A record reaches the page only when an administrator makes it Public. */
 class GalleryController extends Controller
 {
+    use ReviewsCollection;
+
     private const PER_PAGE = 40;
 
     /** The choices on the list, as they come in the address. */
@@ -25,7 +34,12 @@ class GalleryController extends Controller
 
     private const NEVER_SHOWN = ['hold', 'historical', 'group', 'related'];
 
-    public function index(Request $request): Response
+    protected function collectionKey(): string
+    {
+        return 'galleries';
+    }
+
+    protected function filteredQuery(Request $request): Builder
     {
         $status = array_key_exists((string) $request->query('status'), self::STATUSES) ? (string) $request->query('status') : 'shown';
         $q = mb_substr(trim((string) $request->query('q', '')), 0, 80);
@@ -40,7 +54,16 @@ class GalleryController extends Controller
             ->when($area !== '', fn ($b) => $b->where('area', $area))
             ->when($q !== '', fn ($b) => $b->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('city', 'like', $like)->orWhere('source_id', $q)));
 
-        $page = $query->orderBy('name')->paginate(self::PER_PAGE)->withQueryString();
+        return CollectionFilters::apply($query, 'galleries', $request, $request->user());
+    }
+
+    public function index(Request $request): Response
+    {
+        $status = array_key_exists((string) $request->query('status'), self::STATUSES) ? (string) $request->query('status') : 'shown';
+        $q = mb_substr(trim((string) $request->query('q', '')), 0, 80);
+        $area = (string) $request->query('area', '');
+
+        $page = $this->filteredQuery($request)->with(['assignee:id,name', 'checker:id,name'])->orderBy('name')->paginate(self::PER_PAGE)->withQueryString();
 
         return Inertia::render('galleries-admin/index', [
             'galleries' => $page->getCollection()->map(fn (Gallery $g) => [
@@ -52,9 +75,13 @@ class GalleryController extends Controller
                 'hidden' => $g->is_hidden,
                 'checked' => $g->checked_on ? $g->checked_on->format('M j, Y') : 'Never',
                 'attention' => GalleryAttention::reasons($g),
+                ...$this->reviewRow($g),
             ])->values(),
             'page' => ['current' => $page->currentPage(), 'last' => $page->lastPage(), 'total' => $page->total()],
-            'choices' => ['status' => $status, 'q' => $q, 'area' => $area],
+            'choices' => [
+                'status' => $status, 'q' => $q, 'area' => $area,
+                'attention' => (string) $request->query('attention', ''), 'state' => (string) $request->query('state', ''),
+            ],
             'statuses' => self::STATUSES,
             'options' => GalleryForm::options(),
             'counts' => [
@@ -62,21 +89,23 @@ class GalleryController extends Controller
                 'wording' => Gallery::where('is_hidden', false)->where(fn ($w) => $w->whereNull('summary')->orWhere('summary', ''))->count(),
                 'all' => Gallery::count(),
             ],
+            'review' => $this->reviewProps($request),
         ]);
     }
 
     /** A new record starts hidden and marked as not confirmed, so nothing reaches the page until an editor decides. */
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return Inertia::render('galleries-admin/edit', [
             'options' => GalleryForm::options(),
             'parents' => GalleryForm::parents(),
             'values' => GalleryForm::values(null),
             'gallery' => null,
+            'review' => $this->reviewProps($request),
         ]);
     }
 
-    public function edit(Gallery $gallery): Response
+    public function edit(Request $request, Gallery $gallery): Response
     {
         $editor = $gallery->updated_by ? User::find($gallery->updated_by)?->name : null;
 
@@ -94,7 +123,13 @@ class GalleryController extends Controller
                 'editorial_note' => $gallery->editorial_note,
                 'verification_note' => $gallery->verification_note,
                 'saved' => $editor ? "Last saved {$gallery->updated_at->timezone('America/Los_Angeles')->format('M j, Y')} by {$editor}." : null,
+                'version' => $gallery->updated_at?->toIso8601String(),
+                ...$this->reviewRow($gallery->loadMissing(['assignee:id,name', 'checker:id,name'])),
+                'unmet' => Collections::get('galleries')->unmet($gallery),
+                'blockers' => Collections::get('galleries')->blockers($gallery),
             ],
+            'review' => $this->reviewProps($request),
+            'history' => Revisions::recent($gallery, CollectionAccess::canReadNotes($request->user(), 'galleries')),
         ]);
     }
 
@@ -107,28 +142,31 @@ class GalleryController extends Controller
             'source_id' => $this->nextSourceId(),
             'slug' => $this->slug($record['name'], $record['city']),
             'updated_by' => $request->user()->id,
+            'review_state' => 'in_progress',
         ]);
+        Revisions::record($gallery, 'created', $request->user());
 
-        return redirect()->route('galleries.manage.edit', $gallery)->with('success', $gallery->is_hidden
-            ? 'Added. This record is hidden from the page until you untick Hide.'
-            : 'Added. It is on the Art Galleries page now.');
+        return redirect()->route('galleries.manage.edit', $gallery)->with('success', 'Added. It is In progress and is not on the page. Mark it Complete when it is ready for an administrator to review.');
     }
 
     public function update(Request $request, Gallery $gallery): RedirectResponse
     {
         $data = $this->validated($request, $gallery);
-        $gallery->fill([...GalleryForm::record($data, $gallery), 'updated_by' => $request->user()->id])->save();
+        if ($stale = $this->changedSince($request, $gallery)) {
+            return back()->withInput()->with('error', $stale);
+        }
+        $changed = Revisions::save($gallery, [...GalleryForm::record($data, $gallery), 'updated_by' => $request->user()->id], $request->user());
 
         return redirect()->route('galleries.manage.edit', $gallery)
-            ->with('success', $gallery->is_hidden ? 'Saved. This record is hidden from the page.' : 'Saved. It is on the Art Galleries page now.');
+            ->with('success', $changed ? ($gallery->is_hidden ? 'Saved.' : 'Saved. It is on the Art Galleries page now.') : 'Nothing had changed.');
     }
 
     /** For when the details were confirmed and nothing changed. */
     public function checked(Request $request, Gallery $gallery): RedirectResponse
     {
-        $gallery->update(['checked_on' => now('America/Los_Angeles')->toDateString(), 'updated_by' => $request->user()->id]);
+        $refusal = Review::apply($gallery, 'checked', $request->user());
 
-        return back()->with('success', "{$gallery->name}: marked as checked today.");
+        return $refusal ? back()->with('error', $refusal) : back()->with('success', "{$gallery->name}: marked as checked today.");
     }
 
     /**
@@ -143,9 +181,6 @@ class GalleryController extends Controller
         $request->merge(GalleryForm::withSchemes($request->only('sources')));
         $validator = Validator::make($request->all(), GalleryForm::rules(), GalleryForm::messages());
         $validator->after(function ($v) use ($request, $gallery) {
-            if (! in_array($request->input('type'), GalleryForm::SHOWABLE_TYPES, true) && ! $request->boolean('is_hidden')) {
-                $v->errors()->add('is_hidden', 'A record of this type is never shown. Hide it, or change its type.');
-            }
             $parent = $request->filled('parent_id') ? Gallery::find($request->input('parent_id')) : null;
             if ($parent === null) {
                 return;

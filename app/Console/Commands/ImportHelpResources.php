@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\HelpResource;
+use App\Support\Collections\ImportedRecord;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -36,19 +37,47 @@ class ImportHelpResources extends Command
         if (! $this->option('dry-run')) {
             DB::transaction(function () use ($new) {
                 foreach ($new as $row) {
-                    HelpResource::create($this->record($row));
+                    HelpResource::create($this->stamped($row));
                 }
             });
         }
 
         $hidden = count(array_filter($new, fn (array $row) => $row['hidden']));
-        $this->info(($this->option('dry-run') ? 'Would add ' : 'Added ').count($new).' records ('.(count($new) - $hidden)." listed, {$hidden} on hold or closed and hidden). "
+        $this->info(($this->option('dry-run') ? 'Would add ' : 'Added ').count($new).' records, all In progress and not shown ('.(count($new) - $hidden)." listed in the research file, {$hidden} on hold or closed). "
             .(count($rows) - count($new)).' were already there.');
         if ($this->option('dry-run')) {
             $this->line('Nothing was written.');
         }
 
         return self::SUCCESS;
+    }
+
+    /** @param array<string, mixed> $row @return array<string, mixed> */
+    private function stamped(array $row): array
+    {
+        $record = $this->record($row);
+        $shown = (bool) $record['research_shown'];
+        unset($record['research_shown']);
+
+        return ImportedRecord::stamp($record, $shown);
+    }
+
+    /** The rows of a research file, or null when it cannot be read (used by `collections:update`). @return list<array<string, mixed>>|null */
+    public function rowsFrom(?string $file = null): ?array
+    {
+        $file ??= resource_path('data/help/resources.json');
+        $rows = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+
+        return is_array($rows) && $rows !== [] ? $rows : null;
+    }
+
+    /** The columns a research row would write, without the review bookkeeping. @param array<string, mixed> $row @return array<string, mixed> */
+    public function recordFor(array $row): array
+    {
+        $record = $this->record($row);
+        unset($record['research_shown']);
+
+        return $record;
     }
 
     /**
@@ -71,7 +100,7 @@ class ImportHelpResources extends Command
             'urgent' => $row['urgent'], 'priority' => $row['priority'], 'queue_rank' => $row['queue_rank'],
             'checked_on' => $row['reviewed_on'] ?: null, 'related' => $row['related'],
             'editorial_note' => $row['editorial_note'] !== '' ? $row['editorial_note'] : null,
-            'is_hidden' => $row['hidden'],
+            'research_shown' => ! $row['hidden'],
         ];
     }
 }

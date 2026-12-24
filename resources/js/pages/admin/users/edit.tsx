@@ -1,3 +1,4 @@
+import { CollectionPicker } from '@/components/admin/collection-picker';
 import { RolePicker, roleLabel } from '@/components/admin/role-picker';
 import { ArtistSelect } from '@/components/arts/artist-select';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -57,6 +58,8 @@ const GROUP_POWERS: { name: string; label: string; help: string }[] = [
 ];
 
 interface EditUserProps {
+    collection_options: Record<string, string>;
+    collections_granted: string[];
     group_powers: { granted: string[]; leads: { name: string; role: string }[] };
     markets: { market_id: number; name: string; city: string }[];
     organizations: { organization_id: number; name: string }[];
@@ -97,6 +100,8 @@ function RoleSelect({ id, value, options, onChange }: { id?: string; value: stri
 export default function EditUser({
     user,
     group_powers,
+    collection_options,
+    collections_granted,
     roles,
     assignments,
     available_channels,
@@ -114,6 +119,7 @@ export default function EditUser({
     ];
     const roleForm = useForm({ roles: user.roles.filter((role) => roles.includes(role)), artist_id: artist_id ? String(artist_id) : '' });
     const powersForm = useForm<{ permissions: string[] }>({ permissions: group_powers.granted });
+    const collectionsForm = useForm<{ collections: string[] }>({ collections: collections_granted });
     const assignForm = useForm({ channel_id: '', role: 'curator' });
     const marketForm = useForm({ market_id: '' });
     const organizationForm = useForm({ organization_id: '' });
@@ -275,6 +281,34 @@ export default function EditUser({
                         <div>
                             <Button type="submit" disabled={roleForm.processing}>
                                 Save roles
+                            </Button>
+                        </div>
+                    </form>
+                </Panel>
+
+                <Panel
+                    title="Collection access"
+                    description={`Which collections ${user.name} may work on, on top of their roles. Without a tick they see none of them.`}
+                >
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            collectionsForm.put(route('admin.users.collections.update', user.id), { preserveScroll: true });
+                        }}
+                        className="flex flex-col gap-4"
+                    >
+                        <CollectionPicker
+                            options={collection_options}
+                            value={collectionsForm.data.collections}
+                            onChange={(value) => collectionsForm.setData('collections', value)}
+                        />
+                        {(user.roles.includes('editor') || user.roles.includes('administrator')) && (
+                            <p className="text-muted-foreground text-xs">The Editor role already reaches every collection.</p>
+                        )}
+                        <InputError message={collectionsForm.errors.collections} />
+                        <div>
+                            <Button type="submit" disabled={collectionsForm.processing}>
+                                Save collection access
                             </Button>
                         </div>
                     </form>

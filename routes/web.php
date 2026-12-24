@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SourceSettingsController;
 use App\Http\Controllers\Admin\SubmissionModerationController;
 use App\Http\Controllers\Admin\UserAssignmentController;
+use App\Http\Controllers\Admin\UserCollectionAccessController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserMarketController;
 use App\Http\Controllers\Admin\UserOrganizationController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Arts\PictureController;
 use App\Http\Controllers\Arts\ReviewController;
 use App\Http\Controllers\Arts\ShowController;
 use App\Http\Controllers\ChannelPageController;
+use App\Http\Controllers\Collections\CollectionExportController;
 use App\Http\Controllers\Content\FooterController;
 use App\Http\Controllers\Content\MediaController;
 use App\Http\Controllers\Content\MenuController;
@@ -100,6 +102,7 @@ use App\Http\Middleware\EnsureHolidayLightsOn;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireGroupTerms;
 use App\Http\Middleware\ResolveMadePage;
+use App\Support\Collections\Collections;
 use App\Support\Groups\Photos;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
@@ -561,18 +564,23 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('pictures/{picture}', [MuseumPictureController::class, 'destroy'])->whereNumber('picture')->name('pictures.destroy');
     });
 
+    // The only download of a collection's records: administrators, after confirming their password; every download is logged.
+    Route::get('manage/{collection}/export', CollectionExportController::class)->whereIn('collection', Collections::keys())->middleware(['permission:data.export', 'password.confirm'])->name('collections.export');
+
     // Art galleries: administrators and editors. Records come in by the import (`galleries:import`) or the Add screen; the cards and pages are at /galleries.
-    Route::prefix('manage/galleries')->name('galleries.manage.')->middleware('role:administrator|editor')->group(function () {
+    Route::prefix('manage/galleries')->name('galleries.manage.')->middleware('collection:galleries')->group(function () {
         Route::get('/', [GalleryController::class, 'index'])->name('index');
         Route::get('create', [GalleryController::class, 'create'])->name('create');
         Route::post('/', [GalleryController::class, 'store'])->name('store');
         Route::get('{gallery}', [GalleryController::class, 'edit'])->whereNumber('gallery')->name('edit');
         Route::put('{gallery}', [GalleryController::class, 'update'])->whereNumber('gallery')->name('update');
         Route::post('{gallery}/checked', [GalleryController::class, 'checked'])->whereNumber('gallery')->name('checked');
+        Route::post('bulk', [GalleryController::class, 'bulk'])->name('bulk');
+        Route::post('{record}/review', [GalleryController::class, 'review'])->whereNumber('record')->name('review');
     });
 
     // Find Help: administrators and editors. Records come in by the import (`help:import`) or the Add screen; the cards and pages are at /find-help.
-    Route::prefix('manage/find-help')->name('findhelp.manage.')->middleware('role:administrator|editor')->group(function () {
+    Route::prefix('manage/find-help')->name('findhelp.manage.')->middleware('collection:find-help')->group(function () {
         Route::get('/', [HelpResourceController::class, 'index'])->name('index');
         Route::get('reports', [HelpReportAdminController::class, 'index'])->name('reports');
         Route::post('reports/{report}/handled', [HelpReportAdminController::class, 'handled'])->whereNumber('report')->name('reports.handled');
@@ -581,26 +589,32 @@ Route::middleware(['auth'])->group(function () {
         Route::get('{resource}', [HelpResourceController::class, 'edit'])->whereNumber('resource')->name('edit');
         Route::put('{resource}', [HelpResourceController::class, 'update'])->whereNumber('resource')->name('update');
         Route::post('{resource}/checked', [HelpResourceController::class, 'checked'])->whereNumber('resource')->name('checked');
+        Route::post('bulk', [HelpResourceController::class, 'bulk'])->name('bulk');
+        Route::post('{record}/review', [HelpResourceController::class, 'review'])->whereNumber('record')->name('review');
     });
 
     // Lead a Group: administrators and editors. Guides come in by the import (`leader-guides:import`) or the Add screen; the pages are at /lead-a-group.
-    Route::prefix('manage/lead-a-group')->name('lead.manage.')->middleware('role:administrator|editor')->group(function () {
+    Route::prefix('manage/lead-a-group')->name('lead.manage.')->middleware('collection:lead-a-group')->group(function () {
         Route::get('/', [LeaderGuideController::class, 'index'])->name('index');
         Route::get('create', [LeaderGuideController::class, 'create'])->name('create');
         Route::post('/', [LeaderGuideController::class, 'store'])->name('store');
         Route::get('{guide}', [LeaderGuideController::class, 'edit'])->whereNumber('guide')->name('edit');
         Route::put('{guide}', [LeaderGuideController::class, 'update'])->whereNumber('guide')->name('update');
         Route::post('{guide}/checked', [LeaderGuideController::class, 'checked'])->whereNumber('guide')->name('checked');
+        Route::post('bulk', [LeaderGuideController::class, 'bulk'])->name('bulk');
+        Route::post('{record}/review', [LeaderGuideController::class, 'review'])->whereNumber('record')->name('review');
     });
 
     // Outdoors: administrators and editors. Places come in by the import (`outings:import`) or the Add screen; the cards and pages are at /outdoors.
-    Route::prefix('manage/outdoors')->name('outdoors.manage.')->middleware('role:administrator|editor')->group(function () {
+    Route::prefix('manage/outdoors')->name('outdoors.manage.')->middleware('collection:outdoors')->group(function () {
         Route::get('/', [OutingController::class, 'index'])->name('index');
         Route::get('create', [OutingController::class, 'create'])->name('create');
         Route::post('/', [OutingController::class, 'store'])->name('store');
         Route::get('{outing}', [OutingController::class, 'edit'])->whereNumber('outing')->name('edit');
         Route::put('{outing}', [OutingController::class, 'update'])->whereNumber('outing')->name('update');
         Route::post('{outing}/checked', [OutingController::class, 'checked'])->whereNumber('outing')->name('checked');
+        Route::post('bulk', [OutingController::class, 'bulk'])->name('bulk');
+        Route::post('{record}/review', [OutingController::class, 'review'])->whereNumber('record')->name('review');
     });
 
     // A market's manager: only the markets they are assigned to (the controller returns 404 for any other).
@@ -711,6 +725,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('users/{user}/assignments/{channel}', [UserAssignmentController::class, 'update'])->name('users.assignments.update');
         Route::delete('users/{user}/assignments/{channel}', [UserAssignmentController::class, 'destroy'])->name('users.assignments.destroy');
         Route::put('users/{user}/permissions', [UserPermissionController::class, 'update'])->name('users.permissions.update');
+        Route::put('users/{user}/collections', [UserCollectionAccessController::class, 'update'])->name('users.collections.update');
         Route::post('users/{user}/markets', [UserMarketController::class, 'store'])->name('users.markets.store');
         Route::delete('users/{user}/markets/{market}', [UserMarketController::class, 'destroy'])->whereNumber('market')->name('users.markets.destroy');
         Route::post('users/{user}/organizations', [UserOrganizationController::class, 'store'])->name('users.organizations.store');

@@ -78,8 +78,8 @@ class GalleriesAdminTest extends TestCase
         $editor = $this->staff('editor');
 
         $this->actingAs($editor)->put("/manage/galleries/{$g->id}", $this->form($g, [
-            'type' => 'adjacent', 'is_hidden' => false, 'summary' => 'An artist studio with a walk-through installation.', 'visit' => 'check',
-            'sources' => [['label' => 'Artist', 'url' => 'example.org/studio']], 'needs_check' => false, 'checked_on' => '2026-12-20',
+            'type' => 'adjacent', 'summary' => 'An artist studio with a walk-through installation.', 'visit' => 'check',
+            'sources' => [['label' => 'Artist', 'url' => 'example.org/studio']], 'confirmed_on' => '2026-12-20', 'confirmed_method' => 'page', 'checked_on' => '2026-12-20',
             'phone' => '323-555-0100', 'show_contact' => false,
         ]))->assertRedirect(route('galleries.manage.edit', $g))->assertSessionHas('success');
 
@@ -89,19 +89,26 @@ class GalleriesAdminTest extends TestCase
         $this->assertSame('https://example.org/studio', $g->sources[0]['url']);
         $this->assertSame($editor->id, $g->updated_by);
         $this->assertFalse($g->show_contact);
+        $this->assertFalse($g->needs_check);
+        // An editor's save does not put the record on the page; an administrator makes it Public.
+        $this->assertTrue($g->is_hidden);
+        $this->actingAs($this->staff('administrator'))->post("/manage/galleries/{$g->id}/review", ['action' => 'publish'])->assertSessionHas('success');
 
         $this->get('/galleries/rainbowland')->assertInertia(fn (Assert $p) => $p->where('gallery.phone', null)->where('gallery.kind', 'adjacent'));
     }
 
-    public function test_a_record_that_is_never_shown_cannot_be_saved_unhidden_and_bad_answers_are_refused(): void
+    public function test_a_record_given_a_type_that_is_never_shown_comes_off_the_page_and_bad_answers_are_refused(): void
     {
         $g = $this->gallery();
         $editor = $this->staff('editor');
 
         foreach (['hold', 'historical', 'group', 'related'] as $type) {
-            $this->actingAs($editor)->put("/manage/galleries/{$g->id}", $this->form($g, ['type' => $type, 'is_hidden' => false]))->assertSessionHasErrors('is_hidden');
+            $this->actingAs($editor)->put("/manage/galleries/{$g->id}", $this->form($g->fresh(), ['type' => $type]))->assertSessionHasNoErrors();
+            $this->assertTrue($g->fresh()->is_hidden);
+            $this->assertSame('hidden', $g->fresh()->review_state);
+            $this->actingAs($this->staff('administrator'))->post("/manage/galleries/{$g->id}/review", ['action' => 'publish'])->assertSessionHas('error');
         }
-        $this->assertSame('gallery_candidate', $g->fresh()->state);
+        $g->forceFill(['state' => 'gallery_candidate'])->saveQuietly();
 
         $this->actingAs($editor)->put("/manage/galleries/{$g->id}", $this->form($g, ['sources' => [['label' => 'Bad', 'url' => 'javascript:alert(1)']]]))->assertSessionHasErrors('sources.0.url');
         $this->actingAs($editor)->put("/manage/galleries/{$g->id}", $this->form($g, ['type' => 'museum']))->assertSessionHasErrors('type');
@@ -110,7 +117,7 @@ class GalleriesAdminTest extends TestCase
         $this->actingAs($editor)->put("/manage/galleries/{$g->id}", $this->form($g, ['summary' => str_repeat('x', 501)]))->assertSessionHasErrors('summary');
         $this->actingAs($editor)->put("/manage/galleries/{$g->id}", $this->form($g, ['elsewhere_kind' => 'art']))->assertSessionHasErrors('elsewhere_kind');
 
-        $this->actingAs($editor)->put("/manage/galleries/{$g->id}", $this->form($g, ['type' => 'hold', 'is_hidden' => true]))->assertSessionHasNoErrors();
+        $this->actingAs($editor)->put("/manage/galleries/{$g->id}", $this->form($g, ['type' => 'hold']))->assertSessionHasNoErrors();
         $this->assertSame('hold', $g->fresh()->state);
         $this->get('/galleries/heythere-projects')->assertNotFound();
     }
@@ -130,7 +137,7 @@ class GalleriesAdminTest extends TestCase
     {
         $editor = $this->staff('editor');
         $this->actingAs($editor)->get('/manage/galleries/create')->assertInertia(fn (Assert $p) => $p->component('galleries-admin/edit')
-            ->where('gallery', null)->where('values.is_hidden', true)->where('values.needs_check', true)->where('values.type', 'gallery')->where('values.visit', 'check'));
+            ->where('gallery', null)->where('values.confirmed_on', '')->where('review.canPublish', false)->where('values.type', 'gallery')->where('values.visit', 'check'));
 
         $fields = [...GalleryForm::values(null), 'name' => 'Sunset Gallery', 'city' => 'Hesperia', 'area' => 'Victor Valley'];
         $this->actingAs($editor)->post('/manage/galleries', $fields)->assertSessionHasNoErrors()->assertSessionHas('success');
@@ -143,11 +150,12 @@ class GalleriesAdminTest extends TestCase
         $this->assertTrue($first->is_hidden);
         $this->get('/galleries/sunset-gallery-hesperia')->assertNotFound();
 
-        $this->actingAs($editor)->put("/manage/galleries/{$first->id}", [...GalleryForm::values($first), 'is_hidden' => false])->assertSessionHasNoErrors();
+        $this->actingAs($editor)->put("/manage/galleries/{$first->id}", GalleryForm::values($first))->assertSessionHasNoErrors();
+        $this->assertTrue($first->fresh()->is_hidden);
+        $this->actingAs($this->staff('administrator'))->post("/manage/galleries/{$first->id}/review", ['action' => 'publish'])->assertSessionHas('success');
         $this->get('/galleries/sunset-gallery-hesperia')->assertOk();
 
         $this->actingAs($editor)->post('/manage/galleries', GalleryForm::values(null))->assertSessionHasErrors(['name', 'city', 'area']);
-        $this->actingAs($editor)->post('/manage/galleries', [...$fields, 'type' => 'hold', 'is_hidden' => false])->assertSessionHasErrors('is_hidden');
         $this->assertSame(2, Gallery::count());
     }
 
