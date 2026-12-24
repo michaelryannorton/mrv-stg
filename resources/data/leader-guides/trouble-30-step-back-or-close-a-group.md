@@ -36,7 +36,7 @@ Be honest with yourself about which it is. A pause that is really a closing leav
 - Tell members, with a date, and say thanks.
 - Cancel future events.
 - Tell people about other groups that might suit them. The [Groups](/groups) and [Events](/events) pages show what is nearby.
-- On this site the owner or an administrator uses **Close this group**, at the foot of **Edit page**. Choose a closing day at least two weeks ahead and add a note if you like. Members are emailed when you set it, a week before and on the day. On that day the group is archived: it stays readable, and nothing new can be posted or scheduled. You can withdraw the day with **Keep the group open**.
+- On this site the owner or an administrator uses **Close this group**, at the foot of **Edit page**. Choose a closing day at least two weeks ahead and no more than 180 days ahead, and add a note if you like. Members are emailed when you set it, a week before and on the day. On that day the group is archived: it stays readable, and nothing new can be posted or scheduled. You can withdraw the day with **Keep the group open**.
 - Close any arrangement with a venue, and pay any bill.
 
 ## Look back

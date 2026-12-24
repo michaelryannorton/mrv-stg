@@ -33,7 +33,7 @@ Tell both people what you decided and what happens next. You do not need to shar
 
 ## Use the site's tools
 
-On this site, members and visitors can report conversations, photos and events. Owners, co-organizers and moderators handle reports, and a member who is removed can appeal. The leaders' section of the manual explains these tools. Reports can also reach the site's administrators.
+On this site, members can report conversations, photos, people and events, and visitors can report a public group or event. Owners, co-organizers and moderators handle reports, and a member who is removed can appeal. The leaders' section of the manual explains these tools. Reports can also reach the site's administrators.
 
 ## Keep records
 

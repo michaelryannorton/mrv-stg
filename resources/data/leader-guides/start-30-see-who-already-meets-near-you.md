@@ -11,7 +11,7 @@ Before you start a group, look at what already meets in your town. This takes ab
 
 - The [Groups](/groups) page lists groups that have a page here, when the site shows them.
 - The [Events](/events) page shows gatherings listed on the site, by date.
-- The [Outdoors](/outdoors), [Museums](/museums) and [Art Galleries](/galleries) pages show places and the groups and programs connected to them.
+- The [Outdoors](/outdoors), [Museums](/museums) and [Art Galleries](/galleries) pages show places. Outdoors also lists outdoor programs, and Art Galleries also lists art groups.
 
 ## Where to look elsewhere
 
