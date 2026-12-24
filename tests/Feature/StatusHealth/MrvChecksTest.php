@@ -1275,4 +1275,100 @@ class MrvChecksTest extends StatusHealthTestCase
         $this->assertSame(0, $quiet->schedulerCommandErrors24h());
         $this->assertSame(0, $quiet->phpResourceErrors24h());
     }
+
+    /** A throwaway folder with the given files (name => bytes written; a size over 1 MB is made sparse). */
+    private function folder(array $files = []): string
+    {
+        $dir = sys_get_temp_dir().'/mrv-limits-'.Str::random(8);
+        mkdir($dir, 0777, true);
+        foreach ($files as $name => $bytes) {
+            @mkdir(dirname("{$dir}/{$name}"), 0777, true);
+            $h = fopen("{$dir}/{$name}", 'wb');
+            if ($bytes > 0) {
+                ftruncate($h, $bytes);
+            }
+            fclose($h);
+        }
+
+        return $dir;
+    }
+
+    private function limits(string $logs, string $status): array
+    {
+        $empty = $this->folder();
+
+        return (new MrvChecks(CarbonImmutable::parse('2026-10-18 20:00:00', 'UTC'), $logs, $status, $empty, $empty))->platformLimits();
+    }
+
+    public function test_the_limits_check_is_healthy_when_every_figure_is_small(): void
+    {
+        $result = $this->limits($this->folder(['laravel.log' => 1000]), $this->folder());
+
+        $this->assertSame('healthy', $result['status']);
+        $this->assertSame(0, $result['value']);
+        $this->assertNull($result['message']);
+    }
+
+    public function test_the_limits_check_warns_at_the_log_size_limit_and_names_the_figure(): void
+    {
+        $result = $this->limits($this->folder(['laravel.log' => 2 * 1048576 + 200000]), $this->folder());
+
+        $this->assertSame('warning', $result['status']);
+        $this->assertStringContainsString('storage_logs_mb', (string) $result['message']);
+        $this->assertStringContainsString('warning at 2', (string) $result['message']);
+    }
+
+    public function test_the_limits_check_is_critical_at_fifty_megabytes_of_logs(): void
+    {
+        $result = $this->limits($this->folder(['laravel.log' => 51 * 1048576]), $this->folder());
+
+        $this->assertSame('critical', $result['status']);
+        $this->assertStringContainsString('critical at 50', (string) $result['message']);
+    }
+
+    public function test_the_limits_are_the_ones_michael_approved(): void
+    {
+        $this->assertSame([15000, 30000], array_slice(MrvChecks::LIMITS['own_file_count'], 0, 2));
+        $this->assertSame([150, 400], array_slice(MrvChecks::LIMITS['app_db_size_mb'], 0, 2));
+        $this->assertSame([600, 1000], array_slice(MrvChecks::LIMITS['weather_db_size_mb'], 0, 2));
+        $this->assertSame([3, 10], array_slice(MrvChecks::LIMITS['scheduler_command_failures_24h'], 0, 2));
+        $this->assertSame([1, null], array_slice(MrvChecks::LIMITS['open_meteo_refusals_today'], 0, 2));
+    }
+
+    private function runFile(string $status, string $job, array $lines): void
+    {
+        @mkdir("{$status}/runs", 0777, true);
+        file_put_contents("{$status}/runs/{$job}.jsonl", implode("\n", array_map('json_encode', $lines))."\n");
+    }
+
+    public function test_the_last_run_check_is_inactive_without_run_records(): void
+    {
+        $mrv = new MrvChecks(CarbonImmutable::parse('2026-10-18 20:00:00', 'UTC'), null, $this->folder());
+
+        $this->assertSame('inactive', $mrv->jobLastRun()['status']);
+    }
+
+    public function test_the_last_run_check_looks_only_at_each_jobs_newest_run(): void
+    {
+        $status = $this->folder();
+        $this->runFile($status, 'live_update', [['job' => 'live_update', 'started_at' => '2026-10-18T10:00:00Z', 'outcome' => 'failed'], ['job' => 'live_update', 'started_at' => '2026-10-18T11:00:00Z', 'outcome' => 'success']]);
+        $this->runFile($status, 'daily_update', [['job' => 'daily_update', 'started_at' => '2026-10-18T00:00:00Z', 'outcome' => 'partial']]);
+        $mrv = new MrvChecks(CarbonImmutable::parse('2026-10-18 20:00:00', 'UTC'), null, $status);
+
+        $this->assertSame('healthy', $mrv->jobLastRun()['status']);
+    }
+
+    public function test_the_last_run_check_warns_and_names_a_job_whose_newest_run_failed(): void
+    {
+        $status = $this->folder();
+        $this->runFile($status, 'live_update', [['job' => 'live_update', 'started_at' => '2026-10-18T11:00:00Z', 'outcome' => 'success']]);
+        $this->runFile($status, 'snow_update', [['job' => 'snow_update', 'started_at' => '2026-10-18T05:40:00Z', 'outcome' => 'failed']]);
+        $mrv = new MrvChecks(CarbonImmutable::parse('2026-10-18 20:00:00', 'UTC'), null, $status);
+        $result = $mrv->jobLastRun();
+
+        $this->assertSame('warning', $result['status']);
+        $this->assertSame(1, $result['value']);
+        $this->assertStringContainsString('snow_update', (string) $result['message']);
+        $this->assertStringNotContainsString('live_update', (string) $result['message']);
+    }
 }

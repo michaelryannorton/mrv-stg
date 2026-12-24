@@ -131,6 +131,8 @@ final class MrvChecks
         'sources_failing' => ['risk', 'risk', 'Read the last error of each failing source in the admin and fix it or switch it off (Michael).'],
         'mail_failures' => ['visible', 'visible', 'Read the Mailer exception in laravel.log; check the Postmark server and token (Michael).'],
         'group_mail_waiting' => ['visible', 'visible', 'Check that groups:send-mail ran (scheduler line in dispatch.log) and the Postmark account; the daily limit also holds mail (Michael).'],
+        'platform_limits' => ['monitoring', 'risk', 'Read which figure is over its limit in the message; look at what grows or fails (Claude), and clean up on the server only with Michael\'s go-ahead.'],
+        'job_last_run' => ['risk', 'risk', 'Read the failed job\'s last run line in /home/nortonah/mrv-status/runs/ and its stop reason (Claude reads; Michael runs any server step).'],
         'data_compression_enabled' => ['risk', 'risk', 'Restore the zlib extension or the CompressesJson trait on the data endpoints (Claude; Michael for the PHP extension).'],
     ];
 
@@ -1102,6 +1104,120 @@ final class MrvChecks
             $this->errorMessagesLastDay(),
             fn (string $message) => ! $this->couldNotStart($message) && $this->isResourceError($message),
         ));
+    }
+
+    /**
+     * Limits on the footprint and error counts, approved by Michael on 2026-12-23 after the thresholds review
+     * (logs/2026 1223 1428 Thresholds Review Of 2026-12-22 Readings And Findings.md). Each is [warning, critical]; a figure at or
+     * above the number is in that state. A null critical means the figure has no critical state. Figures with no entry here
+     * (sessions_file_count, weather_daily_rows, the backfill figures, open_meteo_calls_today, moderation_backlog) have no limit.
+     *
+     * @var array<string, array{0: int|float, 1: int|float|null, 2: string}>
+     */
+    public const LIMITS = [
+        'own_file_count' => [15000, 30000, 'files'],
+        'storage_logs_mb' => [2, 50, 'MB'],
+        'status_folder_file_count' => [100, 500, 'files'],
+        'weather_db_size_mb' => [600, 1000, 'MB'],
+        'app_db_size_mb' => [150, 400, 'MB'],
+        'scheduler_command_failures_24h' => [3, 10, 'in 24 hours'],
+        'scheduler_command_errors_24h' => [1, 5, 'in 24 hours'],
+        'php_resource_errors_24h' => [1, 5, 'in 24 hours'],
+        'open_meteo_refusals_today' => [1, null, 'today'],
+    ];
+
+    /** One check over the figures in LIMITS: the worst state of any of them, naming each that is at or above its warning number. */
+    public function platformLimits(): array
+    {
+        $base = ['key' => 'platform_limits', 'label' => 'Footprint and error limits'];
+        $readings = [
+            'own_file_count' => fn () => $this->ownFileCount(),
+            'storage_logs_mb' => fn () => $this->storageLogsMb(),
+            'status_folder_file_count' => fn () => $this->statusFolderFileCount(),
+            'weather_db_size_mb' => fn () => $this->weatherDbSizeMb(),
+            'app_db_size_mb' => fn () => $this->appDbSizeMb(),
+            'scheduler_command_failures_24h' => fn () => $this->schedulerCommandFailures24h(),
+            'scheduler_command_errors_24h' => fn () => $this->schedulerCommandErrors24h(),
+            'php_resource_errors_24h' => fn () => $this->phpResourceErrors24h(),
+            'open_meteo_refusals_today' => fn () => $this->openMeteoRefusalsToday(),
+        ];
+        $over = [];
+        $worst = 'healthy';
+        foreach (self::LIMITS as $key => [$warn, $crit]) {
+            try {
+                $value = $readings[$key]();
+            } catch (Throwable $e) {
+                $value = null;
+            }
+            if ($value === null) {
+                continue;
+            }
+            $state = ($crit !== null && $value >= $crit) ? 'critical' : ($value >= $warn ? 'warning' : null);
+            if ($state === null) {
+                continue;
+            }
+            $over[] = "{$key} {$value} (".$state.' at '.($state === 'critical' ? $crit : $warn).')';
+            $worst = $state === 'critical' || $worst === 'critical' ? 'critical' : 'warning';
+        }
+
+        return $base + [
+            'status' => $worst,
+            'value' => count($over),
+            'unit' => 'count',
+            'message' => $over === [] ? null : implode('; ', $over),
+        ];
+    }
+
+    /**
+     * The newest run line of each job in the status folder's runs/ folder (one JSON line per run, written by the PHP jobs). Warning
+     * when any job's newest run has the outcome "failed". A "partial" run (some requests failed) is not counted: daily_update is
+     * partial in most runs because the archive refuses some requests. Inactive until a run folder exists.
+     */
+    public function jobLastRun(): array
+    {
+        $base = ['key' => 'job_last_run', 'label' => 'Last run of each job'];
+        $dir = rtrim($this->statusDir ?? (string) config('services.status_health.status_dir'), '/').'/runs';
+        $files = $dir === '/runs' ? [] : (glob($dir.'/*.jsonl') ?: []);
+        if ($files === []) {
+            return $base + ['status' => 'inactive', 'message' => 'No run records exist yet'];
+        }
+        $failed = [];
+        $seen = 0;
+        foreach ($files as $file) {
+            $line = $this->lastLine($file);
+            $run = $line === null ? null : json_decode($line, true);
+            if (! is_array($run)) {
+                continue;
+            }
+            $seen++;
+            if (($run['outcome'] ?? null) === 'failed') {
+                $failed[] = (string) ($run['job'] ?? basename($file, '.jsonl')).' at '.(string) ($run['started_at'] ?? 'an unknown time');
+            }
+        }
+        sort($failed);
+
+        return $base + [
+            'status' => $failed === [] ? 'healthy' : 'warning',
+            'value' => count($failed),
+            'unit' => 'count',
+            'message' => $failed === [] ? null : count($failed).' of '.$seen.' jobs failed in their newest run ('.implode(', ', $failed).')',
+        ];
+    }
+
+    /** The last non-empty line of a file, read from its final 16 KB. */
+    private function lastLine(string $file): ?string
+    {
+        $size = @filesize($file);
+        $handle = $size === false ? false : @fopen($file, 'rb');
+        if ($handle === false) {
+            return null;
+        }
+        fseek($handle, max(0, $size - 16384));
+        $text = (string) stream_get_contents($handle);
+        fclose($handle);
+        $lines = array_values(array_filter(array_map('trim', explode("\n", $text)), fn (string $l) => $l !== ''));
+
+        return $lines === [] ? null : $lines[count($lines) - 1];
     }
 
     private function couldNotStart(string $message): bool

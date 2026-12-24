@@ -1063,6 +1063,7 @@ class StatusHealthController
                     'weather_backfill_progress' => 'Backfill progress',
                     'weather_backfill_integrity' => 'Backfill integrity',
                     'backup_age' => 'Account backups',
+                    'job_last_run' => 'Last run of each job',
                     'job_earthquakes' => 'Earthquake feed',
                     'job_groundwater' => 'Groundwater feed',
                     'job_snow' => 'Snow feed',
@@ -1081,6 +1082,7 @@ class StatusHealthController
                     $this->cached('weather_backfill_integrity', 3600, fn () => $mrv->guard('weather_backfill_integrity', 'Backfill integrity', fn () => $mrv->backfillIntegrity()), 7200),
                     // Read from the file backup_age_update.php writes once a day; the account's backups, reported once by the copy that has this group on.
                     $weather('backup_age', 'Account backups', fn () => $mrv->backupAge()),
+                    $guard('job_last_run', 'Last run of each job', fn () => $mrv->jobLastRun()),
                     $this->jobCheck('earthquakes', 'Earthquake feed'),
                     $this->jobCheck('groundwater', 'Groundwater feed'),
                     $this->jobCheck('snow', 'Snow feed'),
@@ -1117,10 +1119,12 @@ class StatusHealthController
                     $metric('ingest_squarespace_events_age', 'Hours since the last Squarespace fetch', fn () => $mrv->collectorAge('squarespace_events'), 'hours'),
                 ])),
             ],
-            // This copy's own size and scheduler health. Metrics only, no thresholds yet (the account's inodes and disk are the dashboard's).
+            // This copy's own size and scheduler health. One check holds the limits on the figures below (approved 2026-12-23); the account's inodes and disk are the dashboard's.
             'platform' => [
-                'keys' => [],
-                'checks' => fn () => [],
+                'keys' => ['platform_limits' => 'Footprint and error limits'],
+                'checks' => fn () => [
+                    $weather('platform_limits', 'Footprint and error limits', fn () => $mrv->platformLimits()),
+                ],
                 'metrics' => fn () => array_values(array_filter([
                     $measured('own_file_count', 'Files in this copy of the app', fn () => $mrv->ownFileCount(), 'files'),
                     $measured('sessions_file_count', 'Files in the sessions folder', fn () => $mrv->sessionsFileCount(), 'files'),
