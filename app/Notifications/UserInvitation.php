@@ -44,11 +44,17 @@ class UserInvitation extends Notification
             ->salutation('Mojave River Valley');
     }
 
+    /** The clause about Holiday Lights signups (with its commas), empty while that section is hidden. */
+    private function holidayClause(): string
+    {
+        return config('services.holiday_lights.enabled') ? ', review Holiday Lights signups,' : '';
+    }
+
     private function oneRole(string $role): string
     {
         return match ($role) {
             'artist' => "{$this->inviterName} has invited you to look after your artist page on Mojave River Valley.",
-            'editor' => "{$this->inviterName} has invited you to Mojave River Valley as an editor. You can edit pages, pictures and the art section, review Holiday Lights signups, and curate events for the channels assigned to you.",
+            'editor' => "{$this->inviterName} has invited you to Mojave River Valley as an editor. You can edit pages, pictures and the art section{$this->holidayClause()} and curate events for the channels assigned to you.",
             'market_manager' => "{$this->inviterName} has invited you to look after a farmers market's page on Mojave River Valley. After you set your password you can change what visitors read about your market.",
             'organization_manager' => "{$this->inviterName} has invited you to look after an organization's listings on Mojave River Valley. After you set your password you can keep its events and its profile up to date, and add events of your own.",
             'resident' => "{$this->inviterName} has invited you to Mojave River Valley. With an account you can see the community groups, answer their public events and ask their organizers a question. You need to be 18 or older.",
@@ -73,7 +79,7 @@ class UserInvitation extends Notification
                 'artist' => 'As an artist you look after your artist page.',
                 'market_manager' => 'As a market manager you look after the page of the farmers market assigned to you.',
                 'organization_manager' => 'As an organization manager you keep the events and profile of the organization assigned to you up to date.',
-                'editor' => 'As an editor you can edit pages, pictures and the art section, review Holiday Lights signups, and curate events for the channels assigned to you.',
+                'editor' => "As an editor you can edit pages, pictures and the art section{$this->holidayClause()} and curate events for the channels assigned to you.",
                 default => "As a {$role} you help curate events for the channels assigned to you.",
             });
         }

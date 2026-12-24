@@ -164,7 +164,7 @@ class MarketManagerTest extends TestCase
         $market = Market::first();
         $user = $this->manager($market);
 
-        foreach (['/manage/markets', "/manage/markets/{$market->id}", '/manage/markets/create', '/admin/users', '/admin/events', '/content/pages', '/manage/holiday', '/manage/arts/artworks', '/curate', '/my-artist-page'] as $address) {
+        foreach (['/manage/markets', "/manage/markets/{$market->id}", '/manage/markets/create', '/admin/users', '/admin/events', '/content/pages', '/manage/arts/artworks', '/curate', '/my-artist-page'] as $address) {
             $this->actingAs($user)->get($address)->assertForbidden();
         }
         $this->put("/manage/markets/{$market->id}", $this->form($market))->assertForbidden();

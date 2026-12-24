@@ -69,8 +69,16 @@ class InvitationEmailTest extends TestCase
         $text = $this->send(role: 'editor')->getTextBody();
 
         $this->assertStringContainsString('as an editor.', $text);
-        $this->assertStringContainsString('edit pages, pictures and the art section, review Holiday Lights signups', $text);
+        $this->assertStringContainsString('edit pages, pictures and the art section and curate events', $text);
+        $this->assertStringNotContainsString('Holiday Lights', $text);
         $this->assertStringNotContainsString('as a editor', $text);
+    }
+
+    public function test_an_editor_is_told_about_holiday_lights_signups_while_that_section_is_on(): void
+    {
+        config(['services.holiday_lights.enabled' => true]);
+
+        $this->assertStringContainsString('edit pages, pictures and the art section, review Holiday Lights signups, and curate events', $this->send(role: 'editor')->getTextBody());
     }
 
     public function test_the_message_carries_the_application_name_and_never_a_password(): void

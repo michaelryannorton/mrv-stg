@@ -46,7 +46,6 @@ class ScreenHelp
         'content.footer.edit' => ['help-editor-footer'],
         'content.settings.edit' => ['help-editor-settings'],
         'arts.*' => ['help-editor-art'],
-        'holiday.manage.*' => ['help-editor-holiday'],
         'markets.manage.*' => ['help-editor-markets'],
         'museums.manage.*' => ['help-editor-museums'],
         'outdoors.manage.*' => ['help-editor-outdoors'],

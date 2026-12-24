@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\StatusHealthController;
+use App\Http\Middleware\EnsureHolidayLightsOn;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InviteOnlyGate;
 use App\Http\Middleware\RefuseSuspended;
@@ -62,6 +63,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // redirect without the noindex header) and before route-model binding (which would answer an
         // unknown channel with a 404). Run it right after the session has started.
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: InviteOnlyGate::class);
+        // The hidden Holiday Lights staff screens answer 404 before the sign-in redirect but after the invite-only gate, so a visitor sees
+        // the same thing there as at any unknown address (routes/web.php, manage/holiday).
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: EnsureHolidayLightsOn::class);
 
         // The fallback route's lookup of a made page answers an unknown address before a session is started.
         $middleware->prependToPriorityList(before: StartSession::class, prepend: ResolveMadePage::class);

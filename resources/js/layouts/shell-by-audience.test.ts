@@ -7,7 +7,16 @@ import { describe, expect, it } from 'vitest';
  * screens. A screen that anyone else uses goes in MemberLayout, or in AccountLayout, which picks by role. A new page in
  * one of the staff folders below is allowed to import AppLayout; any other page that does fails here.
  */
-const STAFF_FOLDERS = ['admin', 'content', 'holiday-admin', 'markets-admin', 'museums-admin', 'outdoors-admin', 'galleries-admin', 'find-help-admin', 'lead-a-group-admin'];
+const STAFF_FOLDERS = [
+    'admin',
+    'content',
+    'markets-admin',
+    'museums-admin',
+    'outdoors-admin',
+    'galleries-admin',
+    'find-help-admin',
+    'lead-a-group-admin',
+];
 const ROOT = join(__dirname, '..');
 
 function files(dir: string): string[] {

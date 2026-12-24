@@ -45,7 +45,7 @@ Schedule::command('places:locate')->cron(ScheduleMinutes::placesCron(app()->envi
 
 // The Holiday Light Tour's places, from the organizers' Google map, only in the weeks around the season.
 Schedule::command('holiday:sync')->cron(ScheduleMinutes::holidayCron(app()->environment()))->withoutOverlapping(15)
-    ->when(fn () => in_array(now('America/Los_Angeles')->month, [11, 12, 1], true));
+    ->when(fn () => config('services.holiday_lights.enabled') && in_array(now('America/Los_Angeles')->month, [11, 12, 1], true));
 
 // Once a day, at 08:07 Pacific (08:00 failed to start its process on 2026-11-22; see above) whatever the app's own time zone is, an email to the administrators if
 // public event submissions are waiting for review; nothing is sent when none are (Michael, 2026-11-20).

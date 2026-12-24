@@ -56,10 +56,6 @@ Under **Art**:
 
 You get an email when an artist sends something in for review. No second one is sent while something from that artist is still waiting.
 
-## Holiday Lights {#help-editor-holiday}
-
-Under **Holiday Lights**: **Publish**, at the foot of a signup, puts it on the map, looking up its street address. **Mark as done**, at the top, closes a change request or question. Under **Remove** at the bottom, **Take off the map** or **Decline** closes a signup, and **Delete** removes the record for good; taking off the map and deleting ask first. A change request is not linked to its listing, so find the listing by its address. Places that come from the organizers' Google map are changed there. Emails about waiting signups go to administrators, so look here during the season.
-
 ## Farmers markets {#help-editor-markets}
 
 **Farmers Markets** in the sidebar lists the markets on [the public page](#page-markets), those needing attention first: a dated season that has ended, a "Verify before visiting" flag, no check in 90 days, or no map point. **Saving puts the change on the page at once.**

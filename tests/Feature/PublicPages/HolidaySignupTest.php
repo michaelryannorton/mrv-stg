@@ -24,6 +24,9 @@ class HolidaySignupTest extends TestCase
     {
         parent::setUp();
 
+        // The pages are held out of the build (held/holiday-lights/README.md), so there is no Vite entry to find.
+        $this->withoutVite();
+        config(['services.holiday_lights.enabled' => true]);
         Storage::fake('local');
         $this->travelTo('2026-12-07 12:00');
         $this->geocoder(['latitude' => 34.5, 'longitude' => -117.3, 'matched_address' => null]);

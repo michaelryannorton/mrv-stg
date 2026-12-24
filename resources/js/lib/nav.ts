@@ -20,7 +20,6 @@ import {
     Layers,
     LayoutGrid,
     LifeBuoy,
-    Lightbulb,
     Link2,
     ListTree,
     MapPin,
@@ -36,7 +35,7 @@ import {
 } from 'lucide-react';
 
 /** How much waits in each queue the signed-in person works; the server sends only those. */
-export type WaitingCounts = Partial<Record<'events' | 'submissions' | 'reports' | 'art' | 'holiday', number>>;
+export type WaitingCounts = Partial<Record<'events' | 'submissions' | 'reports' | 'art', number>>;
 
 /**
  * The sidebar for one account: its entries in groups, and only those it can use. The server enforces access; this
@@ -107,7 +106,6 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
             label: 'Listings',
             items: items(
                 can('art.manage') && { title: 'Art', url: '/manage/arts/artworks', under: '/manage/arts', icon: Palette, count: waiting.art },
-                staff && { title: 'Holiday Lights', url: '/manage/holiday', icon: Lightbulb, count: waiting.holiday },
                 staff && { title: 'Farmers Markets', url: '/manage/markets', icon: Store },
                 staff && { title: 'Museums', url: '/manage/museums', icon: Landmark },
                 staff && { title: 'Outdoors', url: '/manage/outdoors', icon: Trees },

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\ChannelController;
 use App\Http\Controllers\Admin\ClipController;
 use App\Http\Controllers\Admin\EventEditController;
@@ -7,7 +8,6 @@ use App\Http\Controllers\Admin\EventModerationController;
 use App\Http\Controllers\Admin\GroupApplicationsController as AdminGroupApplicationsController;
 use App\Http\Controllers\Admin\GroupController as AdminGroupController;
 use App\Http\Controllers\Admin\PlaceController;
-use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\RemovedPhotoController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SourceSettingsController;
@@ -44,6 +44,7 @@ use App\Http\Controllers\Galleries\GalleryController;
 use App\Http\Controllers\Groups\AppealController;
 use App\Http\Controllers\Groups\ApplicationsController;
 use App\Http\Controllers\Groups\ApplyController;
+use App\Http\Controllers\Groups\AttendanceNoteController;
 use App\Http\Controllers\Groups\CalendarController;
 use App\Http\Controllers\Groups\EventAttendanceController;
 use App\Http\Controllers\Groups\EventEmailController;
@@ -60,7 +61,6 @@ use App\Http\Controllers\Groups\GroupActivityController;
 use App\Http\Controllers\Groups\GroupClosingController;
 use App\Http\Controllers\Groups\GroupConcernController;
 use App\Http\Controllers\Groups\GroupController;
-use App\Http\Controllers\Groups\AttendanceNoteController;
 use App\Http\Controllers\Groups\GroupEventController;
 use App\Http\Controllers\Groups\GroupExportController;
 use App\Http\Controllers\Groups\GroupHelpController;
@@ -96,6 +96,7 @@ use App\Http\Controllers\Organizations\ManagerEventController;
 use App\Http\Controllers\Outdoors\OutingController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSubmissionController;
+use App\Http\Middleware\EnsureHolidayLightsOn;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireGroupTerms;
 use App\Http\Middleware\ResolveMadePage;
@@ -124,9 +125,23 @@ Route::get('lead-a-group', [PublicPageController::class, 'leadAGroup'])->name('l
 Route::get('lead-a-group/{slug}', [PublicPageController::class, 'leaderGuide'])->where('slug', '[a-z0-9-]{1,120}')->name('lead.show');
 Route::get('outdoors', [PublicPageController::class, 'outdoors'])->name('outdoors.index');
 Route::get('outdoors/{slug}', [PublicPageController::class, 'outing'])->where('slug', '[a-z0-9-]{1,120}')->name('outdoors.show');
-Route::get('holiday-lights', [PublicPageController::class, 'holidayLights'])->name('holiday.index');
-Route::get('holiday-lights/add', [HolidaySignupController::class, 'create'])->name('holiday.create');
-Route::post('holiday-lights/add', [HolidaySignupController::class, 'store'])->middleware('throttle:holiday-signups')->name('holiday.store');
+// Hidden while `services.holiday_lights.enabled` is false (404).
+Route::middleware(EnsureHolidayLightsOn::class)->group(function () {
+    Route::get('holiday-lights', [PublicPageController::class, 'holidayLights'])->name('holiday.index');
+    Route::get('holiday-lights/add', [HolidaySignupController::class, 'create'])->name('holiday.create');
+    Route::post('holiday-lights/add', [HolidaySignupController::class, 'store'])->middleware('throttle:holiday-signups')->name('holiday.store');
+});
+
+// Holiday Lights signups: administrators and editors. Outside the signed-in group so that, while the section is hidden, a visitor who is
+// not signed in gets the same 404 as for any unknown address (the check comes before the sign-in redirect). Kept outside /admin, which stays administrator-only.
+Route::prefix('manage/holiday')->name('holiday.manage.')->middleware([EnsureHolidayLightsOn::class, 'auth', 'role:administrator|editor'])->group(function () {
+    Route::get('/', [HolidayReviewController::class, 'index'])->name('index');
+    Route::get('{submission}', [HolidayReviewController::class, 'edit'])->whereNumber('submission')->name('edit');
+    Route::put('{submission}', [HolidayReviewController::class, 'update'])->whereNumber('submission')->name('update');
+    Route::post('{submission}/publish', [HolidayReviewController::class, 'publish'])->whereNumber('submission')->name('publish');
+    Route::post('{submission}/close', [HolidayReviewController::class, 'close'])->whereNumber('submission')->name('close');
+    Route::delete('{submission}', [HolidayReviewController::class, 'destroy'])->whereNumber('submission')->name('destroy');
+});
 Route::get('data-explorer', [PublicPageController::class, 'dataExplorer'])->name('data.index');
 Route::get('city-explorer', [PublicPageController::class, 'city'])->name('city.index');
 Route::get('overview', [PublicPageController::class, 'overview'])->name('overview.index');
@@ -608,16 +623,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('events/{event}/feed-value', [ManagerEventController::class, 'useFeedValue'])->whereNumber('event')->name('events.feed-value');
         Route::post('events/{event}/withdraw', [ManagerEventController::class, 'withdraw'])->whereNumber('event')->name('events.withdraw');
         Route::post('events/{event}/restore', [ManagerEventController::class, 'restore'])->whereNumber('event')->name('events.restore');
-    });
-
-    // Holiday Lights signups: administrators and editors. Kept outside /admin, which stays administrator-only.
-    Route::prefix('manage/holiday')->name('holiday.manage.')->middleware('role:administrator|editor')->group(function () {
-        Route::get('/', [HolidayReviewController::class, 'index'])->name('index');
-        Route::get('{submission}', [HolidayReviewController::class, 'edit'])->whereNumber('submission')->name('edit');
-        Route::put('{submission}', [HolidayReviewController::class, 'update'])->whereNumber('submission')->name('update');
-        Route::post('{submission}/publish', [HolidayReviewController::class, 'publish'])->whereNumber('submission')->name('publish');
-        Route::post('{submission}/close', [HolidayReviewController::class, 'close'])->whereNumber('submission')->name('close');
-        Route::delete('{submission}', [HolidayReviewController::class, 'destroy'])->whereNumber('submission')->name('destroy');
     });
 
     // The art section's dashboard: administrators and editors. Kept outside /admin, which stays administrator-only.

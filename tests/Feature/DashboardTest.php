@@ -83,6 +83,7 @@ class DashboardTest extends TestCase
 
     public function test_queues_are_counted_only_for_those_who_work_them(): void
     {
+        config(['services.holiday_lights.enabled' => true]);
         HolidaySubmission::create(['kind' => 'display', 'status' => HolidaySubmission::WAITING, 'contact_name' => 'Sample', 'contact_email' => 'a@groups.test', 'data' => []]);
 
         $admin = $this->props(User::factory()->create()->assignRole('administrator'));

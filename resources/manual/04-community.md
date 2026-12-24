@@ -83,14 +83,6 @@ To start or lead a group, see [Lead a Group](#page-lead).
 - **On a card:** the products sold, a tick for each benefit the market accepts ("EBT accepted", "Market Match", "Senior WIC accepted"), and links to the market's website and social pages.
 - **"Details last checked"** is the month the card was last confirmed. Schedules change, so check with the market.
 
-## Holiday Lights {#page-holiday}
-
-[Open Holiday Lights](/holiday-lights). Light displays and holiday events in the Victor Valley and Pahrump Valley, on a map and as a list. Listings come from [the tour organizers' Google map](#connect-google-map) and from this site's own form. They are not checked in person.
-
-- **Filters:** light displays or holiday events, area, walk-up friendly, lights set to music and [distance](#finding-pages).
-- **Open in Google Maps** opens the organizers' map. **Share with friends** shares the page's address.
-- [Add your display or event](/holiday-lights/add), or use the same form to change or remove a listing or ask a question. An address you send for a listing is public. The form says when signups close.
-
 ## Recreation {#page-recreation}
 
 [Activities](/activities), [Outdoors](/outdoors) and a [Geocaching](/activities/geocaching) guide. A card marked "Not meeting right now" is something that is listed but is not happening at present, such as DV8 Artwalk; a card with no page of its own links to where to follow it.

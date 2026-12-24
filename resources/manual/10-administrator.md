@@ -8,7 +8,7 @@ Under **Users**, invite a person with **Invite user**; the link is valid for 7 d
 
 | Role | Can use |
 |---|---|
-| Editor | [Pages and pictures](#help-editor-pages), the [menu](#help-editor-menu), [footer](#help-editor-footer) and [site settings](#help-editor-settings), [art](#help-editor-art), [Holiday Lights](#help-editor-holiday), [farmers markets](#help-editor-markets), [museums](#help-editor-museums), [outdoor places](#help-editor-outdoors), [art galleries](#help-editor-galleries), [Find Help listings](#help-editor-find-help), the [Lead a Group guides](#help-editor-lead-a-group), [curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
+| Editor | [Pages and pictures](#help-editor-pages), the [menu](#help-editor-menu), [footer](#help-editor-footer) and [site settings](#help-editor-settings), [art](#help-editor-art), [farmers markets](#help-editor-markets), [museums](#help-editor-museums), [outdoor places](#help-editor-outdoors), [art galleries](#help-editor-galleries), [Find Help listings](#help-editor-find-help), the [Lead a Group guides](#help-editor-lead-a-group), [curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Curator | [Curating](#help-curator-channels) assigned channels and a [public profile](#help-curator-profile) |
 | Artist | [Their own artist page](#help-artist-page) |
 | Market manager | [The page of each market assigned to them](#help-market-manager), and no other market |
@@ -81,7 +81,6 @@ Administrators, editors and curators, and anyone who owns, co-organizes or moder
 ## Emails you receive {#help-admin-email}
 
 - **Event submissions:** one email at 8:07 AM Pacific on days when any are waiting.
-- **Holiday Lights:** one when a new signup starts waiting, and one for each request to change or remove a listing.
 - **Art:** one when an artist sends something for review.
 - **Reports:** one for each new report in Groups, and one at 8:12 AM Pacific on days when any are still waiting.
 - **Appeals:** one when a member appeals a decision.

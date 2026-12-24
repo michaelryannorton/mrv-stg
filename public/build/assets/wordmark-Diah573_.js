@@ -1,1 +1,0 @@
-import{K as t,j as r}from"./app-Bvub62wl.js";const n="Mojave River Valley";function i(){var s;return((s=t().props.site_settings)==null?void 0:s.name)??n}function c({name:s}){const e=s.lastIndexOf(" ");return e<0?r.jsx("span",{children:s}):r.jsxs("span",{children:[s.slice(0,e)," ",r.jsx("span",{className:"wordmark-accent",children:s.slice(e+1)})]})}export{c as W,i as u};

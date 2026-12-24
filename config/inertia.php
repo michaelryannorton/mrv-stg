@@ -14,6 +14,8 @@ return [
         'ensure_pages_exist' => true,
         'page_paths' => [
             resource_path('js/pages'),
+            // Pages held out of the build (their folder is not served and not bundled): see held/holiday-lights/README.md.
+            base_path('held/holiday-lights/js/pages'),
         ],
         'page_extensions' => ['js', 'jsx', 'svelte', 'ts', 'tsx', 'vue'],
     ],

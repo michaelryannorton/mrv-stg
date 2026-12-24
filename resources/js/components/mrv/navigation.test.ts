@@ -31,7 +31,6 @@ describe('navigation', () => {
             'geocaching',
             'groundwater',
             'groups',
-            'holiday',
             'home',
             'lead',
             'markets',

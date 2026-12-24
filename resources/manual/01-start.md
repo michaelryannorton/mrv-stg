@@ -20,7 +20,7 @@ Main parts: [weather and climate pages](#page-overview), [land and water pages](
 - A grayed entry, such as Compare Cities or Climate Trends, in the **Geography** menu or in the list of pages at the foot of each page, is a page that has not been built yet.
 - **Channels** and **Groups** appear in the menu only once there is something to show.
 - A page that cannot be found, or that you are not allowed to open, is shown inside the site, with the menu and a **Go to the home page** button, and says in a sentence what happened. A page that expired while it was open asks you to reload it.
-- **Distance.** Events, Public Art and Holiday Lights can show how far away things are, from a ZIP code or your location. It is worked out in your browser, is kept only on your device and is never sent to the site. **Forget it** clears it.
+- **Distance.** Events and Public Art can show how far away things are, from a ZIP code or your location. It is worked out in your browser, is kept only on your device and is never sent to the site. **Forget it** clears it.
 
 ## How to read the weather figures {#reading-figures}
 

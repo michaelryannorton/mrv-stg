@@ -135,7 +135,7 @@ class ManualTest extends TestCase
         $pages = [
             'overview', 'city-explorer', 'garden-and-grow', 'air-quality', 'climate-projections', 'earthquakes', 'groundwater',
             'data-explorer', 'events', 'channels', 'submit-event', 'public-art', 'local-artists', 'route-66', 'farmers-markets',
-            'holiday-lights', 'activities', 'activities/geocaching',
+            'activities', 'activities/geocaching',
         ];
 
         foreach ($pages as $page) {

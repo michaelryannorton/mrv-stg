@@ -38,7 +38,7 @@ class Waiting
                 + ArtPicture::where('in_review', true)->count()
                 + ArtShow::awaiting()->count();
         }
-        if ($staff) {
+        if ($staff && config('services.holiday_lights.enabled')) {
             $counts['holiday'] = HolidaySubmission::where('status', HolidaySubmission::WAITING)->count();
         }
 

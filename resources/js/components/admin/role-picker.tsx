@@ -13,7 +13,7 @@ export const ROLE_LABELS: Record<string, string> = {
 
 const ROLE_HELP: Record<string, string> = {
     curator: 'Picks events for the channels they are assigned to. Cannot approve or edit events.',
-    editor: 'Curates like a curator, edits pages, pictures and the art section (including approving what artists send), and reviews Holiday Lights signups.',
+    editor: 'Curates like a curator, edits pages, pictures and the art section (including approving what artists send).',
     artist: 'Looks after one artist page. What they send shows only after it is approved.',
     market_manager:
         'Looks after the farmers market pages assigned to them: hours, links and products, live at once. Cannot hide a market or see the editors’ notes.',

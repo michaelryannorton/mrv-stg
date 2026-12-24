@@ -17,7 +17,6 @@ const QUEUES: { key: keyof WaitingCounts; one: string; many: string; href: strin
     { key: 'events', one: 'event to review', many: 'events to review', href: '/admin/events', action: 'Open the queue' },
     { key: 'submissions', one: 'submission to review', many: 'submissions to review', href: '/admin/submissions', action: 'Open submissions' },
     { key: 'art', one: 'art change to approve', many: 'art changes to approve', href: '/manage/arts/changes', action: 'Open art changes' },
-    { key: 'holiday', one: 'Holiday Lights signup', many: 'Holiday Lights signups', href: '/manage/holiday', action: 'Open signups' },
 ];
 
 interface DashboardProps {

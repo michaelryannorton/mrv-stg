@@ -49,6 +49,9 @@ return [
     // Every value is set per copy in that copy's .env. Without a token hash the endpoint cannot be used.
     // The Holiday Light Tour (/holiday-lights): the organizers' public Google map, read by holiday:sync.
     'holiday_lights' => [
+        // Off from 2026-12-24 (Michael): the section is hidden everywhere (pages 404, no links, no queue, no map refresh) until a new season.
+        // For a new season set this to true with the three values below. The signups already received stay in the database.
+        'enabled' => false,
         'map_id' => '1271VXsOAGisPrLUck-LcrLeks4gO42g',
         // The year of this season's tour, shown in the page titles and text. Change it, the close date and the map for a new season.
         'year' => 2026,

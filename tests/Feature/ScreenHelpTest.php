@@ -27,6 +27,7 @@ class ScreenHelpTest extends TestCase
         'groups.public-calendar', 'groups.events.public-calendar', 'groups.events.calendar', 'groups.events.join', // files and redirects
         'groups.events.export', 'groups.members.export', 'groups.files.download', 'groups.photos.image', 'groups.public-photo',
         'groups.events.flyer', 'groups.events.sheet', // pages to print
+        'holiday.manage.index', 'holiday.manage.edit', // hidden until 2027-09-01 (held/holiday-lights/README.md); its manual text was removed with it
     ];
 
     private function userWith(string $role): User
