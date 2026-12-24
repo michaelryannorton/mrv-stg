@@ -1,3 +1,6 @@
+import type { ReviewRecord } from '@/lib/collections';
+import { type RightsInfo } from '@/lib/pictures';
+
 // The Museums edit screens: the shape of the form and of a picture row, as the controllers send them
 // (App\Support\Listings\ListingForm::values and App\Http\Controllers\Museums\PictureController::row).
 
@@ -26,7 +29,7 @@ export type MuseumValues = {
     latitude: string;
     longitude: string;
     internal_notes: string;
-    is_hidden: boolean;
+    version: string;
 };
 
 export interface MuseumOptions {
@@ -36,7 +39,7 @@ export interface MuseumOptions {
     communities: string[];
 }
 
-export interface MuseumRecord {
+export interface MuseumRecord extends ReviewRecord {
     id: number;
     name: string;
     slug: string;
@@ -75,6 +78,7 @@ export interface PictureRow {
     source_url: string;
     approved: boolean;
     is_main: boolean;
+    rights: RightsInfo;
 }
 
 /** What the source of a map point means, in words for an editor. */

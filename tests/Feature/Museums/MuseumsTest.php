@@ -8,11 +8,13 @@ use App\Support\Listings\ListingDirectory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\PublishesImports;
 use Tests\TestCase;
 
 /** The museums import, what the public pages are sent, and who can reach them. The records are those of resources/data/museums/museums.json. */
 class MuseumsTest extends TestCase
 {
+    use PublishesImports;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -24,6 +26,7 @@ class MuseumsTest extends TestCase
     private function import(): void
     {
         $this->artisan('museums:import', ['--no-pictures' => true])->assertSuccessful();
+        $this->publishImported(Listing::class);
     }
 
     public function test_the_import_adds_every_museum_and_a_second_run_changes_nothing(): void

@@ -164,10 +164,10 @@ class ListingDirectory
         return $ordered->take(self::MAX_PICTURES)->map(fn (ListingPicture $p) => $this->picture($p))->all();
     }
 
-    /** An unapproved picture is sent only while the site is private, as for art pictures. */
+    /** A picture that is not ticked for the page and cleared is sent only while the site is private, as for art pictures. */
     private function mayShow(ListingPicture $p): bool
     {
-        return $p->media !== null && ($p->approved || $this->isPrivate());
+        return $p->media !== null && ($p->isShown() || $this->isPrivate());
     }
 
     private function isPrivate(): bool

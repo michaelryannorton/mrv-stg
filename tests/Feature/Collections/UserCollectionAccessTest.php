@@ -55,7 +55,7 @@ class UserCollectionAccessTest extends CollectionTestCase
         $this->assertTrue($member->fresh()->hasRole('collection_editor'));
 
         $this->actingAs($admin)->get(route('admin.users.edit', $member))->assertInertia(fn ($p) => $p->where('collections_granted', ['outdoors'])
-            ->where('collection_options.outdoors', 'Outdoors')->has('collection_options', 4));
+            ->where('collection_options.outdoors', 'Outdoors')->has('collection_options', 7));
     }
 
     public function test_only_an_administrator_may_change_collection_access_and_never_an_administrators_own(): void
@@ -66,7 +66,7 @@ class UserCollectionAccessTest extends CollectionTestCase
         $this->actingAs($this->person('editor'))->put(route('admin.users.collections.update', $member), ['collections' => ['outdoors']])->assertForbidden();
         $this->actingAs($this->collectionEditor(['outdoors']))->put(route('admin.users.collections.update', $member), ['collections' => ['outdoors']])->assertForbidden();
         $this->actingAs($this->person('administrator'))->put(route('admin.users.collections.update', $target), ['collections' => ['outdoors']])->assertNotFound();
-        $this->actingAs($this->person('administrator'))->put(route('admin.users.collections.update', $member), ['collections' => ['museums']])->assertSessionHasErrors('collections.0');
+        $this->actingAs($this->person('administrator'))->put(route('admin.users.collections.update', $member), ['collections' => ['not-a-collection']])->assertSessionHasErrors('collections.0');
         $this->assertFalse($member->fresh()->hasRole('collection_editor'));
     }
 }

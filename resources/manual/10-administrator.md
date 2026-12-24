@@ -18,7 +18,7 @@ Under **Users**, invite a person with **Invite user**; the link is valid for 7 d
 
 A person with several roles can use all of what their roles allow. They land on **Curate** when they sign in only if they are an editor, a curator or both; with any other role they land on the **Dashboard**.
 
-Under **Collection access** on the same screen, tick the collections a person may work on: Outdoors, Art Galleries, Find Help, Lead a Group guides. One tick is enough for a person who curates only that collection and has no interest in the others; the same ticks are offered on **Invite user**, and the invitation email names them. A person with a tick can open that collection's list and records, read its private notes, and mark records Complete. An administrator reviews each one. The Editor role reaches every collection without ticks. Unticking the last collection takes the access away; each tick and untick is recorded in the moderation log.
+Under **Collection access** on the same screen, tick the collections a person may work on: Outdoors, Art Galleries, Find Help, Lead a Group guides, Museums, Farmers Markets, Public Art. One tick is enough for a person who curates only that collection and has no interest in the others; the same ticks are offered on **Invite user**, and the invitation email names them. A person with a tick can open that collection's list and records, read its private notes, and mark records Complete. An administrator reviews each one. The Editor role reaches every collection without ticks. Unticking the last collection takes the access away; each tick and untick is recorded in the moderation log.
 
 Under **Group powers** on the same screen, tick **May change who can see a group and who can join it** to let that person change a group's visibility (Hidden, Listed or Public) and whether people join by invitation or on their own, in the groups they lead. Without it a group's leaders see these settings but cannot change them; you can always change it yourself. Save the panel with **Save group powers**; it does not change the roles. Each time you give or take back a power it is written to the moderation record with your name and the date.
 
@@ -28,14 +28,22 @@ A third box, **The people who run this person's groups are asked who came, after
 
 ## Reviewing and publishing collections {#help-admin-review}
 
-The four collections (Outdoors, Art galleries, Find Help, Lead a Group) reach the public pages only when an administrator makes a record **Public**. An import adds records as **In progress**, with the research file's own answer about showing them kept for your review. An editor marks a record **Complete** when it is ready, which only puts it in your queue.
+The seven collections (Outdoors, Art galleries, Find Help, Lead a Group, Museums, Farmers Markets, Public Art) reach the public pages only when an administrator makes a record **Public**. When the review workflow was added to Museums, Farmers Markets and Public Art, every record that was on the page stayed on it as Public. For Public Art the artworks are the records that go through review; artists, shows and what artists send keep their own approval, and **Withhold** stays a separate setting that only you change. An import adds records as **In progress**, with the research file's own answer about showing them kept for your review. An editor marks a record **Complete** when it is ready, which only puts it in your queue.
 
 - **Your queue.** On a list, choose **Needs attention** > **Complete, awaiting review**. Open a record, read the note from the editor (in its history) and the private notes, then choose **Make Public**, or **Return to the editor** with a note saying what to change. A returned record shows in the editor's **Returned** filter.
 - **Many at once.** Tick rows, or **Select all N that match the filters**, and choose **Make Public**, **Return to the editor**, **Hide from the page** or **Assign to…**. One action changes at most 1,000 records. A record that is on hold, or a provider on hold or closed, cannot be made Public and is skipped with the reason.
-- **Hide from the page** takes a Public record off the page and keeps it. An edit to a Public record keeps it Public and shows it under **Changed since made Public**.
+- **Hide from the page** takes a Public record off the page and keeps it. An edit to a Public record keeps it Public and shows it under **Changed since made Public**; that includes an edit by a market's manager.
 - **Assign to…** gives a record to a named person who has access to its collection. An editor can take an unassigned record; only you can reassign one.
 - **Private notes** on every record say who can read them: you and the editors of that collection.
 - **History** on each record lists who changed what and when, including your own state changes and bulk actions.
+
+## Picture rights {#help-admin-picture-rights}
+
+**Picture rights** in the sidebar lists every picture of Museums or of Public Art with its rights record. A picture is shown to visitors only when it is ticked for the page and its rights are **Cleared**. Choose the collection, then narrow the list by status, basis, license restrictions (non-commercial, share-alike, no derivatives) or **Needs a look**: pictures cleared at import with nobody having looked, pictures ticked for the page but not cleared, permissions that have ended and permissions ending within 60 days. The line at the top counts the Public records that have no shown picture. Those stay Public and are listed under **No approved picture** on the collection's list.
+
+- **Confirm as checked** records that you looked at a picture cleared at import against its source. **Take the clearing back** sets pictures to **Not checked**, which takes them off the pages. Each is written to the history of the museum or artwork.
+- Change a picture's status, basis or evidence on the record it belongs to. An editor can clear public-domain, CC0 and open-license pictures; you clear any other basis.
+- **Download this list (CSV)** asks for your password again and is written to the download log.
 
 ## Downloads {#help-admin-export}
 

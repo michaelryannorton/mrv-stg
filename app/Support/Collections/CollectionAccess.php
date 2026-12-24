@@ -72,6 +72,25 @@ final class CollectionAccess
         ];
     }
 
+    /**
+     * Who can read the private notes of an artist or a show: administrators and people who manage art.
+     *
+     * @return array{count: int, text: string, names: list<string>}
+     */
+    public static function artNotesAudience(): array
+    {
+        $people = User::query()
+            ->where(fn ($q) => $q->role(self::ADMIN_ROLE)->orWhere(fn ($w) => $w->permission('art.manage')))
+            ->orderBy('name')->get(['id', 'name']);
+        $count = $people->count();
+
+        return [
+            'count' => $count,
+            'text' => "Private. Visible to administrators and to people who manage art ({$count} ".($count === 1 ? 'person' : 'people').'). Never shown to visitors or to the artist.',
+            'names' => $people->pluck('name')->all(),
+        ];
+    }
+
     private static function has(?User $user, string $permission): bool
     {
         if ($user === null) {

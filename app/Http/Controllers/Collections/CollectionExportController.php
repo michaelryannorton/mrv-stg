@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Collections;
 
+use App\Http\Controllers\Arts\ArtworkController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\FindHelp\HelpResourceController;
 use App\Http\Controllers\Galleries\GalleryController;
 use App\Http\Controllers\Leaders\LeaderGuideController;
+use App\Http\Controllers\Markets\MarketController;
+use App\Http\Controllers\Museums\MuseumController;
 use App\Http\Controllers\Outdoors\OutingController;
 use App\Models\DataExportLog;
 use App\Support\Collections\CollectionAccess;
@@ -28,6 +31,9 @@ class CollectionExportController extends Controller
         'galleries' => GalleryController::class,
         'find-help' => HelpResourceController::class,
         'lead-a-group' => LeaderGuideController::class,
+        'museums' => MuseumController::class,
+        'markets' => MarketController::class,
+        'public-art' => ArtworkController::class,
     ];
 
     /** Left out of a download: the import's bookkeeping, which is large and not a fact about the place. */
@@ -46,8 +52,7 @@ class CollectionExportController extends Controller
         }
         RateLimiter::hit($limiter, 3600);
 
-        $model = Collections::get($collection)->model;
-        $query = $request->boolean('whole') ? $model::query() : app(self::CONTROLLERS[$collection])->exportQuery($request);
+        $query = $request->boolean('whole') ? Collections::get($collection)->query() : app(self::CONTROLLERS[$collection])->exportQuery($request);
         $rows = $query->orderBy('id')->get()->map(fn ($r) => collect($r->toArray())->except(self::LEFT_OUT)->all())->all();
 
         $filter = $request->boolean('whole') ? ['whole' => true] : $request->except(['format', 'whole', 'page']);

@@ -42,7 +42,7 @@ trait ReviewsCollection
             'note' => ['nullable', 'string', 'max:2000'],
             'assignee_id' => ['nullable', 'integer'],
         ]);
-        $model = Collections::get($this->collectionKey())->model::findOrFail($record);
+        $model = Collections::get($this->collectionKey())->query()->findOrFail($record);
         $assignee = ($data['assignee_id'] ?? null) ? User::find($data['assignee_id']) : null;
         $refusal = Review::apply($model, $data['action'], $request->user(), $data['note'] ?? null, null, $assignee);
 
@@ -62,13 +62,12 @@ trait ReviewsCollection
             'assignee_id' => ['nullable', 'integer'],
         ]);
         $key = $this->collectionKey();
-        $model = Collections::get($key)->model;
         if ($request->boolean('all')) {
             $sub = Request::create('/', 'GET', (array) ($data['filters'] ?? []));
             $sub->setUserResolver(fn () => $request->user());
             $query = $this->filteredQuery($sub);
         } else {
-            $query = $model::query()->whereIn('id', $data['ids'] ?? []);
+            $query = Collections::get($key)->query()->whereIn('id', $data['ids'] ?? []);
         }
         $matched = (clone $query)->count();
         if ($matched === 0) {

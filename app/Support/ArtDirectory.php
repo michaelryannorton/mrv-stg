@@ -224,7 +224,7 @@ class ArtDirectory
     {
         $shown = [];
         foreach ($pictures as $picture) {
-            if (! $picture->in_review && ($picture->approved || $this->isPrivate())) {
+            if (! $picture->in_review && ($picture->isShown() || $this->isPrivate())) {
                 $shown[] = $picture->forPage();
             }
         }

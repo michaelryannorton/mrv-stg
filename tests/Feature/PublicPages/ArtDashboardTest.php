@@ -54,7 +54,7 @@ class ArtDashboardTest extends TestCase
 
     private function work(array $columns = [], ?Artist $artist = null): Artwork
     {
-        $work = Artwork::create($columns + ['code' => 'T'.fake()->unique()->numberBetween(1, 99999), 'title' => 'A wall', 'type' => 'Mural', 'town' => 'Victorville']);
+        $work = Artwork::create($columns + ['code' => 'T'.fake()->unique()->numberBetween(1, 99999), 'title' => 'A wall', 'type' => 'Mural', 'town' => 'Victorville', 'review_state' => 'public']);
         if ($artist) {
             $work->artists()->attach($artist);
         }
@@ -110,6 +110,11 @@ class ArtDashboardTest extends TestCase
         $this->assertSame(['trains', 'desert'], $work->themes);
         $this->assertSame([['title' => 'City page', 'url' => 'https://example.test/a'], ['title' => 'example.org', 'url' => 'https://www.example.org/b']], $work->sources);
         $this->assertSame([$second->id, $first->id], $work->artists->pluck('id')->all());
+        // A new artwork starts In progress and is not on the pages until an administrator makes it Public.
+        $this->assertSame('in_progress', $work->review_state);
+        $this->assertTrue($work->is_hidden);
+        $this->get('/public-art/'.$work->code)->assertNotFound();
+        $work->update(['review_state' => 'public']);
 
         $this->put(route('arts.artworks.update', $work), ['title' => 'Renamed', 'type' => 'Mural', 'town' => 'Barstow', 'status' => 'removed', 'artist_ids' => []])
             ->assertSessionHasNoErrors();

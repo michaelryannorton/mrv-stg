@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Museums;
 use App\Http\Controllers\Controller;
 use App\Models\Listing;
 use App\Models\ListingPicture;
+use App\Models\User;
 use App\Support\Listings\ListingPictures;
+use App\Support\Pictures\PictureRights;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -31,6 +33,7 @@ class PictureController extends Controller
             'source_url' => $picture->source_url,
             'approved' => $picture->approved,
             'is_main' => $picture->is_main,
+            'rights' => PictureRights::row($picture),
         ];
     }
 
@@ -47,11 +50,13 @@ class PictureController extends Controller
             'license_url' => 'nullable|string|max:300|url:http,https',
             'source_url' => 'nullable|string|max:500|url:http,https',
             'approved' => 'boolean',
-        ];
+        ] + PictureRights::rules();
     }
 
-    private function details(array $data): array
+    private function details(array $data, ?ListingPicture $current, User $by): array
     {
+        $facts = ['license' => trim($data['license']), 'credit' => trim($data['creator']), 'source' => trim((string) ($data['source_url'] ?? ''))];
+
         return [
             'kind' => $data['kind'],
             'caption' => trim((string) ($data['caption'] ?? '')),
@@ -62,7 +67,7 @@ class PictureController extends Controller
             'license_url' => trim((string) ($data['license_url'] ?? '')),
             'source_url' => trim((string) ($data['source_url'] ?? '')),
             'approved' => (bool) ($data['approved'] ?? false),
-        ];
+        ] + PictureRights::resolve($data, $facts, $current, $by);
     }
 
     public function store(Request $request, Listing $listing): RedirectResponse
@@ -70,14 +75,17 @@ class PictureController extends Controller
         abort_unless($listing->collection === Listing::MUSEUMS, 404);
         $data = $request->validate($this->rules() + ['picture' => 'required|file|max:15360']);
 
-        $this->pictures->addUpload($listing, $request->file('picture'), $this->details($data), $request->user());
+        $picture = $this->pictures->addUpload($listing, $request->file('picture'), $this->details($data, null, $request->user()), $request->user());
+        PictureRights::history($listing, $picture->id, 'No picture', PictureRights::summary($picture->rights_status, $picture->rights_basis, $picture->approved), $request->user());
 
         return back()->with('success', 'Picture added.');
     }
 
     public function update(Request $request, ListingPicture $picture): RedirectResponse
     {
-        $picture->update($this->details($request->validate($this->rules())));
+        $before = PictureRights::summary($picture->rights_status, $picture->rights_basis, $picture->approved);
+        $picture->update($this->details($request->validate($this->rules()), $picture, $request->user()));
+        PictureRights::history($picture->listing, $picture->id, $before, PictureRights::summary($picture->rights_status, $picture->rights_basis, $picture->approved), $request->user());
 
         return back()->with('success', 'Picture saved.');
     }

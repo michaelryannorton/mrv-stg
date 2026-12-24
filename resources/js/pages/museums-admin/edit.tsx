@@ -1,12 +1,15 @@
 import { Field, selectClass, Tick } from '@/components/arts/shared';
+import { HistoryPanel } from '@/components/collections/history-panel';
+import { PrivateNotes } from '@/components/collections/private-notes';
+import { ReviewPanel } from '@/components/collections/review-panel';
 import { Flash } from '@/components/groups/flash';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageHeader } from '@/components/layout/page';
-import { Panel } from '@/components/layout/panel';
 import PictureEditor from '@/components/museums/picture-editor';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { type HistoryLine, type ReviewProps } from '@/lib/collections';
 import { POINT_SOURCES, type MuseumOptions, type MuseumRecord, type MuseumValues, type PictureRow } from '@/lib/museums-admin';
 import { Head, router, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
@@ -18,13 +21,17 @@ export default function MuseumEdit({
     values,
     options,
     pictures,
+    review,
+    history,
 }: {
     museum: MuseumRecord | null;
     values: MuseumValues;
     options: MuseumOptions;
     pictures: PictureRow[];
+    review: ReviewProps;
+    history?: HistoryLine[];
 }) {
-    const form = useForm<MuseumValues>(values);
+    const form = useForm<MuseumValues>({ ...values, version: museum?.version ?? '' });
     const { data, setData, processing } = form;
     const errors = form.errors as Record<string, string>;
 
@@ -55,11 +62,13 @@ export default function MuseumEdit({
                 <PageHeader title={title}>
                     {museum && (
                         <>
-                            <Button type="button" size="sm" variant="outline" asChild>
-                                <a href={route('museums.show', museum.slug)} target="_blank" rel="noopener">
-                                    View the page
-                                </a>
-                            </Button>
+                            {museum.state === 'public' && (
+                                <Button type="button" size="sm" variant="outline" asChild>
+                                    <a href={route('museums.show', museum.slug)} target="_blank" rel="noopener">
+                                        View the page
+                                    </a>
+                                </Button>
+                            )}
                             <Button
                                 type="button"
                                 size="sm"
@@ -73,6 +82,13 @@ export default function MuseumEdit({
                 </PageHeader>
                 <Flash />
                 {museum?.saved && <p className="text-muted-foreground text-sm">{museum.saved}</p>}
+                {!museum && (
+                    <p className="text-muted-foreground text-xs">
+                        A new record starts In progress and is not on the page. Fill it in, then mark it Complete so an administrator can review it.
+                    </p>
+                )}
+
+                {museum && <ReviewPanel review={review} record={museum} routeName="museums.manage.review" />}
 
                 <form onSubmit={save} className="flex flex-col gap-6">
                     <FormSection title="Who and where">
@@ -371,38 +387,25 @@ export default function MuseumEdit({
                         </div>
                     </FormSection>
 
-                    <FormSection
-                        title="Ours only"
-                        description="Never shown to the public."
-                        collapsible
-                        errors={errors}
-                        open={data.internal_notes !== '' || errors.internal_notes !== undefined}
-                        summary="Notes and the research record"
-                    >
-                        {text('internal_notes', 'Notes', { rows: 4 })}
-                        {museum && Object.keys(museum.research).length > 0 && (
-                            <div className="text-sm">
-                                <p className="font-medium">The research record (read only)</p>
-                                <dl className="mt-1 grid gap-1">
-                                    {Object.entries(museum.research).map(([key, value]) => (
-                                        <div key={key} className="grid gap-0.5 sm:grid-cols-[12rem_1fr]">
-                                            <dt className="text-muted-foreground">{key.replace(/_/g, ' ')}</dt>
-                                            <dd className="break-words">{typeof value === 'string' ? value : JSON.stringify(value)}</dd>
-                                        </div>
-                                    ))}
-                                </dl>
-                            </div>
-                        )}
-                    </FormSection>
+                    <PrivateNotes
+                        value={data.internal_notes}
+                        onChange={(v) => setData('internal_notes', v)}
+                        error={errors.internal_notes}
+                        notes={review.notes}
+                    />
 
-                    <Panel tone="tools" title="On the public page">
-                        <Tick
-                            id="is_hidden"
-                            label="Hide this museum from the public page"
-                            checked={data.is_hidden}
-                            onChange={(v) => setData('is_hidden', v)}
-                        />
-                    </Panel>
+                    {museum && Object.keys(museum.research).length > 0 && (
+                        <FormSection title="The research record" description="Read only. Never shown to the public.">
+                            <dl className="grid gap-1 text-sm">
+                                {Object.entries(museum.research).map(([key, value]) => (
+                                    <div key={key} className="grid gap-0.5 sm:grid-cols-[12rem_1fr]">
+                                        <dt className="text-muted-foreground">{key.replace(/_/g, ' ')}</dt>
+                                        <dd className="break-words">{typeof value === 'string' ? value : JSON.stringify(value)}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </FormSection>
+                    )}
 
                     <SaveBar problem={Object.keys(errors).length > 0 ? 'Not saved. Correct the answers marked above.' : undefined}>
                         <Button type="submit" disabled={processing}>
@@ -416,6 +419,8 @@ export default function MuseumEdit({
                 ) : (
                     <p className="text-muted-foreground text-sm">Pictures can be added after the museum is saved.</p>
                 )}
+
+                {museum && <HistoryPanel history={history ?? []} />}
             </div>
         </AppLayout>
     );

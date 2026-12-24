@@ -78,7 +78,6 @@ class ListingForm
             'latitude' => 'nullable|required_with:longitude|numeric|between:32,43',
             'longitude' => 'nullable|required_with:latitude|numeric|between:-125,-113',
             'internal_notes' => 'nullable|string|max:5000',
-            'is_hidden' => 'boolean',
         ];
     }
 
@@ -133,7 +132,6 @@ class ListingForm
             'latitude' => $s($l?->latitude),
             'longitude' => $s($l?->longitude),
             'internal_notes' => $s($l?->internal_notes),
-            'is_hidden' => (bool) $l?->is_hidden,
         ];
     }
 
@@ -173,7 +171,6 @@ class ListingForm
             'needs_check' => (bool) ($data['needs_check'] ?? false),
             'checked_on' => ($data['checked_on'] ?? null) ?: null,
             'internal_notes' => $text('internal_notes') !== '' ? $text('internal_notes') : null,
-            'is_hidden' => (bool) ($data['is_hidden'] ?? false),
         ];
     }
 }

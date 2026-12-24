@@ -20,7 +20,7 @@ class ArtShow extends Model
     /** The parts of a show that are written on a form, by an editor or an artist. */
     public const FIELDS = ['title', 'venue', 'town', 'address', 'starts_on', 'ends_on', 'details', 'url'];
 
-    protected $fillable = [...self::FIELDS, 'status', 'proposed', 'note', 'added_by', 'sent_by'];
+    protected $fillable = [...self::FIELDS, 'status', 'proposed', 'note', 'added_by', 'sent_by', 'internal_notes'];
 
     protected $casts = ['proposed' => 'array'];
 

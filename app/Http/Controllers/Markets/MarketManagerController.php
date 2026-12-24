@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Markets;
 use App\Http\Controllers\Controller;
 use App\Models\Market;
 use App\Models\User;
+use App\Support\Collections\Revisions;
 use App\Support\Details\Reminders;
 use App\Support\Markets\MarketAttention;
 use App\Support\Markets\MarketForm;
@@ -17,8 +18,8 @@ use Inertia\Response;
 
 /**
  * A market's manager: the markets they are assigned to and nothing else. Any other market is a 404. They change what a
- * visitor reads on the market's card; the hidden setting, internal notes, the verification flag and the research sources
- * stay with editors (MarketSaver::EDITORS_ONLY). Saving goes live at once.
+ * visitor reads on the market's card; internal notes, the verification flag and the research sources
+ * stay with editors (MarketSaver::EDITORS_ONLY). A save to a Public market keeps it Public and writes a history line, which shows an administrator "Changed since made Public".
  */
 class MarketManagerController extends Controller
 {
@@ -78,14 +79,15 @@ class MarketManagerController extends Controller
 
         return $problem !== null
             ? $done->with('error', $problem)
-            : $done->with('success', $market->is_hidden ? 'Saved. An editor has hidden this market from the page.' : 'Saved. Visitors see it now.');
+            : $done->with('success', $market->is_hidden ? 'Saved. This market is not on the page yet.' : 'Saved. Visitors see it now.');
     }
 
     /** For when the details were confirmed and nothing changed. */
     public function checked(Request $request, Market $market): RedirectResponse
     {
         $this->mine($request, $market);
-        $market->update(['checked_on' => MarketSeasons::today(), 'updated_by' => $request->user()->id]);
+        // A manager holds no collection access, so this is a plain save with a history line rather than a review action.
+        Revisions::save($market, ['checked_on' => MarketSeasons::today(), 'checked_by' => $request->user()->id, 'updated_by' => $request->user()->id], $request->user(), 'checked');
         Reminders::answered('market', $market, $request->user());
 
         return back()->with('success', "Thanks for confirming! Information about {$market->name} has been marked current.");

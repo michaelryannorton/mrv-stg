@@ -1,4 +1,5 @@
-// The review layer shared by the staff screens of the curated collections (Outdoors, Art Galleries, Find Help, Lead a Group).
+// The review layer shared by the staff screens of the curated collections (Outdoors, Art Galleries, Find Help, Lead a Group, Museums,
+// Farmers Markets, Public Art).
 // Shapes match App\Http\Controllers\Concerns\ReviewsCollection and App\Support\Collections.
 
 export interface ReviewProps {
@@ -76,3 +77,18 @@ export const ACTION_LABELS: Record<string, string> = {
     bulk: 'Bulk change',
     file_update: 'Updated from a file',
 };
+
+/**
+ * The address of a staff list for some choices, leaving out what is not chosen and the list's usual "Show" choice.
+ * Used by the lists of Museums, Farmers Markets and Public Art.
+ */
+export function choicesQuery(choices: object, page = 1, usualStatus = 'all'): Record<string, string> {
+    const query: Record<string, string> = {};
+    for (const [key, value] of Object.entries(choices) as [string, string][]) {
+        if (value === '' || (key === 'status' && value === usualStatus)) continue;
+        query[key] = value;
+    }
+    if (page > 1) query.page = String(page);
+
+    return query;
+}

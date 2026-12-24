@@ -25,7 +25,7 @@ class MuseumMapTest extends TestCase
     {
         return Listing::create([...[
             'collection' => Listing::MUSEUMS, 'slug' => $slug, 'source_id' => $slug, 'name' => ucfirst($slug), 'community' => 'Barstow',
-            'street_address' => '1 Main St', 'visit_mode' => 'walk_in',
+            'street_address' => '1 Main St', 'visit_mode' => 'walk_in', 'review_state' => 'public',
         ], ...$with]);
     }
 

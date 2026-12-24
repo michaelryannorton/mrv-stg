@@ -4,6 +4,7 @@ namespace App\Support\Markets;
 
 use App\Models\Market;
 use App\Services\Places\Geocoder;
+use App\Support\Collections\Revisions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -12,13 +13,13 @@ use Throwable;
 
 /**
  * Checks and stores a market form. Editors may change every field. A market's manager may not change what stays with
- * editors: the hidden setting, internal notes, the "Verify before visiting" flag and its reason, and the date last
- * checked (which has its own button). Those fields are left out of the checks and of what is stored, whatever is sent.
+ * editors: internal notes, the "Verify before visiting" flag and its reason, and the date last
+ * checked (which has its own button). Whether a market is on the page is decided by review (Public), not by this form. Those fields are left out of the checks and of what is stored, whatever is sent.
  */
 class MarketSaver
 {
     /** What a manager cannot change. */
-    public const EDITORS_ONLY = ['internal_notes', 'is_hidden', 'needs_check', 'check_note', 'checked_on'];
+    public const EDITORS_ONLY = ['internal_notes', 'needs_check', 'check_note', 'checked_on'];
 
     public function __construct(private Geocoder $geocoder) {}
 
@@ -72,7 +73,15 @@ class MarketSaver
         if ($new) {
             $record['slug'] = $this->slug($record['name'], $record['city']);
         }
-        $market->fill([...$record, 'latitude' => $latitude, 'longitude' => $longitude, 'updated_by' => $request->user()->id])->save();
+        $values = [...$record, 'latitude' => $latitude, 'longitude' => $longitude, 'updated_by' => $request->user()->id];
+        if ($new) {
+            // A new market starts In progress and is not on the page until an administrator makes it Public.
+            $market->fill([...$values, 'review_state' => 'in_progress'])->save();
+            Revisions::record($market, 'created', $request->user());
+        } else {
+            // A manager's save is a history line too, so an administrator sees it under "Changed since made Public".
+            Revisions::save($market, $values, $request->user());
+        }
 
         return [$market, $problem];
     }

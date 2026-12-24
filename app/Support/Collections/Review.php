@@ -105,8 +105,13 @@ final class Review
 
     private static function publishRefusal(Model $record): ?string
     {
-        $blockers = Collections::forModel($record)->blockers($record);
+        $collection = Collections::forModel($record);
+        $stops = $collection->blockers($record);
+        // A record that is Public already is not asked again; the rule is for what is about to go on the pages.
+        if ($record->review_state !== 'public') {
+            $stops = [...$stops, ...$collection->publishNeeds($record)];
+        }
 
-        return $blockers === [] ? null : implode(' ', $blockers);
+        return $stops === [] ? null : implode(' ', $stops);
     }
 }

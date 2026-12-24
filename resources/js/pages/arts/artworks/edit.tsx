@@ -1,10 +1,14 @@
 import { ArtistPicker } from '@/components/arts/artist-picker';
 import { ArtsPage, Field, Pictures, selectClass, Tick, type PictureRow } from '@/components/arts/shared';
+import { HistoryPanel } from '@/components/collections/history-panel';
+import { PrivateNotes } from '@/components/collections/private-notes';
+import { ReviewPanel } from '@/components/collections/review-panel';
 import InputError from '@/components/input-error';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Link, useForm } from '@inertiajs/react';
+import { type HistoryLine, type ReviewProps, type ReviewRecord } from '@/lib/collections';
+import { Link, router, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
 type Values = {
@@ -33,8 +37,10 @@ type Values = {
     funded_by: string;
     sources: string;
     route66: boolean;
-    is_hidden: boolean;
     is_withheld: boolean;
+    checked_on: string;
+    internal_notes: string;
+    version: string;
     artist_ids: number[];
 };
 
@@ -64,8 +70,10 @@ const BLANK: Values = {
     funded_by: '',
     sources: '',
     route66: false,
-    is_hidden: false,
     is_withheld: false,
+    checked_on: '',
+    internal_notes: '',
+    version: '',
     artist_ids: [],
 };
 
@@ -76,7 +84,10 @@ const PRECISION_LABELS: Record<string, string> = {
 };
 
 interface Props {
-    artwork: (Values & { id: number; code: string }) | null;
+    artwork: (Values & ReviewRecord & { id: number; code: string; onPage: boolean }) | null;
+    review: ReviewProps;
+    history: HistoryLine[];
+    canWithhold: boolean;
     pictures: PictureRow[];
     artists: { id: number; name: string }[];
     types: string[];
@@ -84,7 +95,7 @@ interface Props {
     towns: string[];
 }
 
-export default function EditArtwork({ artwork, pictures, artists, types, statuses, towns }: Props) {
+export default function EditArtwork({ artwork, pictures, artists, types, statuses, towns, review, history, canWithhold }: Props) {
     const { data, setData, post, put, processing, errors, transform } = useForm<Values>(
         artwork ? (Object.fromEntries(Object.keys(BLANK).map((key) => [key, artwork[key as keyof Values]])) as Values) : BLANK,
     );
@@ -109,14 +120,32 @@ export default function EditArtwork({ artwork, pictures, artists, types, statuse
             ]}
             action={
                 artwork ? (
-                    <Button size="sm" variant="outline" asChild>
-                        <a href={route('art.show', artwork.code)} target="_blank" rel="noopener">
-                            View the public page
-                        </a>
-                    </Button>
+                    <>
+                        {artwork.onPage && (
+                            <Button size="sm" variant="outline" asChild>
+                                <a href={route('art.show', artwork.code)} target="_blank" rel="noopener">
+                                    View the public page
+                                </a>
+                            </Button>
+                        )}
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => router.post(route('arts.artworks.checked', artwork.id), {}, { preserveState: 'errors' })}
+                        >
+                            Mark as checked today
+                        </Button>
+                    </>
                 ) : undefined
             }
         >
+            {artwork ? (
+                <ReviewPanel review={review} record={artwork} routeName="arts.artworks.review" />
+            ) : (
+                <p className="text-muted-foreground text-xs">
+                    A new record starts In progress and is not on the pages. Fill it in, then mark it Complete so an administrator can review it.
+                </p>
+            )}
             <form onSubmit={save} className="flex flex-col gap-6">
                 <FormSection title="The work">
                     <Field label="Title" {...text('title')} required />
@@ -216,15 +245,25 @@ export default function EditArtwork({ artwork, pictures, artists, types, statuse
                     </div>
                     <Field label="Sources" rows={4} help="One to a line: title | web address." {...text('sources')} />
                 </FormSection>
-                <FormSection title="Showing on the site">
-                    <Tick
-                        id="withheld"
-                        label="Withhold: do not show this once the site is public"
-                        checked={data.is_withheld}
-                        onChange={(v) => setData('is_withheld', v)}
-                    />
-                    <Tick id="hidden" label="Hide: do not show this now" checked={data.is_hidden} onChange={(v) => setData('is_hidden', v)} />
+                <FormSection title="Checked">
+                    <Field label="Details last checked on" type="date" {...text('checked_on')} />
                 </FormSection>
+                {canWithhold && (
+                    <FormSection title="While the site is private">
+                        <Tick
+                            id="withheld"
+                            label="Withhold: do not show this once the site is public"
+                            checked={data.is_withheld}
+                            onChange={(v) => setData('is_withheld', v)}
+                        />
+                    </FormSection>
+                )}
+                <PrivateNotes
+                    value={data.internal_notes}
+                    onChange={(v) => setData('internal_notes', v)}
+                    error={errors.internal_notes}
+                    notes={review.notes}
+                />
                 <SaveBar problem={Object.keys(errors).length > 0 ? 'Not saved. Check the boxes marked above.' : undefined}>
                     <Button type="submit" disabled={processing}>
                         {artwork ? 'Save artwork' : 'Add artwork'}
@@ -233,6 +272,7 @@ export default function EditArtwork({ artwork, pictures, artists, types, statuse
             </form>
 
             {artwork && <Pictures pictures={pictures} owner={{ artwork_id: artwork.id }} />}
+            {artwork && <HistoryPanel history={history} />}
         </ArtsPage>
     );
 }

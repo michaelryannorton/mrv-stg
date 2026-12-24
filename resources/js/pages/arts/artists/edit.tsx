@@ -1,7 +1,9 @@
 import { ArtsPage, Field, Pictures, Tick, type PictureRow } from '@/components/arts/shared';
+import { PrivateNotes } from '@/components/collections/private-notes';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
+import { type ReviewProps } from '@/lib/collections';
 import { Link, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
@@ -16,6 +18,7 @@ type Values = {
     is_memorial: boolean;
     is_hidden: boolean;
     is_withheld: boolean;
+    internal_notes: string;
 };
 
 const BLANK: Values = {
@@ -29,15 +32,17 @@ const BLANK: Values = {
     is_memorial: false,
     is_hidden: false,
     is_withheld: false,
+    internal_notes: '',
 };
 
 interface Props {
     artist: (Values & { id: number; code: string; account: string | null; works: { id: number; title: string; town: string }[] }) | null;
     pictures: PictureRow[];
+    notes: ReviewProps['notes'];
     shows: { id: number; title: string; venue: string; dates: string }[];
 }
 
-export default function EditArtist({ artist, pictures, shows }: Props) {
+export default function EditArtist({ artist, pictures, notes, shows }: Props) {
     const { data, setData, post, put, processing, errors } = useForm<Values>(
         artist ? (Object.fromEntries(Object.keys(BLANK).map((key) => [key, artist[key as keyof Values]])) as Values) : BLANK,
     );
@@ -95,6 +100,12 @@ export default function EditArtist({ artist, pictures, shows }: Props) {
                     />
                     <Tick id="hidden" label="Hide: do not show this now" checked={data.is_hidden} onChange={(v) => setData('is_hidden', v)} />
                 </FormSection>
+                <PrivateNotes
+                    value={data.internal_notes}
+                    onChange={(v) => setData('internal_notes', v)}
+                    error={errors.internal_notes}
+                    notes={notes}
+                />
                 <SaveBar problem={Object.keys(errors).length > 0 ? 'Not saved. Check the boxes marked above.' : undefined}>
                     <Button type="submit" disabled={processing}>
                         {artist ? 'Save artist' : 'Add artist'}

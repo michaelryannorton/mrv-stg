@@ -4,6 +4,7 @@ namespace App\Support\Listings;
 
 use App\Models\Listing;
 use App\Services\Places\Geocoder;
+use App\Support\Collections\Revisions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -66,7 +67,14 @@ class ListingSaver
             $record['collection'] = Listing::MUSEUMS;
             $record['slug'] = $this->slug($record['name'], $record['community']);
         }
-        $listing->fill([...$record, 'latitude' => $latitude, 'longitude' => $longitude, 'coordinate_source' => $source, 'updated_by' => $request->user()->id])->save();
+        $values = [...$record, 'latitude' => $latitude, 'longitude' => $longitude, 'coordinate_source' => $source, 'updated_by' => $request->user()->id];
+        if ($new) {
+            // A new record starts In progress and is not on the page until an administrator makes it Public.
+            $listing->fill([...$values, 'review_state' => 'in_progress'])->save();
+            Revisions::record($listing, 'created', $request->user());
+        } else {
+            Revisions::save($listing, $values, $request->user());
+        }
 
         return [$listing, $problem];
     }

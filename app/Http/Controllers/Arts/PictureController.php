@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ArtPicture;
 use App\Services\ArtMail;
 use App\Services\ArtPictures;
+use App\Support\Pictures\PictureRights;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -26,6 +27,8 @@ class PictureController extends Controller
             'license' => $picture->license,
             'approved' => $picture->approved,
             'in_review' => $picture->in_review,
+            'license_url' => $picture->license_url,
+            'rights' => PictureRights::row($picture),
         ];
     }
 
@@ -39,18 +42,22 @@ class PictureController extends Controller
             'credit' => 'required|string|max:300',
             'link' => 'nullable|string|max:1000|url:http,https',
             'license' => 'nullable|string|max:60',
+            'license_url' => 'nullable|string|max:300|url:http,https',
             'approved' => 'boolean',
-        ]);
+        ] + PictureRights::rules());
+        $facts = ['license' => (string) ($data['license'] ?? ''), 'credit' => $data['credit'], 'source' => (string) ($data['link'] ?? '')];
 
-        $this->pictures->add([
+        $picture = $this->pictures->add([
             'artwork_id' => $data['artwork_id'] ?? null,
             'artist_id' => $data['artist_id'] ?? null,
             'url' => (string) ($data['url'] ?? ''),
             'link' => (string) ($data['link'] ?? ''),
             'credit' => $data['credit'],
             'license' => (string) ($data['license'] ?? ''),
+            'license_url' => (string) ($data['license_url'] ?? ''),
             'approved' => (bool) ($data['approved'] ?? false),
-        ], $request->file('picture'), $request->user());
+        ] + PictureRights::resolve($data, $facts, null, $request->user()), $request->file('picture'), $request->user());
+        PictureRights::history($picture->artwork, $picture->id, 'No picture', PictureRights::summary($picture->rights_status, $picture->rights_basis, $picture->approved), $request->user());
 
         return back()->with('success', 'Picture added.');
     }
@@ -61,19 +68,24 @@ class PictureController extends Controller
             'credit' => 'required|string|max:300',
             'link' => 'nullable|string|max:1000|url:http,https',
             'license' => 'nullable|string|max:60',
+            'license_url' => 'nullable|string|max:300|url:http,https',
             'approved' => 'required|boolean',
-        ]);
+        ] + PictureRights::rules());
+        $facts = ['license' => (string) ($data['license'] ?? ''), 'credit' => $data['credit'], 'source' => (string) ($data['link'] ?? '')];
 
         $waited = $picture->in_review;
+        $before = PictureRights::summary($picture->rights_status, $picture->rights_basis, $picture->approved);
 
         $picture->update([
             'credit' => $data['credit'],
             'link' => (string) ($data['link'] ?? ''),
             'license' => (string) ($data['license'] ?? ''),
+            'license_url' => (string) ($data['license_url'] ?? ''),
             'approved' => $data['approved'],
             // Saving a picture an artist sent is looking at it.
             'in_review' => false,
-        ]);
+        ] + PictureRights::resolve($data, $facts, $picture, $request->user()));
+        PictureRights::history($picture->artwork, $picture->id, $before, PictureRights::summary($picture->rights_status, $picture->rights_basis, $picture->approved), $request->user());
         if ($waited) {
             $this->mail->photoReviewed($picture->added_by, $request->user());
         }

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\EventEditController;
 use App\Http\Controllers\Admin\EventModerationController;
 use App\Http\Controllers\Admin\GroupApplicationsController as AdminGroupApplicationsController;
 use App\Http\Controllers\Admin\GroupController as AdminGroupController;
+use App\Http\Controllers\Admin\PictureRightsController;
 use App\Http\Controllers\Admin\PlaceController;
 use App\Http\Controllers\Admin\RemovedPhotoController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -540,23 +541,27 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Farmers markets: administrators and editors.
-    Route::prefix('manage/markets')->name('markets.manage.')->middleware('role:administrator|editor')->group(function () {
+    Route::prefix('manage/markets')->name('markets.manage.')->middleware('collection:markets')->group(function () {
         Route::get('/', [MarketController::class, 'index'])->name('index');
         Route::get('create', [MarketController::class, 'create'])->name('create');
         Route::post('/', [MarketController::class, 'store'])->name('store');
         Route::get('{market}', [MarketController::class, 'edit'])->whereNumber('market')->name('edit');
         Route::put('{market}', [MarketController::class, 'update'])->whereNumber('market')->name('update');
         Route::post('{market}/checked', [MarketController::class, 'checked'])->whereNumber('market')->name('checked');
+        Route::post('bulk', [MarketController::class, 'bulk'])->name('bulk');
+        Route::post('{record}/review', [MarketController::class, 'review'])->whereNumber('record')->name('review');
     });
 
     // Museums: administrators and editors. The cards and pages are at /museums.
-    Route::prefix('manage/museums')->name('museums.manage.')->middleware('role:administrator|editor')->group(function () {
+    Route::prefix('manage/museums')->name('museums.manage.')->middleware('collection:museums')->group(function () {
         Route::get('/', [MuseumController::class, 'index'])->name('index');
         Route::get('create', [MuseumController::class, 'create'])->name('create');
         Route::post('/', [MuseumController::class, 'store'])->name('store');
         Route::get('{listing}', [MuseumController::class, 'edit'])->whereNumber('listing')->name('edit');
         Route::put('{listing}', [MuseumController::class, 'update'])->whereNumber('listing')->name('update');
         Route::post('{listing}/checked', [MuseumController::class, 'checked'])->whereNumber('listing')->name('checked');
+        Route::post('bulk', [MuseumController::class, 'bulk'])->name('bulk');
+        Route::post('{record}/review', [MuseumController::class, 'review'])->whereNumber('record')->name('review');
         Route::post('{listing}/pictures', [MuseumPictureController::class, 'store'])->whereNumber('listing')->name('pictures.store');
         Route::put('pictures/{picture}', [MuseumPictureController::class, 'update'])->whereNumber('picture')->name('pictures.update');
         Route::post('pictures/{picture}/main', [MuseumPictureController::class, 'main'])->whereNumber('picture')->name('pictures.main');
@@ -640,23 +645,32 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // The art section's dashboard: administrators and editors. Kept outside /admin, which stays administrator-only.
-    Route::prefix('manage/arts')->name('arts.')->middleware('permission:art.manage')->group(function () {
+    // The artworks follow the review workflow and the collection's own access; the artists, shows and changes keep `art.manage`.
+    Route::prefix('manage/arts')->name('arts.')->middleware('collection:public-art')->group(function () {
         Route::get('artworks', [ArtworkController::class, 'index'])->name('artworks.index');
         Route::get('artworks/create', [ArtworkController::class, 'create'])->name('artworks.create');
         Route::post('artworks', [ArtworkController::class, 'store'])->name('artworks.store');
         Route::get('artworks/{artwork}/edit', [ArtworkController::class, 'edit'])->whereNumber('artwork')->name('artworks.edit');
         Route::put('artworks/{artwork}', [ArtworkController::class, 'update'])->whereNumber('artwork')->name('artworks.update');
+        Route::post('artworks/{artwork}/checked', [ArtworkController::class, 'checked'])->whereNumber('artwork')->name('artworks.checked');
+        Route::post('artworks/bulk', [ArtworkController::class, 'bulk'])->name('artworks.bulk');
+        Route::post('artworks/{record}/review', [ArtworkController::class, 'review'])->whereNumber('record')->name('artworks.review');
+    });
 
+    // A picture belongs to an artwork or an artist: a person who may edit the artworks or manage art may add and change pictures.
+    Route::prefix('manage/arts')->name('arts.')->middleware('collection:public-art,art.manage')->group(function () {
+        Route::post('pictures', [PictureController::class, 'store'])->name('pictures.store');
+        Route::put('pictures/{picture}', [PictureController::class, 'update'])->whereNumber('picture')->name('pictures.update');
+        Route::delete('pictures/{picture}', [PictureController::class, 'destroy'])->whereNumber('picture')->name('pictures.destroy');
+        Route::post('pictures/{picture}/main', [PictureController::class, 'main'])->whereNumber('picture')->name('pictures.main');
+    });
+
+    Route::prefix('manage/arts')->name('arts.')->middleware('permission:art.manage')->group(function () {
         Route::get('artists', [ArtistController::class, 'index'])->name('artists.index');
         Route::get('artists/create', [ArtistController::class, 'create'])->name('artists.create');
         Route::post('artists', [ArtistController::class, 'store'])->name('artists.store');
         Route::get('artists/{artist}/edit', [ArtistController::class, 'edit'])->whereNumber('artist')->name('artists.edit');
         Route::put('artists/{artist}', [ArtistController::class, 'update'])->whereNumber('artist')->name('artists.update');
-
-        Route::post('pictures', [PictureController::class, 'store'])->name('pictures.store');
-        Route::put('pictures/{picture}', [PictureController::class, 'update'])->whereNumber('picture')->name('pictures.update');
-        Route::delete('pictures/{picture}', [PictureController::class, 'destroy'])->whereNumber('picture')->name('pictures.destroy');
-        Route::post('pictures/{picture}/main', [PictureController::class, 'main'])->whereNumber('picture')->name('pictures.main');
 
         Route::get('shows', [ShowController::class, 'index'])->name('shows.index');
         Route::get('shows/create', [ShowController::class, 'create'])->name('shows.create');
@@ -710,6 +724,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('channels', [ChannelController::class, 'store'])->name('channels.store');
         Route::get('channels/{channel}/edit', [ChannelController::class, 'edit'])->name('channels.edit');
         Route::put('channels/{channel}', [ChannelController::class, 'update'])->name('channels.update');
+
+        Route::get('picture-rights', [PictureRightsController::class, 'index'])->name('picture-rights.index');
+        Route::post('picture-rights/bulk', [PictureRightsController::class, 'bulk'])->name('picture-rights.bulk');
+        Route::get('picture-rights/export', [PictureRightsController::class, 'export'])->middleware('password.confirm')->name('picture-rights.export');
 
         Route::get('users', [UserController::class, 'index'])->name('users.index');
         Route::get('users/create', [UserController::class, 'create'])->name('users.create');

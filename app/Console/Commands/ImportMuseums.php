@@ -3,7 +3,9 @@
 namespace App\Console\Commands;
 
 use App\Models\Listing;
+use App\Support\Collections\ImportedRecord;
 use App\Support\Listings\ListingPictures;
+use App\Support\Pictures\PictureRights;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -38,14 +40,15 @@ class ImportMuseums extends Command
         $dry = (bool) $this->option('dry-run');
         $have = Listing::where('collection', Listing::MUSEUMS)->pluck('id', 'source_id');
         $new = array_values(array_filter($rows, fn (array $row) => ! $have->has($row['id'])));
-        $records = array_map(fn (array $row) => $this->record($row), $new);
+        // A new record starts In progress and not shown; the research file's own answer (shown) is kept in research_shown.
+        $records = array_map(fn (array $row) => ImportedRecord::stamp($this->record($row), true), $new);
 
         if (! $dry) {
             DB::transaction(fn () => array_map(fn (array $record) => Listing::create($record), $records));
         }
 
         $flagged = count(array_filter($records, fn (array $r) => $r['needs_check']));
-        $this->info(($dry ? 'Would add ' : 'Added ').count($records)." museums ({$flagged} flagged as not confirmed). "
+        $this->info(($dry ? 'Would add ' : 'Added ').count($records)." museums, all In progress and not shown ({$flagged} flagged as not confirmed). "
             .(count($rows) - count($records)).' were already there.');
 
         $added = $this->option('no-pictures') ? null : $this->pictures($pictures, $dry);
@@ -94,7 +97,6 @@ class ImportMuseums extends Command
             'longitude' => $row['longitude'],
             'coordinate_source' => $row['latitude'] !== null ? 'research' : '',
             'research' => $row['research'],
-            'is_hidden' => false,
         ];
     }
 
@@ -138,7 +140,7 @@ class ImportMuseums extends Command
                     'provider' => $entry['provider'], 'license' => $entry['license'], 'license_url' => $entry['license_url'],
                     'source_url' => $entry['source_url'], 'asset_id' => $entry['asset_id'], 'is_main' => $entry['is_main'],
                     'position' => $entry['position'], 'approved' => true,
-                ];
+                ] + PictureRights::forImport((string) $entry['license'], true);
                 if ($pictures->addFile($listing, $path, $entry['file'], $details) !== null) {
                     $added++;
                     $research = $listing->research ?? [];

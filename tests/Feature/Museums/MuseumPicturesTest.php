@@ -61,6 +61,7 @@ class MuseumPicturesTest extends TestCase
             'asset_id' => $asset, 'file' => $this->jpeg("{$asset}.jpg"), 'kind' => $kind, 'position' => 0,
             'caption' => "Caption {$asset}", 'alt' => "Alt {$asset}", 'creator' => 'Sanfel', 'provider' => 'Wikimedia Commons',
             'license' => 'CC BY-SA 4.0', 'license_url' => 'https://creativecommons.org/licenses/by-sa/4.0', 'source_url' => 'https://commons.wikimedia.org/wiki/File:X.jpg',
+            'rights_status' => 'cleared', 'rights_basis' => 'open_license', 'rights_source' => 'import',
         ], ...$changes];
     }
 

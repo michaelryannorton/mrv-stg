@@ -14,11 +14,13 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\PublishesImports;
 use Tests\TestCase;
 
 /** The "confirm your details" email for a market's managers: who is asked, the two links, and the one-time sign-in. */
 class DetailsReminderTest extends TestCase
 {
+    use PublishesImports;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -28,6 +30,7 @@ class DetailsReminderTest extends TestCase
         CarbonImmutable::setTestNow('2026-12-21 20:00:00 UTC');
         $this->travelTo('2026-12-21 20:00:00 UTC');
         $this->artisan('markets:import', ['--file' => base_path('tests/Fixtures/markets/farmers_markets.json')])->assertSuccessful();
+        $this->publishImported(Market::class);
         $this->app->instance(Geocoder::class, new class implements Geocoder
         {
             public function name(): string

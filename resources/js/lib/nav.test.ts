@@ -29,7 +29,15 @@ describe('sidebarGroups', () => {
 
     it('lists a collection only to a person who may edit it', () => {
         const listings = (changes: Partial<Auth>) => shown(changes).find(([label]) => label === 'Listings')?.[1] ?? [];
-        const all = ['collection.outdoors.edit', 'collection.galleries.edit', 'collection.find-help.edit', 'collection.lead-a-group.edit'];
+        const all = [
+            'collection.outdoors.edit',
+            'collection.galleries.edit',
+            'collection.find-help.edit',
+            'collection.lead-a-group.edit',
+            'collection.museums.edit',
+            'collection.markets.edit',
+            'collection.public-art.edit',
+        ];
 
         expect(listings({ roles: ['editor'], permissions: ['art.manage', ...all] })).toEqual([
             'Art',
@@ -48,6 +56,12 @@ describe('sidebarGroups', () => {
         expect(
             listings({ roles: ['resident', 'collection_editor'], permissions: ['collection.galleries.edit', 'collection.lead-a-group.edit'] }),
         ).toEqual(['Art galleries', 'Lead a Group']);
+        // Museums, Farmers Markets and Public Art are each their own entry.
+        expect(listings({ roles: ['resident', 'collection_editor'], permissions: ['collection.museums.edit'] })).toEqual(['Museums']);
+        expect(listings({ roles: ['resident', 'collection_editor'], permissions: ['collection.markets.edit'] })).toEqual(['Farmers Markets']);
+        expect(listings({ roles: ['resident', 'collection_editor'], permissions: ['collection.public-art.edit'] })).toEqual(['Art']);
+        // A person who manages art but holds no collection permission still sees Art; Museums and Markets need their own.
+        expect(listings({ roles: ['editor'], permissions: ['art.manage'] })).toEqual(['Art']);
     });
 
     it('keeps the short list for a community member', () => {

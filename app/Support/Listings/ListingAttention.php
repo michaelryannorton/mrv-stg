@@ -26,11 +26,13 @@ class ListingAttention
         }
         if ($l->pictures->isEmpty()) {
             $reasons[] = 'No picture';
+        } elseif (! $l->pictures->contains(fn ($p) => $p->isShown())) {
+            $reasons[] = 'No approved picture';
         } elseif (! $l->pictures->contains(fn ($p) => $p->is_main)) {
             $reasons[] = 'No card picture';
         }
-        if ($l->pictures->contains(fn ($p) => ! $p->approved)) {
-            $reasons[] = 'Picture waiting for approval';
+        if ($l->pictures->contains(fn ($p) => ! $p->isShown())) {
+            $reasons[] = 'Picture rights not cleared';
         }
         if ($l->latitude === null && in_array($l->visit_mode, ListingDirectory::MAP_MODES, true)) {
             $reasons[] = 'No map point';

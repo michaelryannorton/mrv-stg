@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Market;
+use App\Support\Collections\ImportedRecord;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -88,7 +89,8 @@ class ImportMarkets extends Command
         $dry = (bool) $this->option('dry-run');
         $have = Market::pluck('id', 'slug');
         $new = array_values(array_filter($rows, fn (array $row) => ! $have->has($row['slug'])));
-        $records = array_map(fn (array $row) => $this->reword($this->record($row)), $new);
+        // A new record starts In progress and not shown; the research file's own answer (status active) is kept in research_shown.
+        $records = array_map(fn (array $row) => ImportedRecord::stamp($this->reword($this->record($row)), ($row['status'] ?? 'active') === 'active'), $new);
 
         if (! $dry) {
             DB::transaction(fn () => array_map(fn (array $record) => Market::create($record), $records));
@@ -96,7 +98,7 @@ class ImportMarkets extends Command
 
         $flagged = count(array_filter($records, fn (array $r) => $r['needs_check']));
         $located = count(array_filter($records, fn (array $r) => $r['latitude'] !== null));
-        $this->info(($dry ? 'Would add ' : 'Added ').count($records)." markets ({$flagged} flagged, {$located} with a map point). "
+        $this->info(($dry ? 'Would add ' : 'Added ').count($records)." markets, all In progress and not shown ({$flagged} flagged, {$located} with a map point). "
             .(count($rows) - count($records)).' were already there.');
         foreach ($records as $record) {
             // A flag reason that differs from the one rewritten here is shown, so that someone reads it.
@@ -217,7 +219,6 @@ class ImportMarkets extends Command
             'internal_notes' => implode("\n", $notes),
             'sources' => $row['sources'] ?? [],
             'imported' => $row,
-            'is_hidden' => ($row['status'] ?? 'active') !== 'active',
         ];
     }
 

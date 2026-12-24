@@ -1,10 +1,12 @@
 import { Field, selectClass, Tick } from '@/components/arts/shared';
 import { ConfirmButton } from '@/components/confirm-button';
 import InputError from '@/components/input-error';
+import { RightsFields } from '@/components/pictures/rights-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { PICTURE_KINDS, type PictureRow } from '@/lib/museums-admin';
+import { BLANK_RIGHTS, rightsValues } from '@/lib/pictures';
 import { router, useForm } from '@inertiajs/react';
 import { useRef, type FormEvent } from 'react';
 
@@ -21,6 +23,7 @@ function PictureItem({ picture, first, last }: { picture: PictureRow; first: boo
         license_url: picture.license_url,
         source_url: picture.source_url,
         approved: picture.approved,
+        ...rightsValues(picture.rights),
     });
     const id = (name: string) => `${name}-${picture.id}`;
     const save = (e: FormEvent) => {
@@ -34,7 +37,9 @@ function PictureItem({ picture, first, last }: { picture: PictureRow; first: boo
             <div className="grid min-w-0 flex-1 gap-3">
                 <div className="flex flex-wrap gap-2">
                     {picture.is_main && <Badge>Card picture</Badge>}
-                    {!form.data.approved && <Badge variant="outline">Not approved: shown only while the site is private</Badge>}
+                    {!picture.rights.shown && (
+                        <Badge variant="outline">Not shown to visitors until it is ticked for the page and its rights are cleared</Badge>
+                    )}
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor={id('kind')}>What it shows</Label>
@@ -106,9 +111,16 @@ function PictureItem({ picture, first, last }: { picture: PictureRow; first: boo
                     onChange={(v) => form.setData('source_url', v)}
                     error={form.errors.source_url}
                 />
+                <RightsFields
+                    id={id('rights')}
+                    values={form.data}
+                    errors={form.errors}
+                    info={picture.rights}
+                    onChange={(key, value) => form.setData(key, value as never)}
+                />
                 <Tick
                     id={id('approved')}
-                    label="Approved: its license allows us to publish it, with this credit"
+                    label="Use it on the page (visitors see it only when its rights are cleared)"
                     checked={form.data.approved}
                     onChange={(v) => form.setData('approved', v)}
                 />
@@ -174,6 +186,11 @@ function AddPicture({ museumId }: { museumId: number }) {
         license_url: string;
         source_url: string;
         approved: boolean;
+        rights_status: string;
+        rights_basis: string;
+        rights_evidence: string;
+        rights_expires_on: string;
+        rights_confirm: boolean;
     }>({
         picture: null,
         kind: 'venue',
@@ -185,6 +202,7 @@ function AddPicture({ museumId }: { museumId: number }) {
         license_url: '',
         source_url: '',
         approved: false,
+        ...BLANK_RIGHTS,
     });
 
     const add = (e: FormEvent) => {
@@ -282,9 +300,10 @@ function AddPicture({ museumId }: { museumId: number }) {
                 onChange={(v) => form.setData('source_url', v)}
                 error={form.errors.source_url}
             />
+            <RightsFields id="new-rights" values={form.data} errors={form.errors} onChange={(key, value) => form.setData(key, value as never)} />
             <Tick
                 id="new-approved"
-                label="Approved: its license allows us to publish it, with this credit"
+                label="Use it on the page (visitors see it only when its rights are cleared)"
                 checked={form.data.approved}
                 onChange={(v) => form.setData('approved', v)}
             />

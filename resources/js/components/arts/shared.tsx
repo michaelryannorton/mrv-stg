@@ -3,6 +3,7 @@ import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { TabNav } from '@/components/layout/tab-nav';
+import { RightsFields } from '@/components/pictures/rights-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -10,8 +11,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import AccountLayout from '@/layouts/account-layout';
-import { type BreadcrumbItem } from '@/types';
-import { Head, router, useForm } from '@inertiajs/react';
+import { BLANK_RIGHTS, rightsValues, type RightsInfo } from '@/lib/pictures';
+import { type BreadcrumbItem, type SharedData } from '@/types';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useRef, type FormEvent, type ReactNode } from 'react';
 
 export interface PictureRow {
@@ -23,6 +25,8 @@ export interface PictureRow {
     license: string;
     approved: boolean;
     in_review: boolean;
+    license_url: string;
+    rights: RightsInfo;
 }
 
 export const selectClass = 'border-input bg-card h-9 w-full min-w-0 rounded-md border px-3 text-sm';
@@ -49,6 +53,10 @@ export function ArtsPage({
     action?: ReactNode;
     children: ReactNode;
 }) {
+    // A person who may edit only the artworks (not manage art) sees the Artworks tab alone: the other screens would refuse them.
+    const { auth } = usePage<SharedData>().props;
+    const shown = auth.permissions.includes('art.manage') ? TABS : TABS.slice(0, 1);
+
     return (
         <AccountLayout breadcrumbs={crumbs}>
             <Head title={title} />
@@ -57,7 +65,7 @@ export function ArtsPage({
                 {tabs && (
                     <TabNav
                         label="Art sections"
-                        tabs={TABS.map(([label, name]) => ({ label, href: route(name), current: route().current(name.replace(/\.index$/, '.*')) }))}
+                        tabs={shown.map(([label, name]) => ({ label, href: route(name), current: route().current(name.replace(/\.index$/, '.*')) }))}
                     />
                 )}
                 <Flash />
@@ -128,7 +136,14 @@ export function Thumbnail({ url }: { url: string }) {
 }
 
 function PictureItem({ picture, main }: { picture: PictureRow; main: boolean }) {
-    const form = useForm({ credit: picture.credit, link: picture.link, license: picture.license, approved: picture.approved });
+    const form = useForm({
+        credit: picture.credit,
+        link: picture.link,
+        license: picture.license,
+        license_url: picture.license_url,
+        approved: picture.approved,
+        ...rightsValues(picture.rights),
+    });
 
     const save = (e: FormEvent) => {
         e.preventDefault();
@@ -166,9 +181,23 @@ function PictureItem({ picture, main }: { picture: PictureRow; main: boolean }) 
                         error={form.errors.link}
                     />
                 </div>
+                <Field
+                    id={`license_url-${picture.id}`}
+                    label="License web address"
+                    value={form.data.license_url}
+                    onChange={(v) => form.setData('license_url', v)}
+                    error={form.errors.license_url}
+                />
+                <RightsFields
+                    id={`rights-${picture.id}`}
+                    values={form.data}
+                    errors={form.errors}
+                    info={picture.rights}
+                    onChange={(key, value) => form.setData(key, value as never)}
+                />
                 <Tick
                     id={`approved-${picture.id}`}
-                    label="We have permission to publish this picture"
+                    label="Use it on the page (visitors see it only when its rights are cleared)"
                     checked={form.data.approved}
                     onChange={(v) => form.setData('approved', v)}
                 />
@@ -203,13 +232,28 @@ function PictureItem({ picture, main }: { picture: PictureRow; main: boolean }) 
 
 function AddPicture({ owner }: { owner: { artwork_id: number } | { artist_id: number } }) {
     const file = useRef<HTMLInputElement>(null);
-    const form = useForm<{ picture: File | null; url: string; credit: string; link: string; license: string; approved: boolean }>({
+    const form = useForm<{
+        picture: File | null;
+        url: string;
+        credit: string;
+        link: string;
+        license: string;
+        license_url: string;
+        approved: boolean;
+        rights_status: string;
+        rights_basis: string;
+        rights_evidence: string;
+        rights_expires_on: string;
+        rights_confirm: boolean;
+    }>({
         picture: null,
         url: '',
         credit: '',
         link: '',
         license: '',
+        license_url: '',
         approved: false,
+        ...BLANK_RIGHTS,
     });
 
     const add = (e: FormEvent) => {
@@ -261,9 +305,10 @@ function AddPicture({ owner }: { owner: { artwork_id: number } | { artist_id: nu
                     error={form.errors.license}
                 />
             </div>
+            <RightsFields id="new-rights" values={form.data} errors={form.errors} onChange={(key, value) => form.setData(key, value as never)} />
             <Tick
                 id="new-approved"
-                label="We have permission to publish this picture"
+                label="Use it on the page (visitors see it only when its rights are cleared)"
                 checked={form.data.approved}
                 onChange={(v) => form.setData('approved', v)}
             />

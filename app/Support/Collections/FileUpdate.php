@@ -23,15 +23,15 @@ final class FileUpdate
      */
     public static function run(string $collection, array $rows, callable $recordFor, string $keyField, bool $apply, ?User $by = null): array
     {
-        $model = Collections::get($collection)->model;
+        $scoped = Collections::get($collection);
         $report = ['updated' => [], 'conflicts' => [], 'missing' => [], 'same' => 0];
         $batch = Review::batch();
 
-        $work = function () use ($model, $rows, $recordFor, $keyField, $apply, $by, $batch, &$report) {
+        $work = function () use ($scoped, $rows, $recordFor, $keyField, $apply, $by, $batch, &$report) {
             foreach ($rows as $row) {
                 $key = (string) $row[$keyField];
                 /** @var Model|null $record */
-                $record = $model::query()->where($keyField, $key)->first();
+                $record = $scoped->query()->where($keyField, $key)->first();
                 if ($record === null) {
                     $report['missing'][] = $key;
 

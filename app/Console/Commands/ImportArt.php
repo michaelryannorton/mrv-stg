@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Artist;
 use App\Models\Artwork;
+use App\Support\Collections\ImportedRecord;
+use App\Support\Pictures\PictureRights;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -65,7 +67,8 @@ class ImportArt extends Command
      */
     private function addWork(array $work, array $artistIds): void
     {
-        $artwork = Artwork::create([
+        // A new artwork starts In progress and not shown; it is not on the pages until an administrator makes it Public.
+        $artwork = Artwork::create(ImportedRecord::stamp([
             'code' => $work['code'],
             'title' => $work['title'],
             'type' => $work['type'],
@@ -92,7 +95,7 @@ class ImportArt extends Command
             'funded_by' => $work['fundedBy'],
             'route66' => $work['route66'],
             'sources' => $work['sources'],
-        ]);
+        ], true));
 
         foreach (array_values($work['artists']) as $position => $code) {
             if (isset($artistIds[$code])) {
@@ -108,7 +111,7 @@ class ImportArt extends Command
                 'license' => $picture['license'],
                 'approved' => $picture['approved'],
                 'position' => $position,
-            ]);
+            ] + PictureRights::forImport((string) $picture['license'], (bool) $picture['approved']));
         }
     }
 

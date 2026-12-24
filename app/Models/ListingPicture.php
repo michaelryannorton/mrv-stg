@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPictureRights;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** A picture on a listed place's page: a file in the picture library with its credit, license and what it shows. */
 class ListingPicture extends Model
 {
+    use HasPictureRights;
+
     /** What a picture shows; a page labels the last two so they are never read as the place itself. */
     public const KINDS = [
         'venue' => 'The museum',

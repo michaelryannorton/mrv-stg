@@ -40,7 +40,7 @@ export type MarketValues = {
     closed_dates: string[];
     needs_check: boolean;
     checked_on: string;
-    is_hidden: boolean;
+    version: string;
 };
 
 export interface MarketOptions {

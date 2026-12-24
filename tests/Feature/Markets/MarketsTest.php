@@ -11,11 +11,13 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use RuntimeException;
+use Tests\Concerns\PublishesImports;
 use Tests\TestCase;
 
 /** The import, what the public page is sent, and the dashboard screens. */
 class MarketsTest extends TestCase
 {
+    use PublishesImports;
     use RefreshDatabase;
 
     private const SAVED_RESPONSE = 'tests/Fixtures/markets/farmers_markets.json';
@@ -31,6 +33,7 @@ class MarketsTest extends TestCase
     private function import(array $options = []): void
     {
         $this->artisan('markets:import', ['--file' => base_path(self::SAVED_RESPONSE), ...$options])->assertSuccessful();
+        $this->publishImported(Market::class);
     }
 
     private function user(string $role): User
@@ -246,6 +249,10 @@ class MarketsTest extends TestCase
         $this->assertSame('test-market-hesperia', $market->slug);
         $this->assertSame(34.4, $market->latitude);
         $this->assertSame('https://example.org/market', $market->website);
+        // A new market starts In progress and is not on the page until an administrator makes it Public.
+        $this->assertSame('in_progress', $market->review_state);
+        $this->assertSame([], $this->get('/farmers-markets')->inertiaProps('markets'));
+        $market->update(['review_state' => 'public']);
 
         $card = $this->get('/farmers-markets')->inertiaProps('markets')[0];
         $this->assertSame('Saturdays · 9 AM–1 PM · Year-round', $card['schedule_summary']);
@@ -363,17 +370,17 @@ class MarketsTest extends TestCase
         $this->assertTrue($market->fresh()->needs_check);
     }
 
-    public function test_the_list_puts_those_needing_attention_first_and_hidden_last(): void
+    public function test_the_list_shows_the_reasons_to_look_at_a_market_and_marks_the_hidden_ones(): void
     {
         $this->import();
         Market::query()->update(['checked_on' => '2026-12-01', 'needs_check' => false]);
         Market::where('slug', 'hesperia-community-farmers-market')->update(['needs_check' => true]);
-        Market::where('slug', 'phelan-certified-farmers-market')->update(['is_hidden' => true]);
+        Market::where('slug', 'phelan-certified-farmers-market')->update(['is_hidden' => true, 'review_state' => 'hidden']);
 
         $rows = collect($this->actingAs($this->user('editor'))->get('/manage/markets')->inertiaProps('markets'));
 
-        $this->assertNotEmpty($rows->first()['attention']);
-        $this->assertTrue($rows->last()['hidden']);
+        $this->assertSame(1, $rows->where('hidden', true)->count());
+        $this->assertSame('Hidden', $rows->firstWhere('hidden', true)['stateLabel']);
         $this->assertSame(['Season ended'], $rows->firstWhere('name', 'The BLVD Market')['attention']);
         $this->assertSame(['Flagged'], $rows->firstWhere('name', 'Hesperia Community Farmers Market')['attention']);
     }

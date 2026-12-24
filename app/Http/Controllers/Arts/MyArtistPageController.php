@@ -10,6 +10,7 @@ use App\Models\ArtShow;
 use App\Services\ArtMail;
 use App\Services\ArtPictures;
 use App\Support\ArtForm;
+use App\Support\Pictures\PictureRights;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -132,6 +133,12 @@ class MyArtistPageController extends Controller
             'license' => 'Shared by the artist',
             'approved' => true,
             'in_review' => true,
+            // The artist's own word that they may share it. An administrator clears it, after an editor has looked at it.
+            'rights_status' => 'not_checked',
+            'rights_basis' => 'artist_permission',
+            'rights_given_by' => $request->user()->id,
+            'rights_given_at' => now(),
+            'rights_given_text' => PictureRights::ARTIST_WORDING,
         ], $request->file('picture'), $request->user());
         if (! $alreadyWaiting) {
             $mail->tellReviewers($artist, $request->user());

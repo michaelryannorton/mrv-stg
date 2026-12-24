@@ -15,6 +15,7 @@ import {
     GraduationCap,
     Image as ImageIcon,
     ImageOff,
+    Images,
     Inbox,
     Landmark,
     Layers,
@@ -105,13 +106,20 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
         {
             label: 'Listings',
             items: items(
-                can('art.manage') && { title: 'Art', url: '/manage/arts/artworks', under: '/manage/arts', icon: Palette, count: waiting.art },
-                staff && { title: 'Farmers Markets', url: '/manage/markets', icon: Store },
-                staff && { title: 'Museums', url: '/manage/museums', icon: Landmark },
+                (can('art.manage') || can('collection.public-art.edit')) && {
+                    title: 'Art',
+                    url: '/manage/arts/artworks',
+                    under: '/manage/arts',
+                    icon: Palette,
+                    count: waiting.art,
+                },
+                can('collection.markets.edit') && { title: 'Farmers Markets', url: '/manage/markets', icon: Store },
+                can('collection.museums.edit') && { title: 'Museums', url: '/manage/museums', icon: Landmark },
                 can('collection.outdoors.edit') && { title: 'Outdoors', url: '/manage/outdoors', icon: Trees },
                 can('collection.galleries.edit') && { title: 'Art galleries', url: '/manage/galleries', icon: Frame },
                 can('collection.find-help.edit') && { title: 'Find Help', url: '/manage/find-help', icon: LifeBuoy },
                 can('collection.lead-a-group.edit') && { title: 'Lead a Group', url: '/manage/lead-a-group', icon: GraduationCap },
+                admin && { title: 'Picture rights', url: '/admin/picture-rights', icon: Images },
             ),
         },
         {

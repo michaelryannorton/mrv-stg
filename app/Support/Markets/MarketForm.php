@@ -106,7 +106,6 @@ class MarketForm
             'check_note' => 'nullable|string|max:500',
             'checked_on' => 'nullable|date_format:Y-m-d|before_or_equal:'.MarketSeasons::today(),
             'internal_notes' => 'nullable|string|max:5000',
-            'is_hidden' => 'boolean',
         ];
     }
 
@@ -216,7 +215,6 @@ class MarketForm
             'closed_dates' => $closed,
             'needs_check' => (bool) ($data['needs_check'] ?? false),
             'checked_on' => $data['checked_on'] ?? null,
-            'is_hidden' => (bool) ($data['is_hidden'] ?? false),
         ];
     }
 
@@ -253,7 +251,6 @@ class MarketForm
             'closed_dates' => $market->closed_dates ?? [],
             'needs_check' => (bool) ($market?->needs_check ?? false),
             'checked_on' => $market === null ? MarketSeasons::today() : ($market->checked_on?->toDateString() ?? ''),
-            'is_hidden' => (bool) ($market?->is_hidden ?? false),
         ];
     }
 }

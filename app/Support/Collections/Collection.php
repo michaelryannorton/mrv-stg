@@ -3,6 +3,7 @@
 namespace App\Support\Collections;
 
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /** One curated collection: its key, its model and the rules that decide whether a record may be marked Complete. */
@@ -21,7 +22,25 @@ final class Collection
         private readonly Closure $unmet,
         private readonly Closure $blockers,
         public readonly string $recordName = 'name',
+        private readonly ?Closure $scope = null,
+        private readonly ?Closure $publishNeeds = null,
     ) {}
+
+    /**
+     * Every query on this collection's records starts here, so a collection that shares a table with others (museums share `listings`)
+     * never reads or changes another collection's rows.
+     *
+     * @return Builder<Model>
+     */
+    public function query(): Builder
+    {
+        $query = ($this->model)::query();
+        if ($this->scope !== null) {
+            ($this->scope)($query);
+        }
+
+        return $query;
+    }
 
     /** @return list<string> */
     public function unmet(Model $record): array
@@ -33,6 +52,12 @@ final class Collection
     public function blockers(Model $record): array
     {
         return ($this->blockers)($record);
+    }
+
+    /** What a record that is not yet Public still needs before it may be made Public (a collection with pictures needs a cleared one). @return list<string> */
+    public function publishNeeds(Model $record): array
+    {
+        return $this->publishNeeds === null ? [] : ($this->publishNeeds)($record);
     }
 
     public function editPermission(): string

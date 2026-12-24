@@ -1,23 +1,27 @@
 import { ArtistPicker } from '@/components/arts/artist-picker';
 import { ArtsPage } from '@/components/arts/shared';
 import { BLANK_SHOW, ShowFields, type ShowValues } from '@/components/arts/show-fields';
+import { PrivateNotes } from '@/components/collections/private-notes';
 import { ConfirmButton } from '@/components/confirm-button';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { DangerZone, Row } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
+import { type ReviewProps } from '@/lib/collections';
 import { Link, router, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
 interface Props {
-    show: ({ [K in keyof ShowValues]: string | null } & { id: number; status: string; waiting: boolean }) | null;
+    show: ({ [K in keyof ShowValues]: string | null } & { id: number; status: string; waiting: boolean; internal_notes: string }) | null;
+    notes: ReviewProps['notes'];
     artistIds: number[];
     artists: { id: number; name: string }[];
 }
 
-export default function EditShow({ show, artistIds, artists }: Props) {
-    const { data, setData, post, put, processing, errors } = useForm<ShowValues & { artist_ids: number[] }>({
+export default function EditShow({ show, artistIds, artists, notes }: Props) {
+    const { data, setData, post, put, processing, errors } = useForm<ShowValues & { artist_ids: number[]; internal_notes: string }>({
         ...(Object.fromEntries(Object.keys(BLANK_SHOW).map((key) => [key, show?.[key as keyof ShowValues] ?? ''])) as ShowValues),
         artist_ids: artistIds,
+        internal_notes: show?.internal_notes ?? '',
     });
 
     const save = (e: FormEvent) => {
@@ -53,6 +57,12 @@ export default function EditShow({ show, artistIds, artists }: Props) {
                     />
                     <ShowFields prefix="show" values={data} errors={errors} onChange={(key, value) => setData(key, value)} />
                 </FormSection>
+                <PrivateNotes
+                    value={data.internal_notes}
+                    onChange={(v) => setData('internal_notes', v)}
+                    error={errors.internal_notes}
+                    notes={notes}
+                />
                 <SaveBar problem={Object.keys(errors).length > 0 ? 'Not saved. Check the boxes marked above.' : undefined}>
                     <Button type="submit" disabled={processing}>
                         {show ? 'Save show' : 'Add show'}

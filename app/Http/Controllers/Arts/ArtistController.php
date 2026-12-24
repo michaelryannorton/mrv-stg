@@ -7,6 +7,7 @@ use App\Models\Artist;
 use App\Models\ArtPicture;
 use App\Models\ArtShow;
 use App\Support\ArtForm;
+use App\Support\Collections\CollectionAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -64,6 +65,7 @@ class ArtistController extends Controller
         $artist?->load(['pictures.media', 'artworks:artworks.id,title,town', 'user:id,name,email']);
 
         return Inertia::render('arts/artists/edit', [
+            'notes' => CollectionAccess::artNotesAudience(),
             'artist' => $artist ? [
                 'id' => $artist->id,
                 'code' => $artist->code,
@@ -77,6 +79,7 @@ class ArtistController extends Controller
                 'is_memorial' => $artist->is_memorial,
                 'is_hidden' => $artist->is_hidden,
                 'is_withheld' => $artist->is_withheld,
+                'internal_notes' => (string) $artist->internal_notes,
                 'account' => $artist->user ? "{$artist->user->name} ({$artist->user->email})" : null,
                 'works' => $artist->artworks->map->only(['id', 'title', 'town']),
             ] : null,
@@ -100,11 +103,14 @@ class ArtistController extends Controller
             'is_memorial' => 'boolean',
             'is_hidden' => 'boolean',
             'is_withheld' => 'boolean',
+            'internal_notes' => 'nullable|string|max:5000',
         ]);
 
         foreach (['role', 'based_in', 'website'] as $field) {
             $data[$field] = (string) ($data[$field] ?? '');
         }
+        $notes = trim((string) ($data['internal_notes'] ?? ''));
+        $data['internal_notes'] = $notes !== '' ? $notes : null;
         $data['links'] = array_map(
             fn (array $line) => ['label' => $line[0] ?: ArtForm::siteName($line[1]), 'url' => $line[1]],
             ArtForm::linkLines($data['links'] ?? '', 'links'),

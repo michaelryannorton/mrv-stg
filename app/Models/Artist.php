@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** An artist or group with a public page. */
 class Artist extends Model
 {
-    protected $fillable = ['code', 'name', 'is_group', 'role', 'based_in', 'website', 'links', 'bio', 'is_memorial', 'is_hidden', 'is_withheld'];
+    protected $fillable = ['code', 'name', 'is_group', 'role', 'based_in', 'website', 'links', 'bio', 'is_memorial', 'is_hidden', 'is_withheld', 'internal_notes'];
 
     protected $casts = ['links' => 'array', 'is_group' => 'boolean', 'is_memorial' => 'boolean', 'is_hidden' => 'boolean', 'is_withheld' => 'boolean'];
 

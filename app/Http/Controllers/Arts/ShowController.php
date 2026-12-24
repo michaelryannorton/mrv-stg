@@ -8,6 +8,7 @@ use App\Models\ArtShow;
 use App\Notifications\ArtReviewed;
 use App\Services\ArtMail;
 use App\Support\ArtForm;
+use App\Support\Collections\CollectionAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -46,7 +47,7 @@ class ShowController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $artists = $this->artistIds($request);
-        $show = ArtShow::create(ArtForm::show($request) + ['added_by' => $request->user()->id]);
+        $show = ArtShow::create(ArtForm::show($request) + ['added_by' => $request->user()->id] + $this->notes($request));
         $show->artists()->sync($artists);
 
         return redirect()->route('arts.shows.edit', $show)->with('success', 'Show added.');
@@ -58,7 +59,7 @@ class ShowController extends Controller
         $wasWaiting = $show->status === ArtShow::WAITING;
 
         // Saving a show an artist sent publishes it; a change the artist has waiting stays in the review list.
-        $show->update(ArtForm::show($request) + ['status' => ArtShow::PUBLISHED, 'note' => null]);
+        $show->update(ArtForm::show($request) + ['status' => ArtShow::PUBLISHED, 'note' => null] + $this->notes($request));
         $show->artists()->sync($artists);
         if ($wasWaiting) {
             $mail->tellArtist($show->sender, $request->user(), ArtReviewed::SHOW_PUBLISHED, show: $show->title);
@@ -74,6 +75,15 @@ class ShowController extends Controller
         return redirect()->route('arts.shows.index')->with('success', 'Show deleted.');
     }
 
+    /** @return array{internal_notes: ?string} */
+    private function notes(Request $request): array
+    {
+        $data = $request->validate(['internal_notes' => 'nullable|string|max:5000']);
+        $notes = trim((string) ($data['internal_notes'] ?? ''));
+
+        return ['internal_notes' => $notes !== '' ? $notes : null];
+    }
+
     /** @return list<int> */
     private function artistIds(Request $request): array
     {
@@ -87,7 +97,8 @@ class ShowController extends Controller
     private function form(?ArtShow $show, array $artists): Response
     {
         return Inertia::render('arts/shows/edit', [
-            'show' => $show ? ['id' => $show->id, 'status' => $show->status, 'waiting' => $show->isAwaiting()] + $show->written() : null,
+            'show' => $show ? ['id' => $show->id, 'status' => $show->status, 'waiting' => $show->isAwaiting()] + $show->written() + ['internal_notes' => (string) $show->internal_notes] : null,
+            'notes' => CollectionAccess::artNotesAudience(),
             'artistIds' => $artists,
             'artists' => Artist::orderBy('name')->get(['id', 'name']),
         ]);

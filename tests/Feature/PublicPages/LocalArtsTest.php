@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\ArtDirectory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\PublishesImports;
 use Tests\TestCase;
 
 /**
@@ -18,12 +19,14 @@ use Tests\TestCase;
  */
 class LocalArtsTest extends TestCase
 {
+    use PublishesImports;
     use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->artisan('art:import', ['--apply' => true])->assertOk();
+        $this->publishImported(Artwork::class);
     }
 
     /** @return list<array<string, mixed>> */

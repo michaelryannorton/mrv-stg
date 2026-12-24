@@ -35,6 +35,9 @@ final class CollectionFilters
         'galleries' => ['unconfirmed' => 'Details not confirmed', 'no_wording' => 'No visitor wording'],
         'find-help' => ['unconfirmed' => 'Not confirmed with the provider', 'no_contact' => 'No phone or link', 'source_failed' => 'Source or link did not load'],
         'lead-a-group' => ['unconfirmed' => 'Not reviewed', 'no_wording' => 'No summary'],
+        'museums' => ['unconfirmed' => 'Details not confirmed', 'no_wording' => 'No summary', 'no_source' => 'No source page', 'no_picture' => 'No approved picture'],
+        'markets' => ['unconfirmed' => 'Details not confirmed', 'no_wording' => 'No description', 'no_source' => 'No website or source'],
+        'public-art' => ['no_wording' => 'No description', 'no_source' => 'No source page', 'no_place' => 'No address or map point', 'no_picture' => 'No approved picture'],
     ];
 
     /** @return array<string, string> */
@@ -77,6 +80,8 @@ final class CollectionFilters
         $table = Collections::get($key)->table();
         $days = $key === 'find-help' ? self::HELP_STALE_DAYS : self::STALE_DAYS;
         $stale = CarbonImmutable::parse($today ?? now()->toDateString())->subDays($days)->toDateString();
+        // The column that holds the words a visitor reads: markets and artworks call it the description.
+        $wording = in_array($key, ['markets', 'public-art'], true) ? 'description' : 'summary';
         match ($attention) {
             'never_checked' => $query->whereNull("{$table}.checked_on"),
             'stale' => $key === 'find-help'
@@ -92,9 +97,15 @@ final class CollectionFilters
             'unconfirmed' => match ($key) {
                 'find-help' => $query->where(fn ($w) => $w->where('status', 'pending')->orWhereNull('confirmed_on')),
                 'lead-a-group' => $query->whereNull('reviewed_on'),
+                'museums', 'markets' => $query->where("{$table}.needs_check", true),
                 default => $query->whereNull('confirmed_on'),
             },
-            'no_wording' => $query->where(fn ($w) => $w->whereNull('summary')->orWhere('summary', '')),
+            'no_wording' => $query->where(fn ($w) => $w->whereNull($wording)->orWhere($wording, '')),
+            'no_source' => $key === 'markets'
+                ? $query->where(fn ($w) => $w->whereNull('website')->orWhere('website', ''))->where(fn ($w) => $w->whereNull('sources')->orWhere('sources', '[]'))
+                : $query->where(fn ($w) => $w->whereNull('sources')->orWhere('sources', '[]')),
+            'no_picture' => $query->whereDoesntHave('pictures', fn ($q) => $q->shown()),
+            'no_place' => $query->where(fn ($w) => $w->whereNull('address')->orWhere('address', ''))->where(fn ($w) => $w->whereNull('latitude')->orWhereNull('longitude')),
             'no_contact' => $query->where(fn ($w) => $w->whereNull('phone')->orWhere('phone', ''))->where(fn ($w) => $w->whereNull('cta_url')->orWhere('cta_url', '')),
             'source_failed' => $query->where(fn ($w) => $w->where('evidence->source', 'failed')->orWhere('evidence->link', 'failed')),
             default => null,
@@ -108,10 +119,9 @@ final class CollectionFilters
      */
     public static function counts(string $key, ?User $user): array
     {
-        $model = Collections::get($key)->model;
         $counts = [];
         foreach (array_keys(self::attentionOptions($key)) as $choice) {
-            $query = $model::query();
+            $query = Collections::get($key)->query();
             self::scope($query, $key, $choice, $user);
             $counts[$choice] = $query->count();
         }

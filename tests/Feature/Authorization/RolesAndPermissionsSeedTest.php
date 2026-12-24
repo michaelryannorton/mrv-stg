@@ -39,7 +39,10 @@ class RolesAndPermissionsSeedTest extends TestCase
 
     public function test_editors_and_curators_get_only_their_permissions(): void
     {
-        $collections = ['collection.outdoors.edit', 'collection.galleries.edit', 'collection.find-help.edit', 'collection.lead-a-group.edit'];
+        $collections = [
+            'collection.outdoors.edit', 'collection.galleries.edit', 'collection.find-help.edit', 'collection.lead-a-group.edit',
+            'collection.museums.edit', 'collection.markets.edit', 'collection.public-art.edit',
+        ];
         foreach (['editor' => ['channels.curate', 'profile.edit', 'art.manage', ...$collections], 'curator' => ['channels.curate', 'profile.edit']] as $role => $permissions) {
             $this->assertEqualsCanonicalizing($permissions, Role::findByName($role)->permissions->pluck('name')->all());
         }

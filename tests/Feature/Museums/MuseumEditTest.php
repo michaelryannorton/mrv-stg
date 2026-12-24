@@ -36,7 +36,7 @@ class MuseumEditTest extends TestCase
     {
         return Listing::create([...[
             'collection' => Listing::MUSEUMS, 'slug' => 'test-museum', 'source_id' => 'M9999', 'name' => 'Test Museum', 'community' => 'Barstow',
-            'street_address' => '1 Main St', 'visit_mode' => 'walk_in', 'latitude' => 34.9, 'longitude' => -117.0, 'coordinate_source' => 'research',
+            'street_address' => '1 Main St', 'visit_mode' => 'walk_in', 'review_state' => 'public', 'latitude' => 34.9, 'longitude' => -117.0, 'coordinate_source' => 'research',
         ], ...$with]);
     }
 
@@ -200,7 +200,10 @@ class MuseumEditTest extends TestCase
         $l = $this->listing();
         $editor = $this->user('editor');
 
-        $this->actingAs($editor)->put("/manage/museums/{$l->id}", $this->form($l, ['is_hidden' => true]));
+        // An editor cannot take a museum off the page, and the form has no hide box; an administrator hides it from the review panel.
+        $this->actingAs($editor)->post("/manage/museums/{$l->id}/review", ['action' => 'hide'])->assertSessionHas('error');
+        $this->get('/museums/test-museum')->assertOk();
+        $this->actingAs($this->user('administrator'))->post("/manage/museums/{$l->id}/review", ['action' => 'hide'])->assertSessionHas('success');
         $this->get('/museums/test-museum')->assertNotFound();
 
         $this->actingAs($editor)->post("/manage/museums/{$l->id}/checked")->assertSessionHas('success');
@@ -260,7 +263,7 @@ class MuseumEditTest extends TestCase
     {
         $l = $this->listing(['checked_on' => now()->subDays(91)->toDateString(), 'summary' => 'x']);
         $editor = $this->user('editor');
-        $l->pictures()->create(['media_id' => Media::create(['key' => 'k', 'original_name' => 'a.jpg', 'width' => 10, 'height' => 10, 'widths' => [480], 'bytes' => 1])->id, 'kind' => 'venue', 'alt' => 'a', 'caption' => 'a', 'creator' => 'x', 'license' => 'x', 'is_main' => true, 'approved' => true, 'position' => 0]);
+        $l->pictures()->create(['media_id' => Media::create(['key' => 'k', 'original_name' => 'a.jpg', 'width' => 10, 'height' => 10, 'widths' => [480], 'bytes' => 1])->id, 'kind' => 'venue', 'alt' => 'a', 'caption' => 'a', 'creator' => 'x', 'license' => 'x', 'is_main' => true, 'approved' => true, 'rights_status' => 'cleared', 'rights_basis' => 'open_license', 'position' => 0]);
 
         $this->actingAs($editor)->get('/manage/museums')->assertInertia(fn (Assert $page) => $page->where('museums.0.attention', ['Not checked for 90 days']));
 

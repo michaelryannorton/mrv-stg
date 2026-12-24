@@ -1,12 +1,21 @@
+import { selectClass } from '@/components/arts/shared';
+import { BulkBar } from '@/components/collections/bulk-bar';
+import { ExportLinks } from '@/components/collections/export-links';
+import { ReviewBadges } from '@/components/collections/review-badges';
+import { ReviewFilters } from '@/components/collections/review-filters';
 import { Flash } from '@/components/groups/flash';
 import { PageBody, PageHeader } from '@/components/layout/page';
-import { EmptyState, Panel, RowList, type PanelTone } from '@/components/layout/panel';
+import { EmptyState, Panel, RowList } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { choicesQuery, type ReviewProps, type ReviewRow } from '@/lib/collections';
 import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 
-interface Row {
+interface Row extends ReviewRow {
     id: number;
     name: string;
     community: string;
@@ -17,54 +26,39 @@ interface Row {
     attention: string[];
 }
 
-function Museums({ title, tone, museums }: { title: string; tone?: PanelTone; museums: Row[] }) {
-    if (museums.length === 0) return null;
-
-    return (
-        <Panel tone={tone} title={`${title} (${museums.length})`}>
-            <RowList>
-                {museums.map((m) => (
-                    <li key={m.id} className="flex flex-col items-start gap-3 py-3 text-sm first:pt-0 last:pb-0 sm:flex-row sm:justify-between">
-                        <div className="flex w-full min-w-0 flex-col gap-1 sm:flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <Link
-                                    href={route('museums.manage.edit', m.id)}
-                                    className="inline-flex min-h-6 items-center font-medium break-words underline underline-offset-4"
-                                >
-                                    {m.name}
-                                </Link>
-                                <span className="text-muted-foreground">{m.community}</span>
-                                {m.hidden && <Badge variant="secondary">Hidden</Badge>}
-                                {m.attention.map((reason) => (
-                                    <Badge key={reason} variant="outline">
-                                        {reason}
-                                    </Badge>
-                                ))}
-                            </div>
-                            <span className="text-muted-foreground">
-                                {m.visit} · {m.pictures} {m.pictures === 1 ? 'picture' : 'pictures'} · Last checked: {m.checked}
-                            </span>
-                        </div>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => router.post(route('museums.manage.checked', m.id), {}, { preserveScroll: true })}
-                        >
-                            Mark as checked today
-                        </Button>
-                    </li>
-                ))}
-            </RowList>
-        </Panel>
-    );
+interface Choices {
+    status: string;
+    q: string;
+    visit: string;
+    attention: string;
+    state: string;
 }
 
-export default function MuseumsAdminIndex({ museums }: { museums: Row[] }) {
+interface Props {
+    museums: Row[];
+    page: { current: number; last: number; total: number };
+    choices: Choices;
+    statuses: Record<string, string>;
+    visitModes: Record<string, string>;
+    counts: { shown: number; all: number };
+    review: ReviewProps;
+}
+
+export default function MuseumsAdminIndex({ museums, page, choices, statuses, visitModes, counts, review }: Props) {
+    const [q, setQ] = useState(choices.q);
+    const [selected, setSelected] = useState<number[]>([]);
+
+    const go = (next: Partial<Choices>, to = 1) =>
+        router.get(route('museums.manage.index'), choicesQuery({ ...choices, ...next }, to), { preserveScroll: true });
+
     return (
         <AppLayout breadcrumbs={[{ title: 'Museums', href: '/manage/museums' }]}>
             <Head title="Museums" />
             <PageBody>
-                <PageHeader title={`Museums (${museums.length})`} facts="Saving a change puts it on the page at once.">
+                <PageHeader
+                    title={`Museums (${counts.all})`}
+                    facts={`${counts.shown} shown on the page. Only an administrator makes a record Public.`}
+                >
                     <Button size="sm" variant="outline" asChild>
                         <a href={route('museums.index')} target="_blank" rel="noopener">
                             View the page
@@ -73,12 +67,116 @@ export default function MuseumsAdminIndex({ museums }: { museums: Row[] }) {
                     <Button size="sm" asChild>
                         <Link href={route('museums.manage.create')}>Add a museum</Link>
                     </Button>
+                    <ExportLinks review={review} filters={choicesQuery(choices)} />
                 </PageHeader>
                 <Flash />
-                {museums.length === 0 && <EmptyState title="There are no museums yet." />}
-                <Museums title="Needs attention" tone="attention" museums={museums.filter((m) => !m.hidden && m.attention.length > 0)} />
-                <Museums title="Up to date" museums={museums.filter((m) => !m.hidden && m.attention.length === 0)} />
-                <Museums title="Hidden from the page" museums={museums.filter((m) => m.hidden)} />
+
+                <form
+                    className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        go({ q: q.trim() });
+                    }}
+                >
+                    <div className="grid gap-2">
+                        <Label htmlFor="q">Search</Label>
+                        <Input id="q" type="search" value={q} placeholder="Name, town or record number" onChange={(e) => setQ(e.target.value)} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="status">Show</Label>
+                        <select id="status" className={selectClass} value={choices.status} onChange={(e) => go({ status: e.target.value })}>
+                            {Object.entries(statuses).map(([value, label]) => (
+                                <option key={value} value={value}>
+                                    {label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="visit">Kind of visit</Label>
+                        <select id="visit" className={selectClass} value={choices.visit} onChange={(e) => go({ visit: e.target.value })}>
+                            <option value="">All</option>
+                            {Object.entries(visitModes).map(([value, label]) => (
+                                <option key={value} value={value}>
+                                    {label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <ReviewFilters review={review} attention={choices.attention} state={choices.state} onChange={(n) => go(n)} />
+                </form>
+
+                {museums.length === 0 ? (
+                    <EmptyState title="Nothing matches." />
+                ) : (
+                    <Panel title={`${page.total} ${page.total === 1 ? 'museum' : 'museums'}, page ${page.current} of ${page.last}`}>
+                        <BulkBar
+                            review={review}
+                            routeName="museums.manage.bulk"
+                            ids={museums.map((x) => x.id)}
+                            selected={selected}
+                            onSelect={setSelected}
+                            total={page.total}
+                            filters={choicesQuery(choices)}
+                        />
+                        <RowList>
+                            {museums.map((r) => (
+                                <li
+                                    key={r.id}
+                                    className="flex flex-col items-start gap-3 py-3 text-sm first:pt-0 last:pb-0 sm:flex-row sm:justify-between"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        className="mt-1"
+                                        aria-label={`Select ${r.name}`}
+                                        checked={selected.includes(r.id)}
+                                        onChange={(e) => setSelected(e.target.checked ? [...selected, r.id] : selected.filter((id) => id !== r.id))}
+                                    />
+                                    <div className="flex w-full min-w-0 flex-col gap-1 sm:flex-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <Link
+                                                href={route('museums.manage.edit', r.id)}
+                                                className="inline-flex min-h-6 items-center font-medium break-words underline underline-offset-4"
+                                            >
+                                                {r.name}
+                                            </Link>
+                                            <span className="text-muted-foreground">{r.community}</span>
+                                            <ReviewBadges row={r} />
+                                            {r.attention.map((reason) => (
+                                                <Badge key={reason} variant="outline">
+                                                    {reason}
+                                                </Badge>
+                                            ))}
+                                        </div>
+                                        <span className="text-muted-foreground">
+                                            {r.visit} · {r.pictures} {r.pictures === 1 ? 'picture' : 'pictures'} · Last checked: {r.checked}
+                                        </span>
+                                    </div>
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => router.post(route('museums.manage.checked', r.id), {}, { preserveScroll: true })}
+                                    >
+                                        Mark as checked today
+                                    </Button>
+                                </li>
+                            ))}
+                        </RowList>
+                        {page.last > 1 && (
+                            <nav aria-label="Pages of the list" className="mt-4 flex items-center justify-between gap-3">
+                                <Button size="sm" variant="outline" disabled={page.current <= 1} onClick={() => go({}, page.current - 1)}>
+                                    Previous
+                                </Button>
+                                <span className="text-muted-foreground text-sm">
+                                    Page {page.current} of {page.last}
+                                </span>
+                                <Button size="sm" variant="outline" disabled={page.current >= page.last} onClick={() => go({}, page.current + 1)}>
+                                    Next
+                                </Button>
+                            </nav>
+                        )}
+                    </Panel>
+                )}
             </PageBody>
         </AppLayout>
     );
