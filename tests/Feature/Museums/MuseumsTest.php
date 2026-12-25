@@ -20,6 +20,7 @@ class MuseumsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // These tests are about what a page says. The rule that an open site lists only a museum with a shown picture is in MuseumPicturesTest.
         config(['app.invite_only' => false]);
     }
 
@@ -27,6 +28,7 @@ class MuseumsTest extends TestCase
     {
         $this->artisan('museums:import', ['--no-pictures' => true])->assertSuccessful();
         $this->publishImported(Listing::class);
+        Listing::where('collection', Listing::MUSEUMS)->get()->each(fn (Listing $l) => $this->givePicture($l));
     }
 
     public function test_the_import_adds_every_museum_and_a_second_run_changes_nothing(): void

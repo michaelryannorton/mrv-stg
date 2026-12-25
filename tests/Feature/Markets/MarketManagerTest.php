@@ -8,10 +8,14 @@ use App\Models\User;
 use App\Notifications\UserInvitation;
 use App\Services\Places\Geocoder;
 use App\Support\Account\AccountRemoval;
+use App\Support\Pictures\ImageDeclaration;
+use App\Support\Pictures\PictureRights;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -32,6 +36,7 @@ class MarketManagerTest extends TestCase
         $this->travelTo('2026-12-15 20:00:00 UTC');
         $this->artisan('markets:import', ['--file' => base_path('tests/Fixtures/markets/farmers_markets.json')])->assertSuccessful();
         $this->publishImported(Market::class);
+        Market::query()->each(fn (Market $m) => $this->givePlacePicture($m));
         $this->app->instance(Geocoder::class, new class implements Geocoder
         {
             public function name(): string
@@ -361,5 +366,41 @@ class MarketManagerTest extends TestCase
         $this->assertFalse(Schema::hasTable('market_assignments'));
         $this->assertSame(0, Role::where('name', 'market_manager')->count());
         $this->assertSame(0, Permission::where('name', 'market-page.edit')->count());
+    }
+
+    public function test_a_manager_sends_a_photo_that_waits_for_an_administrator_and_never_changes_whether_the_market_is_shown(): void
+    {
+        Storage::fake('public');
+        $market = Market::where('is_hidden', false)->firstOrFail();
+        $before = $market->only(['review_state', 'is_hidden']);
+        $user = $this->manager($market);
+        $send = fn (array $extra = []) => $this->actingAs($user)->post(route('my-markets.pictures.store', $market), [
+            'picture' => UploadedFile::fake()->image('a.jpg', 600, 400), 'kind' => 'stalls', 'alt' => 'Stalls', 'creator' => 'Pat', 'confirm' => true, 'no_ai' => true, ...$extra,
+        ]);
+
+        $send(['confirm' => false])->assertSessionHasErrors('confirm');
+        $send(['no_ai' => false])->assertSessionHasErrors('no_ai');
+        $this->assertSame(1, $market->pictures()->count());
+
+        $send()->assertSessionHasNoErrors();
+        $picture = $market->pictures()->reorder('id', 'desc')->firstOrFail();
+        $this->assertSame('not_checked', $picture->rights_status);
+        $this->assertSame('owner_permission', $picture->rights_basis);
+        $this->assertFalse($picture->isShown());
+        $this->assertSame($user->id, $picture->rights_given_by);
+        $this->assertSame(PictureRights::MARKET_MANAGER_WORDING, $picture->rights_given_text);
+        $this->assertNotNull($picture->rights_given_at);
+        $this->assertTrue(ImageDeclaration::exists('place_picture', $picture->id));
+        $this->assertSame($before, $market->fresh()->only(['review_state', 'is_hidden']));
+    }
+
+    public function test_a_manager_cannot_send_a_photo_to_a_market_they_do_not_manage(): void
+    {
+        $mine = Market::where('is_hidden', false)->firstOrFail();
+        $other = Market::where('id', '!=', $mine->id)->firstOrFail();
+
+        $this->actingAs($this->manager($mine))->post(route('my-markets.pictures.store', $other), [
+            'picture' => UploadedFile::fake()->image('a.jpg', 600, 400), 'kind' => 'market', 'alt' => 'x', 'creator' => 'Pat', 'confirm' => true, 'no_ai' => true,
+        ])->assertNotFound();
     }
 }

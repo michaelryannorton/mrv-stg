@@ -12,7 +12,7 @@ Change your name, kind of work, town, description, website and links, then **Sen
 
 ## Sending photos {#help-artist-photos}
 
-Use **Send a photo**. Say what it shows and who took it, and confirm you took it or have permission to share it.
+Use **Send a photo**. Say what it shows and who took it, and confirm you took it or have permission to share it. Every form that adds an image has a box, **This image was not created or altered by AI tools**, with a small **i** beside it that explains what is meant and why. The platform shows only real photographs and images made by people. Tick the box only when it is true: cropping, color correction and small adjustments are fine, and an image made, filled in, replaced or restored by an AI tool is not. The form refuses the image without the tick, and the site keeps who ticked it and when.
 
 ## Shows {#help-artist-shows}
 

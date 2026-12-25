@@ -50,7 +50,7 @@ class GroupPublicPhotoTest extends TestCase
     private function add(bool $public): GroupPhoto
     {
         $this->actingAs($this->member)->post('/groups/walkers/photos', [
-            'picture' => UploadedFile::fake()->image('walk.jpg', 800, 600),
+            'no_ai' => true, 'picture' => UploadedFile::fake()->image('walk.jpg', 800, 600),
             'caption' => 'Pat at the trailhead',
             'consent' => true,
             'public' => $public,

@@ -2,17 +2,24 @@
 
 namespace App\Http\Controllers\Markets;
 
+use App\Http\Controllers\Collections\PlacePictureController;
 use App\Http\Controllers\Controller;
 use App\Models\Market;
+use App\Models\PlacePicture;
 use App\Models\User;
+use App\Rules\ImageDeclared;
 use App\Support\Collections\Revisions;
 use App\Support\Details\Reminders;
 use App\Support\Markets\MarketAttention;
 use App\Support\Markets\MarketForm;
 use App\Support\Markets\MarketSaver;
 use App\Support\Markets\MarketSeasons;
+use App\Support\Pictures\ImageDeclaration;
+use App\Support\Pictures\PictureRights;
+use App\Support\Pictures\PlacePictures;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -61,6 +68,12 @@ class MarketManagerController extends Controller
                 'listUrl' => route('my-markets.index', absolute: false),
                 'updateUrl' => route('my-markets.update', $market, absolute: false),
                 'checkedUrl' => route('my-markets.checked', $market, absolute: false),
+                'pictureUrl' => route('my-markets.pictures.store', $market, absolute: false),
+                'pictureWording' => PictureRights::MARKET_MANAGER_WORDING,
+                'pictures' => $market->pictures()->with('media')->get()->map(fn (PlacePicture $p) => [
+                    'id' => $p->id, 'url' => $p->media?->url(240) ?? '', 'kind' => $p->kind, 'caption' => $p->caption, 'alt' => $p->alt,
+                    'status' => PlacePictureController::row($p)['rights']['shown'] ? 'On the page' : 'Waiting for an administrator to check it',
+                ])->all(),
                 'checkedOn' => $market->checked_on?->format('M j, Y'),
                 // The details have not been checked for the staleness period: the screen asks, near the top, whether they are current.
                 'due' => $market->checked_on === null || $market->checked_on->toDateString() < MarketAttention::staleBefore(MarketSeasons::today()),
@@ -80,6 +93,35 @@ class MarketManagerController extends Controller
         return $problem !== null
             ? $done->with('error', $problem)
             : $done->with('success', $market->is_hidden ? 'Saved. This market is not on the page yet.' : 'Saved. Visitors see it now.');
+    }
+
+    /**
+     * A manager adds a photo of their market. It starts Not checked and not on the page: only an administrator clears it, so adding one never
+     * changes whether the market is shown. Who confirmed, when and the wording they saw are kept with the picture.
+     */
+    public function addPicture(Request $request, Market $market, PlacePictures $pictures): RedirectResponse
+    {
+        $this->mine($request, $market);
+        $data = $request->validate([
+            'picture' => 'required|file|max:15360',
+            'kind' => ['required', Rule::in(array_keys(PlacePicture::KINDS['market']))],
+            'caption' => 'nullable|string|max:300',
+            'alt' => 'required|string|max:300',
+            'creator' => 'required|string|max:300',
+            'confirm' => 'accepted',
+            'no_ai' => [new ImageDeclared],
+        ], ['confirm.accepted' => 'Tick the box to confirm you may share this photo.']);
+        abort_if($market->pictures()->count() >= 12, 422, 'This market already has twelve pictures. Ask an editor to remove one first.');
+
+        $picture = $pictures->addUpload($market, $request->file('picture'), [
+            'kind' => $data['kind'], 'caption' => trim((string) ($data['caption'] ?? '')), 'alt' => trim($data['alt']), 'creator' => trim($data['creator']),
+            'license' => 'Permission from the market', 'approved' => false, 'rights_status' => 'not_checked', 'rights_basis' => 'owner_permission',
+            'rights_given_by' => $request->user()->id, 'rights_given_at' => now(), 'rights_given_text' => PictureRights::MARKET_MANAGER_WORDING,
+        ], $request->user());
+        ImageDeclaration::record('place_picture', $picture->id, $request->user());
+        PictureRights::history($market, $picture->id, 'No picture', 'Sent by the market manager, waiting for an administrator', $request->user());
+
+        return back()->with('success', 'Thanks. An administrator will check the photo before it is shown.');
     }
 
     /** For when the details were confirmed and nothing changed. */

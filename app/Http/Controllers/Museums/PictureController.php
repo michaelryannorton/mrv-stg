@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Listing;
 use App\Models\ListingPicture;
 use App\Models\User;
+use App\Rules\ImageDeclared;
+use App\Support\Collections\PictureWatch;
 use App\Support\Listings\ListingPictures;
+use App\Support\Pictures\ImageDeclaration;
 use App\Support\Pictures\PictureRights;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,9 +76,10 @@ class PictureController extends Controller
     public function store(Request $request, Listing $listing): RedirectResponse
     {
         abort_unless($listing->collection === Listing::MUSEUMS, 404);
-        $data = $request->validate($this->rules() + ['picture' => 'required|file|max:15360']);
+        $data = $request->validate($this->rules() + ['picture' => 'required|file|max:15360', 'no_ai' => [new ImageDeclared]]);
 
         $picture = $this->pictures->addUpload($listing, $request->file('picture'), $this->details($data, null, $request->user()), $request->user());
+        ImageDeclaration::record('listing_picture', $picture->id, $request->user());
         PictureRights::history($listing, $picture->id, 'No picture', PictureRights::summary($picture->rights_status, $picture->rights_basis, $picture->approved), $request->user());
 
         return back()->with('success', 'Picture added.');
@@ -86,8 +90,9 @@ class PictureController extends Controller
         $before = PictureRights::summary($picture->rights_status, $picture->rights_basis, $picture->approved);
         $picture->update($this->details($request->validate($this->rules()), $picture, $request->user()));
         PictureRights::history($picture->listing, $picture->id, $before, PictureRights::summary($picture->rights_status, $picture->rights_basis, $picture->approved), $request->user());
+        $note = PictureWatch::settle($picture->listing, $request->user());
 
-        return back()->with('success', 'Picture saved.');
+        return back()->with('success', 'Picture saved.'.$note);
     }
 
     /** Makes this the card's picture and puts it first on the page. */
@@ -106,10 +111,12 @@ class PictureController extends Controller
         return back();
     }
 
-    public function destroy(ListingPicture $picture): RedirectResponse
+    public function destroy(Request $request, ListingPicture $picture): RedirectResponse
     {
+        $listing = $picture->listing;
         $this->pictures->remove($picture);
+        $note = PictureWatch::settle($listing, $request->user());
 
-        return back()->with('success', 'Picture removed.');
+        return back()->with('success', 'Picture removed.'.$note);
     }
 }

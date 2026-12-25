@@ -127,7 +127,7 @@ class GroupPagesTest extends TestCase
             'name' => 'River Walkers',
             'status' => 'active',
             'links' => [['label' => 'Site', 'url' => 'https://example.org']],
-            'picture' => UploadedFile::fake()->image('cover.jpg', 1200, 675),
+            'no_ai' => true, 'picture' => UploadedFile::fake()->image('cover.jpg', 1200, 675),
         ])->assertSessionHasNoErrors();
 
         $group = CommunityGroup::firstOrFail();

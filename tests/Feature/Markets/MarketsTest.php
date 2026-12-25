@@ -34,6 +34,7 @@ class MarketsTest extends TestCase
     {
         $this->artisan('markets:import', ['--file' => base_path(self::SAVED_RESPONSE), ...$options])->assertSuccessful();
         $this->publishImported(Market::class);
+        Market::query()->each(fn (Market $m) => $this->givePlacePicture($m));
     }
 
     private function user(string $role): User
@@ -158,7 +159,7 @@ class MarketsTest extends TestCase
                 $this->assertSame([
                     'id', 'name', 'city', 'region', 'latitude', 'longitude', 'schedule_summary', 'venue_name', 'address',
                     'description_short', 'official_url', 'verification_status', 'status_note', 'product_categories',
-                    'assistance_programs', 'social_accounts', 'season_note', 'checked_label',
+                    'assistance_programs', 'social_accounts', 'season_note', 'checked_label', 'picture',
                 ], array_keys($card));
             }
         });
@@ -253,6 +254,9 @@ class MarketsTest extends TestCase
         $this->assertSame('in_progress', $market->review_state);
         $this->assertSame([], $this->get('/farmers-markets')->inertiaProps('markets'));
         $market->update(['review_state' => 'public']);
+        // An open site lists a market only with a picture that may be shown.
+        $this->assertSame([], $this->get('/farmers-markets')->inertiaProps('markets'));
+        $this->givePlacePicture($market);
 
         $card = $this->get('/farmers-markets')->inertiaProps('markets')[0];
         $this->assertSame('Saturdays · 9 AM–1 PM · Year-round', $card['schedule_summary']);

@@ -1,6 +1,7 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { ReportDialog } from '@/components/groups/report-dialog';
 import InputError from '@/components/input-error';
+import { NoAiConfirm } from '@/components/pictures/no-ai-confirm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -188,6 +189,7 @@ export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: 
     const [files, setFiles] = useState<File[]>([]);
     const [caption, setCaption] = useState('');
     const [consent, setConsent] = useState(false);
+    const [noAi, setNoAi] = useState(false);
     const [publicly, setPublicly] = useState(false);
     const [sending, setSending] = useState(false);
     const [results, setResults] = useState<Result[]>([]);
@@ -209,7 +211,7 @@ export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: 
         new Promise<Outcome>((resolve) => {
             router.post(
                 route('groups.photos.store', group),
-                { picture: file, caption, consent, public: publicly, event: event ?? null },
+                { picture: file, caption, consent, no_ai: noAi, public: publicly, event: event ?? null },
                 {
                     preserveScroll: true,
                     preserveState: true,
@@ -219,7 +221,10 @@ export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: 
                         resolve(flash?.error ? { status: 'stopped', message: flash.error } : { status: 'added' });
                     },
                     onError: (errors) =>
-                        resolve({ status: 'refused', message: errors.picture ?? errors.consent ?? errors.caption ?? t('photo.failed') }),
+                        resolve({
+                            status: 'refused',
+                            message: errors.picture ?? errors.consent ?? errors.no_ai ?? errors.caption ?? t('photo.failed'),
+                        }),
                     onCancel: () => resolve({ status: 'refused', message: t('photo.failed') }),
                 },
             );
@@ -303,6 +308,7 @@ export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: 
                     {t('photo.consent')}
                 </Label>
             </div>
+            <NoAiConfirm id="photo-no-ai" checked={noAi} onChange={setNoAi} />
             <div className="flex items-start gap-2">
                 <Checkbox id="photo-public" checked={publicly} onCheckedChange={(checked) => setPublicly(checked === true)} />
                 <Label htmlFor="photo-public" className="leading-snug">
@@ -311,7 +317,7 @@ export function AddPhoto({ group, maxBytes, event }: { group: string; maxBytes: 
             </div>
             <p className="text-muted-foreground text-xs">{event ? t('photo.whoSeesEvent') : t('photo.whoSees')}</p>
             <div className="flex gap-2">
-                <Button type="submit" size="sm" disabled={sending || !consent || send.length === 0}>
+                <Button type="submit" size="sm" disabled={sending || !consent || !noAi || send.length === 0}>
                     {sending ? t('photo.sending') : send.length > 1 ? t('photo.sendMany', { count: send.length }) : t('photo.send')}
                 </Button>
                 <Button type="button" variant="outline" size="sm" disabled={sending} onClick={() => setOpen(false)}>

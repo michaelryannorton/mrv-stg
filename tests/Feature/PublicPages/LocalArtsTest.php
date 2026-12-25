@@ -25,7 +25,7 @@ class LocalArtsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->artisan('art:import', ['--apply' => true])->assertOk();
+        $this->artisan('art:import', ['--apply' => true, '--confirm-no-ai' => true])->assertOk();
         $this->publishImported(Artwork::class);
     }
 
@@ -70,7 +70,7 @@ class LocalArtsTest extends TestCase
         $work->update(['title' => 'Edited in the dashboard']);
         $counts = [Artwork::count(), Artist::count(), ArtPicture::count()];
 
-        $this->artisan('art:import', ['--apply' => true])->expectsOutput('Added 0 artists, 0 artworks and 0 pictures.')->assertOk();
+        $this->artisan('art:import', ['--apply' => true, '--confirm-no-ai' => true])->expectsOutput('Added 0 artists, 0 artworks and 0 pictures.')->assertOk();
 
         $this->assertSame($counts, [Artwork::count(), Artist::count(), ArtPicture::count()]);
         $this->assertSame('Edited in the dashboard', $work->fresh()->title);
@@ -135,7 +135,8 @@ class LocalArtsTest extends TestCase
             $this->assertTrue($card['picture'] === null || $card['picture']['approved'], "{$card['code']} sends an unapproved picture.");
         }
 
-        $this->get('/public-art/'.$code)->assertOk()->assertInertia(fn (Assert $page) => $page->has('artwork.pictures', 0));
+        // The work has no picture that may be shown, so once the site is open it has no page.
+        $this->get('/public-art/'.$code)->assertNotFound();
     }
 
     public function test_a_picture_waiting_for_review_is_never_sent(): void

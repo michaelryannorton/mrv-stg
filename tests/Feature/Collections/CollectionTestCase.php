@@ -5,9 +5,12 @@ namespace Tests\Feature\Collections;
 use App\Models\Gallery;
 use App\Models\HelpResource;
 use App\Models\LeaderGuide;
+use App\Models\Media;
 use App\Models\Outing;
+use App\Models\PlacePicture;
 use App\Models\User;
 use App\Support\Collections\CollectionGrants;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -36,6 +39,17 @@ abstract class CollectionTestCase extends TestCase
         return $user->fresh();
     }
 
+    /** A picture ticked for the page and Cleared, on an Outdoors, Galleries or Markets record. */
+    protected function shownPicture(Model $record, array $extra = []): PlacePicture
+    {
+        $media = Media::create(['key' => 'k'.fake()->unique()->numberBetween(1, 999999), 'original_name' => 'a.jpg', 'width' => 10, 'height' => 10, 'widths' => [480], 'bytes' => 1]);
+
+        return $record->pictures()->create([
+            'media_id' => $media->id, 'kind' => PlacePicture::defaultKind($record->getMorphClass()), 'alt' => 'a', 'creator' => 'Pat', 'license' => 'CC BY 4.0',
+            'source_url' => 'https://commons.example/a', 'approved' => true, 'is_main' => true, 'rights_status' => 'cleared', 'rights_basis' => 'open_license', ...$extra,
+        ]);
+    }
+
     protected function outing(string $name = 'Mojave Narrows', array $extra = []): Outing
     {
         return Outing::create([
@@ -48,10 +62,13 @@ abstract class CollectionTestCase extends TestCase
     /** An Outdoors record that meets every rule for being marked Complete. */
     protected function readyOuting(string $name = 'Ready Park'): Outing
     {
-        return $this->outing($name, [
+        $outing = $this->outing($name, [
             'summary' => 'A park with a lake.', 'confirmed_on' => '2026-12-01', 'confirmed_method' => 'page',
             'sources' => [['label' => 'County', 'url' => 'https://example.org/park']],
         ]);
+        $this->shownPicture($outing);
+
+        return $outing;
     }
 
     protected function gallery(string $name = 'HeyThere Projects', array $extra = []): Gallery

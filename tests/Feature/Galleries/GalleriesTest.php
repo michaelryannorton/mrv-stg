@@ -5,11 +5,13 @@ namespace Tests\Feature\Galleries;
 use App\Models\Gallery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\PublishesImports;
 use Tests\TestCase;
 
 /** Art galleries: what the import adds, and what the public pages send and leave out. */
 class GalleriesTest extends TestCase
 {
+    use PublishesImports;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -21,7 +23,7 @@ class GalleriesTest extends TestCase
     /** @param  array<string, mixed>  $extra */
     private function gallery(string $name, array $extra = []): Gallery
     {
-        return Gallery::create([
+        $record = Gallery::create([
             'source_id' => 'T'.str_pad((string) (Gallery::count() + 1), 4, '0', STR_PAD_LEFT), 'slug' => str($name)->slug()->toString(), 'name' => $name,
             'city' => 'Joshua Tree', 'area' => 'Morongo Basin', 'kind' => 'gallery', 'state' => 'gallery_candidate', 'venue_type' => 'Nonprofit gallery',
             'location' => '61675 Twentynine Palms Hwy', 'hours_note' => 'Fri–Sun noon–5', 'visit' => 'posted', 'focus' => 'Local art',
@@ -29,6 +31,9 @@ class GalleriesTest extends TestCase
             'verification_note' => 'Secret verification note', 'internal_notes' => 'Secret staff note', 'latitude' => 34.1, 'longitude' => -116.3,
             'is_hidden' => false, ...$extra,
         ]);
+        $this->givePlacePicture($record);
+
+        return $record;
     }
 
     public function test_the_import_adds_every_record_shows_only_the_first_set_and_never_a_hold(): void

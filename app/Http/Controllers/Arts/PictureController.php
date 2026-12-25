@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Arts;
 
 use App\Http\Controllers\Controller;
 use App\Models\ArtPicture;
+use App\Rules\ImageDeclared;
 use App\Services\ArtMail;
 use App\Services\ArtPictures;
+use App\Support\Collections\PictureWatch;
+use App\Support\Pictures\ImageDeclaration;
 use App\Support\Pictures\PictureRights;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,6 +47,7 @@ class PictureController extends Controller
             'license' => 'nullable|string|max:60',
             'license_url' => 'nullable|string|max:300|url:http,https',
             'approved' => 'boolean',
+            'no_ai' => [new ImageDeclared(['picture'], ['url'])],
         ] + PictureRights::rules());
         $facts = ['license' => (string) ($data['license'] ?? ''), 'credit' => $data['credit'], 'source' => (string) ($data['link'] ?? '')];
 
@@ -57,6 +61,7 @@ class PictureController extends Controller
             'license_url' => (string) ($data['license_url'] ?? ''),
             'approved' => (bool) ($data['approved'] ?? false),
         ] + PictureRights::resolve($data, $facts, null, $request->user()), $request->file('picture'), $request->user());
+        ImageDeclaration::record('art_picture', $picture->id, $request->user());
         PictureRights::history($picture->artwork, $picture->id, 'No picture', PictureRights::summary($picture->rights_status, $picture->rights_basis, $picture->approved), $request->user());
 
         return back()->with('success', 'Picture added.');
@@ -89,8 +94,9 @@ class PictureController extends Controller
         if ($waited) {
             $this->mail->photoReviewed($picture->added_by, $request->user());
         }
+        $note = PictureWatch::settle($picture->artwork, $request->user());
 
-        return back()->with('success', 'Picture saved.');
+        return back()->with('success', 'Picture saved.'.$note);
     }
 
     /** Moves this picture to the front: the one on cards and at the head of the page. */
@@ -105,12 +111,13 @@ class PictureController extends Controller
 
     public function destroy(Request $request, ArtPicture $picture): RedirectResponse
     {
-        [$waited, $sender] = [$picture->in_review, $picture->added_by];
+        [$waited, $sender, $artwork] = [$picture->in_review, $picture->added_by, $picture->artwork];
         $this->pictures->remove($picture);
         if ($waited) {
             $this->mail->photoReviewed($sender, $request->user());
         }
+        $note = PictureWatch::settle($artwork, $request->user());
 
-        return back()->with('success', 'Picture removed.');
+        return back()->with('success', 'Picture removed.'.$note);
     }
 }

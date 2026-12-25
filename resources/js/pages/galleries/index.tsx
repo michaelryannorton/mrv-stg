@@ -1,5 +1,6 @@
 import { DirectoryHero } from '@/components/mrv/directory-hero';
 import { resolveNav } from '@/components/mrv/navigation';
+import CardPicture from '@/components/museums/card-picture';
 import PublicLayout from '@/layouts/public-layout';
 import {
     browseGalleries,
@@ -24,6 +25,7 @@ const DESCRIPTION = 'Art galleries, studios and art groups in the Mojave River V
 function CardBody({ gallery }: { gallery: GalleryCard }) {
     return (
         <>
+            <CardPicture picture={gallery.picture} name={gallery.name} placeholder={false} />
             <div className="activity-eyebrow">{gallery.venue_type || 'Art'}</div>
             <h3>{gallery.name}</h3>
             {gallery.summary || gallery.focus ? <p>{gallery.summary ?? gallery.focus}</p> : null}

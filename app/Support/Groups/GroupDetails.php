@@ -5,8 +5,10 @@ namespace App\Support\Groups;
 use App\Models\CommunityGroup;
 use App\Models\ModerationLog;
 use App\Models\User;
+use App\Rules\ImageDeclared;
 use App\Support\Content\ContentException;
 use App\Support\ExternalUrl;
+use App\Support\Pictures\ImageDeclaration;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -49,6 +51,7 @@ class GroupDetails
             'category_ids' => 'array',
             'category_ids.*' => 'integer|exists:categories,id',
             'picture' => 'nullable|file|max:10240',
+            'no_ai' => [new ImageDeclared],
         ];
     }
 
@@ -120,6 +123,7 @@ class GroupDetails
         }
         try {
             $pictures->replace($group, $request->file('picture')->getRealPath());
+            ImageDeclaration::record('group_picture', $group->id, $request->user());
         } catch (ContentException $e) {
             throw ValidationException::withMessages(['picture' => $e->getMessage()]);
         }

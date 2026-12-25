@@ -106,7 +106,7 @@ class AccountTest extends TestCase
     public function test_the_profile_is_shown_to_the_group_and_the_picture_is_drawn_again(): void
     {
         $this->actingAs($this->person)->post('/settings/about', [
-            'bio' => 'I walk early.', 'city' => 'Barstow', 'picture' => UploadedFile::fake()->image('me.jpg', 900, 900),
+            'bio' => 'I walk early.', 'city' => 'Barstow', 'no_ai' => true, 'picture' => UploadedFile::fake()->image('me.jpg', 900, 900),
         ])->assertSessionHasNoErrors();
         $profile = UserProfile::where('user_id', $this->person->id)->firstOrFail();
         Storage::disk('public')->assertExists("profiles/{$profile->picture_key}/480.webp");
@@ -122,13 +122,13 @@ class AccountTest extends TestCase
 
     public function test_a_file_that_is_not_a_picture_is_refused(): void
     {
-        $this->actingAs($this->person)->post('/settings/about', ['picture' => UploadedFile::fake()->create('me.pdf', 10, 'application/pdf')])
+        $this->actingAs($this->person)->post('/settings/about', ['no_ai' => true, 'picture' => UploadedFile::fake()->create('me.pdf', 10, 'application/pdf')])
             ->assertSessionHasErrors('picture');
     }
 
     public function test_a_reported_picture_is_kept_and_an_administrator_can_take_it_off_the_profile(): void
     {
-        $this->actingAs($this->person)->post('/settings/about', ['bio' => 'Rude words', 'picture' => UploadedFile::fake()->image('me.png', 600, 600)]);
+        $this->actingAs($this->person)->post('/settings/about', ['bio' => 'Rude words', 'no_ai' => true, 'picture' => UploadedFile::fake()->image('me.png', 600, 600)]);
         $key = $this->person->profile()->first()->picture_key;
         $reporter = $this->member();
         $seat = $this->group->membershipFor($this->person);
@@ -163,7 +163,7 @@ class AccountTest extends TestCase
     public function test_removing_an_account_takes_its_picture_and_says_which_group_has_no_owner(): void
     {
         $owner = $this->member([], 'owner');
-        $this->actingAs($owner)->post('/settings/about', ['picture' => UploadedFile::fake()->image('me.jpg', 600, 600)]);
+        $this->actingAs($owner)->post('/settings/about', ['no_ai' => true, 'picture' => UploadedFile::fake()->image('me.jpg', 600, 600)]);
         $key = $owner->profile()->first()->picture_key;
 
         $admin = User::factory()->create()->assignRole('administrator');

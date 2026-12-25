@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Artist;
 use App\Models\Artwork;
 use App\Support\Collections\ImportedRecord;
+use App\Support\Pictures\ImageDeclaration;
 use App\Support\Pictures\PictureRights;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,9 @@ use Illuminate\Support\Facades\DB;
  */
 class ImportArt extends Command
 {
-    protected $signature = 'art:import {--apply : Write to the database; without it, only say what would be added}';
+    protected $signature = 'art:import
+        {--apply : Write to the database; without it, only say what would be added}
+        {--confirm-no-ai : State that every picture in the data files is a photograph or image made without AI tools; pictures are added only with this}';
 
     protected $description = 'Add the public art and artists in the data files that the database does not have yet';
 
@@ -30,6 +33,9 @@ class ImportArt extends Command
             $newWorks = array_diff_key(array_column($artworks, null, 'code'), Artwork::pluck('id', 'code')->all());
             $pictures = array_sum(array_map(fn (array $work) => count($work['pictures']), $newWorks));
 
+            if ($apply && $pictures > 0 && ! $this->option('confirm-no-ai')) {
+                throw new \RuntimeException('These files add pictures. Run again with --confirm-no-ai to state that every picture in them is a photograph or image made without AI tools.');
+            }
             if ($apply) {
                 foreach ($newArtists as $artist) {
                     Artist::create([
@@ -104,14 +110,15 @@ class ImportArt extends Command
         }
 
         foreach ($work['pictures'] as $position => $picture) {
-            $artwork->pictures()->create([
+            $created = $artwork->pictures()->create([
                 'url' => $picture['url'],
                 'link' => $picture['link'],
                 'credit' => $picture['credit'],
                 'license' => $picture['license'],
-                'approved' => $picture['approved'],
+                'approved' => $picture['approved'] || PictureRights::qualifies((string) $picture['license'], (string) $picture['credit'], (string) $picture['link']) !== null,
                 'position' => $position,
-            ] + PictureRights::forImport((string) $picture['license'], (bool) $picture['approved']));
+            ] + PictureRights::forImport((string) $picture['license'], (bool) $picture['approved'], (string) $picture['credit'], (string) $picture['link']));
+            ImageDeclaration::record('art_picture', $created->id, null, 'import');
         }
     }
 

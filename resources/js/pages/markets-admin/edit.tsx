@@ -6,7 +6,9 @@ import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageHeader } from '@/components/layout/page';
+import { ManagerPictures, type ManagerPicture } from '@/components/markets/manager-pictures';
 import { SeasonsFields } from '@/components/markets/seasons-fields';
+import PictureEditor from '@/components/museums/picture-editor';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -15,6 +17,8 @@ import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type HistoryLine, type ReviewProps, type ReviewRecord } from '@/lib/collections';
 import { type MarketOptions, type MarketValues } from '@/lib/mrv/market-form';
+import { type PictureRow } from '@/lib/museums-admin';
+import { MARKET_PICTURES } from '@/lib/place-pictures';
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 
@@ -38,6 +42,9 @@ interface ManagerScreen {
     due: boolean;
     hidden: boolean;
     flagged: boolean;
+    pictureUrl: string;
+    pictureWording: string;
+    pictures: ManagerPicture[];
 }
 
 type TextKey = {
@@ -60,6 +67,7 @@ export default function MarketEdit({
     manager = null,
     review,
     history,
+    pictures = [],
 }: {
     market: (Saved & Partial<ReviewRecord>) | null;
     values: Omit<MarketValues, 'version'>;
@@ -67,6 +75,7 @@ export default function MarketEdit({
     manager?: ManagerScreen | null;
     review?: ReviewProps;
     history?: HistoryLine[];
+    pictures?: PictureRow[];
 }) {
     const form = useForm<MarketValues>({ ...values, version: market?.version ?? '' });
     // The review panel, private notes and history are for editors; a market's manager sees none of them.
@@ -377,6 +386,10 @@ export default function MarketEdit({
                         </Button>
                     </SaveBar>
                 </form>
+
+                {manager && market && <ManagerPictures pictures={manager.pictures} url={manager.pictureUrl} wording={manager.pictureWording} />}
+
+                {reviewed && market && <PictureEditor pictures={pictures} ownerId={market.id} setup={MARKET_PICTURES} />}
 
                 {reviewed && <HistoryPanel history={history ?? []} />}
             </div>

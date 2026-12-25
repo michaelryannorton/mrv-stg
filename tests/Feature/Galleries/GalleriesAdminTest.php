@@ -8,11 +8,13 @@ use App\Support\Galleries\GalleryForm;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
+use Tests\Concerns\PublishesImports;
 use Tests\TestCase;
 
 /** The staff screens for art gallery records: who may open them, what a save does, and the rules a save keeps. */
 class GalleriesAdminTest extends TestCase
 {
+    use PublishesImports;
     use RefreshDatabase;
 
     private function staff(string $role): User
@@ -27,11 +29,14 @@ class GalleriesAdminTest extends TestCase
     /** @param  array<string, mixed>  $extra */
     private function gallery(string $name = 'HeyThere Projects', array $extra = []): Gallery
     {
-        return Gallery::create([
+        $record = Gallery::create([
             'source_id' => 'T'.str_pad((string) (Gallery::count() + 1), 4, '0', STR_PAD_LEFT), 'slug' => str($name)->slug()->toString(), 'name' => $name,
             'city' => 'Joshua Tree', 'area' => 'Morongo Basin', 'kind' => 'gallery', 'state' => 'gallery_candidate', 'visit' => 'posted',
             'is_hidden' => false, ...$extra,
         ]);
+        $this->givePlacePicture($record);
+
+        return $record;
     }
 
     /** @return array<string, mixed> */
@@ -152,6 +157,7 @@ class GalleriesAdminTest extends TestCase
 
         $this->actingAs($editor)->put("/manage/galleries/{$first->id}", GalleryForm::values($first))->assertSessionHasNoErrors();
         $this->assertTrue($first->fresh()->is_hidden);
+        $this->givePlacePicture($first);
         $this->actingAs($this->staff('administrator'))->post("/manage/galleries/{$first->id}/review", ['action' => 'publish'])->assertSessionHas('success');
         $this->get('/galleries/sunset-gallery-hesperia')->assertOk();
 

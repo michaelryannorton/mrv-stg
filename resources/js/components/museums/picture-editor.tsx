@@ -1,6 +1,7 @@
 import { Field, selectClass, Tick } from '@/components/arts/shared';
 import { ConfirmButton } from '@/components/confirm-button';
 import InputError from '@/components/input-error';
+import { NoAiConfirm } from '@/components/pictures/no-ai-confirm';
 import { RightsFields } from '@/components/pictures/rights-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,9 +11,34 @@ import { BLANK_RIGHTS, rightsValues } from '@/lib/pictures';
 import { router, useForm } from '@inertiajs/react';
 import { useRef, type FormEvent } from 'react';
 
-const KIND_KEYS = Object.keys(PICTURE_KINDS) as (keyof typeof PICTURE_KINDS)[];
+/** The routes and wording of one collection's pictures; the museum's own are the default. */
+export interface PictureSetup {
+    kinds: Record<string, string>;
+    defaultKind: string;
+    store: (ownerId: number) => string;
+    update: (pictureId: number) => string;
+    main: (pictureId: number) => string;
+    move: (pictureId: number) => string;
+    destroy: (pictureId: number) => string;
+    /** What the picture is removed from, in the removal question ("this museum's page"). */
+    page: string;
+    /** The sentence under the heading. */
+    intro: string;
+}
 
-function PictureItem({ picture, first, last }: { picture: PictureRow; first: boolean; last: boolean }) {
+export const MUSEUM_PICTURES: PictureSetup = {
+    kinds: { ...PICTURE_KINDS },
+    defaultKind: 'venue',
+    store: (id) => route('museums.manage.pictures.store', id),
+    update: (id) => route('museums.manage.pictures.update', id),
+    main: (id) => route('museums.manage.pictures.main', id),
+    move: (id) => route('museums.manage.pictures.move', id),
+    destroy: (id) => route('museums.manage.pictures.destroy', id),
+    page: "this museum's page",
+    intro: 'The museum’s page shows up to six, the card picture first. Only a picture of the museum, a site it shares or its inside can be the card picture; the card shows a blank placeholder when there is none.',
+};
+
+function PictureItem({ picture, first, last, setup }: { picture: PictureRow; first: boolean; last: boolean; setup: PictureSetup }) {
     const form = useForm({
         kind: picture.kind,
         caption: picture.caption,
@@ -28,7 +54,7 @@ function PictureItem({ picture, first, last }: { picture: PictureRow; first: boo
     const id = (name: string) => `${name}-${picture.id}`;
     const save = (e: FormEvent) => {
         e.preventDefault();
-        form.put(route('museums.manage.pictures.update', picture.id), { preserveScroll: true });
+        form.put(setup.update(picture.id), { preserveScroll: true });
     };
 
     return (
@@ -49,9 +75,9 @@ function PictureItem({ picture, first, last }: { picture: PictureRow; first: boo
                         value={form.data.kind}
                         onChange={(e) => form.setData('kind', e.target.value as typeof picture.kind)}
                     >
-                        {KIND_KEYS.map((key) => (
+                        {Object.entries(setup.kinds).map(([key, label]) => (
                             <option key={key} value={key}>
-                                {PICTURE_KINDS[key]}
+                                {label}
                             </option>
                         ))}
                     </select>
@@ -133,7 +159,7 @@ function PictureItem({ picture, first, last }: { picture: PictureRow; first: boo
                             type="button"
                             size="sm"
                             variant="outline"
-                            onClick={() => router.post(route('museums.manage.pictures.main', picture.id), {}, { preserveScroll: true })}
+                            onClick={() => router.post(setup.main(picture.id), {}, { preserveScroll: true })}
                         >
                             Use as the card picture
                         </Button>
@@ -143,7 +169,7 @@ function PictureItem({ picture, first, last }: { picture: PictureRow; first: boo
                         size="sm"
                         variant="outline"
                         disabled={first}
-                        onClick={() => router.post(route('museums.manage.pictures.move', picture.id), { direction: 'up' }, { preserveScroll: true })}
+                        onClick={() => router.post(setup.move(picture.id), { direction: 'up' }, { preserveScroll: true })}
                     >
                         Move earlier
                     </Button>
@@ -152,18 +178,16 @@ function PictureItem({ picture, first, last }: { picture: PictureRow; first: boo
                         size="sm"
                         variant="outline"
                         disabled={last}
-                        onClick={() =>
-                            router.post(route('museums.manage.pictures.move', picture.id), { direction: 'down' }, { preserveScroll: true })
-                        }
+                        onClick={() => router.post(setup.move(picture.id), { direction: 'down' }, { preserveScroll: true })}
                     >
                         Move later
                     </Button>
                     <ConfirmButton
                         size="sm"
                         title="Remove this picture?"
-                        description="It is taken off this museum's page and its file is deleted."
+                        description={`It is taken off ${setup.page} and its file is deleted.`}
                         confirmLabel="Remove it"
-                        onConfirm={() => router.delete(route('museums.manage.pictures.destroy', picture.id), { preserveScroll: true })}
+                        onConfirm={() => router.delete(setup.destroy(picture.id), { preserveScroll: true })}
                     >
                         Remove
                     </ConfirmButton>
@@ -173,7 +197,7 @@ function PictureItem({ picture, first, last }: { picture: PictureRow; first: boo
     );
 }
 
-function AddPicture({ museumId }: { museumId: number }) {
+function AddPicture({ ownerId, setup }: { ownerId: number; setup: PictureSetup }) {
     const file = useRef<HTMLInputElement>(null);
     const form = useForm<{
         picture: File | null;
@@ -191,9 +215,10 @@ function AddPicture({ museumId }: { museumId: number }) {
         rights_evidence: string;
         rights_expires_on: string;
         rights_confirm: boolean;
+        no_ai: boolean;
     }>({
         picture: null,
-        kind: 'venue',
+        kind: setup.defaultKind,
         caption: '',
         alt: '',
         creator: '',
@@ -202,12 +227,13 @@ function AddPicture({ museumId }: { museumId: number }) {
         license_url: '',
         source_url: '',
         approved: false,
+        no_ai: false,
         ...BLANK_RIGHTS,
     });
 
     const add = (e: FormEvent) => {
         e.preventDefault();
-        form.post(route('museums.manage.pictures.store', museumId), {
+        form.post(setup.store(ownerId), {
             preserveScroll: true,
             forceFormData: true,
             onSuccess: () => {
@@ -239,9 +265,9 @@ function AddPicture({ museumId }: { museumId: number }) {
             <div className="grid gap-2">
                 <Label htmlFor="new-kind">What it shows</Label>
                 <select id="new-kind" className={selectClass} value={form.data.kind} onChange={(e) => form.setData('kind', e.target.value)}>
-                    {KIND_KEYS.map((key) => (
+                    {Object.entries(setup.kinds).map(([key, label]) => (
                         <option key={key} value={key}>
-                            {PICTURE_KINDS[key]}
+                            {label}
                         </option>
                     ))}
                 </select>
@@ -301,6 +327,7 @@ function AddPicture({ museumId }: { museumId: number }) {
                 error={form.errors.source_url}
             />
             <RightsFields id="new-rights" values={form.data} errors={form.errors} onChange={(key, value) => form.setData(key, value as never)} />
+            <NoAiConfirm id="new-no-ai" checked={form.data.no_ai} onChange={(v) => form.setData('no_ai', v)} error={form.errors.no_ai} />
             <Tick
                 id="new-approved"
                 label="Use it on the page (visitors see it only when its rights are cleared)"
@@ -314,23 +341,31 @@ function AddPicture({ museumId }: { museumId: number }) {
     );
 }
 
-export default function PictureEditor({ pictures, museumId }: { pictures: PictureRow[]; museumId: number }) {
+export default function PictureEditor({
+    pictures,
+    museumId,
+    ownerId = museumId,
+    setup = MUSEUM_PICTURES,
+}: {
+    pictures: PictureRow[];
+    museumId?: number;
+    ownerId?: number;
+    setup?: PictureSetup;
+}) {
     return (
         <section className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">Pictures</h2>
-            <p className="text-muted-foreground text-sm">
-                The museum&rsquo;s page shows up to six, the card picture first. Only a picture of the museum, a site it shares or its inside can be
-                the card picture; the card shows a blank placeholder when there is none.
-            </p>
+            <p className="text-muted-foreground text-sm">{setup.intro}</p>
             {pictures.map((picture, i) => (
                 <PictureItem
                     key={`${picture.id}-${picture.approved}-${picture.is_main}-${picture.kind}`}
                     picture={picture}
                     first={i === 0}
                     last={i === pictures.length - 1}
+                    setup={setup}
                 />
             ))}
-            <AddPicture museumId={museumId} />
+            <AddPicture ownerId={ownerId ?? 0} setup={setup} />
         </section>
     );
 }

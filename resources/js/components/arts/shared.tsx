@@ -3,6 +3,7 @@ import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { TabNav } from '@/components/layout/tab-nav';
+import { NoAiConfirm } from '@/components/pictures/no-ai-confirm';
 import { RightsFields } from '@/components/pictures/rights-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -245,6 +246,7 @@ function AddPicture({ owner }: { owner: { artwork_id: number } | { artist_id: nu
         rights_evidence: string;
         rights_expires_on: string;
         rights_confirm: boolean;
+        no_ai: boolean;
     }>({
         picture: null,
         url: '',
@@ -253,6 +255,7 @@ function AddPicture({ owner }: { owner: { artwork_id: number } | { artist_id: nu
         license: '',
         license_url: '',
         approved: false,
+        no_ai: false,
         ...BLANK_RIGHTS,
     });
 
@@ -306,6 +309,7 @@ function AddPicture({ owner }: { owner: { artwork_id: number } | { artist_id: nu
                 />
             </div>
             <RightsFields id="new-rights" values={form.data} errors={form.errors} onChange={(key, value) => form.setData(key, value as never)} />
+            <NoAiConfirm id="new-no-ai" checked={form.data.no_ai} onChange={(v) => form.setData('no_ai', v)} error={form.errors.no_ai} />
             <Tick
                 id="new-approved"
                 label="Use it on the page (visitors see it only when its rights are cleared)"

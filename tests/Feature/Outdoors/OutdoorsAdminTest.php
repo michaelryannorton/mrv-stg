@@ -8,11 +8,13 @@ use App\Support\Outdoors\OutingForm;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
+use Tests\Concerns\PublishesImports;
 use Tests\TestCase;
 
 /** The staff screens for outdoor places: who may open them, what a save does, and the rules a save keeps. */
 class OutdoorsAdminTest extends TestCase
 {
+    use PublishesImports;
     use RefreshDatabase;
 
     private function staff(string $role): User
@@ -26,11 +28,14 @@ class OutdoorsAdminTest extends TestCase
 
     private function outing(string $name = 'Mojave Narrows', array $extra = []): Outing
     {
-        return Outing::create([
+        $record = Outing::create([
             'source_id' => 'T'.str_pad((string) (Outing::count() + 1), 4, '0', STR_PAD_LEFT), 'slug' => str($name)->slug()->toString(), 'name' => $name,
             'locality' => 'Victorville', 'region' => 'Victor Valley', 'reach' => 'local', 'kind' => 'Park', 'activities' => ['Walk'],
             'access' => 'listed', 'research_note' => 'A note.', 'is_hidden' => false, ...$extra,
         ]);
+        $this->givePlacePicture($record);
+
+        return $record;
     }
 
     /** @return array<string, mixed> */
@@ -163,6 +168,7 @@ class OutdoorsAdminTest extends TestCase
         $this->assertTrue($first->fresh()->is_hidden);
         $this->actingAs($editor)->post("/manage/outdoors/{$first->id}/review", ['action' => 'publish'])->assertSessionHas('error');
         $this->get('/outdoors/sunset-park-hesperia')->assertNotFound();
+        $this->givePlacePicture($first);
         $this->actingAs($this->staff('administrator'))->post("/manage/outdoors/{$first->id}/review", ['action' => 'publish'])->assertSessionHas('success');
         $this->get('/outdoors/sunset-park-hesperia')->assertOk();
     }

@@ -28,13 +28,13 @@ final class Collections
     public static function all(): array
     {
         return self::$all ??= [
-            'outdoors' => new Collection('outdoors', 'Outdoors', Outing::class, 'outdoors.manage.index', fn (Model $r) => self::unmetResearch($r), fn (Model $r) => $r->access === 'hold' ? ['A place on hold is never shown.'] : []),
-            'galleries' => new Collection('galleries', 'Art Galleries', Gallery::class, 'galleries.manage.index', fn (Model $r) => self::unmetResearch($r), fn (Model $r) => in_array($r->state, GalleryDirectory::SHOWABLE_STATES, true) ? [] : ['A gallery with this status is never shown.']),
+            'outdoors' => new Collection('outdoors', 'Outdoors', Outing::class, 'outdoors.manage.index', fn (Model $r) => [...self::unmetResearch($r), ...self::pictureNeeds($r)], fn (Model $r) => $r->access === 'hold' ? ['A place on hold is never shown.'] : [], 'name', null, fn (Model $r) => self::pictureNeeds($r)),
+            'galleries' => new Collection('galleries', 'Art Galleries', Gallery::class, 'galleries.manage.index', fn (Model $r) => [...self::unmetResearch($r), ...self::pictureNeeds($r)], fn (Model $r) => in_array($r->state, GalleryDirectory::SHOWABLE_STATES, true) ? [] : ['A gallery with this status is never shown.'], 'name', null, fn (Model $r) => self::pictureNeeds($r)),
             'find-help' => new Collection('find-help', 'Find Help', HelpResource::class, 'findhelp.manage.index', fn (Model $r) => self::unmetHelp($r), fn (Model $r) => in_array($r->status, ['hold', 'closed'], true) ? ['A provider on hold or closed is never shown.'] : []),
             'lead-a-group' => new Collection('lead-a-group', 'Lead a Group guides', LeaderGuide::class, 'lead.manage.index', fn (Model $r) => self::unmetGuide($r), fn () => [], 'title'),
             // Museums share the `listings` table with later collections of cards, so every query on them is scoped to their own rows.
             'museums' => new Collection('museums', 'Museums', Listing::class, 'museums.manage.index', fn (Model $r) => self::unmetMuseum($r), fn () => [], 'name', fn ($q) => $q->where('listings.collection', Listing::MUSEUMS), fn (Model $r) => self::pictureNeeds($r)),
-            'markets' => new Collection('markets', 'Farmers Markets', Market::class, 'markets.manage.index', fn (Model $r) => self::unmetMarket($r), fn () => []),
+            'markets' => new Collection('markets', 'Farmers Markets', Market::class, 'markets.manage.index', fn (Model $r) => [...self::unmetMarket($r), ...self::pictureNeeds($r)], fn () => [], 'name', null, fn (Model $r) => self::pictureNeeds($r)),
             'public-art' => new Collection('public-art', 'Public Art', Artwork::class, 'arts.artworks.index', fn (Model $r) => self::unmetArtwork($r), fn () => [], 'title', null, fn (Model $r) => self::pictureNeeds($r)),
         ];
     }
@@ -118,7 +118,12 @@ final class Collections
     /** Museums and artworks need one picture that is ticked for the page and whose rights are cleared. @return list<string> */
     public static function pictureNeeds(Model $r): array
     {
-        return $r->pictures()->shown()->exists() ? [] : ['Add a picture that is ticked for the page and whose rights are cleared.'];
+        if (method_exists($r, 'needsPicture') && ! $r->needsPicture()) {
+            return [];
+        }
+        $parent = method_exists($r, 'hasShownPicture') ? $r->hasShownPicture() : $r->pictures()->shown()->exists();
+
+        return $parent ? [] : ['Add a picture that is ticked for the page and whose rights are cleared.'];
     }
 
     private static function unmetMuseum(Model $r): array

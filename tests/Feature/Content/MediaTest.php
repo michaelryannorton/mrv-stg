@@ -55,7 +55,7 @@ class MediaTest extends TestCase
 
     private function upload(UploadedFile $file)
     {
-        return $this->actingAs($this->admin)->post(route('content.media.store'), ['picture' => $file]);
+        return $this->actingAs($this->admin)->post(route('content.media.store'), ['picture' => $file, 'no_ai' => true]);
     }
 
     public function test_a_photo_is_turned_upright_resized_and_stripped_of_its_hidden_data(): void

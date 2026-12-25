@@ -38,6 +38,9 @@ final class PictureRights
     /** The wording an artist agrees to when they send a photo, kept with the picture. */
     public const ARTIST_WORDING = 'I took this photo or I may share it, and I allow it to be shown on the site with this credit.';
 
+    /** The wording a market's manager agrees to when they add a photo of their market, kept with the picture. */
+    public const MARKET_MANAGER_WORDING = 'I took this photo, or the person who took it gave me permission to share it here, and I allow it to be shown on the site with this credit.';
+
     public static function statusLabel(?string $status): string
     {
         return self::STATUSES[$status ?? 'not_checked'] ?? 'Not checked';
@@ -84,11 +87,29 @@ final class PictureRights
         return implode(',', $found);
     }
 
-    /** The rights columns for a picture the research file supplied: cleared at import when its license is known and the file approved it. */
-    public static function forImport(string $license, bool $approved): array
+    /**
+     * A picture whose license is on the known open list (public domain, CC0, a Creative Commons license) and that names who made it and
+     * where it came from needs no person to clear it: the attribution is what clearing checks (decision of 2026-12-24 15:32).
+     * Returns the basis and restriction, or null when it does not qualify. A permission-based license never qualifies.
+     *
+     * @return array{basis: string, restriction: string}|null
+     */
+    public static function qualifies(string $license, string $creator, string $source): ?array
     {
         $known = self::fromLicense($license);
-        $cleared = $approved && $known !== null;
+        if ($known === null || ! in_array($known['basis'], self::OPEN_BASES, true) || trim($creator) === '' || trim($source) === '') {
+            return null;
+        }
+
+        return $known;
+    }
+
+    /** The rights columns for a picture the research file supplied: cleared at import when its license is known and the file approved it. */
+    public static function forImport(string $license, bool $approved, string $creator = '', string $source = ''): array
+    {
+        $known = self::fromLicense($license);
+        // A complete attribution on the known open list needs no one to approve it (decision of 2026-12-24 15:32).
+        $cleared = ($approved && $known !== null) || self::qualifies($license, $creator, $source) !== null;
 
         return [
             'rights_status' => $cleared ? 'cleared' : 'not_checked',
@@ -127,6 +148,14 @@ final class PictureRights
         if (! array_key_exists('rights_expires_on', $data) && $current !== null) {
             $expires = $current->rights_expires_on?->toDateString();
         }
+        // Nobody has acted on this picture yet and its attribution is complete and on the known list: it is cleared without a person.
+        $auto = false;
+        if ($status === 'not_checked' && ($current === null || $current->rights_checked_by === null) && ($current === null || ! in_array($current->rights_status, ['waiting', 'refused'], true))
+            && ($known = self::qualifies($facts['license'], $facts['credit'], $facts['source'])) !== null) {
+            $status = 'cleared';
+            $basis = $basis ?: $known['basis'];
+            $auto = true;
+        }
         $confirm = (bool) ($data['rights_confirm'] ?? false) && $status === 'cleared';
         $same = $current !== null && ! $confirm && $status === $current->rights_status && $basis === $current->rights_basis
             && $evidence === (string) $current->rights_evidence && $expires === $current->rights_expires_on?->toDateString();
@@ -152,6 +181,9 @@ final class PictureRights
                 if (! in_array($basis, self::OPEN_BASES, true) && ! CollectionAccess::isAdministrator($by)) {
                     $problems['rights_basis'] = 'Only an administrator clears a picture on this basis.';
                 }
+                if (! empty($facts['admin_only']) && ! CollectionAccess::isAdministrator($by)) {
+                    $problems['rights_basis'] = 'Only an administrator clears a picture of a work of art, because the artist\'s rights apply as well as the photographer\'s.';
+                }
             }
         }
         // An editor leaves a picture an administrator cleared on a permission basis as it is.
@@ -173,7 +205,9 @@ final class PictureRights
         $changed = $confirm || ($current === null
             ? $status !== 'not_checked'
             : ($status !== $current->rights_status || $basis !== $current->rights_basis || $evidence !== (string) $current->rights_evidence || $expires !== $current->rights_expires_on?->toDateString()));
-        if ($changed && $status === 'cleared') {
+        if ($changed && $auto) {
+            $columns += ['rights_checked_by' => null, 'rights_checked_on' => now('America/Los_Angeles')->toDateString(), 'rights_source' => 'import'];
+        } elseif ($changed && $status === 'cleared') {
             $columns += ['rights_checked_by' => $by->id, 'rights_checked_on' => now('America/Los_Angeles')->toDateString(), 'rights_source' => 'person'];
         } elseif ($changed) {
             $columns += ['rights_checked_by' => $by->id, 'rights_checked_on' => now('America/Los_Angeles')->toDateString(), 'rights_source' => $status === 'not_checked' ? '' : 'person'];
@@ -211,7 +245,7 @@ final class PictureRights
     }
 
     /** A line in the history of the record the picture belongs to, when its rights or its tick changed. */
-    public static function history(?Model $parent, int $pictureId, string $before, string $after, User $by): void
+    public static function history(?Model $parent, int $pictureId, string $before, string $after, ?User $by): void
     {
         if ($parent === null || $before === $after) {
             return;

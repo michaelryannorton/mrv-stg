@@ -7,9 +7,11 @@ use App\Models\Artist;
 use App\Models\ArtistChange;
 use App\Models\ArtPicture;
 use App\Models\ArtShow;
+use App\Rules\ImageDeclared;
 use App\Services\ArtMail;
 use App\Services\ArtPictures;
 use App\Support\ArtForm;
+use App\Support\Pictures\ImageDeclaration;
 use App\Support\Pictures\PictureRights;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -119,6 +121,7 @@ class MyArtistPageController extends Controller
             'artwork_id' => ['nullable', 'integer', Rule::in($artist->artworks()->pluck('artworks.id')->all())],
             'credit' => 'required|string|max:300',
             'mine' => 'accepted',
+            'no_ai' => [new ImageDeclared],
         ], ['mine.accepted' => 'Confirm that you may share this photo.']);
 
         abort_if(ArtPicture::where('added_by', $request->user()->id)->where('in_review', true)->count() >= self::MAX_WAITING_PICTURES, 422,
@@ -126,7 +129,7 @@ class MyArtistPageController extends Controller
 
         $alreadyWaiting = $mail->waiting($artist, $request->user());
 
-        $pictures->add([
+        $added = $pictures->add([
             'artwork_id' => $data['artwork_id'] ?? null,
             'artist_id' => empty($data['artwork_id']) ? $artist->id : null,
             'credit' => $data['credit'],
@@ -140,6 +143,7 @@ class MyArtistPageController extends Controller
             'rights_given_at' => now(),
             'rights_given_text' => PictureRights::ARTIST_WORDING,
         ], $request->file('picture'), $request->user());
+        ImageDeclaration::record('art_picture', $added->id, $request->user());
         if (! $alreadyWaiting) {
             $mail->tellReviewers($artist, $request->user());
         }

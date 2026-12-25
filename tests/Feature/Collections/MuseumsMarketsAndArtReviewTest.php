@@ -61,11 +61,17 @@ class MuseumsMarketsAndArtReviewTest extends CollectionTestCase
 
     private function market(array $extra = []): Market
     {
-        return Market::create([
+        $bare = Arr::pull($extra, 'pictureless', false);
+        $market = Market::create([
             'slug' => 'ready-market', 'name' => 'Ready Market', 'city' => 'Hesperia', 'region' => 'Victor Valley', 'address' => '1 Main St',
             'description' => 'A weekly market.', 'seasons' => [['kind' => 'all_year', 'days' => [['day' => 'Saturday', 'opens' => '09:00', 'closes' => '13:00']]]],
             'needs_check' => false, 'checked_on' => '2026-12-01', 'website' => 'https://example.org/market', 'internal_notes' => self::NOTE, ...$extra,
         ]);
+        if (! $bare) {
+            $this->shownPicture($market);
+        }
+
+        return $market;
     }
 
     private function artwork(array $extra = []): Artwork
@@ -150,10 +156,10 @@ class MuseumsMarketsAndArtReviewTest extends CollectionTestCase
         $this->actingAs($editor);
 
         $bareMuseum = $this->museum(['summary' => '', 'needs_check' => true, 'checked_on' => null, 'sources' => [], 'slug' => 'bare', 'source_id' => 'M2', 'pictureless' => true]);
-        $bareMarket = $this->market(['description' => '', 'seasons' => [], 'needs_check' => true, 'checked_on' => null, 'website' => '', 'slug' => 'bare']);
+        $bareMarket = $this->market(['description' => '', 'seasons' => [], 'needs_check' => true, 'checked_on' => null, 'website' => '', 'slug' => 'bare', 'pictureless' => true]);
         $bareArtwork = $this->artwork(['description' => '', 'address' => '', 'sources' => [], 'checked_on' => null, 'pictureless' => true]);
 
-        foreach ([['museums', $bareMuseum, 4], ['markets', $bareMarket, 4], ['public-art', $bareArtwork, 5]] as [$key, $record, $count]) {
+        foreach ([['museums', $bareMuseum, 4], ['markets', $bareMarket, 5], ['public-art', $bareArtwork, 5]] as [$key, $record, $count]) {
             $this->assertCount($count, Collections::get($key)->unmet($record), $key);
             $this->post(route($this->reviewRoute($key), $record->getKey()), ['action' => 'complete'])->assertSessionHas('error');
             $this->assertSame('in_progress', $record->fresh()->review_state, $key);

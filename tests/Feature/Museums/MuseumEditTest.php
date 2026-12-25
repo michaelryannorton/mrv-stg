@@ -23,7 +23,8 @@ class MuseumEditTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['app.invite_only' => false]);
+        // These tests are about what a page says. The rule that an open site lists only a museum with a shown picture is in MuseumPicturesTest.
+        config(['app.invite_only' => true]);
         Storage::fake('public');
     }
 
@@ -217,7 +218,7 @@ class MuseumEditTest extends TestCase
         $details = ['kind' => 'venue', 'caption' => 'Front', 'alt' => 'The front door', 'creator' => 'A. Person', 'provider' => '', 'license' => 'CC BY 4.0', 'license_url' => 'https://creativecommons.org/licenses/by/4.0', 'source_url' => '', 'approved' => true];
 
         foreach (['one.jpg', 'two.jpg'] as $name) {
-            $this->actingAs($editor)->post("/manage/museums/{$l->id}/pictures", [...$details, 'picture' => UploadedFile::fake()->image($name, 60, 40)])->assertSessionHasNoErrors();
+            $this->actingAs($editor)->post("/manage/museums/{$l->id}/pictures", [...$details, 'no_ai' => true, 'picture' => UploadedFile::fake()->image($name, 60, 40)])->assertSessionHasNoErrors();
         }
         [$one, $two] = $l->pictures()->get()->all();
         $this->assertTrue($one->is_main);
@@ -244,7 +245,7 @@ class MuseumEditTest extends TestCase
         $l = $this->listing();
 
         $this->actingAs($this->user('editor'))->post("/manage/museums/{$l->id}/pictures", [
-            'kind' => 'venue', 'picture' => UploadedFile::fake()->image('a.jpg', 60, 40),
+            'kind' => 'venue', 'no_ai' => true, 'picture' => UploadedFile::fake()->image('a.jpg', 60, 40),
         ])->assertSessionHasErrors(['alt', 'creator', 'license']);
 
         $this->assertSame(0, ListingPicture::count());
@@ -255,7 +256,7 @@ class MuseumEditTest extends TestCase
         $l = $this->listing();
 
         $this->actingAs($this->user('editor'))->post("/manage/museums/{$l->id}/pictures", [
-            'kind' => 'venue', 'alt' => 'x', 'creator' => 'x', 'license' => 'x', 'picture' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'),
+            'kind' => 'venue', 'alt' => 'x', 'creator' => 'x', 'license' => 'x', 'no_ai' => true, 'picture' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'),
         ])->assertSessionHasErrors('picture');
     }
 

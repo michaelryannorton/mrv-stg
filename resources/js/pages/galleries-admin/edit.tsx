@@ -5,11 +5,14 @@ import { ReviewPanel } from '@/components/collections/review-panel';
 import { Flash } from '@/components/groups/flash';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageHeader } from '@/components/layout/page';
+import PictureEditor from '@/components/museums/picture-editor';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type HistoryLine, type ReviewProps } from '@/lib/collections';
 import type { GalleryOptions, GalleryParent, GalleryRecord, GalleryValues } from '@/lib/galleries-admin';
+import { type PictureRow } from '@/lib/museums-admin';
+import { GALLERY_PICTURES } from '@/lib/place-pictures';
 import { Head, router, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
@@ -22,6 +25,7 @@ export default function GalleriesAdminEdit({
     parents,
     review,
     history,
+    pictures = [],
 }: {
     gallery: GalleryRecord | null;
     values: GalleryValues;
@@ -29,6 +33,7 @@ export default function GalleriesAdminEdit({
     parents: GalleryParent[];
     review: ReviewProps;
     history?: HistoryLine[];
+    pictures?: PictureRow[];
 }) {
     const form = useForm<GalleryValues>({ ...values, version: gallery?.version ?? '' });
     const { data, setData, processing } = form;
@@ -286,6 +291,8 @@ export default function GalleriesAdminEdit({
                         </Button>
                     </SaveBar>
                 </form>
+
+                {gallery && <PictureEditor pictures={pictures} ownerId={gallery.id} setup={GALLERY_PICTURES} />}
 
                 {gallery && <HistoryPanel history={history ?? []} />}
             </div>

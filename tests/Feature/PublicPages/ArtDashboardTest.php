@@ -142,7 +142,7 @@ class ArtDashboardTest extends TestCase
         $this->actingAs($this->user('editor'));
         $work = $this->work();
 
-        $this->post(route('arts.pictures.store'), ['artwork_id' => $work->id, 'picture' => UploadedFile::fake()->image('wall.jpg', 800, 600), 'credit' => 'Me'])
+        $this->post(route('arts.pictures.store'), ['artwork_id' => $work->id, 'no_ai' => true, 'picture' => UploadedFile::fake()->image('wall.jpg', 800, 600), 'credit' => 'Me'])
             ->assertSessionHasNoErrors();
         $picture = ArtPicture::firstOrFail();
         $this->assertFalse($picture->approved);
@@ -235,17 +235,19 @@ class ArtDashboardTest extends TestCase
         $this->actingAs($user);
         $photo = fn () => UploadedFile::fake()->image('me.jpg', 600, 600);
 
-        $this->post(route('artist-page.pictures.store'), ['picture' => $photo(), 'artwork_id' => $theirs->id, 'credit' => 'Me', 'mine' => true])
+        $this->post(route('artist-page.pictures.store'), ['no_ai' => true, 'picture' => $photo(), 'artwork_id' => $theirs->id, 'credit' => 'Me', 'mine' => true])
             ->assertSessionHasErrors('artwork_id');
-        $this->post(route('artist-page.pictures.store'), ['picture' => $photo(), 'credit' => 'Me'])->assertSessionHasErrors('mine');
-        $this->post(route('artist-page.pictures.store'), ['picture' => $photo(), 'artwork_id' => $mine->id, 'credit' => 'Me', 'mine' => true])
+        $this->post(route('artist-page.pictures.store'), ['no_ai' => true, 'picture' => $photo(), 'credit' => 'Me'])->assertSessionHasErrors('mine');
+        $this->post(route('artist-page.pictures.store'), ['no_ai' => true, 'picture' => $photo(), 'artwork_id' => $mine->id, 'credit' => 'Me', 'mine' => true])
             ->assertSessionHasNoErrors();
 
         $picture = ArtPicture::firstOrFail();
         $this->assertTrue($picture->in_review);
         $this->assertSame([], (new ArtDirectory)->artwork($mine->code)['artwork']['pictures']);
 
-        $this->actingAs($this->user('editor'))->put(route('arts.pictures.update', $picture), ['credit' => 'Me', 'approved' => true]);
+        $this->actingAs($this->user('editor'))->put(route('arts.pictures.update', $picture), [
+            'credit' => 'Me', 'approved' => true, 'license' => 'CC BY 4.0', 'link' => 'https://example.org/me', 'rights_status' => 'cleared', 'rights_basis' => 'open_license',
+        ]);
         $this->assertCount(1, (new ArtDirectory)->artwork($mine->code)['artwork']['pictures']);
 
         // Another artist cannot take it down; its sender can.
@@ -261,7 +263,7 @@ class ArtDashboardTest extends TestCase
         $this->actingAs($this->user('editor'));
         $work = $this->work();
         foreach (['one', 'two', 'three'] as $name) {
-            $this->post(route('arts.pictures.store'), ['artwork_id' => $work->id, 'url' => "https://example.test/{$name}.jpg", 'credit' => $name]);
+            $this->post(route('arts.pictures.store'), ['artwork_id' => $work->id, 'no_ai' => true, 'url' => "https://example.test/{$name}.jpg", 'credit' => $name]);
         }
         $shown = fn () => array_column((new ArtDirectory)->artwork($work->code)['artwork']['pictures'], 'credit');
         $this->assertSame(['one', 'two', 'three'], $shown());
@@ -280,7 +282,7 @@ class ArtDashboardTest extends TestCase
         $curator = $this->user('curator');
         $invited = $this->user('editor');
         $invited->forceFill(['invited_at' => now()])->save();
-        $photo = fn () => ['picture' => UploadedFile::fake()->image('me.jpg', 600, 600), 'credit' => 'Me', 'mine' => true];
+        $photo = fn () => ['no_ai' => true, 'picture' => UploadedFile::fake()->image('me.jpg', 600, 600), 'credit' => 'Me', 'mine' => true];
 
         $this->actingAs($user);
         $this->put(route('artist-page.update'), ['name' => $artist->name, 'bio' => 'One.']);
@@ -328,7 +330,7 @@ class ArtDashboardTest extends TestCase
 
     public function test_research_wording_is_replaced_only_where_nobody_has_edited(): void
     {
-        $this->artisan('art:import', ['--apply' => true])->assertSuccessful();
+        $this->artisan('art:import', ['--apply' => true, '--confirm-no-ai' => true])->assertSuccessful();
         $entries = json_decode(file_get_contents(resource_path('data/public-art/wording.json')), true);
         $notes = array_values(array_filter($entries, fn (array $e) => $e['field'] === 'access_notes' && $e['was'] !== ''));
         [$untouched, $edited] = [$notes[0], $notes[1]];

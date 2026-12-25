@@ -27,6 +27,7 @@ use App\Http\Controllers\Arts\ReviewController;
 use App\Http\Controllers\Arts\ShowController;
 use App\Http\Controllers\ChannelPageController;
 use App\Http\Controllers\Collections\CollectionExportController;
+use App\Http\Controllers\Collections\PlacePictureController;
 use App\Http\Controllers\Content\FooterController;
 use App\Http\Controllers\Content\MediaController;
 use App\Http\Controllers\Content\MenuController;
@@ -550,6 +551,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('{market}/checked', [MarketController::class, 'checked'])->whereNumber('market')->name('checked');
         Route::post('bulk', [MarketController::class, 'bulk'])->name('bulk');
         Route::post('{record}/review', [MarketController::class, 'review'])->whereNumber('record')->name('review');
+        Route::post('{record}/pictures', [PlacePictureController::class, 'store'])->whereNumber('record')->defaults('type', 'market')->name('pictures.store');
+        Route::put('pictures/{picture}', [PlacePictureController::class, 'update'])->whereNumber('picture')->defaults('type', 'market')->name('pictures.update');
+        Route::post('pictures/{picture}/main', [PlacePictureController::class, 'main'])->whereNumber('picture')->defaults('type', 'market')->name('pictures.main');
+        Route::post('pictures/{picture}/move', [PlacePictureController::class, 'move'])->whereNumber('picture')->defaults('type', 'market')->name('pictures.move');
+        Route::delete('pictures/{picture}', [PlacePictureController::class, 'destroy'])->whereNumber('picture')->defaults('type', 'market')->name('pictures.destroy');
     });
 
     // Museums: administrators and editors. The cards and pages are at /museums.
@@ -582,6 +588,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('{gallery}/checked', [GalleryController::class, 'checked'])->whereNumber('gallery')->name('checked');
         Route::post('bulk', [GalleryController::class, 'bulk'])->name('bulk');
         Route::post('{record}/review', [GalleryController::class, 'review'])->whereNumber('record')->name('review');
+        Route::post('{record}/pictures', [PlacePictureController::class, 'store'])->whereNumber('record')->defaults('type', 'gallery')->name('pictures.store');
+        Route::put('pictures/{picture}', [PlacePictureController::class, 'update'])->whereNumber('picture')->defaults('type', 'gallery')->name('pictures.update');
+        Route::post('pictures/{picture}/main', [PlacePictureController::class, 'main'])->whereNumber('picture')->defaults('type', 'gallery')->name('pictures.main');
+        Route::post('pictures/{picture}/move', [PlacePictureController::class, 'move'])->whereNumber('picture')->defaults('type', 'gallery')->name('pictures.move');
+        Route::delete('pictures/{picture}', [PlacePictureController::class, 'destroy'])->whereNumber('picture')->defaults('type', 'gallery')->name('pictures.destroy');
     });
 
     // Find Help: administrators and editors. Records come in by the import (`help:import`) or the Add screen; the cards and pages are at /find-help.
@@ -620,6 +631,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('{outing}/checked', [OutingController::class, 'checked'])->whereNumber('outing')->name('checked');
         Route::post('bulk', [OutingController::class, 'bulk'])->name('bulk');
         Route::post('{record}/review', [OutingController::class, 'review'])->whereNumber('record')->name('review');
+        Route::post('{record}/pictures', [PlacePictureController::class, 'store'])->whereNumber('record')->defaults('type', 'outing')->name('pictures.store');
+        Route::put('pictures/{picture}', [PlacePictureController::class, 'update'])->whereNumber('picture')->defaults('type', 'outing')->name('pictures.update');
+        Route::post('pictures/{picture}/main', [PlacePictureController::class, 'main'])->whereNumber('picture')->defaults('type', 'outing')->name('pictures.main');
+        Route::post('pictures/{picture}/move', [PlacePictureController::class, 'move'])->whereNumber('picture')->defaults('type', 'outing')->name('pictures.move');
+        Route::delete('pictures/{picture}', [PlacePictureController::class, 'destroy'])->whereNumber('picture')->defaults('type', 'outing')->name('pictures.destroy');
     });
 
     // A market's manager: only the markets they are assigned to (the controller returns 404 for any other).
@@ -628,6 +644,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('{market}', [MarketManagerController::class, 'edit'])->whereNumber('market')->name('edit');
         Route::put('{market}', [MarketManagerController::class, 'update'])->whereNumber('market')->name('update');
         Route::post('{market}/checked', [MarketManagerController::class, 'checked'])->whereNumber('market')->name('checked');
+        Route::post('{market}/pictures', [MarketManagerController::class, 'addPicture'])->whereNumber('market')->name('pictures.store');
     });
 
     // An organization's manager: only the events and profile of the organizations they are assigned to (404 for any other).

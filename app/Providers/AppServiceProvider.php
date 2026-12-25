@@ -2,11 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\Gallery;
+use App\Models\Market;
+use App\Models\Outing;
 use App\Services\Places\CensusGeocoder;
 use App\Services\Places\Geocoder;
 use App\Services\Places\GeocodioGeocoder;
 use App\Support\WaitPhrase;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -35,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configurePublicSubmissionLimits();
         $this->configureGroupLimits();
+        // Pictures of outdoor places, galleries and markets are kept by these names, not by class name.
+        Relation::morphMap(['outing' => Outing::class, 'gallery' => Gallery::class, 'market' => Market::class]);
     }
 
     /**

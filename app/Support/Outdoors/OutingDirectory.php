@@ -4,6 +4,7 @@ namespace App\Support\Outdoors;
 
 use App\Models\Outing;
 use App\Support\ExternalUrl;
+use App\Support\Pictures\PlacePicturePresenter;
 use Carbon\CarbonImmutable;
 
 /**
@@ -60,6 +61,7 @@ class OutingDirectory
 
         return [
             ...$this->card($o, $children->count()),
+            'pictures' => PlacePicturePresenter::page($o),
             'research_note' => $this->text($o->research_note),
             'access_note' => $this->text($o->access_note),
             'how_to_participate' => $this->text($o->how_to_participate),
@@ -80,7 +82,7 @@ class OutingDirectory
     /** The records a public page may show: not hidden and not on hold. */
     private function visible()
     {
-        return Outing::query()->where('is_hidden', false)->where('access', '!=', 'hold');
+        return PlacePicturePresenter::listed(Outing::query()->with('pictures.media', 'parent.pictures.media')->where('is_hidden', false)->where('access', '!=', 'hold'));
     }
 
     /** @return array<string, mixed> */
@@ -100,6 +102,7 @@ class OutingDirectory
             'length' => $this->length($o),
             'cost' => $o->cost_note !== '' ? $o->cost_note : null,
             'parts' => $parts,
+            'picture' => PlacePicturePresenter::card($o),
         ];
     }
 

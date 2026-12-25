@@ -8,25 +8,31 @@ use App\Services\Places\Geocoder;
 use App\Support\Listings\ListingDirectory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\PublishesImports;
 use Tests\TestCase;
 
 /** The map view: which museums have a point sent, and the command that looks up the missing ones. */
 class MuseumMapTest extends TestCase
 {
+    use PublishesImports;
     use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
+        // These tests are about what a page says. The rule that an open site lists only a museum with a shown picture is in MuseumPicturesTest.
         config(['app.invite_only' => false]);
     }
 
     private function listing(string $slug, array $with = []): Listing
     {
-        return Listing::create([...[
+        $listing = Listing::create([...[
             'collection' => Listing::MUSEUMS, 'slug' => $slug, 'source_id' => $slug, 'name' => ucfirst($slug), 'community' => 'Barstow',
             'street_address' => '1 Main St', 'visit_mode' => 'walk_in', 'review_state' => 'public',
         ], ...$with]);
+        $this->givePicture($listing);
+
+        return $listing;
     }
 
     private function fakeGeocoder(): object

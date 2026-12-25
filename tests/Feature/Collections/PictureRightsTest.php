@@ -93,7 +93,8 @@ class PictureRightsTest extends CollectionTestCase
     {
         $w = $this->work(['review_state' => 'public', 'is_hidden' => false]);
         $this->artPicture($w, ['rights_status' => 'not_checked']);
-        $this->assertSame([], app(ArtDirectory::class)->artwork($w->code)['artwork']['pictures']);
+        // With no picture it may show, the record is not listed at all once the site is open.
+        $this->assertNull(app(ArtDirectory::class)->artwork($w->code));
 
         $w->pictures()->update(['rights_status' => 'cleared', 'rights_basis' => 'open_license']);
         app()->forgetInstance(ArtDirectory::class);
@@ -171,7 +172,7 @@ class PictureRightsTest extends CollectionTestCase
         $file = UploadedFile::fake()->image('a.jpg', 600, 400);
 
         $this->post(route('museums.manage.pictures.store', $l), [
-            'picture' => $file, 'kind' => 'venue', 'alt' => 'A', 'creator' => 'Pat', 'license' => 'CC0', 'source_url' => 'https://commons.example/a', 'approved' => true,
+            'picture' => $file, 'no_ai' => true, 'kind' => 'venue', 'alt' => 'A', 'creator' => 'Pat', 'license' => 'CC0', 'source_url' => 'https://commons.example/a', 'approved' => true,
             'rights_status' => 'cleared', 'rights_basis' => 'cc0',
         ])->assertSessionHasNoErrors();
         $this->assertTrue($l->pictures()->first()->isShown());
@@ -200,17 +201,23 @@ class PictureRightsTest extends CollectionTestCase
         $this->assertSame('public', $l->fresh()->review_state);
     }
 
-    public function test_a_record_already_public_without_a_picture_stays_public_and_is_listed(): void
+    public function test_a_public_record_without_a_shown_picture_is_not_listed_once_the_site_is_open_and_is_while_it_is_private(): void
     {
         $w = $this->work(['review_state' => 'public', 'is_hidden' => false]);
         $with = $this->work(['review_state' => 'public', 'is_hidden' => false, 'title' => 'Has one']);
         $this->artPicture($with, ['rights_status' => 'cleared', 'rights_basis' => 'open_license']);
         $admin = $this->person('administrator');
 
-        // Saving or marking it checked does not take it off the page.
+        $this->assertNull(app(ArtDirectory::class)->artwork($w->code));
+        $this->assertNotNull(app(ArtDirectory::class)->artwork($with->code));
+
+        config(['app.invite_only' => true]);
+        app()->forgetInstance(ArtDirectory::class);
+        $this->assertNotNull(app(ArtDirectory::class)->artwork($w->code));
+
+        // Marking it checked is not a change of its pictures, so it stays as it is; the filter and the rights screen count it.
         $this->actingAs($admin)->post(route('arts.artworks.review', $w->id), ['action' => 'checked'])->assertSessionHas('success');
         $this->assertSame('public', $w->fresh()->review_state);
-
         $this->get('/manage/arts/artworks?attention=no_picture')->assertInertia(fn (Assert $page) => $page->where('page.total', 1)->where('artworks.0.id', $w->id)->where('counts.all', 2));
         $this->get('/admin/picture-rights?collection=public-art')->assertInertia(fn (Assert $page) => $page->where('counts.records', 2)->where('counts.public_without_picture', 1));
     }
@@ -261,7 +268,7 @@ class PictureRightsTest extends CollectionTestCase
         $artist = Artist::create(['code' => 'A9100', 'name' => 'Pat Painter']);
         $artist->forceFill(['user_id' => $user->id])->save();
 
-        $this->actingAs($user)->post(route('artist-page.pictures.store'), ['picture' => UploadedFile::fake()->image('p.jpg', 600, 400), 'credit' => 'Pat', 'mine' => true])->assertSessionHasNoErrors();
+        $this->actingAs($user)->post(route('artist-page.pictures.store'), ['no_ai' => true, 'picture' => UploadedFile::fake()->image('p.jpg', 600, 400), 'credit' => 'Pat', 'mine' => true])->assertSessionHasNoErrors();
         $picture = ArtPicture::firstOrFail();
         $this->assertSame('artist_permission', $picture->rights_basis);
         $this->assertSame('not_checked', $picture->rights_status);

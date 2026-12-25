@@ -1,5 +1,6 @@
 import { DirectoryHero } from '@/components/mrv/directory-hero';
 import { resolveNav } from '@/components/mrv/navigation';
+import CardPicture from '@/components/museums/card-picture';
 import PublicLayout from '@/layouts/public-layout';
 import { replaceSearch } from '@/lib/mrv/address';
 import {
@@ -21,6 +22,7 @@ const DESCRIPTION = 'Parks, trails, lakes, campgrounds and outdoor programs in t
 function CardBody({ outing }: { outing: OutingCard }) {
     return (
         <>
+            <CardPicture picture={outing.picture} name={outing.name} placeholder={false} />
             <div className="activity-eyebrow">{outing.kind}</div>
             <h3>{outing.name}</h3>
             {outing.summary ? <p>{outing.summary}</p> : <p>{outing.activities.join(' · ')}</p>}

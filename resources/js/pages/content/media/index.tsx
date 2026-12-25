@@ -3,6 +3,7 @@ import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { EmptyState, Panel } from '@/components/layout/panel';
+import { NoAiConfirm } from '@/components/pictures/no-ai-confirm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,7 +34,7 @@ const megabytes = (bytes: number) => `${Math.floor((bytes / 1024 / 1024) * 10) /
 function UploadForm({ maxBytes }: { maxBytes: number }) {
     const field = useRef<HTMLInputElement>(null);
     const [tooLarge, setTooLarge] = useState(false);
-    const { data, setData, post, processing, errors, reset } = useForm<{ picture: File | null }>({ picture: null });
+    const { data, setData, post, processing, errors, reset } = useForm<{ picture: File | null; no_ai: boolean }>({ picture: null, no_ai: false });
 
     function choose(file: File | null) {
         setTooLarge(file !== null && file.size > maxBytes);
@@ -71,6 +72,7 @@ function UploadForm({ maxBytes }: { maxBytes: number }) {
                 original file is not stored.
             </p>
             <InputError message={tooLarge ? `That file is larger than ${megabytes(maxBytes)}.` : errors.picture} />
+            <NoAiConfirm id="media-no-ai" checked={data.no_ai} onChange={(v) => setData('no_ai', v)} error={errors.no_ai} />
         </form>
     );
 }

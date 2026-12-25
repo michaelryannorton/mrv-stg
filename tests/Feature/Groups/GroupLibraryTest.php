@@ -57,7 +57,7 @@ class GroupLibraryTest extends TestCase
     private function add(User $by, array $extra = [])
     {
         return $this->actingAs($by)->post('/groups/walkers/photos', [
-            'picture' => UploadedFile::fake()->image('walk.jpg', 1200, 800),
+            'no_ai' => true, 'picture' => UploadedFile::fake()->image('walk.jpg', 1200, 800),
             'caption' => 'At the river',
             'consent' => true,
             ...$extra,
@@ -120,7 +120,7 @@ class GroupLibraryTest extends TestCase
         $member = $this->person('member');
 
         $this->add($member, ['consent' => false])->assertSessionHasErrors('consent');
-        $this->add($member, ['picture' => UploadedFile::fake()->create('notes.jpg', 5, 'text/plain')])->assertSessionHasErrors('picture');
+        $this->add($member, ['no_ai' => true, 'picture' => UploadedFile::fake()->create('notes.jpg', 5, 'text/plain')])->assertSessionHasErrors('picture');
         $this->add($this->person())->assertNotFound();
         $this->assertDatabaseCount('group_photos', 0);
     }

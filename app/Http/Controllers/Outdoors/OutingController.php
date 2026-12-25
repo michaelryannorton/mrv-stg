@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Outdoors;
 
+use App\Http\Controllers\Collections\PlacePictureController;
 use App\Http\Controllers\Concerns\ReviewsCollection;
 use App\Http\Controllers\Controller;
 use App\Models\Outing;
+use App\Models\PlacePicture;
 use App\Models\User;
 use App\Support\Collections\CollectionAccess;
 use App\Support\Collections\CollectionFilters;
@@ -116,6 +118,7 @@ class OutingController extends Controller
                 'blockers' => Collections::get('outdoors')->blockers($outing),
             ],
             'review' => $this->reviewProps($request),
+            'pictures' => $outing->pictures()->with('media')->get()->map(fn (PlacePicture $p) => PlacePictureController::row($p))->all(),
             'history' => Revisions::recent($outing, CollectionAccess::canReadNotes($request->user(), 'outdoors')),
         ]);
     }

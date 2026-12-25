@@ -1,4 +1,5 @@
 import { resolveNav } from '@/components/mrv/navigation';
+import MuseumGallery from '@/components/museums/gallery';
 import PublicLayout from '@/layouts/public-layout';
 import { type OutingDetail, type OutingPart } from '@/lib/outdoors';
 import { Head, Link } from '@inertiajs/react';
@@ -61,6 +62,8 @@ export default function OutdoorsShow({ outing, preview = false }: { outing: Outi
                     <h1>{outing.name}</h1>
                     {outing.access !== 'listed' ? <p className="arts-notice">{outing.access_label}.</p> : null}
                 </header>
+
+                <MuseumGallery pictures={outing.pictures} name={outing.name} />
 
                 <div className="arts-columns">
                     <div>

@@ -5,6 +5,7 @@ namespace App\Support\Listings;
 use App\Models\Listing;
 use App\Models\ListingPicture;
 use App\Support\ExternalUrl;
+use App\Support\Pictures\PlacePicturePresenter;
 use Carbon\CarbonImmutable;
 
 /**
@@ -60,7 +61,7 @@ class ListingDirectory
     /** @return list<array<string, mixed>> */
     public function cards(string $collection): array
     {
-        return Listing::with('pictures.media')->where('collection', $collection)->where('is_hidden', false)->get()
+        return PlacePicturePresenter::listed(Listing::with('pictures.media')->where('collection', $collection)->where('is_hidden', false))->get()
             ->map(fn (Listing $l) => $this->card($l))
             ->sortBy([['tier', 'asc'], ['name', 'asc']])
             ->map(fn (array $card) => array_diff_key($card, ['tier' => 0]))
@@ -70,7 +71,7 @@ class ListingDirectory
     /** @return array<string, mixed>|null */
     public function detail(string $collection, string $slug): ?array
     {
-        $l = Listing::with('pictures.media')->where('collection', $collection)->where('slug', $slug)->where('is_hidden', false)->first();
+        $l = PlacePicturePresenter::listed(Listing::with('pictures.media')->where('collection', $collection)->where('slug', $slug)->where('is_hidden', false))->first();
 
         return $l ? $this->detailOf($l) : null;
     }

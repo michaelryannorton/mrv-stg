@@ -67,6 +67,7 @@ class PersonalData
 
     /** table.column => why it is not in the file. */
     public const LEFT_OUT = [
+        'image_declarations.user_id' => 'the site’s own record that the person declared an image was not made with AI tools',
         'art_pictures.added_by' => 'the site’s own content',
         'art_pictures.rights_checked_by' => 'the site’s own record of who cleared a picture',
         'art_pictures.rights_given_by' => 'the site’s own record that the artist confirmed they may share the photo',
@@ -128,6 +129,9 @@ class PersonalData
         'outings.updated_by' => 'the site’s own content',
         'listing_pictures.added_by' => 'the site’s own content',
         'listing_pictures.rights_checked_by' => 'the site’s own record of who cleared a picture',
+        'place_pictures.added_by' => 'the site’s own content',
+        'place_pictures.rights_checked_by' => 'the site’s own record of who cleared a picture',
+        'place_pictures.rights_given_by' => 'the site’s own record that a market manager confirmed they may share the photo',
         'markets.email' => 'a market’s published contact',
         'markets.updated_by' => 'the site’s own content',
         'media.uploaded_by' => 'the site’s own content',

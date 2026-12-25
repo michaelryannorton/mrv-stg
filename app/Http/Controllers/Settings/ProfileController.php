@@ -8,11 +8,13 @@ use App\Models\GroupMembership;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Notifications\AccountDeletionRequested;
+use App\Rules\ImageDeclared;
 use App\Support\Account\EmailChange;
 use App\Support\Account\PersonalData;
 use App\Support\Account\ProfilePictures;
 use App\Support\Content\ContentException;
 use App\Support\Groups\QuietHours;
+use App\Support\Pictures\ImageDeclaration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -103,6 +105,7 @@ class ProfileController extends Controller
             'bio' => 'nullable|string|max:300',
             'city' => 'nullable|string|max:80',
             'picture' => 'nullable|file|max:15360',
+            'no_ai' => [new ImageDeclared],
             'remove_picture' => 'boolean',
         ]);
         $profile = UserProfile::firstOrNew(['user_id' => $request->user()->id]);
@@ -110,6 +113,7 @@ class ProfileController extends Controller
         if ($file = $request->file('picture')) {
             try {
                 $this->pictures->replace($profile, $file->getRealPath());
+                $declare = true;
             } catch (ContentException $e) {
                 throw ValidationException::withMessages(['picture' => $e->getMessage()]);
             }
@@ -117,6 +121,9 @@ class ProfileController extends Controller
             $this->pictures->remove($profile);
         }
         $profile->fill(['bio' => $data['bio'] ?? null, 'city' => $data['city'] ?? null])->save();
+        if (isset($declare)) {
+            ImageDeclaration::record('profile_picture', $profile->user_id, $request->user());
+        }
 
         return to_route('profile.edit');
     }

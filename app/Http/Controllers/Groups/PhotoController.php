@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\GroupPhoto;
 use App\Models\Report;
+use App\Rules\ImageDeclared;
 use App\Support\Content\ContentException;
 use App\Support\Groups\Conversations;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\Photos;
 use App\Support\Groups\PublicGroup;
 use App\Support\Groups\PublicPhotos;
+use App\Support\Pictures\ImageDeclaration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -60,6 +62,7 @@ class PhotoController extends Controller
             'consent' => 'accepted',
             // That it may be shown to anyone, which is not required.
             'public' => 'nullable|boolean',
+            'no_ai' => [new ImageDeclared],
         ]);
         if (GroupPhoto::where('community_group_id', $group->id)->whereNull('removed_at')->count() >= Photos::MOST) {
             return back()->with('error', __('groups.refused.album_full'));
@@ -72,6 +75,8 @@ class PhotoController extends Controller
         } catch (ContentException $e) {
             throw ValidationException::withMessages(['picture' => $e->getMessage()]);
         }
+
+        ImageDeclaration::record('group_photo', $photo->id, $user);
 
         return back()->with('success', __($photo->held_at === null ? 'groups.done.photo_added' : 'groups.done.post_waiting'));
     }

@@ -1,3 +1,4 @@
+import { type MuseumPicture } from '@/lib/museums';
 // The Art Galleries pages: the shape of a card, and the search and filters over the cards. The records come from the
 // database through App\Support\Galleries\GalleryDirectory; this file has no data of its own.
 
@@ -18,10 +19,13 @@ export interface GalleryCard {
     /** The hours as the place posted them, as free text. */
     hours: string | null;
     visit: GalleryVisit;
-    visit_label: string;
+    visit_label: string /** The card's picture, or none: a place is listed only with a picture once the site is open. */;
+    picture: MuseumPicture | null;
 }
 
 export interface GalleryDetail extends GalleryCard {
+    /** The pictures of the page, the main one first. */
+    pictures: MuseumPicture[];
     address: string | null;
     maps_url: string | null;
     phone: string | null;

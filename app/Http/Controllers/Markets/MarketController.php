@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Markets;
 
+use App\Http\Controllers\Collections\PlacePictureController;
 use App\Http\Controllers\Concerns\ReviewsCollection;
 use App\Http\Controllers\Controller;
 use App\Models\Market;
+use App\Models\PlacePicture;
 use App\Models\User;
 use App\Support\Collections\CollectionAccess;
 use App\Support\Collections\CollectionFilters;
@@ -114,6 +116,7 @@ class MarketController extends Controller
                 'blockers' => Collections::get('markets')->blockers($market),
             ],
             'review' => $this->reviewProps($request),
+            'pictures' => $market->pictures()->with('media')->get()->map(fn (PlacePicture $p) => PlacePictureController::row($p))->all(),
             'history' => Revisions::recent($market, CollectionAccess::canReadNotes($request->user(), 'markets')),
         ]);
     }

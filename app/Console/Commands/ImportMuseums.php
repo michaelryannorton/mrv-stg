@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Listing;
 use App\Support\Collections\ImportedRecord;
 use App\Support\Listings\ListingPictures;
+use App\Support\Pictures\ImageDeclaration;
 use App\Support\Pictures\PictureRights;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,7 @@ class ImportMuseums extends Command
         {--dry-run : Say what would be added and write nothing}
         {--file= : Read another JSON file instead of resources/data/museums/museums.json}
         {--no-pictures : Add the museums without their pictures}
+        {--confirm-no-ai : State that every picture in the pictures file is a photograph or image made without AI tools; pictures are added only with this}
         {--pictures-file= : Read another pictures JSON file; its picture files are in a "pictures" folder beside it}';
 
     protected $description = 'Add the museums that the app does not have yet';
@@ -135,14 +137,20 @@ class ImportMuseums extends Command
 
                     continue;
                 }
+                if (! $this->option('confirm-no-ai')) {
+                    $this->error('This file adds pictures. Run again with --confirm-no-ai to state that every picture in it is a photograph or image made without AI tools.');
+
+                    return $added;
+                }
                 $details = [
                     'kind' => $entry['kind'], 'caption' => $entry['caption'], 'alt' => $entry['alt'], 'creator' => $entry['creator'],
                     'provider' => $entry['provider'], 'license' => $entry['license'], 'license_url' => $entry['license_url'],
                     'source_url' => $entry['source_url'], 'asset_id' => $entry['asset_id'], 'is_main' => $entry['is_main'],
                     'position' => $entry['position'], 'approved' => true,
-                ] + PictureRights::forImport((string) $entry['license'], true);
-                if ($pictures->addFile($listing, $path, $entry['file'], $details) !== null) {
+                ] + PictureRights::forImport((string) $entry['license'], true, (string) $entry['creator'], (string) $entry['source_url']);
+                if (($picture = $pictures->addFile($listing, $path, $entry['file'], $details)) !== null) {
                     $added++;
+                    ImageDeclaration::record('listing_picture', $picture->id, null, 'import');
                     $research = $listing->research ?? [];
                     $research['seeded_pictures'] = [...($research['seeded_pictures'] ?? []), $entry['asset_id']];
                     $listing->update(['research' => $research]);

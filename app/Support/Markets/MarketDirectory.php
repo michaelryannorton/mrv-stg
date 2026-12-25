@@ -4,6 +4,7 @@ namespace App\Support\Markets;
 
 use App\Models\Market;
 use App\Support\ExternalUrl;
+use App\Support\Pictures\PlacePicturePresenter;
 use Carbon\CarbonImmutable;
 
 /**
@@ -24,7 +25,7 @@ class MarketDirectory
     {
         $today ??= MarketSeasons::today();
 
-        return Market::where('is_hidden', false)->orderBy('city')->orderBy('name')->get()
+        return PlacePicturePresenter::listed(Market::with('pictures.media')->where('is_hidden', false))->orderBy('city')->orderBy('name')->get()
             ->map(fn (Market $m) => $this->card($m, $today))->all();
     }
 
@@ -66,6 +67,7 @@ class MarketDirectory
             'social_accounts' => $links,
             'season_note' => MarketSeasons::note($m->seasons, $m->closed_dates ?? [], $today),
             'checked_label' => $m->checked_on ? 'Details last checked '.CarbonImmutable::parse($m->checked_on)->format('F Y') : null,
+            'picture' => PlacePicturePresenter::card($m),
         ];
     }
 }

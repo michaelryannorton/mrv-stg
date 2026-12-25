@@ -13,8 +13,8 @@ class PrivateNotesTest extends CollectionTestCase
     public function test_no_public_page_or_its_data_carries_a_private_note(): void
     {
         config(['app.invite_only' => false]);
-        $this->outing('Open Park', ['summary' => 'Words.', 'internal_notes' => self::SENTINEL, 'is_hidden' => false]);
-        $this->gallery('Open Gallery', ['summary' => 'Words.', 'internal_notes' => self::SENTINEL, 'is_hidden' => false]);
+        $this->shownPicture($this->outing('Open Park', ['summary' => 'Words.', 'internal_notes' => self::SENTINEL, 'is_hidden' => false]));
+        $this->shownPicture($this->gallery('Open Gallery', ['summary' => 'Words.', 'internal_notes' => self::SENTINEL, 'is_hidden' => false]));
         $this->guide('Open Guide', ['status' => 'ready', 'reviewed_on' => '2026-12-01', 'internal_notes' => self::SENTINEL, 'is_hidden' => false]);
         $this->help('Open Help', ['status' => 'ready', 'confirmed_on' => '2026-12-01', 'confirmed_method' => 'phone', 'internal_notes' => self::SENTINEL, 'is_hidden' => false]);
 

@@ -22,6 +22,10 @@ What you save is what visitors read on [the Farmers Markets page](#page-markets)
 
 Choose **Save**. A message tells you it is saved.
 
+## Sending photos {#help-market-manager-photos}
+
+Under the form, **Send a photo** takes a JPEG, PNG or WebP of your market. Say what it shows, describe it for people who cannot see it, say who took it, and tick that you took it or the person who took it gave you permission to share it here. Every form that adds an image has a box, **This image was not created or altered by AI tools**, with a small **i** beside it that explains what is meant and why. The platform shows only real photographs and images made by people. Tick the box only when it is true: cropping, color correction and small adjustments are fine, and an image made, filled in, replaced or restored by an AI tool is not. The form refuses the image without the tick, and the site keeps who ticked it and when. An administrator checks each photo before it is shown, and the list under **Photos of the market** says which are waiting. Sending a photo never changes whether the market is on the page. A market is shown to visitors only when it has a photo that has been checked.
+
 ## Checking the details {#help-market-manager-check}
 
 **Details last checked** shows as a month on the card. If everything is right and nothing needs changing, choose **Mark as checked today**, at the top of the screen or in your list. Saving a change does not count as a check. After 90 days without one the market is listed as needing attention.

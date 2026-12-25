@@ -7,6 +7,7 @@ import { FormEventHandler, useRef } from 'react';
 import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { Panel } from '@/components/layout/panel';
+import { NoAiConfirm } from '@/components/pictures/no-ai-confirm';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -42,10 +43,11 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
         quiet_until: emailTiming.until === null ? '' : String(emailTiming.until),
         email_digest: emailTiming.digest,
     });
-    const about = useForm<{ bio: string; city: string; picture: File | null; remove_picture: boolean }>({
+    const about = useForm<{ bio: string; city: string; picture: File | null; no_ai: boolean; remove_picture: boolean }>({
         bio: profile.bio ?? '',
         city: profile.city ?? '',
         picture: null,
+        no_ai: false,
         remove_picture: false,
     });
     const deletion = useForm({ current_password: '' });
@@ -67,7 +69,7 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
             preserveScroll: true,
             forceFormData: true,
             onSuccess: () => {
-                about.setData((data) => ({ ...data, picture: null, remove_picture: false }));
+                about.setData((data) => ({ ...data, picture: null, no_ai: false, remove_picture: false }));
                 if (fileInput.current) fileInput.current.value = '';
             },
         });
@@ -187,6 +189,14 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                                 </label>
                             )}
                             <InputError message={about.errors.picture} />
+                            {about.data.picture && (
+                                <NoAiConfirm
+                                    id="profile-no-ai"
+                                    checked={about.data.no_ai}
+                                    onChange={(v) => about.setData('no_ai', v)}
+                                    error={about.errors.no_ai}
+                                />
+                            )}
                         </div>
 
                         <div className="grid gap-2">

@@ -78,3 +78,12 @@ export function clearedLine(rights: RightsInfo): string {
     const on = rights.checked_on ? ` on ${rights.checked_on}` : '';
     return `Cleared${by}${on}.`;
 }
+
+/** The box on every form that adds an image, and what its "i" explains (the server keeps the wording by number: ImageDeclaration). */
+export const NO_AI_LABEL = 'This image was not created or altered by AI tools';
+
+export const NO_AI_EXPLANATION = [
+    'We publish only real photographs and images made by people. Tick the box only if the image was not created by AI tools (image generators) and was not changed by them, for example by generated or filled-in content, a replaced sky or face, or a version restored or enlarged by an AI tool.',
+    'Traditional editing is fine: cropping, color correction and small adjustments.',
+    'Why it matters: visitors use these pictures to decide where to go and to understand real places and people. An AI image can show a place that does not exist or does not look like the real one, and it is often unclear who made it and whether it may be shared.',
+];

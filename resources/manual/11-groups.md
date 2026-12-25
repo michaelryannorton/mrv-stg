@@ -137,7 +137,7 @@ If your group allows it, members can invite someone by email from **Invite peopl
 
 They are under **Library** on your group's page. Only the group's members see what is there.
 
-- **Photos**: **Add a photo** takes up to 10 pictures at once, each up to 15 MB, from **Library** on the group's page or **Photos** on an event's page. You tick once that everyone recognizable agreed and that no child is shown without a parent's permission, and the tick, the caption and the choice about the public page apply to all of them. Each picture shows whether it was added; one that is refused does not stop the others, and a full album stops the rest. Where and when it was taken is removed.
+- **Photos**: **Add a photo** takes up to 10 pictures at once, each up to 15 MB, from **Library** on the group's page or **Photos** on an event's page. You tick once that everyone recognizable agreed and that no child is shown without a parent's permission, and once that the photos were not created or altered by AI tools (the **i** beside that box explains what is meant), and the tick, the caption and the choice about the public page apply to all of them. Each picture shows whether it was added; one that is refused does not stop the others, and a full album stops the rest. Where and when it was taken is removed.
 - An event's photos are seen by those who can see the event.
 - A second, optional box lets the group show the photo on its public page, which anyone can see. Leave it unticked and only members see the photo. Press **Take off the public page** under your photo to change your mind.
 - If you are in a photo and want it gone, use **Report** under it and choose **A photo of me**. **Remove** takes down your own. A photo a moderator removes is kept so that it can be appealed and reviewed; the site's administrators may delete the picture later, and no period is promised.
@@ -167,7 +167,7 @@ They are under **Library** on your group's page. Only the group's members see wh
 Open **Account** at the top of the site, then **Settings**. Site staff also find **Settings** under their name at the foot of the sidebar.
 
 - **Name and email.** To change your email address, type the new one and your password. You keep signing in with the old one until you open the message sent to the new one and confirm it. The old address is told that a change was asked for. **Cancel the change**, shown with the waiting address under the **Save** button, drops it while it waits.
-- **What your groups see.** Add a picture, a short description and your city, or leave them empty. The location and camera details in a photo are removed.
+- **What your groups see.** Add a picture, a short description and your city, or leave them empty. The location and camera details in a photo are removed. Every form that adds an image has a box, **This image was not created or altered by AI tools**, with a small **i** beside it that explains what is meant. Tick it only when it is true: cropping, color correction and small adjustments are fine.
 - **Password.** Change it under **Password**. If you have forgotten it, use the link on the [sign-in page](/login).
 - **A code by email** is also asked of anyone who owns, co-organizes or moderates a group. It comes after the password, works for ten minutes, and you can have that device remembered for 30 days.
 - **Download your data**, under **Settings**, gives you a file of what the site holds about your account, after your password. Other people’s details are not in it, and the pictures and files you added are not copied into it.

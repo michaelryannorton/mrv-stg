@@ -89,7 +89,7 @@ class GroupDetailTest extends TestCase
     private function upload(Event $event, array $more = [], ?User $by = null)
     {
         return $this->actingAs($by ?? $this->owner)->post($this->url($event, '/picture'), [
-            'picture' => UploadedFile::fake()->image('walk.jpg', 1200, 800), 'alt' => 'People walking', 'agreed' => true, ...$more,
+            'no_ai' => true, 'picture' => UploadedFile::fake()->image('walk.jpg', 1200, 800), 'alt' => 'People walking', 'agreed' => true, ...$more,
         ]);
     }
 
@@ -161,7 +161,7 @@ class GroupDetailTest extends TestCase
         $event = $this->event();
         $this->upload($event, by: $this->ana)->assertForbidden();
         $this->upload($event, ['agreed' => false])->assertSessionHasErrors('agreed');
-        $this->upload($event, ['picture' => UploadedFile::fake()->create('notes.pdf', 10)])->assertSessionHasErrors('picture');
+        $this->upload($event, ['no_ai' => true, 'picture' => UploadedFile::fake()->create('notes.pdf', 10)])->assertSessionHasErrors('picture');
 
         $this->upload($event)->assertSessionHasNoErrors();
         $picture = $this->page($event, $this->ana)['picture'];

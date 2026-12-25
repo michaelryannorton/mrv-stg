@@ -22,6 +22,7 @@ const card = (over: Partial<GalleryCard>): GalleryCard => ({
     hours: null,
     visit: 'posted',
     visit_label: 'Hours posted by the gallery',
+    picture: null,
     ...over,
 });
 

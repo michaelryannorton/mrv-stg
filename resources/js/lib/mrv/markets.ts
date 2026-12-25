@@ -4,11 +4,14 @@
  * (App\Support\Markets\MarketDirectory) under the old endpoint's field names; parseMarket still reads that endpoint's
  * string columns for the golden tests, which run the legacy script over a saved response (directory-pages.test.tsx).
  */
+import { type MuseumPicture } from '@/lib/museums';
 import { escapeHtml } from './html';
 import { type PointMarker } from './leaflet-map';
 
 export interface MarketRow {
     id?: number;
+    /** The card's picture: a market is listed only with one once the site is open. */
+    picture?: MuseumPicture | null;
     name: string;
     city: string;
     region: string;

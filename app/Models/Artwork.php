@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RequiresPicture;
 use App\Models\Concerns\ReviewedRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** One public artwork. */
 class Artwork extends Model
 {
+    use RequiresPicture;
     use ReviewedRecord;
 
     public const TYPES = ['Mural', 'Sculpture', 'Installation', 'Memorial', 'Sign / marker', 'Painted infrastructure'];

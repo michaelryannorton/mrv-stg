@@ -69,7 +69,7 @@ class MuseumPicturesTest extends TestCase
     private function importPictures(array $seed, array $options = []): void
     {
         file_put_contents($this->folder.'/pictures.json', json_encode($seed));
-        $this->artisan('museums:import', ['--pictures-file' => $this->folder.'/pictures.json', ...$options])->assertSuccessful();
+        $this->artisan('museums:import', ['--pictures-file' => $this->folder.'/pictures.json', '--confirm-no-ai' => true, ...$options])->assertSuccessful();
     }
 
     private function seedFile(): string
@@ -155,8 +155,9 @@ class MuseumPicturesTest extends TestCase
         app(ListingPictures::class)
             ->addFile($listing, $this->folder.'/pictures/'.$this->jpeg('U.jpg'), 'U.jpg', [...$this->entry('U', 'venue'), 'approved' => false]);
 
-        $this->assertNull(app(ListingDirectory::class)->cards(Listing::MUSEUMS)[0]['picture']);
-        $this->assertSame([], app(ListingDirectory::class)->detail(Listing::MUSEUMS, 'test-museum')['pictures']);
+        // With no picture that may be shown, the museum is not listed once the site is open.
+        $this->assertSame([], app(ListingDirectory::class)->cards(Listing::MUSEUMS));
+        $this->assertNull(app(ListingDirectory::class)->detail(Listing::MUSEUMS, 'test-museum'));
 
         config(['app.invite_only' => true]);
         $this->assertNotNull(app(ListingDirectory::class)->cards(Listing::MUSEUMS)[0]['picture']);

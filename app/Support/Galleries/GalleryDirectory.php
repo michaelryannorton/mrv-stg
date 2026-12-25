@@ -4,6 +4,7 @@ namespace App\Support\Galleries;
 
 use App\Models\Gallery;
 use App\Support\ExternalUrl;
+use App\Support\Pictures\PlacePicturePresenter;
 use Carbon\CarbonImmutable;
 
 /**
@@ -61,6 +62,7 @@ class GalleryDirectory
 
         return [
             ...array_diff_key($this->card($g), ['kind_order' => 0]),
+            'pictures' => PlacePicturePresenter::page($g),
             'address' => $g->location !== '' ? $g->location : null,
             'maps_url' => $g->location !== '' && $g->kind !== 'program'
                 ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($g->name.', '.$g->location.', '.$g->city.', CA') : null,
@@ -79,7 +81,7 @@ class GalleryDirectory
     /** The records a public page may show: not hidden, and in a state that may be shown. */
     private function visible()
     {
-        return Gallery::query()->where('is_hidden', false)->whereIn('state', self::SHOWABLE_STATES);
+        return PlacePicturePresenter::listed(Gallery::query()->with('pictures.media', 'parent.pictures.media')->where('is_hidden', false)->whereIn('state', self::SHOWABLE_STATES));
     }
 
     /** @return array<string, mixed> */
@@ -98,6 +100,7 @@ class GalleryDirectory
             'hours' => $this->text($g->hours_note),
             'visit' => $g->visit,
             'visit_label' => self::VISIT[$g->visit] ?? self::VISIT['check'],
+            'picture' => PlacePicturePresenter::card($g),
         ];
     }
 

@@ -102,7 +102,7 @@ class GroupReportHidingTest extends TestCase
     public function test_a_reported_photo_is_gone_for_the_reporter(): void
     {
         $this->actingAs($this->writer)->post('/groups/walkers/photos', [
-            'picture' => UploadedFile::fake()->image('walk.jpg', 1200, 800), 'caption' => 'At the river', 'consent' => true,
+            'no_ai' => true, 'picture' => UploadedFile::fake()->image('walk.jpg', 1200, 800), 'caption' => 'At the river', 'consent' => true,
         ])->assertSessionHas('success');
         $photo = GroupPhoto::sole();
 

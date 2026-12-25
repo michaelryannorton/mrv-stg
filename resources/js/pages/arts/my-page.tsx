@@ -4,6 +4,7 @@ import { ConfirmButton } from '@/components/confirm-button';
 import InputError from '@/components/input-error';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { Panel } from '@/components/layout/panel';
+import { NoAiConfirm } from '@/components/pictures/no-ai-confirm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -24,11 +25,12 @@ interface Props {
 
 function AddPhoto({ works }: { works: Props['works'] }) {
     const file = useRef<HTMLInputElement>(null);
-    const form = useForm<{ picture: File | null; artwork_id: string; credit: string; mine: boolean }>({
+    const form = useForm<{ picture: File | null; artwork_id: string; credit: string; mine: boolean; no_ai: boolean }>({
         picture: null,
         artwork_id: '',
         credit: '',
         mine: false,
+        no_ai: false,
     });
 
     const send = (e: FormEvent) => {
@@ -88,6 +90,7 @@ function AddPhoto({ works }: { works: Props['works'] }) {
                 onChange={(v) => form.setData('mine', v)}
             />
             <InputError message={form.errors.mine} />
+            <NoAiConfirm id="photo-no-ai" checked={form.data.no_ai} onChange={(v) => form.setData('no_ai', v)} error={form.errors.no_ai} />
             <Button type="submit" size="sm" className="w-fit" disabled={form.processing || !form.data.picture}>
                 {form.processing ? 'Sending…' : 'Send photo'}
             </Button>

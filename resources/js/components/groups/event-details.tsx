@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { NoAiConfirm } from '@/components/pictures/no-ai-confirm';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -109,10 +110,11 @@ export function GoodToKnow({ details }: { details: Details }) {
 export function PictureManager({ group, uuid, has, repeating }: { group: string; uuid: string; has: boolean; repeating: boolean }) {
     const at = [group, uuid];
     const chooser = useRef<HTMLInputElement>(null);
-    const form = useForm<{ picture: File | null; alt: string; agreed: boolean; later_dates: boolean }>({
+    const form = useForm<{ picture: File | null; alt: string; agreed: boolean; no_ai: boolean; later_dates: boolean }>({
         picture: null,
         alt: '',
         agreed: false,
+        no_ai: false,
         later_dates: false,
     });
 
@@ -161,6 +163,12 @@ export function PictureManager({ group, uuid, has, repeating }: { group: string;
                     {t('picture.agreed')}
                 </label>
                 <InputError message={form.errors.agreed} />
+                <NoAiConfirm
+                    id="event-picture-no-ai"
+                    checked={form.data.no_ai}
+                    onChange={(v) => form.setData('no_ai', v)}
+                    error={form.errors.no_ai}
+                />
                 {repeating && (
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox checked={form.data.later_dates} onCheckedChange={(on) => form.setData('later_dates', on === true)} />

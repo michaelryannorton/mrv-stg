@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Galleries;
 
+use App\Http\Controllers\Collections\PlacePictureController;
 use App\Http\Controllers\Concerns\ReviewsCollection;
 use App\Http\Controllers\Controller;
 use App\Models\Gallery;
+use App\Models\PlacePicture;
 use App\Models\User;
 use App\Support\Collections\CollectionAccess;
 use App\Support\Collections\CollectionFilters;
@@ -129,6 +131,7 @@ class GalleryController extends Controller
                 'blockers' => Collections::get('galleries')->blockers($gallery),
             ],
             'review' => $this->reviewProps($request),
+            'pictures' => $gallery->pictures()->with('media')->get()->map(fn (PlacePicture $p) => PlacePictureController::row($p))->all(),
             'history' => Revisions::recent($gallery, CollectionAccess::canReadNotes($request->user(), 'galleries')),
         ]);
     }

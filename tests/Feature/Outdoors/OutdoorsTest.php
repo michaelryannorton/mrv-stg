@@ -5,11 +5,13 @@ namespace Tests\Feature\Outdoors;
 use App\Models\Outing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\PublishesImports;
 use Tests\TestCase;
 
 /** Outdoor recreation: what the import adds, and what the public pages send and leave out. */
 class OutdoorsTest extends TestCase
 {
+    use PublishesImports;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -21,13 +23,16 @@ class OutdoorsTest extends TestCase
     /** @param  array<string, mixed>  $extra */
     private function outing(string $name, array $extra = []): Outing
     {
-        return Outing::create([
+        $record = Outing::create([
             'source_id' => 'T'.str_pad((string) (Outing::count() + 1), 4, '0', STR_PAD_LEFT),
             'slug' => str($name)->slug()->toString(),
             'name' => $name, 'locality' => 'Victorville', 'region' => 'Victor Valley', 'reach' => 'local', 'kind' => 'Park',
             'activities' => ['Walk', 'Picnic'], 'access' => 'listed', 'research_note' => 'A research note.', 'internal_notes' => 'Secret staff note',
             'latitude' => 34.5, 'longitude' => -117.3, 'is_hidden' => false, ...$extra,
         ]);
+        $this->givePlacePicture($record);
+
+        return $record;
     }
 
     public function test_the_import_adds_every_record_in_progress_and_hidden_and_keeps_what_the_file_said_about_showing_it(): void

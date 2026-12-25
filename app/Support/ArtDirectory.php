@@ -145,7 +145,7 @@ class ArtDirectory
         $query = Artwork::query()
             ->with(['artists:artists.id,code', 'pictures.media'])
             ->where('is_hidden', false)
-            ->when(! $this->isPrivate(), fn ($q) => $q->where('is_withheld', false))
+            ->when(! $this->isPrivate(), fn ($q) => $q->where('is_withheld', false)->meetingPictureRule())
             ->orderBy('id');
 
         foreach ($query->get() as $work) {

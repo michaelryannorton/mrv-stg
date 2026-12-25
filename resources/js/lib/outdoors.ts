@@ -1,3 +1,4 @@
+import { type MuseumPicture } from '@/lib/museums';
 // The Outdoors pages: the shape of a card, and the search and filters over the cards. The records come from the database
 // through App\Support\Outdoors\OutingDirectory; this file has no data of its own.
 
@@ -15,7 +16,8 @@ export interface OutingCard {
     length: string | null;
     cost: string | null;
     /** How many records sit inside this one (trails in a park). */
-    parts: number;
+    parts: number /** The card's picture, or none: a place is listed only with a picture once the site is open. */;
+    picture: MuseumPicture | null;
 }
 
 export interface OutingPart {
@@ -27,6 +29,8 @@ export interface OutingPart {
 }
 
 export interface OutingDetail extends OutingCard {
+    /** The pictures of the page, the main one first. */
+    pictures: MuseumPicture[];
     research_note: string | null;
     access_note: string | null;
     how_to_participate: string | null;

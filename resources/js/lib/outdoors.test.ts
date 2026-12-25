@@ -10,6 +10,7 @@ const card = (over: Partial<OutingCard>): OutingCard => ({
     activities: ['Walk'],
     access: 'listed',
     access_label: 'Listed as open',
+    picture: null,
     summary: null,
     length: null,
     cost: null,

@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Groups;
 use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
 use App\Models\Event;
+use App\Rules\ImageDeclared;
 use App\Support\Content\ContentException;
 use App\Support\Groups\EventPictures;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Pictures\ImageDeclaration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -25,6 +27,7 @@ class EventPictureController extends Controller
             // The person uploading says that those pictured agreed.
             'agreed' => 'accepted',
             'later_dates' => 'boolean',
+            'no_ai' => [new ImageDeclared],
         ], ['agreed.accepted' => __('groups.refused.picture_agreement')]);
 
         try {
@@ -32,6 +35,8 @@ class EventPictureController extends Controller
         } catch (ContentException $e) {
             throw ValidationException::withMessages(['picture' => $e->getMessage()]);
         }
+
+        ImageDeclaration::record('event_picture', $event->id, $request->user());
 
         return back()->with('success', __('groups.done.picture_saved'));
     }

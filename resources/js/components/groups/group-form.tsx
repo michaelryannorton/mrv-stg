@@ -2,6 +2,7 @@ import { QuestionFields, type Question } from '@/components/groups/event-questio
 import { GroupPicture } from '@/components/groups/group-picture';
 import InputError from '@/components/input-error';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
+import { NoAiConfirm } from '@/components/pictures/no-ai-confirm';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -42,6 +43,8 @@ export type GroupValues = {
     links: { label: string; url: string }[];
     category_ids: number[];
     picture: File | null;
+    /** Ticked to confirm the new picture was not created or altered by AI tools. */
+    no_ai?: boolean;
 };
 
 interface GroupFormProps {
@@ -154,6 +157,14 @@ export default function GroupForm({
                     />
                     <p className="text-muted-foreground text-xs">{t('form.pictureHelp')}</p>
                     <InputError message={errors.picture} />
+                    {data.picture && (
+                        <NoAiConfirm
+                            id="group-picture-no-ai"
+                            checked={data.no_ai === true}
+                            onChange={(v) => setData('no_ai', v)}
+                            error={errors.no_ai}
+                        />
+                    )}
                 </div>
                 <div className="grid gap-2">
                     <Label>{t('form.topics')}</Label>

@@ -88,7 +88,7 @@ class ReviewWorkflowTest extends CollectionTestCase
         $o = $this->outing();
 
         $this->actingAs($this->person('editor'))->get("/manage/outdoors/{$o->id}")->assertInertia(fn ($p) => $p->where('outing.state', 'in_progress')
-            ->where('outing.stateLabel', 'In progress')->has('outing.unmet', 3)->where('review.canPublish', false));
+            ->where('outing.stateLabel', 'In progress')->has('outing.unmet', 4)->where('review.canPublish', false));
     }
 
     public function test_taking_a_record_assigns_it_and_an_editor_cannot_take_one_someone_else_holds(): void

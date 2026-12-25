@@ -1,3 +1,5 @@
+import CardPicture from '@/components/museums/card-picture';
+import PictureCredit from '@/components/museums/picture-credit';
 import { safeHttpUrl } from '@/lib/mrv/html';
 import { benefitTicks, needsReview, regionColor, regionsPresent, reviewNote, SOCIAL_LABELS, type Market } from '@/lib/mrv/markets';
 import { Fragment } from 'react';
@@ -51,6 +53,14 @@ export function MarketCard({ market: m }: { market: Market }) {
     const website = safeHttpUrl(m.official_url);
     return (
         <div className="card market-card" data-region={m.region}>
+            {m.picture ? (
+                <figure className="market-picture">
+                    <CardPicture picture={m.picture} name={m.name} placeholder={false} />
+                    <figcaption className="card-note">
+                        <PictureCredit picture={m.picture} />
+                    </figcaption>
+                </figure>
+            ) : null}
             <div className="market-eyebrow" style={{ color: regionColor(m.region) }}>
                 {m.city} · {m.region}
             </div>

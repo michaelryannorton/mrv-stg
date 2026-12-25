@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Content;
 
 use App\Http\Controllers\Controller;
 use App\Models\Media;
+use App\Rules\ImageDeclared;
 use App\Services\Content\MediaStore;
 use App\Support\Content\ContentException;
+use App\Support\Pictures\ImageDeclaration;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,10 +61,11 @@ class MediaController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $request->validate(['picture' => 'required|file|max:15360']);
+        $request->validate(['picture' => 'required|file|max:15360', 'no_ai' => [new ImageDeclared]]);
 
         try {
-            $this->store->add($request->file('picture'), $request->user());
+            $media = $this->store->add($request->file('picture'), $request->user());
+            ImageDeclaration::record('media', $media->id, $request->user());
         } catch (ContentException $e) {
             throw ValidationException::withMessages(['picture' => $e->getMessage()]);
         }

@@ -5,11 +5,14 @@ import { ReviewPanel } from '@/components/collections/review-panel';
 import { Flash } from '@/components/groups/flash';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageHeader } from '@/components/layout/page';
+import PictureEditor from '@/components/museums/picture-editor';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type HistoryLine, type ReviewProps } from '@/lib/collections';
+import { type PictureRow } from '@/lib/museums-admin';
 import type { OutingOptions, OutingParent, OutingRecord, OutingValues } from '@/lib/outdoors-admin';
+import { OUTING_PICTURES } from '@/lib/place-pictures';
 import { Head, router, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
@@ -22,6 +25,7 @@ export default function OutdoorsAdminEdit({
     parents,
     review,
     history,
+    pictures = [],
 }: {
     outing: OutingRecord | null;
     values: OutingValues;
@@ -29,6 +33,7 @@ export default function OutdoorsAdminEdit({
     parents: OutingParent[];
     review: ReviewProps;
     history?: HistoryLine[];
+    pictures?: PictureRow[];
 }) {
     const form = useForm<OutingValues>({ ...values, version: outing?.version ?? '' });
     const { data, setData, processing } = form;
@@ -286,6 +291,8 @@ export default function OutdoorsAdminEdit({
                         </Button>
                     </SaveBar>
                 </form>
+
+                {outing && <PictureEditor pictures={pictures} ownerId={outing.id} setup={OUTING_PICTURES} />}
 
                 {outing && <HistoryPanel history={history ?? []} />}
             </div>

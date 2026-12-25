@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPlacePictures;
 use App\Models\Concerns\ReviewedRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A farmers or community market. Public pages read it only through App\Support\Markets\MarketDirectory. */
 class Market extends Model
 {
+    use HasPlacePictures;
     use ReviewedRecord;
 
     protected $fillable = [

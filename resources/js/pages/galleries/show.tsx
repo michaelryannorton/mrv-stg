@@ -1,4 +1,5 @@
 import { resolveNav } from '@/components/mrv/navigation';
+import MuseumGallery from '@/components/museums/gallery';
 import PublicLayout from '@/layouts/public-layout';
 import { type GalleryDetail } from '@/lib/galleries';
 import { Head, Link } from '@inertiajs/react';
@@ -44,6 +45,8 @@ export default function GalleriesShow({ gallery, preview = false }: { gallery: G
                     <h1>{gallery.name}</h1>
                     {gallery.visit !== 'posted' ? <p className="arts-notice">{gallery.visit_label}.</p> : null}
                 </header>
+
+                <MuseumGallery pictures={gallery.pictures} name={gallery.name} />
 
                 <div className="arts-columns">
                     <div>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RequiresPicture;
 use App\Models\Concerns\ReviewedRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A place listed as a card in a collection (museums first). Public pages read it only through App\Support\Listings\ListingDirectory. */
 class Listing extends Model
 {
+    use RequiresPicture;
     use ReviewedRecord;
 
     public const MUSEUMS = 'museums';

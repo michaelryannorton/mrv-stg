@@ -68,7 +68,7 @@ export const PICTURE_KINDS: PictureKinds = {
 export interface PictureRow {
     id: number;
     url: string;
-    kind: keyof PictureKinds;
+    kind: string;
     caption: string;
     alt: string;
     creator: string;

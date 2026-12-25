@@ -104,7 +104,8 @@ export default function PictureRights({ rows, page, filters, choices, counts, ca
                 <Flash />
                 <p className="text-sm">
                     A picture is shown to visitors only when it is ticked for the page and its rights are Cleared. Change one on the screen of the
-                    record it is on. Here you can confirm pictures that were cleared at import, or take a clearing back.
+                    record it is on. Here you can confirm pictures that were cleared at import, or take a clearing back. Confirming a picture also
+                    states that you have seen it and that it is a photograph made without AI tools.
                 </p>
 
                 <form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" onSubmit={(e) => e.preventDefault()}>
