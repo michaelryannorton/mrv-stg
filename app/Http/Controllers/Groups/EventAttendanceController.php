@@ -13,6 +13,7 @@ use App\Support\Groups\EventInvites;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\GroupRules;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\PublicGroup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ class EventAttendanceController extends Controller
             'guestByGuest' => (bool) $event->settings?->guest_check_in,
             // Read out or shown to members who mark themselves present, where the event asks for it.
             'doorCode' => $event->settings?->require_code ? $event->settings->check_in_code : null,
-            'groupPage' => in_array($group->visibility, ['public', 'listed'], true) && $group->status === 'active' ? route('groups.show', $group->slug) : null,
+            'groupPage' => in_array($group->visibility, ['public', 'listed'], true) && $group->status === 'active' ? PublicGroup::shortUrl($group) : null,
             // Who did not come, for those who run the event, once it is over.
             'summary' => GroupRules::for($group, $request->user())->managesEvent($event) ? CheckIns::summary($event) : null,
         ]);

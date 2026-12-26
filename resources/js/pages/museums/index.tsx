@@ -148,7 +148,9 @@ export default function MuseumsIndex({ museums, preview = false }: { museums: Mu
                     </div>
 
                     <p className="card-note" role="status">
-                        {shown.length === museums.length ? `${museums.length} places.` : `${shown.length} of ${museums.length} places match.`}
+                        {shown.length === museums.length
+                            ? `${museums.length} ${museums.length === 1 ? 'place' : 'places'}.`
+                            : `${shown.length} of ${museums.length} places match.`}
                     </p>
 
                     {shown.length === 0 ? (

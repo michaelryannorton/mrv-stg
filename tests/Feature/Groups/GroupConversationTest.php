@@ -172,7 +172,7 @@ class GroupConversationTest extends TestCase
         $base = "/groups/walkers/topics/{$older->uuid}";
 
         $this->actingAs($member)->put($base, ['closed' => true])->assertForbidden();
-        $this->actingAs($owner)->put($base, ['pinned' => true, 'closed' => true])->assertRedirect();
+        $this->actingAs($owner)->put($base, ['pinned' => true, 'closed' => true])->assertRedirect()->assertSessionHas('success', 'The topic is closed.');
 
         $this->actingAs($member)->get('/groups/walkers/topics')
             ->assertInertia(fn ($page) => $page->where('topics.0.title', 'Older')->where('topics.0.pinned', true)->where('topics.0.closed', true));

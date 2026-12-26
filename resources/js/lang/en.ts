@@ -896,6 +896,8 @@ const en = {
     'rsvp.youInterested': 'Interested',
     'rsvp.youDeclined': 'Not going',
     'rsvp.waiting': 'You are number {place} on the waitlist. You move up when a place opens.',
+    'rsvp.waitingOffer': 'You are number {place} on the waitlist. When a place opens it is offered to the next person for a time.',
+    'rsvp.waitingManual': 'You are number {place} on the waitlist. A leader lets people in when a place opens.',
     'rsvp.full': 'This event is full. Choose Going to join the waitlist.',
     'rsvp.hideName': 'Hide my name from other members (leaders still see it)',
     'rsvp.whoIsGoing': 'Who is going',

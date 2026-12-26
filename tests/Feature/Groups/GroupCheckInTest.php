@@ -244,7 +244,7 @@ class GroupCheckInTest extends TestCase
         $event = $this->event(['self_check_in' => true]);
         CarbonImmutable::setTestNow('2026-12-18 16:00:00');
         $this->group->update(['visibility' => 'public', 'status' => 'active']);
-        $this->assertSame(url('/groups/walkers'), $this->actingAs($this->owner)->get($this->url($event, '/check-in'))->viewData('page')['props']['groupPage']);
+        $this->assertSame(url('/g/walkers'), $this->actingAs($this->owner)->get($this->url($event, '/check-in'))->viewData('page')['props']['groupPage']);
 
         $this->group->update(['visibility' => 'private']);
         $this->assertNull($this->actingAs($this->owner)->get($this->url($event, '/check-in'))->viewData('page')['props']['groupPage']);

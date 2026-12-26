@@ -204,11 +204,18 @@ class TopicController extends Controller
         [$topic] = $this->find($group, $topic, $user);
         abort_unless(Conversations::moderates($group, $user), 403);
         $data = $request->validate(['pinned' => 'sometimes|boolean', 'closed' => 'sometimes|boolean']);
+        $message = null;
         foreach ($data as $what => $on) {
             Conversations::mark($group, $topic, $user, $what, (bool) $on);
+            $message = match (true) {
+                $what === 'pinned' && $on => __('groups.done.topic_pinned'),
+                $what === 'pinned' => __('groups.done.topic_unpinned'),
+                $on => __('groups.done.topic_closed'),
+                default => __('groups.done.topic_reopened'),
+            };
         }
 
-        return back();
+        return $message === null ? back() : back()->with('success', $message);
     }
 
     public function destroy(Request $request, CommunityGroup $group, string $topic): RedirectResponse

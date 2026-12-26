@@ -554,7 +554,20 @@ export function RsvpSection({
                     </div>
                     {rsvp.mine === 'requested' && <p className="text-sm">{t('rsvp.requested')}</p>}
                     {rsvp.mine === 'not_approved' && <p className="text-sm">{t('rsvp.notApproved')}</p>}
-                    {rsvp.waitlistPlace !== null && <p className="text-sm">{t('rsvp.waiting', { place: rsvp.waitlistPlace })}</p>}
+                    {rsvp.waitlistPlace !== null && rsvp.offer === null && (
+                        <p className="text-sm">
+                            {t(
+                                rsvp.waitlistMode === 'manual'
+                                    ? 'rsvp.waitingManual'
+                                    : rsvp.waitlistMode === 'offer'
+                                      ? 'rsvp.waitingOffer'
+                                      : 'rsvp.waiting',
+                                {
+                                    place: rsvp.waitlistPlace,
+                                },
+                            )}
+                        </p>
+                    )}
                     {rsvp.full && rsvp.mine !== 'going' && rsvp.mine !== 'waitlisted' && <p className="text-sm">{t('rsvp.full')}</p>}
                     {outsider && <p className="text-muted-foreground text-sm">{t('rsvp.outsiderSeen')}</p>}
                     <label className={rsvp.onlyDecline ? 'hidden' : 'flex items-center gap-2 text-sm'}>

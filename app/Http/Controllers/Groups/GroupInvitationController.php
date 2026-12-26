@@ -13,6 +13,7 @@ use App\Support\Groups\GroupEvents;
 use App\Support\Groups\Invitations;
 use App\Support\Groups\InviteCode;
 use App\Support\Groups\MemberAccess;
+use App\Support\Groups\PublicGroup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,7 @@ class GroupInvitationController extends Controller
         $hidden = Blocks::hiddenFrom($request->user());
 
         return Inertia::render('groups/invitations', [
-            'group' => ['name' => $group->name, 'slug' => $group->slug, 'url' => route('groups.show', $group->slug)],
+            'group' => ['name' => $group->name, 'slug' => $group->slug, 'url' => PublicGroup::shortUrl($group)],
             'roles' => $this->rolesFor($request->user()),
             // Ordinary members, where the group allows it, send to one address at a time and see only their own.
             'canMakeCodes' => $leader,

@@ -104,7 +104,7 @@ export default function PlacesIndex({ places, all }: { places: Place[]; all: boo
             <PageBody width="wide">
                 <PageHeader
                     title="Places"
-                    facts={`Where upcoming events, a group's too, are held. ${places.length} places, ${missing} without a map point.`}
+                    facts={`Where upcoming events, a group's too, are held. ${places.length} ${places.length === 1 ? 'place' : 'places'}, ${missing} without a map point.`}
                 />
 
                 <Flash />

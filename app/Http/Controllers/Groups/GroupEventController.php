@@ -493,7 +493,7 @@ class GroupEventController extends Controller
         abort_unless(PinnedEvents::mayPin($group, $event, $user) || (! $on && Conversations::moderates($group, $user)), 403);
 
         return PinnedEvents::set($group, $event, $user, $on)
-            ? back()
+            ? back()->with('success', __($on ? 'groups.done.event_pinned' : 'groups.done.event_unpinned'))
             : back()->with('error', __('groups.refused.pinned_most', ['most' => PinnedEvents::MOST]));
     }
 

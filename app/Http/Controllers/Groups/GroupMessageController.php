@@ -143,7 +143,7 @@ class GroupMessageController extends Controller
             ModerationLog::record($on ? 'message_pinned' : 'message_unpinned', $group, $request->user(), $message->author_id, $message->subject);
         }
 
-        return back();
+        return back()->with('success', __($on ? 'groups.done.message_pinned' : 'groups.done.message_unpinned'));
     }
 
     /** Puts a cancelled announcement back to wait for a new time. */

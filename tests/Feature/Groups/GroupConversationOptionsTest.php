@@ -237,7 +237,7 @@ class GroupConversationOptionsTest extends TestCase
         // The announcement limit is three a week, so there are three.
         $this->assertCount(3, $messages);
         $this->actingAs($this->ana)->put("/groups/walkers/messages/{$messages[0]->id}/pin", ['pinned' => true])->assertForbidden();
-        $this->actingAs($this->owner)->put("/groups/walkers/messages/{$messages[0]->id}/pin", ['pinned' => true])->assertSessionHasNoErrors();
+        $this->actingAs($this->owner)->put("/groups/walkers/messages/{$messages[0]->id}/pin", ['pinned' => true])->assertSessionHasNoErrors()->assertSessionHas('success', 'The announcement is pinned.');
         $this->actingAs($this->ana)->get('/groups/walkers')->assertInertia(fn ($page) => $page->where('messages.0.subject', 'News 1')->where('messages.0.pinned', true));
 
         $events = collect(range(1, 4))->map(fn () => $this->event());

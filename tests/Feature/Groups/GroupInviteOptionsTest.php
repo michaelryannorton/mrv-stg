@@ -191,9 +191,9 @@ class GroupInviteOptionsTest extends TestCase
         $this->assertSame(1, app(Invitations::class)->followUps(), 'the withdrawn one and the one with an account in the group are left');
     }
 
-    public function test_the_invitation_page_gives_a_poster_address_and_the_group_page_is_not_changed(): void
+    public function test_the_invitation_page_gives_the_short_address_for_the_poster_and_the_group_page_is_not_changed(): void
     {
-        $this->actingAs($this->owner)->get('/groups/walkers/invitations')->assertInertia(fn ($page) => $page->where('group.url', url('/groups/walkers'))->where('canMakeCodes', true));
+        $this->actingAs($this->owner)->get('/groups/walkers/invitations')->assertInertia(fn ($page) => $page->where('group.url', url('/g/walkers'))->where('canMakeCodes', true));
     }
 
     private function event(string $audience = 'group'): Event
