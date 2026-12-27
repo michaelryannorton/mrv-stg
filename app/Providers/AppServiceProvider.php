@@ -6,6 +6,7 @@ use App\Models\Gallery;
 use App\Models\Market;
 use App\Models\Outing;
 use App\Models\User;
+use App\Services\Emails\SavedWording;
 use App\Services\Places\CensusGeocoder;
 use App\Services\Places\Geocoder;
 use App\Services\Places\GeocodioGeocoder;
@@ -27,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->scoped(SavedWording::class);
         $this->app->bind(GeocodioGeocoder::class, fn () => new GeocodioGeocoder(config('services.geocodio.key')));
 
         // Which service places:locate asks. An unknown name is a mistake in the settings, not a reason to guess.

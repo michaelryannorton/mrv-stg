@@ -1,5 +1,7 @@
 import { PageBody, PageHeader } from '@/components/layout/page';
 import { EmptyState, Panel } from '@/components/layout/panel';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
@@ -13,6 +15,8 @@ interface Email {
     subjects: string[];
     recipient: string;
     timing: string;
+    edited: boolean;
+    draft: boolean;
 }
 
 interface Section {
@@ -37,7 +41,14 @@ export default function Emails({ sections }: { sections: Section[] }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Emails" />
             <PageBody width="wide">
-                <PageHeader title="Emails" facts="The emails this site sends. Open one to see how it arrives." />
+                <PageHeader title="Emails" facts="The emails this site sends. Open one to see how it arrives or to change its words.">
+                    <Button asChild variant="outline">
+                        <Link href={route('admin.emails.phrases')}>Shared phrases</Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                        <a href={route('admin.emails.export')}>Download changed words</a>
+                    </Button>
+                </PageHeader>
 
                 <div role="search" className="grid gap-1">
                     <label htmlFor="email-search" className="text-sm font-medium">
@@ -60,6 +71,16 @@ export default function Emails({ sections }: { sections: Section[] }) {
                                         <Link href={route('admin.emails.show', email.key)} className="font-medium underline underline-offset-4">
                                             {email.title}
                                         </Link>
+                                        {email.edited && (
+                                            <Badge variant="secondary" className="ml-2">
+                                                Changed
+                                            </Badge>
+                                        )}
+                                        {email.draft && (
+                                            <Badge variant="outline" className="ml-2">
+                                                Draft
+                                            </Badge>
+                                        )}
                                         <p className="text-sm break-words">
                                             Subject: {email.subjects[0]}
                                             {email.subjects.length > 1 && (

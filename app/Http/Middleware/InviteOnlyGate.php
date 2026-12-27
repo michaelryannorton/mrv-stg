@@ -28,6 +28,9 @@ class InviteOnlyGate
     /** Route names a signed-out visitor may reach while the gate is on. */
     private const OPEN_ROUTES = [
         'login',
+        // Signing in with an emailed link, and the link in the email with a sign-in code.
+        'login.link.*',
+        'two-step.link',
         'password.request',
         'password.email',
         'password.reset',

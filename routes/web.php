@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\ChannelController;
 use App\Http\Controllers\Admin\ClipController;
 use App\Http\Controllers\Admin\EmailController;
+use App\Http\Controllers\Admin\EmailWordingController;
 use App\Http\Controllers\Admin\EventEditController;
 use App\Http\Controllers\Admin\EventModerationController;
 use App\Http\Controllers\Admin\GroupApplicationsController as AdminGroupApplicationsController;
@@ -488,9 +489,21 @@ Route::middleware(['auth'])->group(function () {
         });
     });
 
-    // The emails the site sends, each shown with sample data. Read-only.
+    // The emails the site sends, each shown with sample data, and the words of those that can be changed.
     Route::prefix('admin/emails')->name('admin.emails.')->middleware('role:administrator')->group(function () {
         Route::get('/', [EmailController::class, 'index'])->name('index');
+        Route::get('phrases', [EmailWordingController::class, 'phrases'])->name('phrases');
+        Route::get('export', [EmailWordingController::class, 'export'])->name('export');
+        Route::prefix('edit/{entry}')->name('wording.')->group(function () {
+            Route::get('/', [EmailWordingController::class, 'edit'])->name('edit');
+            Route::post('preview', [EmailWordingController::class, 'preview'])->name('preview');
+            Route::put('draft', [EmailWordingController::class, 'save'])->name('save');
+            Route::delete('draft', [EmailWordingController::class, 'discard'])->name('discard');
+            Route::post('publish', [EmailWordingController::class, 'publish'])->name('publish');
+            Route::post('original', [EmailWordingController::class, 'original'])->name('original');
+            Route::post('restore', [EmailWordingController::class, 'restore'])->name('restore');
+            Route::post('test', [EmailWordingController::class, 'test'])->middleware('throttle:10,10')->name('test');
+        });
         Route::get('{key}', [EmailController::class, 'show'])->name('show');
     });
 

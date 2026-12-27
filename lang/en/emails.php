@@ -94,7 +94,15 @@ return [
         // Account and sign-in
         'sign-in-code' => [
             'subject' => 'Your sign-in code for Mojave River Valley',
-            'above' => "Your sign-in code is:\n\n**{code}**\n\nIt works for {minutes} minutes, in the browser where you asked for it.\n\nIf you did not just sign in, someone has your password. Change it, and tell the site’s administrator.",
+            'above' => "Your sign-in code is:\n\n**{code}**\n\nType it where you are signing in, or use the button in that same browser. Both work for {minutes} minutes.",
+            'button' => 'Finish signing in',
+            'below' => 'If you did not just sign in, someone has your password. Change it, and tell the site’s administrator.',
+        ],
+        'sign-in-link' => [
+            'subject' => 'Your sign-in link for Mojave River Valley',
+            'above' => 'Use the button to sign in to Mojave River Valley. You do not need your password.',
+            'button' => 'Sign in',
+            'below' => "The link works once, within {minutes} minutes.\n\nIf you did not ask for it, ignore this email. Do not forward it: anyone with the link can sign in as you.",
         ],
         'password-reset' => [
             'subject' => 'Reset Password Notification',

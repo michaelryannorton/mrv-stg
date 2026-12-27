@@ -2,6 +2,8 @@
 
 namespace App\Support\Emails;
 
+use App\Services\Emails\SavedWording;
+use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
 
 /**
@@ -9,11 +11,34 @@ use Illuminate\Support\Str;
  * greeting, text above and below the button, button label and sign-off, and `phrases` holds the pieces that several
  * emails share or that depend on a count or a choice.
  *
+ * An administrator can change the words on the Emails screen. What was published there is used in place of the words in
+ * the file (App\Services\Emails\SavedWording), except for the emails listed in EditableWording::LOCKED.
+ *
  * A {name} in the words is replaced by a value. Values are put in once, so a value that itself reads "{name}" stays as
  * it is, and a plain string is treated as words from outside (EmailValue::text).
  */
 class EmailWording
 {
+    /** @var array<string, true>|null the entries read since entriesOf() began */
+    private static ?array $read = null;
+
+    /**
+     * The entries (templates and phrases) whose words an email uses.
+     *
+     * @return list<string>
+     */
+    public static function entriesOf(Notification $notification): array
+    {
+        self::$read = [];
+        try {
+            $notification->toMail(EmailSamples::person());
+
+            return array_keys(self::$read);
+        } finally {
+            self::$read = null;
+        }
+    }
+
     /**
      * An email in the standard layout.
      *
@@ -21,8 +46,11 @@ class EmailWording
      */
     public static function message(string $template, array $values = [], ?string $buttonUrl = null): EmailMessage
     {
-        $words = self::template($template);
         $values = array_map(EmailValue::from(...), $values);
+        if (($saved = self::saved($template, $values)) !== null) {
+            return self::edited($template, $saved, $values, $buttonUrl);
+        }
+        $words = self::template($template);
 
         $mail = self::start($template, $words, $values);
         $mail->greeting(self::inline($words['greeting'] ?? self::shared('greeting'), $values));
@@ -49,7 +77,7 @@ class EmailWording
      */
     public static function note(string $template, array $values, string $pageUrl, string $choicesUrl, bool $outsider): EmailMessage
     {
-        $words = self::template($template);
+        $words = self::saved($template, $values) ?? self::template($template);
         $raw = array_map(fn ($value) => $value instanceof EmailValue ? implode("\n\n", $value->paragraphs) : $value, $values);
         $fill = fn (string $text) => trim(self::replace($text, $raw));
 
@@ -60,16 +88,38 @@ class EmailWording
                 'body' => $fill($words['body']),
                 'pageUrl' => $pageUrl,
                 'see' => $fill($words['button']),
-                'closing' => $fill($words['below']),
+                'closing' => $fill($words['below'] ?? ''),
                 'settingsUrl' => $choicesUrl,
-                'settingsLabel' => $fill(self::shared($outsider ? 'note_choices_outsider' : 'note_choices')),
-                'signOff' => $words['sign_off'] ?? self::shared('sign_off'),
+                'settingsLabel' => self::label($outsider ? 'note_choices_outsider' : 'note_choices', $raw),
+                'signOff' => $fill($words['sign_off'] ?? self::shared('sign_off')),
             ])
             ->unsubscribe($choicesUrl);
     }
 
     /**
-     * The subject line of an email, for a caller that needs it before the email is made.
+     * An email whose words were changed on the Emails screen: the standard layout, with the text read as Markdown as a
+     * whole, so that lists, headings and quotes work, and a plain-text version without the marks.
+     *
+     * @param  array<string, string>  $words
+     * @param  array<string, EmailValue>  $values
+     */
+    private static function edited(string $template, array $words, array $values, ?string $buttonUrl): EmailMessage
+    {
+        $line = fn (string $text) => Str::squish(self::inline($text, $values));
+        $text = fn (string $text) => EmailText::markdown(implode("\n\n", self::paragraphs($text, $values)));
+
+        $mail = self::start($template, $words, $values)->markdown('emails.edited', [
+            'opening' => EmailText::line($line($words['greeting'] ?? self::shared('greeting')), '# '),
+            'above' => $text($words['above'] ?? ''),
+            'below' => $text($words['below'] ?? ''),
+            'closing' => EmailText::line($line($words['sign_off'] ?? self::shared('sign_off'))),
+        ]);
+
+        return $buttonUrl === null ? $mail : $mail->action(self::plain($words['button'], $values), $buttonUrl);
+    }
+
+    /**
+     * The subject line of an email as the code has it, for a caller that needs one before the email is made.
      *
      * @param  array<string, string|EmailValue>  $values
      */
@@ -85,7 +135,19 @@ class EmailWording
      */
     public static function phrase(string $key, array $values = []): EmailValue
     {
-        return EmailValue::markdown(self::inline(self::shared($key), array_map(EmailValue::from(...), $values)));
+        $values = array_map(EmailValue::from(...), $values);
+        $saved = self::saved("phrases.{$key}", $values);
+
+        return EmailValue::markdown(self::inline($saved['text'] ?? self::shared($key), $values));
+    }
+
+    /** @param  array<string, string>  $raw  values as they are, for a view that escapes them */
+    private static function label(string $key, array $raw): string
+    {
+        // Only what the phrase itself has a value for, whichever email it stands in.
+        $values = array_intersect_key($raw, ['group' => true]);
+
+        return self::replace(self::saved("phrases.{$key}", $values)['text'] ?? self::shared($key), $raw);
     }
 
     /** A phrase with one form for one thing (`one`) and another for more (`many`, which may use {count}). */
@@ -98,6 +160,21 @@ class EmailWording
     public static function listed(array $names): string
     {
         return count($names) > 1 ? implode(', ', array_slice($names, 0, -1)).' and '.array_slice($names, -1)[0] : ($names[0] ?? '');
+    }
+
+    /**
+     * The words changed on the Emails screen, if this entry has any in use.
+     *
+     * @param  array<string, string|EmailValue>  $values
+     * @return array<string, string>|null
+     */
+    private static function saved(string $entry, array $values): ?array
+    {
+        if (self::$read !== null) {
+            self::$read[$entry] = true;
+        }
+
+        return app(SavedWording::class)->for($entry, array_keys($values));
     }
 
     /** @return array<string, string|false> */

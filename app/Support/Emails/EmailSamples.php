@@ -44,7 +44,8 @@ class EmailSamples
         $inviter = 'Sample Administrator';
 
         $mails = [
-            'second-step-code' => new N\SecondStepCode('482 913'),
+            'second-step-code' => new N\SecondStepCode('482 913', url('/two-step/link/SAMPLE-TOKEN')),
+            'sign-in-link' => new N\SignInLinkMail(url('/login/link/SAMPLE-TOKEN')),
             'password-reset' => new ResetPassword('SAMPLE-TOKEN'),
         ];
         foreach (['artist', 'editor', 'market_manager', 'organization_manager', 'resident', 'curator'] as $role) {

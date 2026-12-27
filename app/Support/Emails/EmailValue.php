@@ -51,6 +51,12 @@ final class EmailValue
         return new self('', []);
     }
 
+    /** The value without its Markdown marks: the words of a link, not its address. */
+    public function words(): string
+    {
+        return str_replace('**', '', preg_replace('/\[([^\]]+)\]\([^)]*\)/', '$1', $this->plain));
+    }
+
     public static function from(string|self $value): self
     {
         return is_string($value) ? self::text($value) : $value;

@@ -1,6 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { FormEventHandler, useRef } from 'react';
 
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
@@ -28,6 +28,12 @@ export default function Login({ status, canResetPassword }: LoginProps) {
         remember: false,
     });
 
+    // The same form, sent to a different address: only the email is needed for a link.
+    const emailField = useRef<HTMLInputElement>(null);
+    const sendLink = () => {
+        if (emailField.current?.reportValidity()) post(route('login.link.send'), { onFinish: () => reset('password') });
+    };
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         post(route('login'), {
@@ -36,7 +42,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
     };
 
     return (
-        <AuthLayout title="Log in to your account" description="Enter your email and password below to log in">
+        <AuthLayout title="Log in to your account" description="Use your password, or have a sign-in link sent to you">
             <Head title="Log in" />
 
             {status && (
@@ -51,6 +57,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         <Label htmlFor="email">Email address</Label>
                         <Input
                             id="email"
+                            ref={emailField}
                             type="email"
                             required
                             autoFocus
@@ -82,7 +89,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                     </div>
 
                     <div className="flex items-center space-x-3">
-                        <Checkbox id="remember" name="remember" />
+                        <Checkbox id="remember" checked={data.remember} onCheckedChange={(on) => setData('remember', on === true)} />
                         <Label htmlFor="remember">Remember me</Label>
                     </div>
 
@@ -90,6 +97,19 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                         Log in
                     </Button>
+
+                    <div className="text-muted-foreground flex items-center gap-3 text-sm" aria-hidden="true">
+                        <span className="bg-border h-px flex-1" />
+                        or
+                        <span className="bg-border h-px flex-1" />
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Button type="button" variant="outline" className="w-full" disabled={processing} onClick={sendLink}>
+                            Email me a sign-in link
+                        </Button>
+                        <p className="text-muted-foreground text-center text-sm">No password needed. Enter your email address above first.</p>
+                    </div>
                 </div>
             </form>
         </AuthLayout>

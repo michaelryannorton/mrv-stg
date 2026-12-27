@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\SecondStepController;
+use App\Http\Controllers\Auth\SignInLinkController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,11 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
+
+    // Signing in with an emailed link in place of a password.
+    Route::post('login/link', [SignInLinkController::class, 'send'])->middleware('throttle:10,10')->name('login.link.send');
+    Route::get('login/link/{token}', [SignInLinkController::class, 'show'])->middleware('throttle:30,1')->name('login.link.show');
+    Route::post('login/link/{token}', [SignInLinkController::class, 'store'])->middleware('throttle:10,1')->name('login.link.store');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
@@ -42,6 +48,9 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:6,1')
         ->name('invitation.store');
 });
+
+// The link in the email with a sign-in code. Open to a signed-out browser, which is told where to open it instead.
+Route::get('two-step/link/{token}', [SecondStepController::class, 'link'])->middleware('throttle:30,1')->name('two-step.link');
 
 Route::middleware('auth')->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)

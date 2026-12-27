@@ -3,34 +3,43 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Emails\EditableWording;
 use App\Support\Emails\EmailCatalog;
 use App\Support\Emails\EmailPreview;
 use App\Support\Emails\EmailSamples;
+use App\Support\Emails\EmailWording;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** The emails the site sends: a list, and each one as it arrives, made with sample data. Read-only. */
+/** The emails the site sends: a list, and each one as it arrives, made with sample data. */
 class EmailController extends Controller
 {
     public function index(): Response
     {
         $samples = EmailSamples::all();
-        $person = EmailSamples::person();
+        $states = EmailWordingController::states();
 
         return Inertia::render('admin/emails/index', [
             'sections' => array_map(fn (array $section) => [
                 'title' => $section['title'],
                 'intro' => $section['intro'],
-                'emails' => array_map(fn (array $email) => [
-                    'key' => $email['key'],
-                    'number' => $email['number'],
-                    'title' => $email['title'],
-                    'subjects' => array_values(array_unique(array_map(fn (string $id) => $samples[$id]->toMail($person)->subject, array_keys($email['samples'])))),
-                    'recipient' => Str::before(EmailCatalog::words($email['recipient']), '. '),
-                    'timing' => EmailCatalog::DELIVERY[$email['delivery']],
-                ], $section['emails']),
+                'emails' => array_map(function (array $email) use ($samples, $states) {
+                    $mails = array_map(fn (string $id) => $samples[$id]->toMail(EmailSamples::person()), array_keys($email['samples']));
+                    $entries = array_map(fn ($mail) => $mail->template, $mails);
+
+                    return [
+                        'key' => $email['key'],
+                        'number' => $email['number'],
+                        'title' => $email['title'],
+                        'subjects' => array_values(array_unique(array_map(fn ($mail) => $mail->subject, $mails))),
+                        'recipient' => Str::before(EmailCatalog::words($email['recipient']), '. '),
+                        'timing' => EmailCatalog::DELIVERY[$email['delivery']],
+                        'edited' => array_any($entries, fn (string $entry) => isset($states[$entry]['words'])),
+                        'draft' => array_any($entries, fn (string $entry) => $states[$entry]['draft'] ?? false),
+                    ];
+                }, $section['emails']),
             ], EmailCatalog::shown()),
         ]);
     }
@@ -40,7 +49,10 @@ class EmailController extends Controller
         $email = EmailCatalog::find($key) ?? abort(404);
         $version = (string) $request->query('version', '');
         $version = isset($email['samples'][$version]) ? $version : array_key_first($email['samples']);
-        $preview = EmailPreview::of(EmailSamples::all()[$version]);
+        $sample = EmailSamples::all()[$version];
+        $preview = EmailPreview::of($sample);
+        $state = EmailWordingController::states()[$preview->template] ?? null;
+        $phrases = array_intersect_key(EditableWording::phrases(), array_flip(EmailWording::entriesOf($sample)));
 
         return Inertia::render('admin/emails/show', [
             'email' => [
@@ -64,17 +76,24 @@ class EmailController extends Controller
                 'text' => trim($preview->text),
                 'unsubscribe' => str_contains($preview->headers, 'List-Unsubscribe'),
             ],
+            'wording' => [
+                'entry' => $preview->template,
+                'locked' => EditableWording::isLocked($preview->template),
+                'edited' => isset($state['words']),
+                'draft' => $state['draft'] ?? false,
+                'phrases' => array_map(fn (string $entry, string $label) => ['entry' => $entry, 'label' => $label], array_keys($phrases), $phrases),
+            ],
             'values' => array_map(fn (string $name) => [
                 'name' => $name,
                 'about' => EmailCatalog::VALUES[$name] ?? '',
-                'sample' => Str::limit($this->unformatted($preview->values[$name]->plain), 160),
+                'sample' => Str::limit($preview->values[$name]->words(), 160),
             ], array_keys($preview->values)),
         ]);
     }
 
-    /** A value without its Markdown marks: the words of a link, not its address. */
-    private function unformatted(string $value): string
+    /** The email a sample belongs to. @return array<string, mixed> */
+    public static function holding(string $sample): array
     {
-        return str_replace('**', '', preg_replace('/\[([^\]]+)\]\([^)]*\)/', '$1', $value));
+        return collect(EmailCatalog::shown())->flatMap(fn (array $section) => $section['emails'])->first(fn (array $email) => isset($email['samples'][$sample]));
     }
 }

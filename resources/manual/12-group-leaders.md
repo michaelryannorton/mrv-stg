@@ -10,7 +10,7 @@ This part of the manual is about the site's screens. For advice on leading a gro
 - **Co-organizer.** Invites people, edits the group's page, removes and bans moderators and members, and handles reports.
 - **Moderator.** Handles reports, looks after conversations, photos and files, and removes or bans members where the group has that setting on.
 
-Owners, co-organizers and moderators are asked for a code, sent by email, as well as their password. A new device asks again.
+Owners, co-organizers and moderators are asked for a code, sent by email, as well as their password. The email also has a button to press in place of typing the code; it works in the browser where you are signing in. A new device asks again.
 
 ## Inviting people {#help-leaders-invite}
 

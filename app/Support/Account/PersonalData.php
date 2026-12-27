@@ -149,6 +149,8 @@ class PersonalData
         'public_submissions.reviewed_by' => 'work done on another person’s item',
         'reports.subject_user_id' => 'a report about a person could show who sent it',
         'site_settings.updated_by' => 'the site’s own content',
+        'email_wordings.updated_by' => 'the site’s own content',
+        'email_wordings.published_by' => 'the site’s own content',
         'users.invited_by_user_id' => 'names another person',
         'users.suspended_by' => 'names another person',
     ];

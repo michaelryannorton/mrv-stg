@@ -9,10 +9,12 @@ use App\Support\Safety\SafetyAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * The second sign-in step: a six-digit code emailed to administrators, editors and curators, and to those who run or moderate a group.
- * A device can be remembered; a change of password ends that.
+ * The email also has a link that does the same as typing the code, in the browser that asked for it. A device can be
+ * remembered; a change of password ends that.
  */
 class SecondStep
 {
@@ -60,8 +62,9 @@ class SecondStep
     public static function send(Request $request, User $user): bool
     {
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $token = Str::random(48);
         try {
-            $user->notify(new SecondStepCode($code));
+            $user->notify(new SecondStepCode($code, route('two-step.link', $token)));
         } catch (\Throwable $e) {
             report($e);
 
@@ -70,6 +73,7 @@ class SecondStep
         $request->session()->put('second_step_code', [
             'user' => $user->id,
             'hash' => Hash::make($code),
+            'link' => hash('sha256', $token),
             'until' => now()->addMinutes(config('auth.second_step.code_minutes'))->getTimestamp(),
             'tries' => 0,
         ]);
@@ -88,9 +92,8 @@ class SecondStep
 
             return false;
         }
-        $request->session()->forget('second_step_code');
         $request->session()->regenerate();
-        $request->session()->put('second_step', $user->id);
+        self::markPassed($request, $user);
         if ($remember) {
             $days = config('auth.second_step.remember_days');
             Cookie::queue(self::COOKIE, json_encode([
@@ -101,6 +104,31 @@ class SecondStep
         }
 
         return true;
+    }
+
+    /** The link in the email with the code. It is right only in the session that asked for the code. */
+    public static function checkLink(Request $request, User $user, string $token): bool
+    {
+        if (! self::waiting($request, $user)
+            || ! hash_equals((string) ($request->session()->get('second_step_code')['link'] ?? ''), hash('sha256', $token))) {
+            return false;
+        }
+        $request->session()->regenerate();
+        self::markPassed($request, $user);
+
+        return true;
+    }
+
+    public static function markPassed(Request $request, User $user): void
+    {
+        $request->session()->forget('second_step_code');
+        $request->session()->put('second_step', $user->id);
+    }
+
+    /** Enough of an address to know which mailbox to look in. */
+    public static function masked(string $email): string
+    {
+        return Str::mask($email, '•', 2, max(0, strpos($email, '@') - 2));
     }
 
     private static function fingerprint(User $user): string

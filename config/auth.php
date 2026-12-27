@@ -129,6 +129,9 @@ return [
         'code_minutes' => 10,
     ],
 
+    // How long an emailed sign-in link works.
+    'sign_in_link_minutes' => 15,
+
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
 ];

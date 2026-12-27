@@ -131,9 +131,23 @@ Administrators, editors and curators, and anyone who owns, co-organizes or moder
 - **Reading one.** Open an email to see it as it arrives, at the width of a computer or a phone, or its plain-text version, which some mail programs show instead. Where an email has several versions, such as one for a member and one for someone outside the group, choose the version above the preview.
 - **What is filled in.** The table under the preview lists the parts that change from one email to the next, such as a name or a date, with the sample used.
 - **Samples.** Names, dates and codes in a preview are samples, and its links do nothing. Looking at an email sends nothing.
-- **Changing the words.** This screen shows the emails and does not change them.
 
-The emails that come to you as an administrator:
+### Changing the words of an email {#help-admin-email-words}
+
+Open an email and choose **Change the words**. The preview beside or below the boxes follows your typing.
+
+- **Drafts.** **Save draft** keeps your changes on the site, so they are there after you sign out and in again, and on another device. People keep getting the current words until you choose **Publish**. An email has one draft, which other administrators see too.
+- **Undoing.** **Discard changes** drops the draft and what you have typed, and brings back the current words. **Use the original words** goes back to the words the site came with. Under **History**, **Bring back** puts earlier published words in the draft.
+- **Text.** The larger boxes have headings, bold, italic, lists, quotes, links and a line across. The two buttons at the right of the toolbar switch between the formatted view and Markdown. Pictures and tables are not available.
+- **Parts that are filled in.** A name in braces, such as {group}, becomes the real thing when the email is sent. Choose one from **Insert**, or type it. Some have to stay, such as the link to a person's email choices; the table under the boxes says which.
+- **Links** go to this site only.
+- **Checking.** A problem is described in red under its box, and the email cannot be published until it is put right. **Send me a test** sends what is in the boxes to your own address and to nobody else.
+- **Two people at once.** If another administrator has changed the same email since you opened it, your change is refused and nothing is overwritten. Copy your text, open the screen again and put it in.
+- **Shared phrases**, at the top of the list of emails, are short pieces that several emails use, or that depend on a number, such as "one new thing" and "3 things". A change to one shows in each email that uses it.
+- **Emails that cannot be changed.** Emails that carry a code or a personal link, or that are about the safety of an account, say so on their page.
+- **Download changed words** gives you a file of the published words and the drafts.
+
+### The emails that come to you {#help-admin-email-yours}
 
 - **Event submissions:** one email at 8:07 AM Pacific on days when any are waiting.
 - **Art:** one when an artist sends something for review.

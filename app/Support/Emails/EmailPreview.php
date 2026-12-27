@@ -31,8 +31,8 @@ class EmailPreview
             [$html, $text] = array_map(fn (string $view) => (string) view($view, $data)->render(), $message->view);
         } else {
             $markdown = app(Markdown::class);
-            $html = (string) $markdown->render('notifications::email', $data);
-            $text = (string) $markdown->renderText('notifications::email', $data);
+            $html = (string) $markdown->render($message->markdown, $data);
+            $text = (string) $markdown->renderText($message->markdown, $data);
         }
         $email = new Email;
         foreach ($message->callbacks as $callback) {

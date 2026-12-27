@@ -20,7 +20,11 @@ export default function TwoStep({ email, sent, days, status }: TwoStepProps) {
     return (
         <AuthLayout
             title="Enter your sign-in code"
-            description={sent ? `We sent a six-digit code to ${email}.` : `The code could not be sent to ${email}. Try sending it again.`}
+            description={
+                sent
+                    ? `We sent a six-digit code to ${email}. Type it here, or use the button in the email.`
+                    : `The code could not be sent to ${email}. Try sending it again.`
+            }
         >
             <Head title="Sign-in code" />
             <p role="status" className={status ? 'text-center text-sm' : 'sr-only'}>

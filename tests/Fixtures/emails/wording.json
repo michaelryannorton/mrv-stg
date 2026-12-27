@@ -1,7 +1,12 @@
 {
     "second-step-code": {
         "subject": "Your sign-in code for Mojave River Valley",
-        "text": "Mojave River Valley: https://mojaverivervalley.org\n\n# Hello,\n\nYour sign-in code is:\n\n**482 913**\n\nIt works for 10 minutes, in the browser where you asked for it.\n\nIf you did not just sign in, someone has your password. Change it, and tell the site’s administrator.\n\nMojave River Valley\n\n© 2026 Mojave River Valley. All rights reserved.\n",
+        "text": "Mojave River Valley: https://mojaverivervalley.org\n\n# Hello,\n\nYour sign-in code is:\n\n**482 913**\n\nType it where you are signing in, or use the button in that same browser. Both work for 10 minutes.\n\nFinish signing in: https://mojaverivervalley.org/two-step/link/SAMPLE-TOKEN\n\nIf you did not just sign in, someone has your password. Change it, and tell the site’s administrator.\n\nMojave River Valley\n\nIf you're having trouble clicking the \"Finish signing in\" button, copy and paste the URL below\ninto your web browser: [https://mojaverivervalley.org/two-step/link/SAMPLE-TOKEN](https://mojaverivervalley.org/two-step/link/SAMPLE-TOKEN)\n\n© 2026 Mojave River Valley. All rights reserved.\n",
+        "headers": ""
+    },
+    "sign-in-link": {
+        "subject": "Your sign-in link for Mojave River Valley",
+        "text": "Mojave River Valley: https://mojaverivervalley.org\n\n# Hello,\n\nUse the button to sign in to Mojave River Valley. You do not need your password.\n\nSign in: https://mojaverivervalley.org/login/link/SAMPLE-TOKEN\n\nThe link works once, within 15 minutes.\n\nIf you did not ask for it, ignore this email. Do not forward it: anyone with the link can sign in as you.\n\nMojave River Valley\n\nIf you're having trouble clicking the \"Sign in\" button, copy and paste the URL below\ninto your web browser: [https://mojaverivervalley.org/login/link/SAMPLE-TOKEN](https://mojaverivervalley.org/login/link/SAMPLE-TOKEN)\n\n© 2026 Mojave River Valley. All rights reserved.\n",
         "headers": ""
     },
     "password-reset": {

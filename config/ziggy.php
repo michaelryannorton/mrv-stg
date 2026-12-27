@@ -21,6 +21,8 @@ return [
         'sign_in' => [
             'home',
             'login',
+            'login.link.send',
+            'login.link.store',
             'password.request',
             'password.email',
             'password.reset',

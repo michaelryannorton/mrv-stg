@@ -113,4 +113,7 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    // Off: each email is sent with the words in lang/en/emails.php, whatever was published on the Emails screen.
+    'custom_wording' => (bool) env('MAIL_CUSTOM_WORDING', true),
+
 ];

@@ -33,6 +33,7 @@ class ScreenHelp
         'admin.attendance.*' => ['help-admin-groups'],
         'admin.reports.*' => ['help-admin-groups'],
         'admin.safety.*' => ['help-admin-safety'],
+        'admin.emails.wording.*' => ['help-admin-email-words'],
         'admin.emails.*' => ['help-admin-email'],
         'admin.channels.*' => ['help-admin-places'],
         'admin.places.*' => ['help-admin-places'],
