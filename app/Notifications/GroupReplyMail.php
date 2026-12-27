@@ -2,10 +2,10 @@
 
 namespace App\Notifications;
 
-use App\Support\Groups\MailText;
+use App\Support\Emails\EmailValue;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Str;
 
 /**
  * That someone started a conversation, or replied in one. It carries the conversation's title and a link, not what was
@@ -29,16 +29,10 @@ class GroupReplyMail extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $group = MailText::plain($this->groupName);
-
-        return (new MailMessage)
-            ->subject(__("groups.mail.{$this->kind}.subject", ['title' => Str::squish($this->title)]))
-            ->greeting(__('groups.mail.greeting'))
-            ->line(__("groups.mail.{$this->kind}.intro", ['group' => $group]))
-            ->line(MailText::plain($this->title))
-            ->action(__("groups.mail.{$this->kind}.action"), $this->topicUrl)
-            ->line(__('groups.mail.event.choose', ['group' => $group, 'link' => $this->settingsUrl]))
-            ->salutation(__('groups.mail.sign_off'))
-            ->withSymfonyMessage(fn ($message) => $message->getHeaders()->addTextHeader('List-Unsubscribe', "<{$this->settingsUrl}>"));
+        return EmailWording::message("conversation-{$this->kind}", [
+            'group' => $this->groupName,
+            'title' => $this->title,
+            'choices' => EmailWording::phrase('choices', ['group' => $this->groupName, 'link' => EmailValue::markdown($this->settingsUrl)]),
+        ], $this->topicUrl)->unsubscribe($this->settingsUrl);
     }
 }

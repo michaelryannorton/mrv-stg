@@ -3,7 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\GroupSignup;
-use App\Support\Groups\MailText;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -19,13 +19,9 @@ class GroupSignupConfirmation extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject(__('groups.mail.confirm_signup.subject'))
-            ->greeting(__('groups.mail.greeting'))
-            ->line(__('groups.mail.confirm_signup.intro', ['group' => MailText::plain($this->groupName)]))
-            ->action(__('groups.mail.confirm_signup.action'), route('groups.join.confirm', $this->token))
-            ->line(__('groups.mail.confirm_signup.works', ['hours' => GroupSignup::HOURS]))
-            ->line(__('groups.mail.confirm_signup.ignore'))
-            ->salutation(__('groups.mail.sign_off'));
+        return EmailWording::message('group-signup-confirm', [
+            'group' => $this->groupName,
+            'hours' => (string) GroupSignup::HOURS,
+        ], route('groups.join.confirm', $this->token));
     }
 }

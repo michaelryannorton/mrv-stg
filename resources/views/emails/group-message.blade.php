@@ -4,9 +4,9 @@
     <p>{{ $intro }}</p>
     <h1 style="font-size:20px;">{{ $heading }}</h1>
     <p style="white-space:pre-line;">{{ $body }}</p>
-    <p><a href="{{ $pageUrl }}">{{ __('groups.mail.message.see') }}</a></p>
-    <p style="font-size:14px; color:#4b5563;">{{ __('groups.mail.message.no_reply') }}</p>
+    <p><a href="{{ $pageUrl }}">{{ $see }}</a></p>
+    <p style="font-size:14px; color:#4b5563;">{{ $closing }}</p>
     <p style="font-size:14px; color:#4b5563;"><a href="{{ $settingsUrl }}">{{ $settingsLabel }}</a></p>
-    <p style="font-size:14px; color:#4b5563;">{{ __('groups.mail.sign_off') }}</p>
+    <p style="font-size:14px; color:#4b5563;">{{ $signOff }}</p>
 </body>
 </html>

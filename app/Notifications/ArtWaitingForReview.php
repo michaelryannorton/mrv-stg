@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -18,12 +19,6 @@ class ArtWaitingForReview extends Notification
 
     public function toMail(User $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject("Waiting for review: {$this->artistName}'s artist page")
-            ->greeting("Hello {$notifiable->name},")
-            ->line("{$this->artistName} has sent something for their artist page: changes, photos or a show. They do not show until someone approves them.")
-            ->action('Look at what is waiting', route('arts.changes.index'))
-            ->line('You get no second email while something from this artist is still waiting.')
-            ->salutation('Mojave River Valley');
+        return EmailWording::message('art-waiting', ['name' => $notifiable->name, 'artist' => $this->artistName], route('arts.changes.index'));
     }
 }

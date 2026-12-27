@@ -19,6 +19,7 @@ use App\Notifications\GroupDigestMail;
 use App\Notifications\GroupEventMail;
 use App\Notifications\GroupMessageMail;
 use App\Notifications\GroupReplyMail;
+use App\Support\Emails\EmailWording;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -896,7 +897,7 @@ class GroupNotices
 
         return new GroupMessageMail(
             $group->name,
-            __('groups.mail.welcome.subject', ['group' => $group->name]),
+            EmailWording::subject('group-welcome', ['group' => $group->name]),
             $group->welcome_message,
             null,
             route('groups.show', $group->slug),

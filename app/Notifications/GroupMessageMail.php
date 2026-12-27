@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -32,25 +33,17 @@ class GroupMessageMail extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $group = Str::squish($this->groupName);
+        $template = match (true) {
+            $this->welcome => 'group-welcome',
+            $this->event === null => 'announcement',
+            default => 'announcement-event',
+        };
 
-        return (new MailMessage)
-            ->subject($this->welcome
-                ? Str::squish($this->subjectLine)
-                : __('groups.mail.message.subject', ['group' => $group, 'subject' => Str::squish($this->subjectLine)]))
-            ->view(['emails.group-message', 'emails.group-message-text'], [
-                'intro' => match (true) {
-                    $this->welcome => __('groups.mail.welcome.intro', ['group' => $group]),
-                    $this->event === null => __('groups.mail.message.announcement', ['group' => $group]),
-                    default => __('groups.mail.message.event', ['group' => $group, 'event' => $this->event]),
-                },
-                'heading' => $this->subjectLine,
-                'body' => $this->body,
-                'pageUrl' => $this->pageUrl,
-                'settingsUrl' => $this->settingsUrl,
-                'settingsLabel' => __($this->outsider ? 'groups.mail.message.choose_outsider' : 'groups.mail.message.choose', ['group' => $group]),
-                'group' => $group,
-            ])
-            ->withSymfonyMessage(fn ($message) => $message->getHeaders()->addTextHeader('List-Unsubscribe', "<{$this->settingsUrl}>"));
+        return EmailWording::note($template, [
+            'group' => Str::squish($this->groupName),
+            'subject' => $this->subjectLine,
+            'event' => (string) $this->event,
+            'message' => $this->body,
+        ], $this->pageUrl, $this->settingsUrl, $this->outsider);
     }
 }

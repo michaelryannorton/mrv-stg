@@ -2,10 +2,10 @@
 
 namespace App\Notifications;
 
-use App\Support\Groups\MailText;
+use App\Support\Emails\EmailValue;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Str;
 
 /** One message about one group event. */
 class GroupEventMail extends Notification
@@ -31,27 +31,15 @@ class GroupEventMail extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $title = MailText::plain($this->title);
-        $group = MailText::plain($this->groupName);
+        $reason = $this->note === null || trim($this->note) === '' ? null : $this->note;
 
-        $mail = (new MailMessage)
-            // The subject is plain text, so the title keeps its punctuation there; the lines below are read as Markdown.
-            ->subject(__("groups.mail.event.{$this->kind}.subject", ['title' => Str::squish($this->title)]))
-            ->greeting(__('groups.mail.greeting'))
-            ->line(__("groups.mail.event.{$this->kind}.intro", ['group' => $group]));
-        if ($this->note !== null && trim($this->note) !== '') {
-            $mail->line(__('groups.mail.event.note', ['note' => MailText::plain($this->note)]));
-        }
-        $mail->line($title)
-            ->line(__('groups.mail.event.when', ['when' => $this->when]));
-        if ($this->place !== null) {
-            $mail->line(__('groups.mail.event.where', ['place' => MailText::plain($this->place)]));
-        }
-
-        return $mail
-            ->action(__('groups.mail.event.action'), $this->eventUrl)
-            ->line(__($this->outsider ? 'groups.mail.event.choose_outsider' : 'groups.mail.event.choose', ['group' => $group, 'link' => $this->settingsUrl]))
-            ->salutation(__('groups.mail.sign_off'))
-            ->withSymfonyMessage(fn ($message) => $message->getHeaders()->addTextHeader('List-Unsubscribe', "<{$this->settingsUrl}>"));
+        return EmailWording::message("event-{$this->kind}", [
+            'group' => $this->groupName,
+            'title' => $this->title,
+            'when' => EmailValue::markdown($this->when),
+            'where' => $this->place === null ? EmailValue::nothing() : EmailWording::phrase('event_where', ['place' => $this->place]),
+            'reason' => $reason === null ? EmailValue::nothing() : EmailWording::phrase('event_reason', ['reason' => $reason]),
+            'choices' => EmailWording::phrase($this->outsider ? 'choices_outsider' : 'choices', ['group' => $this->groupName, 'link' => EmailValue::markdown($this->settingsUrl)]),
+        ], $this->eventUrl)->unsubscribe($this->settingsUrl);
     }
 }

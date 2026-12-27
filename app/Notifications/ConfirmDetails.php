@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -26,13 +27,10 @@ class ConfirmDetails extends Notification
 
     public function toMail(User $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject("Are the details for {$this->name} still current?")
-            ->greeting("Hello {$notifiable->name},")
-            ->line("You look after the page for {$this->name} on Mojave River Valley. Visitors use it to plan a trip, so we ask now and then whether it is still right: hours, address, what is sold, how to reach you.")
-            ->line('The button opens the page for it, where you can look over the details, tap **Confirm current** if they are right, or change them if they are not.')
-            ->action('Review and confirm', $this->url)
-            ->line('The button signs you in and works for '.(int) config('details.link_days').' days. You will not be asked about the same page more than once a month.')
-            ->salutation('Mojave River Valley');
+        return EmailWording::message('confirm-details', [
+            'name' => $notifiable->name,
+            'page' => $this->name,
+            'days' => (string) (int) config('details.link_days'),
+        ], $this->url);
     }
 }

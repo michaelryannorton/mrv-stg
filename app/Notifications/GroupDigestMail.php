@@ -2,7 +2,8 @@
 
 namespace App\Notifications;
 
-use App\Support\Groups\MailText;
+use App\Support\Emails\EmailValue;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -25,24 +26,27 @@ class GroupDigestMail extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)
-            ->subject(trans_choice('groups.mail.digest.subject', count($this->items), ['count' => count($this->items)]))
-            ->greeting(__('groups.mail.greeting'))
-            ->line(__('groups.mail.digest.intro'));
-
-        foreach (collect($this->items)->groupBy('group') as $group => $items) {
-            $mail->line('**'.MailText::plain((string) $group).'**');
-            foreach ($items as $item) {
-                $mail->line('- '.__("groups.mail.digest.{$item['kind']}").': ['.MailText::plain($item['title']).']('.$item['url'].')');
+        $items = [];
+        foreach (collect($this->items)->groupBy('group') as $group => $inGroup) {
+            $items[] = EmailWording::phrase('digest_group', ['group' => (string) $group])->paragraphs[0];
+            foreach ($inGroup as $item) {
+                $items[] = EmailWording::phrase('digest_item', [
+                    'kind' => EmailWording::phrase("digest_kind.{$item['kind']}"),
+                    'title' => $item['title'],
+                    'link' => EmailValue::markdown($item['url']),
+                ])->paragraphs[0];
             }
         }
+        $choices = [];
         foreach ($this->settings as $group => $link) {
-            $mail->line(__('groups.mail.event.choose', ['group' => MailText::plain((string) $group), 'link' => $link]));
+            $choices[] = EmailWording::phrase('choices', ['group' => (string) $group, 'link' => EmailValue::markdown($link)])->paragraphs[0];
         }
 
-        return $mail
-            ->line(__('groups.mail.digest.account', ['link' => $this->accountUrl]))
-            ->salutation(__('groups.mail.sign_off'))
-            ->withSymfonyMessage(fn ($message) => $message->getHeaders()->addTextHeader('List-Unsubscribe', '<'.collect($this->settings)->first().'>'));
+        return EmailWording::message('group-summary', [
+            'things' => EmailWording::counted('digest_things', count($this->items)),
+            'items' => EmailValue::paragraphs($items),
+            'choices' => EmailValue::paragraphs($choices),
+            'summary_link' => EmailValue::markdown($this->accountUrl),
+        ])->unsubscribe(collect($this->settings)->first());
     }
 }

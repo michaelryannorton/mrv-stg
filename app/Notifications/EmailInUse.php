@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -15,11 +16,6 @@ class EmailInUse extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject(__('account.mail.in_use.subject'))
-            ->greeting(__('account.mail.greeting'))
-            ->line(__('account.mail.in_use.intro'))
-            ->action(__('account.mail.in_use.action'), route('login'))
-            ->salutation(__('account.mail.sign_off'));
+        return EmailWording::message('address-in-use', [], route('login'));
     }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\ChannelController;
 use App\Http\Controllers\Admin\ClipController;
+use App\Http\Controllers\Admin\EmailController;
 use App\Http\Controllers\Admin\EventEditController;
 use App\Http\Controllers\Admin\EventModerationController;
 use App\Http\Controllers\Admin\GroupApplicationsController as AdminGroupApplicationsController;
@@ -485,6 +486,12 @@ Route::middleware(['auth'])->group(function () {
             Route::post('settings/reset/{part}', [SafetySettingsController::class, 'reset'])->name('settings.reset');
             Route::post('settings/restore/{entry}', [SafetySettingsController::class, 'restore'])->whereNumber('entry')->name('settings.restore');
         });
+    });
+
+    // The emails the site sends, each shown with sample data. Read-only.
+    Route::prefix('admin/emails')->name('admin.emails.')->middleware('role:administrator')->group(function () {
+        Route::get('/', [EmailController::class, 'index'])->name('index');
+        Route::get('{key}', [EmailController::class, 'show'])->name('show');
     });
 
     Route::prefix('admin/photos')->name('admin.photos.')->middleware('role:administrator')->group(function () {

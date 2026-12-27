@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Support\Groups\MailText;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -21,12 +21,6 @@ class GroupAccountExists extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject(__('groups.mail.account_exists.subject'))
-            ->greeting(__('groups.mail.greeting'))
-            ->line(__('groups.mail.account_exists.intro', ['group' => MailText::plain($this->groupName)]))
-            ->action(__('groups.mail.account_exists.action'), route('groups.join.show', $this->code))
-            ->line(__('groups.mail.account_exists.ignore'))
-            ->salutation(__('groups.mail.sign_off'));
+        return EmailWording::message('group-account-exists', ['group' => $this->groupName], route('groups.join.show', $this->code));
     }
 }

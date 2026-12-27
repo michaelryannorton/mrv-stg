@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Support\Emails\EmailValue;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -33,23 +35,12 @@ class GroupApplicationMail extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $group = Str::squish($this->groupName);
-        $body = __("groups.mail.application.{$this->kind}.body", ['group' => $group]);
-        if ($this->kind === 'declined' && filled($this->leaderMessage)) {
-            $body .= "\n\n".__('groups.mail.application.declined.message', ['message' => $this->leaderMessage]);
-        }
+        $message = $this->kind === 'declined' && filled($this->leaderMessage) ? $this->leaderMessage : null;
 
-        return (new MailMessage)
-            ->subject(__("groups.mail.application.{$this->kind}.subject", ['group' => $group]))
-            ->view(['emails.group-message', 'emails.group-message-text'], [
-                'intro' => __("groups.mail.application.{$this->kind}.intro", ['group' => $group]),
-                'heading' => __("groups.mail.application.{$this->kind}.heading", ['name' => $this->personName ?? '']),
-                'body' => $body,
-                'pageUrl' => $this->pageUrl,
-                'settingsUrl' => $this->settingsUrl,
-                'settingsLabel' => __($this->outsider ? 'groups.mail.message.choose_outsider' : 'groups.mail.message.choose', ['group' => $group]),
-                'group' => $group,
-            ])
-            ->withSymfonyMessage(fn ($message) => $message->getHeaders()->addTextHeader('List-Unsubscribe', "<{$this->settingsUrl}>"));
+        return EmailWording::note("application-{$this->kind}", [
+            'group' => Str::squish($this->groupName),
+            'person' => $this->personName ?? '',
+            'leaders_message' => $message === null ? EmailValue::nothing() : EmailWording::phrase('leaders_message', ['message' => EmailValue::markdown($message)]),
+        ], $this->pageUrl, $this->settingsUrl, $this->outsider);
     }
 }

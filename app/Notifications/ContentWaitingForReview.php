@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
@@ -23,12 +24,14 @@ class ContentWaitingForReview extends Notification
     {
         $hours = max(0, (int) $this->oldest->diffInHours(now()));
 
-        return (new MailMessage)
-            ->subject($this->count === 1 ? 'An item is waiting for review' : 'Items are waiting for review')
-            ->greeting('Hello,')
-            ->line($this->count === 1 ? 'One item is waiting for review.' : "{$this->count} items are waiting for review.")
-            ->line($hours < 1 ? 'The oldest came in within the last hour.' : ($hours === 1 ? 'The oldest has waited about an hour.' : "The oldest has waited about {$hours} hours."))
-            ->action('Open the queue', route('admin.safety.queue'))
-            ->salutation('Mojave River Valley');
+        return EmailWording::message('held-items', [
+            'items_are' => EmailWording::counted('held', $this->count),
+            'count_are' => EmailWording::counted('held_are', $this->count),
+            'oldest' => EmailWording::phrase('held_oldest.'.match (true) {
+                $hours < 1 => 'new',
+                $hours === 1 => 'hour',
+                default => 'hours',
+            }, ['hours' => (string) $hours]),
+        ], route('admin.safety.queue'));
     }
 }

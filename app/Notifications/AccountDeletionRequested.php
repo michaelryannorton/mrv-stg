@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -17,11 +18,6 @@ class AccountDeletionRequested extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject('A request to delete an account')
-            ->greeting('Hello,')
-            ->line('A person asked for their account to be deleted. Open it to see who, and remove it there.')
-            ->action('Open the account', route('admin.users.edit', $this->userId))
-            ->salutation('Mojave River Valley');
+        return EmailWording::message('deletion-requested', [], route('admin.users.edit', $this->userId));
     }
 }

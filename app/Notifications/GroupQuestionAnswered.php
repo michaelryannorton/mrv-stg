@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Support\Groups\MailText;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -19,12 +19,10 @@ class GroupQuestionAnswered extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject(__('groups.mail.answer.subject', ['group' => $this->groupName]))
-            ->greeting(__('groups.mail.greeting'))
-            ->line(__('groups.mail.answer.intro', ['group' => MailText::plain($this->groupName)]))
-            ->line(MailText::plain(Str::squish($this->reply)))
-            ->line(__('groups.mail.answer.asked', ['question' => MailText::plain(Str::limit(Str::squish($this->question), 200))]))
-            ->salutation(__('groups.mail.sign_off'));
+        return EmailWording::message('question-answered', [
+            'group' => $this->groupName,
+            'reply' => $this->reply,
+            'question' => Str::limit(Str::squish($this->question), 200),
+        ]);
     }
 }

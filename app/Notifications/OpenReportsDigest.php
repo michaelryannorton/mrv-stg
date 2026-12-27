@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Support\Emails\EmailValue;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -18,18 +20,10 @@ class OpenReportsDigest extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $count = count($this->lines);
-        $mail = (new MailMessage)
-            ->subject(($count === 1 ? '1 report' : "{$count} reports").' waiting in Groups'.($this->urgent ? " ({$this->urgent} urgent)" : ''))
-            ->greeting('Hello,');
-
-        foreach ($this->lines as $line) {
-            $mail->line($line);
-        }
-
-        return $mail
-            ->action('Open the report queue', route('admin.reports.index'))
-            ->line('This email is sent once a day, and only while a report is waiting.')
-            ->salutation('Mojave River Valley');
+        return EmailWording::message('reports-daily', [
+            'reports' => EmailWording::counted('reports', count($this->lines)),
+            'urgent' => $this->urgent ? EmailWording::phrase('reports_urgent', ['count' => (string) $this->urgent]) : EmailValue::nothing(),
+            'report_list' => EmailValue::paragraphs($this->lines),
+        ], route('admin.reports.index'));
     }
 }

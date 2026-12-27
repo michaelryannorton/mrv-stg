@@ -109,7 +109,7 @@ Administrators, editors and curators, and anyone who owns, co-organizes or moder
 - **Approve.** The item appears with the time it was first written. A topic then bubbles to the top of the topic list, and the notices and mentions it would have sent go out; a held question is mailed to the organizers, and a held request to join is announced to the leaders. A photo whose group also holds posts then waits for the group's leaders. A reply to a held topic is released with its topic.
 - **Do not approve.** The post stays hidden. It counts toward the author’s limits like a removal. **Also suspend the account** suspends the sign-in; the author is not told. A decision can be undone with **Put back in the queue** while the item is listed under Not approved.
 - **Deciding several at once.** Tick the boxes at the left of waiting items, then use **Approve selected** or **Do not approve selected**.
-- **Email.** See Emails you receive. The email has no post text in it.
+- **Email.** See [Emails](#help-admin-email). The email has no post text in it.
 - **History.** Every decision and every change to the settings, with who did it, who it was about, the group and the note. Filter by what was done, by who did it (name or email), by the person it was about, by group, by dates and by words in the note. The second tab lists what group leaders and moderators did in their groups, with the same filters.
 - **Giving the permission.** On a person’s screen under **Accounts**, the panel **Held posts and safety settings** gives or takes back the two permissions. Each grant and withdrawal is written to the History. Anyone holding the review permission is asked for the emailed sign-in code, as administrators are. Administrators have both permissions already.
 - **Settings.** The posting limits for new, established and trusted accounts, the thresholds for moving up, the limits on joining with a code, where contact details are looked for, and the patterns that find them. The screen shows the most one person could post in a minute, an hour and a day under the numbers on it. Each change is written to the History with the numbers before and after, and **Put the settings back as they were before this** in the History restores them. **Put back the starting values** returns a group of settings to those shipped with the site. **Try some text** shows what the saved patterns find in a text, and whether a draft pattern matches it, without posting or saving anything.
@@ -123,7 +123,17 @@ Administrators, editors and curators, and anyone who owns, co-organizes or moder
 
 **Submissions** holds what the public sent in. **Approving publishes at once.** Rejecting a submission already approved, or marking it as spam, also takes its event off the public calendar, after asking. Approving it again publishes the same event, as it now reads. **Clip an event** adds one yourself, published or saved under **My drafts**. That screen also has a bookmarklet: drag it to your bookmarks bar, then click it on an event's page to fill in the form from that page.
 
-## Emails you receive {#help-admin-email}
+## Emails {#help-admin-email}
+
+**Emails**, under **Site content**, shows each email the site sends: when it goes, who gets it, its limits, and how it arrives. Only administrators see it.
+
+- **Finding one.** The list is in sections. The search box looks at the names, the subjects and who gets them. Each email has a number, such as E12, that does not change.
+- **Reading one.** Open an email to see it as it arrives, at the width of a computer or a phone, or its plain-text version, which some mail programs show instead. Where an email has several versions, such as one for a member and one for someone outside the group, choose the version above the preview.
+- **What is filled in.** The table under the preview lists the parts that change from one email to the next, such as a name or a date, with the sample used.
+- **Samples.** Names, dates and codes in a preview are samples, and its links do nothing. Looking at an email sends nothing.
+- **Changing the words.** This screen shows the emails and does not change them.
+
+The emails that come to you as an administrator:
 
 - **Event submissions:** one email at 8:07 AM Pacific on days when any are waiting.
 - **Art:** one when an artist sends something for review.

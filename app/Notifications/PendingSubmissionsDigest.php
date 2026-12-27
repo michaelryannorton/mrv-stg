@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
@@ -25,15 +26,11 @@ class PendingSubmissionsDigest extends Notification
 
     public function toMail(User $notifiable): MailMessage
     {
-        $noun = $this->count === 1 ? 'event submission is' : 'event submissions are';
-        $waiting = $this->oldest->diffForHumans(['parts' => 1, 'syntax' => Carbon::DIFF_ABSOLUTE]);
-
-        return (new MailMessage)
-            ->subject($this->count === 1 ? '1 event submission waiting for review' : "{$this->count} event submissions waiting for review")
-            ->greeting("Hello {$notifiable->name},")
-            ->line("{$this->count} {$noun} waiting for review. The oldest has been waiting {$waiting}.")
-            ->action('Review submissions', route('admin.submissions.index'))
-            ->line('This email is sent once a day, and only while at least one submission is pending.')
-            ->salutation('Mojave River Valley');
+        return EmailWording::message('submissions-waiting', [
+            'name' => $notifiable->name,
+            'submissions' => EmailWording::counted('submissions', $this->count),
+            'submissions_are' => EmailWording::counted('submissions_are', $this->count),
+            'waited' => $this->oldest->diffForHumans(['parts' => 1, 'syntax' => Carbon::DIFF_ABSOLUTE]),
+        ], route('admin.submissions.index'));
     }
 }

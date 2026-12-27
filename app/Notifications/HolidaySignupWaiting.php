@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -18,13 +19,6 @@ class HolidaySignupWaiting extends Notification
 
     public function toMail(User $notifiable): MailMessage
     {
-        $what = $this->change ? 'Someone asked to change or remove a holiday listing' : 'A Holiday Lights submission is waiting for review';
-
-        return (new MailMessage)
-            ->subject($what)
-            ->greeting("Hello {$notifiable->name},")
-            ->line($what.'.')
-            ->action('Open the Holiday Lights review', route('holiday.manage.index'))
-            ->salutation('Mojave River Valley');
+        return EmailWording::message($this->change ? 'holiday-change' : 'holiday-new', ['name' => $notifiable->name], route('holiday.manage.index'));
     }
 }

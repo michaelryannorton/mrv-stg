@@ -2,7 +2,8 @@
 
 namespace App\Notifications;
 
-use App\Support\Groups\MailText;
+use App\Support\Emails\EmailValue;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -18,13 +19,6 @@ class EmailChangeRequested extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject(__('account.mail.change_requested.subject'))
-            ->greeting(__('account.mail.greeting'))
-            ->line(__('account.mail.change_requested.intro', ['email' => MailText::plain($this->newEmail)]))
-            ->line(__('account.mail.change_requested.later'))
-            ->line(__('account.mail.change_requested.not_you'))
-            ->action(__('account.mail.change_requested.action'), route('profile.edit'))
-            ->salutation(__('account.mail.sign_off'));
+        return EmailWording::message('address-change-notice', ['email' => EmailValue::address($this->newEmail)], route('profile.edit'));
     }
 }

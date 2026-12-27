@@ -3,6 +3,8 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Support\Emails\EmailValue;
+use App\Support\Emails\EmailWording;
 use App\Support\Groups\GroupEvents;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -30,70 +32,46 @@ class UserInvitation extends Notification
     public function toMail(User $notifiable): MailMessage
     {
         $expiresAt = now()->addMinutes((int) config('auth.passwords.invitations.expire'))->setTimezone(GroupEvents::ZONE);
-        $url = route('invitation.show', ['token' => $this->token, 'email' => $notifiable->email]);
 
-        return (new MailMessage)
-            ->subject('You are invited to Mojave River Valley Community')
-            ->greeting("Hello {$notifiable->name},")
-            ->when(
-                count($this->roles) > 1,
-                fn (MailMessage $mail) => $this->severalRoles($mail),
-                fn (MailMessage $mail) => $mail->line($this->oneRole($this->roles[0] ?? 'curator')),
-            )
-            ->when($this->collections !== [], fn (MailMessage $mail) => $mail->line($this->collectionLine()))
-            ->action('Set your password', $url)
-            ->line('This link can be used once and expires on '.$expiresAt->format('F j, Y').'.')
-            ->line('If you were not expecting this invitation, you can ignore this email.')
-            ->salutation('Mojave River Valley');
+        return EmailWording::message('site-invitation', [
+            'name' => $notifiable->name,
+            'invitation' => EmailValue::paragraphs($this->invitation()),
+            'collections' => $this->collections === [] ? EmailValue::nothing()
+                : EmailWording::phrase('invitation_collections', ['collections' => EmailWording::listed($this->collections)]),
+            'expires' => $expiresAt->format('F j, Y'),
+        ], route('invitation.show', ['token' => $this->token, 'email' => $notifiable->email]));
     }
 
-    private function collectionLine(): string
+    /**
+     * One role: a line about it. Several: a line naming them, then one line for what each allows.
+     *
+     * @return list<string>
+     */
+    private function invitation(): array
     {
-        $list = count($this->collections) > 1 ? implode(', ', array_slice($this->collections, 0, -1)).' and '.end($this->collections) : $this->collections[0];
+        // The clause about Holiday Lights signups is empty while that section is hidden.
+        $values = [
+            'inviter' => $this->inviterName,
+            'holiday' => config('services.holiday_lights.enabled') ? EmailWording::phrase('invitation_holiday') : EmailValue::nothing(),
+        ];
+        if (count($this->roles) < 2) {
+            $role = $this->roles[0] ?? 'curator';
+            $known = in_array($role, ['artist', 'editor', 'market_manager', 'organization_manager', 'resident'], true);
 
-        return "You have also been asked to help with {$list}. After you sign in you will find it in the menu; you can edit records there and mark them Complete, and an administrator reviews them before visitors see them.";
-    }
+            return EmailWording::phrase('invitation_role.'.($known ? $role : 'other'), [...$values, 'role' => EmailValue::markdown($role)])->paragraphs;
+        }
 
-    /** The clause about Holiday Lights signups (with its commas), empty while that section is hidden. */
-    private function holidayClause(): string
-    {
-        return config('services.holiday_lights.enabled') ? ', review Holiday Lights signups,' : '';
-    }
-
-    private function oneRole(string $role): string
-    {
-        return match ($role) {
-            'artist' => "{$this->inviterName} has invited you to look after your artist page on Mojave River Valley.",
-            'editor' => "{$this->inviterName} has invited you to Mojave River Valley as an editor. You can edit pages, pictures and the art section{$this->holidayClause()} and curate events for the channels assigned to you.",
-            'market_manager' => "{$this->inviterName} has invited you to look after a farmers market's page on Mojave River Valley. After you set your password you can change what visitors read about your market.",
-            'organization_manager' => "{$this->inviterName} has invited you to look after an organization's listings on Mojave River Valley. After you set your password you can keep its events and its profile up to date, and add events of your own.",
-            'resident' => "{$this->inviterName} has invited you to Mojave River Valley. With an account you can see the community groups, answer their public events and ask their organizers a question. You need to be 18 or older.",
-            default => "{$this->inviterName} has invited you to help curate community events as a {$role}.",
-        };
-    }
-
-    /** One line naming the roles, then one line for what each allows. */
-    private function severalRoles(MailMessage $mail): MailMessage
-    {
         $names = array_map(function (string $role) {
             $name = str_replace('_', ' ', $role);
 
             return (preg_match('/^[aeiou]/', $name) ? 'an ' : 'a ').$name;
         }, $this->roles);
-        $list = implode(', ', array_slice($names, 0, -1)).' and '.end($names);
-
-        $mail->line("{$this->inviterName} has invited you to Mojave River Valley as {$list}.");
-
+        $lines = EmailWording::phrase('invitation_roles', [...$values, 'roles' => EmailWording::listed($names)])->paragraphs;
         foreach ($this->roles as $role) {
-            $mail->line(match ($role) {
-                'artist' => 'As an artist you look after your artist page.',
-                'market_manager' => 'As a market manager you look after the page of the farmers market assigned to you.',
-                'organization_manager' => 'As an organization manager you keep the events and profile of the organization assigned to you up to date.',
-                'editor' => "As an editor you can edit pages, pictures and the art section{$this->holidayClause()} and curate events for the channels assigned to you.",
-                default => "As a {$role} you help curate events for the channels assigned to you.",
-            });
+            $known = in_array($role, ['artist', 'editor', 'market_manager', 'organization_manager'], true);
+            array_push($lines, ...EmailWording::phrase('invitation_each.'.($known ? $role : 'other'), [...$values, 'role' => EmailValue::markdown($role)])->paragraphs);
         }
 
-        return $mail;
+        return $lines;
     }
 }

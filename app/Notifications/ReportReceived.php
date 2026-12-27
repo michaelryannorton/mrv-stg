@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Support\Groups\MailText;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -23,11 +23,9 @@ class ReportReceived extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject($this->urgent ? 'URGENT: a report in Groups' : 'A new report in Groups')
-            ->greeting('Hello,')
-            ->line(($this->urgent ? 'An urgent report was made. ' : 'A report was made. ').'Category: '.$this->category.'. Group: '.MailText::plain($this->groupName).'.')
-            ->action('Open the report', route('admin.reports.show', $this->reportId))
-            ->salutation('Mojave River Valley');
+        return EmailWording::message($this->urgent ? 'report-received-urgent' : 'report-received', [
+            'category' => $this->category,
+            'group' => $this->groupName,
+        ], route('admin.reports.show', $this->reportId));
     }
 }

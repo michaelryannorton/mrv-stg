@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Support\Groups\MailText;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -18,13 +18,6 @@ class GroupQuestionReceived extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $group = MailText::plain($this->groupName);
-
-        return (new MailMessage)
-            ->subject(__('groups.mail.question.subject', ['group' => $this->groupName]))
-            ->greeting(__('groups.mail.greeting'))
-            ->line(__('groups.mail.question.intro', ['group' => $group]))
-            ->action(__('groups.mail.question.action'), $this->url)
-            ->salutation(__('groups.mail.sign_off'));
+        return EmailWording::message('question-received', ['group' => $this->groupName], $this->url);
     }
 }

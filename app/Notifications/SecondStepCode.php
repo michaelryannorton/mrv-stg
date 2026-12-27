@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Support\Emails\EmailValue;
+use App\Support\Emails\EmailWording;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -17,13 +19,9 @@ class SecondStepCode extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject('Your sign-in code for Mojave River Valley')
-            ->greeting('Hello,')
-            ->line('Your sign-in code is:')
-            ->line("**{$this->code}**")
-            ->line('It works for '.config('auth.second_step.code_minutes').' minutes, in the browser where you asked for it.')
-            ->line('If you did not just sign in, someone has your password. Change it, and tell the site’s administrator.')
-            ->salutation('Mojave River Valley');
+        return EmailWording::message('sign-in-code', [
+            'code' => EmailValue::markdown($this->code),
+            'minutes' => (string) config('auth.second_step.code_minutes'),
+        ]);
     }
 }

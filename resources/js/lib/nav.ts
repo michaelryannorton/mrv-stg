@@ -23,6 +23,7 @@ import {
     LifeBuoy,
     Link2,
     ListTree,
+    Mail,
     MapPin,
     Palette,
     PanelBottom,
@@ -105,6 +106,7 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
                 staff && { title: 'Header menu', url: '/content/menu', icon: ListTree, reload: true },
                 staff && { title: 'Footer', url: '/content/footer', icon: PanelBottom, reload: true },
                 staff && { title: 'Site settings', url: '/content/settings', icon: Settings, reload: true },
+                admin && { title: 'Emails', url: '/admin/emails', icon: Mail },
             ),
         },
         {
