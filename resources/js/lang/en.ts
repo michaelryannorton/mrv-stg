@@ -728,6 +728,13 @@ const en = {
     'mod.button': 'Moderation',
     'mod.held': 'Waiting for approval',
     'mod.heldNone': 'Nothing is waiting.',
+    'mod.repeated': 'Reaching the posting limit',
+    'mod.repeatedHelp':
+        'These people were asked to wait before posting again several times in the last {days} days. This may be nothing, or a sign of a person posting too fast. Pausing posting is under “Pauses” below.',
+    'mod.repeatedTimes': '{count} times, last {when}',
+    'mod.siteHeld': 'Held for review',
+    'mod.siteHeldHelp':
+        'The site holds text from some people until someone has read it. The writer is shown it as posted and is told nothing. Nobody else sees it until you approve it.',
     'mod.newTopic': 'New topic: {title}',
     'mod.newReply': 'Reply in: {title}',
     'mod.approve': 'Approve',

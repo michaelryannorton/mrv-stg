@@ -39,9 +39,21 @@ type Rules = {
     everyone_mention: string;
 };
 
+interface SiteHeld {
+    id: number;
+    kind: string;
+    author: string | null;
+    made: string;
+    reason: string;
+    text: string;
+}
+
 interface ModerationProps {
     group: { name: string; slug: string };
     held: Held[];
+    siteHeld: SiteHeld[];
+    repeated: { id: number; name: string; hits: number; last: string }[];
+    flagDays: number;
     paused: { id: number; name: string; until: string; mayLift: boolean }[];
     pausable: { id: number; name: string }[];
     days: number[];
@@ -229,6 +241,9 @@ function PostingRules({
 export default function Moderation({
     group,
     held,
+    siteHeld,
+    repeated,
+    flagDays,
     paused,
     pausable,
     days,
@@ -257,6 +272,9 @@ export default function Moderation({
             { approve },
             options,
         );
+
+    const settleSite = (hold: SiteHeld, approve: boolean) =>
+        router.put(route('groups.moderation.site-holds', [group.slug, hold.id]), { approve }, options);
 
     return (
         <MemberLayout breadcrumbs={breadcrumbs}>
@@ -316,6 +334,47 @@ export default function Moderation({
                             </ul>
                         )}
                     </Panel>
+
+                    {siteHeld.length > 0 && (
+                        <Panel tone="attention" title={t('mod.siteHeld')} description={t('mod.siteHeldHelp')}>
+                            <ul className="divide-border divide-y">
+                                {siteHeld.map((hold) => (
+                                    <li key={hold.id} className="flex flex-col gap-2 py-3 text-sm first:pt-0 last:pb-0">
+                                        <p className="font-medium break-words">{hold.kind}</p>
+                                        <p className="text-muted-foreground text-xs">
+                                            {[hold.author, hold.made, hold.reason].filter(Boolean).join(' · ')}
+                                        </p>
+                                        <p className="break-words whitespace-pre-line">{hold.text}</p>
+                                        <div className="flex gap-2">
+                                            <Button size="sm" onClick={() => settleSite(hold, true)}>
+                                                {t('mod.approve')}
+                                                <span className="sr-only"> {hold.kind}</span>
+                                            </Button>
+                                            <Button variant="outline" size="sm" onClick={() => settleSite(hold, false)}>
+                                                {t('mod.refuse')}
+                                                <span className="sr-only"> {hold.kind}</span>
+                                            </Button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Panel>
+                    )}
+
+                    {repeated.length > 0 && (
+                        <Panel tone="caution" title={t('mod.repeated')} description={t('mod.repeatedHelp', { days: flagDays })}>
+                            <ul className="flex flex-col gap-2 text-sm">
+                                {repeated.map((person) => (
+                                    <li key={person.id} className="flex flex-wrap justify-between gap-2">
+                                        <span className="font-medium">{person.name}</span>
+                                        <span className="text-muted-foreground">
+                                            {t('mod.repeatedTimes', { count: person.hits, when: person.last })}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Panel>
+                    )}
 
                     {rules && <PostingRules group={group.slug} rules={rules} slowChoices={slowChoices} mayChooseEveryone={mayChooseEveryone} />}
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Groups;
 
 use App\Http\Controllers\Controller;
 use App\Models\CommunityGroup;
+use App\Models\ContentHold;
 use App\Models\GroupMembership;
 use App\Models\GroupPhoto;
 use App\Models\GroupReply;
@@ -17,6 +18,9 @@ use App\Support\Groups\MemberAccess;
 use App\Support\Groups\Moderation;
 use App\Support\Groups\Photos;
 use App\Support\Groups\Polls;
+use App\Support\Safety\ContentHolds;
+use App\Support\Safety\LimitHits;
+use App\Support\Safety\SafetySettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -37,6 +41,9 @@ class ModerationController extends Controller
         return Inertia::render('groups/moderation', [
             'group' => ['name' => $group->name, 'slug' => $group->slug],
             'held' => $this->held($group),
+            'siteHeld' => $this->siteHeld($group, $user),
+            'repeated' => LimitHits::repeated($group)->map(fn (array $row) => ['id' => $row['id'], 'name' => $row['name'], 'hits' => $row['hits'], 'last' => Conversations::when($row['last'])])->all(),
+            'flagDays' => (int) SafetySettings::get('flag.days', 7),
             'paused' => $paused->map(fn (GroupMembership $m) => [
                 'id' => $m->id,
                 'name' => $m->user->name,
@@ -165,6 +172,49 @@ class ModerationController extends Controller
         $approve ? Moderation::approve($group, $photo, $user) : Moderation::refuse($group, $photo, $user);
 
         return back()->with('success', __($approve ? 'groups.done.post_approved' : 'groups.done.post_refused'));
+    }
+
+    /** The owner or a co-organizer decides what the site held for review from a person of their group. */
+    public function siteHold(Request $request, CommunityGroup $group, ContentHold $hold): RedirectResponse
+    {
+        $user = $this->moderator($request, $group);
+        abort_unless($this->readsSiteHolds($group, $user), 403);
+        abort_unless($hold->community_group_id === $group->id && $hold->parent_hold_id === null && $hold->scope === 'platform' && $hold->status === ContentHold::PENDING, 404);
+        $request->validate(['approve' => 'required|boolean'])['approve']
+            ? ContentHolds::approve($hold, $user)
+            : ContentHolds::reject($hold, $user);
+
+        return back()->with('success', __('groups.done.site_hold_settled'));
+    }
+
+    private function readsSiteHolds(CommunityGroup $group, User $user): bool
+    {
+        return $user->hasRole('administrator') || in_array(GroupRules::for($group, $user)->role(), GroupMembership::LEADERS, true);
+    }
+
+    /**
+     * What the site holds for review from people of this group, for its owner and co-organizers. The writer is not told, and
+     * what is shown is the text and who wrote it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function siteHeld(CommunityGroup $group, User $user): array
+    {
+        if (! $this->readsSiteHolds($group, $user)) {
+            return [];
+        }
+        $labels = collect(SafetySettings::get('contact.rules'))->pluck('label', 'key')->put('language', 'An offensive word');
+
+        return ContentHolds::queue()->where('community_group_id', $group->id)->where('status', ContentHold::PENDING)
+            ->with('person:id,name')->orderBy('created_at')->orderBy('id')->limit(100)->get()
+            ->map(fn (ContentHold $hold) => [
+                'id' => $hold->id,
+                'kind' => ContentHold::KINDS[$hold->kind] ?? $hold->kind,
+                'author' => $hold->person?->name,
+                'made' => Conversations::when($hold->created_at),
+                'reason' => collect($hold->rules)->map(fn ($key) => $labels[$key] ?? $key)->implode(', '),
+                'text' => $hold->snapshot,
+            ])->all();
     }
 
     /** @return list<array<string, mixed>> what waits, oldest first */

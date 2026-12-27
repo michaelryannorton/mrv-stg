@@ -146,6 +146,7 @@ class UserController extends Controller
             'roles' => self::INVITABLE_ROLES,
             'collection_options' => CollectionGrants::options(),
             'collections_granted' => CollectionGrants::granted($user),
+            'safety_powers' => array_values(array_intersect(UserSafetyPowersController::NAMES, $user->permissions()->pluck('name')->all())),
             'group_powers' => [
                 'granted' => array_values(array_intersect(GrantablePermissions::NAMES, $user->permissions()->pluck('name')->all())),
                 'leads' => GroupMembership::query()->with('group:id,name,slug')->where('user_id', $user->id)->where('status', 'active')

@@ -16,7 +16,6 @@ use App\Support\Groups\EventInvites;
 use App\Support\Groups\Invitations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -252,14 +251,15 @@ class GroupConversationTest extends TestCase
 
     public function test_a_person_cannot_post_without_end(): void
     {
+        $this->useRealPostingLimits();
         $member = $this->person('member');
-        RateLimiter::clear("group-post:{$member->id}");
         for ($i = 0; $i < 20; $i++) {
             $this->actingAs($member)->post('/groups/walkers/topics', ['title' => "Topic {$i}", 'body' => 'Hi']);
         }
-        $this->actingAs($member)->post('/groups/walkers/topics', ['title' => 'One more', 'body' => 'Hi'])->assertSessionHas('error');
 
-        $this->assertDatabaseCount('group_topics', 20);
+        // A new account may start one at once, and then has to wait; the rest is in PostingLimitsTest.
+        $this->assertDatabaseCount('group_topics', 1);
+        $this->actingAs($member)->post('/groups/walkers/topics', ['title' => 'One more', 'body' => 'Hi'])->assertSessionHas('error');
     }
 
     public function test_deleting_an_account_takes_its_posts_with_it(): void

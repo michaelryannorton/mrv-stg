@@ -3,6 +3,7 @@
 use App\Http\Controllers\StatusHealthController;
 use App\Http\Middleware\EnsureCollectionAccess;
 use App\Http\Middleware\EnsureHolidayLightsOn;
+use App\Http\Middleware\EnsureSafetyAccess;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InviteOnlyGate;
 use App\Http\Middleware\RefuseSuspended;
@@ -59,6 +60,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'collection' => EnsureCollectionAccess::class,
+            'safety' => EnsureSafetyAccess::class,
         ]);
 
         // The invite-only gate must see a signed-out visitor before the auth middleware (which would

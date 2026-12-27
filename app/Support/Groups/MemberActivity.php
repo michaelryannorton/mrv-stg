@@ -22,12 +22,12 @@ class MemberActivity
         $id = $group->id;
         // Through the model, so that the one rule on which events anyone may read is applied; the group's own events are all of them here.
         $events = $group->events()->pluck('id');
-        $rows = DB::table('group_topics')->where('community_group_id', $id)->whereNotNull('author_id')->groupBy('author_id')
+        $rows = DB::table('group_topics')->where('community_group_id', $id)->whereNotNull('author_id')->whereNull('screened_at')->groupBy('author_id')
             ->selectRaw('author_id as user_id, max(created_at) as at')
             ->unionAll(DB::table('group_replies')->join('group_topics', 'group_topics.id', '=', 'group_replies.group_topic_id')
-                ->where('group_topics.community_group_id', $id)->whereNotNull('group_replies.author_id')->groupBy('group_replies.author_id')
+                ->where('group_topics.community_group_id', $id)->whereNotNull('group_replies.author_id')->whereNull('group_replies.screened_at')->whereNull('group_topics.screened_at')->groupBy('group_replies.author_id')
                 ->selectRaw('group_replies.author_id as user_id, max(group_replies.created_at) as at'))
-            ->unionAll(DB::table('group_photos')->where('community_group_id', $id)->whereNotNull('author_id')->groupBy('author_id')
+            ->unionAll(DB::table('group_photos')->where('community_group_id', $id)->whereNotNull('author_id')->whereNull('screened_at')->groupBy('author_id')
                 ->selectRaw('author_id as user_id, max(created_at) as at'))
             ->unionAll(DB::table('event_responses')->whereIn('event_id', $events)->groupBy('user_id')
                 ->selectRaw('user_id as user_id, max(updated_at) as at'))

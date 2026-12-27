@@ -11,6 +11,9 @@ use App\Http\Controllers\Admin\PictureRightsController;
 use App\Http\Controllers\Admin\PlaceController;
 use App\Http\Controllers\Admin\RemovedPhotoController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\Safety\HistoryController as SafetyHistoryController;
+use App\Http\Controllers\Admin\Safety\QueueController as SafetyQueueController;
+use App\Http\Controllers\Admin\Safety\SettingsController as SafetySettingsController;
 use App\Http\Controllers\Admin\SourceSettingsController;
 use App\Http\Controllers\Admin\SubmissionModerationController;
 use App\Http\Controllers\Admin\UserAssignmentController;
@@ -19,6 +22,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserMarketController;
 use App\Http\Controllers\Admin\UserOrganizationController;
 use App\Http\Controllers\Admin\UserPermissionController;
+use App\Http\Controllers\Admin\UserSafetyPowersController;
 use App\Http\Controllers\Arts\ArtistController;
 use App\Http\Controllers\Arts\ArtworkController;
 use App\Http\Controllers\Arts\MyArtistPageController;
@@ -321,6 +325,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::put('topics/{topic}', [ModerationController::class, 'topic'])->whereUuid('topic')->name('topics');
                 Route::put('replies/{reply}', [ModerationController::class, 'reply'])->whereNumber('reply')->name('replies');
                 Route::put('photos/{photo}', [ModerationController::class, 'photo'])->whereUuid('photo')->name('photos');
+                Route::put('site-holds/{hold}', [ModerationController::class, 'siteHold'])->whereNumber('hold')->name('site-holds');
             });
 
             Route::prefix('photos')->name('photos.')->group(function () {
@@ -458,6 +463,28 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [AdminReportController::class, 'index'])->name('index');
         Route::get('{report}', [AdminReportController::class, 'show'])->whereNumber('report')->name('show');
         Route::put('{report}', [AdminReportController::class, 'update'])->whereNumber('report')->name('update');
+    });
+
+    // Held posts and the safety settings: administrators, and anyone given the permissions moderation.review (queue and history)
+    // and moderation.configure (settings).
+    Route::prefix('admin/safety')->name('admin.safety.')->group(function () {
+        Route::middleware('safety:review')->group(function () {
+            Route::redirect('/', '/admin/safety/queue');
+            Route::get('queue', [SafetyQueueController::class, 'index'])->name('queue');
+            Route::post('queue/bulk', [SafetyQueueController::class, 'bulk'])->name('queue.bulk');
+            Route::post('queue/{hold}/approve', [SafetyQueueController::class, 'approve'])->whereNumber('hold')->name('queue.approve');
+            Route::post('queue/{hold}/reject', [SafetyQueueController::class, 'reject'])->whereNumber('hold')->name('queue.reject');
+            Route::post('queue/{hold}/reopen', [SafetyQueueController::class, 'reopen'])->whereNumber('hold')->name('queue.reopen');
+            Route::get('history', [SafetyHistoryController::class, 'index'])->name('history');
+        });
+        Route::middleware('safety:configure')->group(function () {
+            Route::get('settings', [SafetySettingsController::class, 'show'])->name('settings');
+            Route::put('settings/limits', [SafetySettingsController::class, 'updateLimits'])->name('settings.limits');
+            Route::put('settings/contact', [SafetySettingsController::class, 'updateContact'])->name('settings.contact');
+            Route::post('settings/test', [SafetySettingsController::class, 'test'])->name('settings.test');
+            Route::post('settings/reset/{part}', [SafetySettingsController::class, 'reset'])->name('settings.reset');
+            Route::post('settings/restore/{entry}', [SafetySettingsController::class, 'restore'])->whereNumber('entry')->name('settings.restore');
+        });
     });
 
     Route::prefix('admin/photos')->name('admin.photos.')->middleware('role:administrator')->group(function () {
@@ -760,6 +787,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('users/{user}/assignments/{channel}', [UserAssignmentController::class, 'update'])->name('users.assignments.update');
         Route::delete('users/{user}/assignments/{channel}', [UserAssignmentController::class, 'destroy'])->name('users.assignments.destroy');
         Route::put('users/{user}/permissions', [UserPermissionController::class, 'update'])->name('users.permissions.update');
+        Route::put('users/{user}/safety-powers', [UserSafetyPowersController::class, 'update'])->name('users.safety-powers.update');
         Route::put('users/{user}/collections', [UserCollectionAccessController::class, 'update'])->name('users.collections.update');
         Route::post('users/{user}/markets', [UserMarketController::class, 'store'])->name('users.markets.store');
         Route::delete('users/{user}/markets/{market}', [UserMarketController::class, 'destroy'])->whereNumber('market')->name('users.markets.destroy');

@@ -6,12 +6,15 @@ use App\Http\Controllers\Admin\EventModerationController;
 use App\Models\ArtistChange;
 use App\Models\ArtPicture;
 use App\Models\ArtShow;
+use App\Models\ContentHold;
 use App\Models\Event;
 use App\Models\HolidaySubmission;
 use App\Models\PublicSubmission;
 use App\Models\Report;
 use App\Models\User;
 use App\Support\Groups\MemberAccess;
+use App\Support\Safety\ContentHolds;
+use App\Support\Safety\SafetyAccess;
 
 /**
  * How much waits in the site-wide queues a person works. A queue the person cannot open is left out, so the same
@@ -19,7 +22,7 @@ use App\Support\Groups\MemberAccess;
  */
 class Waiting
 {
-    /** @return array<string, int> any of events, submissions, reports, art, holiday */
+    /** @return array<string, int> any of events, submissions, reports, held, art, holiday */
     public static function queues(User $user): array
     {
         $admin = $user->hasRole('administrator');
@@ -32,6 +35,9 @@ class Waiting
             if (MemberAccess::maySeeGroups($user)) {
                 $counts['reports'] = Report::whereIn('status', Report::WAITING)->count();
             }
+        }
+        if (SafetyAccess::review($user)) {
+            $counts['held'] = ContentHolds::queue()->where('status', ContentHold::PENDING)->count();
         }
         if ($user->can('art.manage')) {
             $counts['art'] = ArtistChange::where('status', 'pending')->count()

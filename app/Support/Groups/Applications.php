@@ -7,6 +7,7 @@ use App\Models\GroupApplication;
 use App\Models\GroupApplicationEvent;
 use App\Models\ModerationLog;
 use App\Models\User;
+use App\Support\Safety\ContentHolds;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -130,7 +131,10 @@ class Applications
                 'last_changed_at' => now(),
             ]);
             self::record($application, 'submitted', $user);
-            GroupNotices::queueApplicationReceived($application);
+            // A request from a new account that holds contact details is held by the site: the leaders are told when a reviewer approves it.
+            if (! ContentHolds::screenRow('request', $application, $user, $locked->id, self::textOf($application->note, $answers))) {
+                GroupNotices::queueApplicationReceived($application);
+            }
 
             return self::ASKED;
         });
@@ -155,8 +159,14 @@ class Applications
             $agreedAt = $agreedToRules && self::hasRules($group) ? ($current->rules_agreed_at ?? now()) : null;
             $changed = $current->answers !== $answers || $current->note !== $note || ($current->rules_agreed_at === null) !== ($agreedAt === null);
             if ($changed) {
+                $wasHeld = $current->screened_at !== null;
                 $current->update(['answers' => $answers, 'note' => $note, 'rules_agreed_at' => $agreedAt, 'last_changed_at' => now()]);
                 self::record($current, 'edited', $user);
+                $held = ContentHolds::screenRow('request', $current, $user, $group->id, self::textOf($note, $answers));
+                // Changed to text that is not held: it reaches the leaders now, as it would have on the first day.
+                if ($wasHeld && ! $held) {
+                    GroupNotices::queueApplicationReceived($current);
+                }
             }
 
             return true;
@@ -261,6 +271,20 @@ class Applications
     public static function hideAnswers(CommunityGroup $group, int $userId): void
     {
         $group->applications()->where('user_id', $userId)->whereNull('answers_hidden_at')->update(['answers_hidden_at' => now()]);
+    }
+
+    /** What the site's contact check reads in a request: the note and every text answer. */
+    private static function textOf(?string $note, ?array $answers): string
+    {
+        $parts = [(string) $note];
+        $answers ??= [];
+        array_walk_recursive($answers, function ($value) use (&$parts) {
+            if (is_string($value)) {
+                $parts[] = $value;
+            }
+        });
+
+        return implode("\n", $parts);
     }
 
     private static function cleanNote(?string $note): ?string

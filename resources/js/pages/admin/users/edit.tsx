@@ -57,7 +57,22 @@ const GROUP_POWERS: { name: string; label: string; help: string }[] = [
     },
 ];
 
+/** Who may review held posts and change the safety settings. The names are the server's. */
+const SAFETY_POWERS: { name: string; label: string; help: string }[] = [
+    {
+        name: 'moderation.review',
+        label: 'May review held posts and read the safety history',
+        help: 'Sees the posts of new accounts that the site holds, with the person, the group and the reason, and can approve or not approve them. Asked for the emailed sign-in code, as administrators are.',
+    },
+    {
+        name: 'moderation.configure',
+        label: 'May change the safety settings',
+        help: 'The posting limits and the patterns that hold a post. Includes reviewing.',
+    },
+];
+
 interface EditUserProps {
+    safety_powers: string[];
     collection_options: Record<string, string>;
     collections_granted: string[];
     group_powers: { granted: string[]; leads: { name: string; role: string }[] };
@@ -100,6 +115,7 @@ function RoleSelect({ id, value, options, onChange }: { id?: string; value: stri
 export default function EditUser({
     user,
     group_powers,
+    safety_powers,
     collection_options,
     collections_granted,
     roles,
@@ -119,6 +135,7 @@ export default function EditUser({
     ];
     const roleForm = useForm({ roles: user.roles.filter((role) => roles.includes(role)), artist_id: artist_id ? String(artist_id) : '' });
     const powersForm = useForm<{ permissions: string[] }>({ permissions: group_powers.granted });
+    const safetyForm = useForm<{ permissions: string[] }>({ permissions: safety_powers });
     const collectionsForm = useForm<{ collections: string[] }>({ collections: collections_granted });
     const assignForm = useForm({ channel_id: '', role: 'curator' });
     const marketForm = useForm({ market_id: '' });
@@ -135,6 +152,11 @@ export default function EditUser({
             preserveScroll: true,
             onSuccess: () => organizationForm.reset('organization_id'),
         });
+    };
+
+    const saveSafety: FormEventHandler = (e) => {
+        e.preventDefault();
+        safetyForm.put(route('admin.users.safety-powers.update', user.id), { preserveScroll: true });
     };
 
     const savePowers: FormEventHandler = (e) => {
@@ -350,6 +372,42 @@ export default function EditUser({
                         <div>
                             <Button type="submit" disabled={powersForm.processing}>
                                 Save group powers
+                            </Button>
+                        </div>
+                    </form>
+                </Panel>
+
+                <Panel
+                    title="Held posts and safety settings"
+                    description={`Given to ${user.name} on top of their roles. An administrator holds both already.`}
+                >
+                    <form onSubmit={saveSafety} className="flex flex-col gap-4">
+                        <div className="flex flex-col gap-3">
+                            {SAFETY_POWERS.map((power) => (
+                                <label key={power.name} className="flex items-start gap-2 text-sm">
+                                    <Checkbox
+                                        className="mt-0.5"
+                                        checked={safetyForm.data.permissions.includes(power.name)}
+                                        onCheckedChange={(on) =>
+                                            safetyForm.setData(
+                                                'permissions',
+                                                on === true
+                                                    ? [...safetyForm.data.permissions.filter((name) => name !== power.name), power.name]
+                                                    : safetyForm.data.permissions.filter((name) => name !== power.name),
+                                            )
+                                        }
+                                    />
+                                    <span className="grid gap-0.5">
+                                        <span>{power.label}</span>
+                                        <span className="text-muted-foreground text-xs">{power.help}</span>
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+                        <InputError message={safetyForm.errors.permissions} />
+                        <div>
+                            <Button type="submit" disabled={safetyForm.processing}>
+                                Save
                             </Button>
                         </div>
                     </form>

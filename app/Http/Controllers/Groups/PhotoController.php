@@ -67,7 +67,7 @@ class PhotoController extends Controller
         if (GroupPhoto::where('community_group_id', $group->id)->whereNull('removed_at')->count() >= Photos::MOST) {
             return back()->with('error', __('groups.refused.album_full'));
         }
-        if ($refusal = Conversations::refusal($group, $user)) {
+        if ($refusal = Conversations::refusal($group, $user, 'photo')) {
             return back()->with('error', $refusal);
         }
         try {

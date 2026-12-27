@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Notifications\AppealReceived;
 use App\Support\Groups\Conversations;
 use App\Support\Groups\Invitations;
+use App\Support\Safety\SafetySettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -109,6 +110,9 @@ class GroupModerationTest extends TestCase
     public function test_listed_words_and_many_links_hold_a_post(): void
     {
         $this->group->update(['held_words' => "casino\nfree money"]);
+        // The site's own check of new accounts for contact details is tested in ContentHoldTest; here it is off.
+        config(['safety.contact.new_account_hours' => 0, 'safety.contact.new_account_posts' => 0]);
+        SafetySettings::forget();
         [$writer, $owner] = [$this->person('member'), $this->person('owner')];
 
         $this->write($writer, 'Casinos of history');

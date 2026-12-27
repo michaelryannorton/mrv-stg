@@ -20,6 +20,9 @@ class MemberAccess
     /** Route names a limited account can reach. A trailing * matches the rest of the name. */
     private const OPEN_ROUTES = [
         'groups.*',
+        // The held posts, the history and the settings: open to the route, then closed to anyone without the permission
+        // (moderation.review or moderation.configure), by the middleware of those routes. A group's moderator may be given it.
+        'admin.safety.*',
         'login',
         'logout',
         'two-step.*',

@@ -14,6 +14,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: '/dashboard' 
 /** What each queue's card says and where it leads. */
 const QUEUES: { key: keyof WaitingCounts; one: string; many: string; href: string; action: string }[] = [
     { key: 'reports', one: 'report to read', many: 'reports to read', href: '/admin/reports', action: 'Open reports' },
+    { key: 'held', one: 'held post to review', many: 'held posts to review', href: '/admin/safety/queue', action: 'Open the queue' },
     { key: 'events', one: 'event to review', many: 'events to review', href: '/admin/events', action: 'Open the queue' },
     { key: 'submissions', one: 'submission to review', many: 'submissions to review', href: '/admin/submissions', action: 'Open submissions' },
     { key: 'art', one: 'art change to approve', many: 'art changes to approve', href: '/manage/arts/changes', action: 'Open art changes' },

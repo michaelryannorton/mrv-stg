@@ -15,6 +15,7 @@ use App\Support\Account\ProfilePictures;
 use App\Support\Content\ContentException;
 use App\Support\Groups\QuietHours;
 use App\Support\Pictures\ImageDeclaration;
+use App\Support\Safety\ContentHolds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -35,7 +36,8 @@ class ProfileController extends Controller
 
         return Inertia::render('settings/profile', [
             'profile' => [
-                'bio' => $user->profile?->bio,
+                // What the person wrote last, also while the site holds it for review (see ContentHolds).
+                'bio' => ContentHolds::pendingText('bio', $user->id) ?? $user->profile?->bio,
                 'city' => $user->profile?->city,
                 'picture' => $user->profile?->pictureUrl(),
             ],
@@ -120,7 +122,18 @@ class ProfileController extends Controller
         } elseif ($request->boolean('remove_picture')) {
             $this->pictures->remove($profile);
         }
-        $profile->fill(['bio' => $data['bio'] ?? null, 'city' => $data['city'] ?? null])->save();
+        $profile->fill(['city' => $data['city'] ?? null]);
+        $bio = trim((string) ($data['bio'] ?? ''));
+        $pending = ContentHolds::pendingText('bio', $profile->user_id);
+        if ($pending !== null && $bio === $pending) {
+            // Sent again as it was shown: still waiting, nothing to change.
+        } elseif ($bio !== '' && $bio !== (string) $profile->bio && ContentHolds::holdField('bio', $profile->user_id, null, $request->user(), $bio)) {
+            // A new account's introduction that holds contact details waits for a reviewer; the live one stays as it was.
+        } else {
+            ContentHolds::replace('bio', $profile->user_id);
+            $profile->fill(['bio' => $data['bio'] ?? null]);
+        }
+        $profile->save();
         if (isset($declare)) {
             ImageDeclaration::record('profile_picture', $profile->user_id, $request->user());
         }

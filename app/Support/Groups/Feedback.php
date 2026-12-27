@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\EventCheckin;
 use App\Models\EventFeedback;
 use App\Models\User;
+use App\Support\Safety\ContentHolds;
 
 /** Private feedback after an event: written by those who were there, read by those who run it. */
 class Feedback
@@ -37,7 +38,10 @@ class Feedback
         if ($mine->removed_at !== null) {
             return false;
         }
+        $changed = ! $mine->exists || (string) $mine->comment !== (string) $comment;
         $mine->fill(['rating' => $rating, 'comment' => $comment, 'anonymous' => $anonymous])->save();
+        // Held by the site if a new account wrote contact details in it: the hosts see it only when a reviewer approves it.
+        ContentHolds::screenRow('feedback', $mine, $user, $event->community_group_id, (string) $comment, $changed);
 
         return true;
     }

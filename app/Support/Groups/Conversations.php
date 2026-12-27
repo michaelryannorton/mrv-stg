@@ -10,11 +10,14 @@ use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\ModerationLog;
 use App\Models\User;
+use App\Support\Safety\ContentHolds;
+use App\Support\Safety\LimitHits;
+use App\Support\Safety\PostingBucket;
+use App\Support\WaitPhrase;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /**
@@ -243,11 +246,15 @@ class Conversations
         ]);
     }
 
-    /** How many posts, topics, replies and photos together, one person may write in how many seconds. */
-    private const POSTS = [20, 600];
-
-    /** Null when this person may post now, and counts the post; or else what to tell them. */
-    public static function refusal(CommunityGroup $group, User $user): ?string
+    /**
+     * Null when this person may post now, and counts the post; or else what to tell them. A group's pause and slow mode
+     * come first; then the site's limits for how fast one person may post (App\Support\Safety\PostingBucket), which
+     * start strict for a new account and loosen as it posts normally.
+     *
+     * @param  string  $kind  topic, reply or photo
+     * @param  string|null  $text  what is being posted
+     */
+    public static function refusal(CommunityGroup $group, User $user, string $kind = 'reply', ?string $text = null): ?string
     {
         if ($paused = self::pausedNote($group, $user)) {
             return $paused;
@@ -255,13 +262,12 @@ class Conversations
         if ($minutes = self::slowWait($group, $user)) {
             return __('groups.refused.slow_mode', ['minutes' => $minutes]);
         }
-        $key = "group-post:{$user->id}";
-        if (RateLimiter::tooManyAttempts($key, self::POSTS[0])) {
-            return __('groups.refused.posting_fast', ['minutes' => max(1, (int) ceil(RateLimiter::availableIn($key) / 60))]);
+        $wait = PostingBucket::attempt($user, $kind, $text);
+        if ($wait !== null) {
+            LimitHits::note($user, $group, $kind);
         }
-        RateLimiter::hit($key, self::POSTS[1]);
 
-        return null;
+        return $wait === null ? null : __('groups.refused.too_often', ['wait' => WaitPhrase::for($wait)]);
     }
 
     /** A post that waits is for its author and the moderators only. */
@@ -372,7 +378,11 @@ class Conversations
         $poll = $data['poll'] ?? null;
         // The choices of a poll are read by the word and link filters too.
         $choices = collect($poll['options'] ?? [])->pluck('label')->filter()->implode("\n");
-        $reason = self::holdReason($group, $author, $data['title']."\n".$data['body']."\n".$choices);
+        $text = $data['title']."\n".$data['body']."\n".$choices;
+        // The site's own check comes first and is silent: a topic it holds is shown to its author and to no one else, and
+        // the group's rules are applied when a reviewer puts it up.
+        $held = ContentHolds::screen($author, $text);
+        $reason = $held === null ? self::holdReason($group, $author, $text) : null;
 
         $topic = GroupTopic::create([
             'uuid' => (string) Str::uuid(),
@@ -386,11 +396,14 @@ class Conversations
             'last_post_at' => now(),
             'held_at' => $reason === null ? null : now(),
             'held_reason' => $reason,
+            'screened_at' => $held === null ? null : now(),
         ]);
         if ($poll !== null) {
             Polls::create($topic, $poll);
         }
-        if ($reason === null) {
+        if ($held !== null) {
+            ContentHolds::holdTopic($topic, $held, $text);
+        } elseif ($reason === null) {
             GroupNotices::queueNewTopic($topic);
             self::mention($group, $topic, $author, $data['title']."\n".$data['body']);
         }
@@ -400,14 +413,23 @@ class Conversations
 
     public static function reply(GroupTopic $topic, User $author, string $body, bool $anonymous = false): GroupReply
     {
-        $reason = self::holdReason($topic->group, $author, $body);
+        // A reply to a topic the site holds is held with it, so that it does not appear when the topic does.
+        $parent = $topic->screened_at === null ? null : ContentHolds::holdOfTopic($topic);
+        $held = $parent !== null ? ['parent'] : ContentHolds::screen($author, $body);
+        $reason = $held === null ? self::holdReason($topic->group, $author, $body) : null;
 
-        return DB::transaction(function () use ($topic, $author, $body, $reason, $anonymous) {
+        return DB::transaction(function () use ($topic, $author, $body, $reason, $anonymous, $held, $parent) {
             $reply = $topic->replies()->create([
                 'author_id' => $author->id, 'body' => $body,
                 'anonymous' => $anonymous && self::mayBeAnonymous($topic->group, $author),
                 'held_at' => $reason === null ? null : now(), 'held_reason' => $reason,
+                'screened_at' => $held === null ? null : now(),
             ]);
+            if ($held !== null) {
+                ContentHolds::holdReply($reply, $held, $body, $parent);
+
+                return $reply;
+            }
             // A reply that waits does not move the topic up.
             if ($reason === null) {
                 $topic->update(['last_post_at' => now()]);
@@ -454,8 +476,9 @@ class Conversations
      */
     public static function forget(int $userId): void
     {
-        GroupReply::where('author_id', $userId)->delete();
-        foreach (GroupTopic::where('author_id', $userId)->withCount('replies')->get() as $topic) {
+        // Held items too: the author's own, and replies to the author's topic written by others.
+        GroupReply::withoutGlobalScopes()->where('author_id', $userId)->delete();
+        foreach (GroupTopic::withoutGlobalScopes()->where('author_id', $userId)->withCount(['replies' => fn ($replies) => $replies->withoutGlobalScopes()])->get() as $topic) {
             if ($topic->replies_count === 0) {
                 $topic->delete();
 

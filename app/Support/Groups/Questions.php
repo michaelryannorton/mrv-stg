@@ -9,6 +9,7 @@ use App\Models\GroupQuestion;
 use App\Models\User;
 use App\Notifications\GroupQuestionAnswered;
 use App\Notifications\GroupQuestionReceived;
+use App\Support\Safety\ContentHolds;
 
 /**
  * "Contact the organizer" for a person outside a group (V2). Held on the site: neither side is given the other's
@@ -45,15 +46,23 @@ class Questions
         $question = GroupQuestion::create([
             'community_group_id' => $group->id, 'user_id' => $user->id, 'event_id' => $event?->id, 'body' => $body,
         ]);
+        // A question the site holds is not mailed to the organizers; they are told when a reviewer approves it.
+        if (! ContentHolds::screenRow('question', $question, $user, $group->id, $body)) {
+            self::tellLeaders($group);
+        }
 
+        return $question;
+    }
+
+    /** Mails the owner and co-organizers that a question waits, unless they asked for no event mail. */
+    public static function tellLeaders(CommunityGroup $group): void
+    {
         $leaders = $group->activeMemberships()->whereIn('role', GroupMembership::LEADERS)->with('user.profile')->get()
             ->map(fn (GroupMembership $m) => $m->user)
             ->filter(fn (User $leader) => $leader->profile?->event_email !== false);
         foreach ($leaders as $leader) {
             self::send($leader, new GroupQuestionReceived($group->name, route('groups.questions.index', $group->slug)));
         }
-
-        return $question;
     }
 
     public static function answer(GroupQuestion $question, User $leader, string $reply): void

@@ -23,7 +23,7 @@ The owner and co-organizers use **Invite people**, under **Manage** on the group
 - **A picture code (QR code)** appears with each new code, and a poster code for the group's page is further down the same screen. Both are drawn in your browser, and the address is not sent to any other site. **Download the picture** saves it for a flyer. The poster code opens the group's page, which shows what the public sees. What a person can do there depends on **Who can join** (see [Running the group](#help-leaders-run)): join on their own, ask to join, or, for a group by invitation, nothing until they have an invitation or a code.
 - Three group settings, under **Manage**, **Settings**, are off until the owner turns them on:
   - **Members can invite people by email**: any member may invite one address at a time, up to 10 waiting at once. A member sees and withdraws only their own invitations, and cannot make codes. Leaders see who sent each invitation. A member who is removed or banned loses their waiting invitations.
-  - **Leaders can invite many people at once**: **Invite many at once** takes up to 25 pasted addresses at a time, and the group sends at most 100 emailed invitations in a day. People already in the group and people holding an open invitation are skipped. The screen shows how many were sent and how many skipped.
+  - **Leaders can invite many people at once**: **Invite many at once** takes up to 25 pasted addresses at a time, and the site limits how many emailed invitations a group can send in a day. People already in the group and people holding an open invitation are skipped. The screen shows how many were sent and how many skipped.
   - **Send one reminder**: an emailed invitation not used after 3 days gets one reminder, with a new link that replaces the first. Nobody is reminded twice.
 
 ## Requests to join {#help-leaders-requests}
@@ -177,6 +177,8 @@ The form is in five parts: **What and when**, **Where**, **Who can see it and co
 **Moderation**, under **Manage** on the group's page, is for the owner, co-organizers and moderators. It shows how many posts are waiting, and so does **Waiting for you** on the **Overview**. Nothing is emailed about a waiting post, so look there.
 
 - **Waiting for approval**: **Approve** shows the post to the members. **Do not approve** removes it; the writer sees it under **Decisions about you**.
+- **Held for review** (owner and co-organizers only): the site holds some text from new accounts, and from anyone whose text holds an offensive word, until someone has read it. It lists the kind of item, the person, when it was written, why it was held and the text. The writer sees it as posted and is told nothing, and nobody else sees it. **Approve** shows it to the group, and a held question or request to join then reaches you. **Do not approve** keeps it hidden. Administrators see the same items.
+- **Reaching the posting limit** (owner, co-organizers and moderators): names the members who were asked to wait before posting again at least 3 times in the last 7 days, with the number and the last time. It is for you to notice a person posting too fast; nothing is done to them. **Pauses** below lets you stop their posting for a time.
 - **Pause a member's posting** for 1, 7 or 30 days, and **Lift the pause** early. A moderator cannot pause a co-organizer or the owner, and a co-organizer cannot pause the owner.
 
 The owner and co-organizers also set:

@@ -26,6 +26,12 @@ class AdminAccessTest extends TestCase
             ->all();
     }
 
+    /** The routes that need the administrator role. The safety screens are opened by permission as well, and are tested in SafetyScreensTest. */
+    private function administratorRoutes(): array
+    {
+        return array_values(array_filter($this->adminRoutes(), fn (LaravelRoute $route) => ! str_starts_with($route->getName() ?? '', 'admin.safety.')));
+    }
+
     private function request(LaravelRoute $route, Event $event)
     {
         $parameters = collect($route->parameterNames())->mapWithKeys(fn ($name) => [$name => $event->id])->all();
@@ -67,7 +73,7 @@ class AdminAccessTest extends TestCase
         $event = $this->event();
         $this->actingAs(User::factory()->create());
 
-        foreach ($this->adminRoutes() as $route) {
+        foreach ($this->administratorRoutes() as $route) {
             $this->assertSame(403, $this->request($route, $event)->status(), "Role-less user was not blocked on {$route->getName()}.");
         }
     }
@@ -79,7 +85,7 @@ class AdminAccessTest extends TestCase
         foreach (['editor', 'curator', 'organization_manager', 'artist'] as $role) {
             $this->actingAs(User::factory()->create()->assignRole($role));
 
-            foreach ($this->adminRoutes() as $route) {
+            foreach ($this->administratorRoutes() as $route) {
                 $this->assertSame(403, $this->request($route, $event)->status(), "A {$role} was not blocked on {$route->getName()}.");
             }
         }

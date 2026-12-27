@@ -127,4 +127,9 @@ class ModerationLog extends Model
     {
         return $this->belongsTo(User::class, 'target_user_id');
     }
+
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(CommunityGroup::class, 'community_group_id');
+    }
 }

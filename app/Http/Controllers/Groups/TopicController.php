@@ -57,7 +57,7 @@ class TopicController extends Controller
         $this->authorizePost($group, $event, $user);
         abort_unless(Conversations::mayStart($group, $event, $user), 403);
         $data = $this->topicData($request, $event, $group);
-        if ($refusal = Conversations::refusal($group, $user)) {
+        if ($refusal = Conversations::refusal($group, $user, 'topic', $data['title']."\n".$data['body'])) {
             return back()->with('error', $refusal);
         }
         $topic = Conversations::start($group, $event, $user, $data);
@@ -128,7 +128,7 @@ class TopicController extends Controller
         $this->authorizePost($group, $event, $user);
         abort_if($topic->closed_at !== null || $topic->held_at !== null, 403);
         $data = $request->validate(['body' => 'required|string|max:4000', 'anonymous' => 'sometimes|boolean']);
-        if ($refusal = Conversations::refusal($group, $user)) {
+        if ($refusal = Conversations::refusal($group, $user, 'reply', $data['body'])) {
             return back()->with('error', $refusal);
         }
         $reply = Conversations::reply($topic, $user, $data['body'], (bool) ($data['anonymous'] ?? false));

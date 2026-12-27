@@ -9,6 +9,7 @@ use App\Support\Groups\GroupNotices;
 use App\Support\Groups\Invitations;
 use App\Support\Groups\RepeatingEvents;
 use App\Support\Groups\TopicSchedules;
+use App\Support\Safety\ContentHolds;
 use App\Support\ScheduleMinutes;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -63,6 +64,12 @@ Schedule::call(fn () => GroupNotices::queueReminders())
     ->when(fn () => config('groups.enabled'));
 Schedule::command('groups:send-mail')->cron('4-59/5 * * * *')->withoutOverlapping(10)
     ->when(fn () => config('groups.enabled') && GroupNotices::hasWaiting());
+
+// Those who review held posts are emailed once an hour, when something is waiting that they have not been told of, and once a
+// day while items remain. The message gives a count and a link and never what was written.
+Schedule::call(fn () => ContentHolds::tellReviewersHourly())
+    ->hourlyAt(47)->name('safety-held-mail')->withoutOverlapping(10)
+    ->when(fn () => config('groups.enabled'));
 
 // Repeating group events: once a day, the dates that have come within reach are made, in the scheduler's own process.
 Schedule::call(fn () => GroupClosing::run())

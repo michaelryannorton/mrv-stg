@@ -88,7 +88,7 @@ class DashboardTest extends TestCase
 
         $admin = $this->props(User::factory()->create()->assignRole('administrator'));
         $this->assertSame(1, $admin['queues']['holiday']);
-        $this->assertSame(['events', 'submissions', 'reports', 'art', 'holiday'], array_keys($admin['queues']));
+        $this->assertSame(['events', 'submissions', 'reports', 'held', 'art', 'holiday'], array_keys($admin['queues']));
         // The sidebar is given the same counts.
         $this->assertSame($admin['queues'], $admin['waiting']);
 

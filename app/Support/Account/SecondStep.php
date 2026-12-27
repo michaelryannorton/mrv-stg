@@ -5,6 +5,7 @@ namespace App\Support\Account;
 use App\Models\GroupMembership;
 use App\Models\User;
 use App\Notifications\SecondStepCode;
+use App\Support\Safety\SafetyAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
@@ -26,7 +27,8 @@ class SecondStep
             return false;
         }
 
-        return $user->hasAnyRole(['administrator', 'editor', 'curator']) || GroupMembership::where('user_id', $user->id)->where('status', 'active')
+        // Those who may read held posts are asked too: they see what members wrote that no one else may see.
+        return $user->hasAnyRole(['administrator', 'editor', 'curator']) || SafetyAccess::holds($user, SafetyAccess::REVIEW) || GroupMembership::where('user_id', $user->id)->where('status', 'active')
             ->whereIn('role', ['owner', 'co_organizer', 'moderator'])->exists();
     }
 

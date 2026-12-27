@@ -8,6 +8,7 @@ use App\Models\Outing;
 use App\Services\Places\CensusGeocoder;
 use App\Services\Places\Geocoder;
 use App\Services\Places\GeocodioGeocoder;
+use App\Support\Safety\SafetySettings;
 use App\Support\WaitPhrase;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -62,8 +63,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(100)->by('group-join-hour:'.$request->ip())->response($tooMany),
         ]);
         RateLimiter::for('group-signup', fn (Request $request) => [
-            Limit::perHour(10)->by('group-signup:'.$request->ip())->response($tooMany),
-            Limit::perHour(5)->by('group-signup-email:'.sha1(Str::lower((string) $request->input('email', $request->ip()))))->response($tooMany),
+            // Many people at one meeting share one address, so this is generous; the limit on one email address is the
+            // one that stops the form being used to send mail to someone else. Both are set under Admin > Safety.
+            Limit::perHour(SafetySettings::get('join.per_address_hour'))->by('group-signup:'.$request->ip())->response($tooMany),
+            Limit::perHour(SafetySettings::get('join.per_email_hour'))->by('group-signup-email:'.sha1(Str::lower((string) $request->input('email', $request->ip()))))->response($tooMany),
         ]);
         // A person joining groups on their own: a few at a time, and not many in a day.
         RateLimiter::for('group-open-join', fn (Request $request) => [

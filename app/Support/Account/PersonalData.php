@@ -2,6 +2,7 @@
 
 namespace App\Support\Account;
 
+use App\Models\ContentHold;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -103,6 +104,9 @@ class PersonalData
         'event_guest_checkins.checked_by' => 'another person’s check-in',
         'event_guests.added_by' => 'the event’s own list of guests a leader named, who are not account holders',
         'event_guests.checked_by' => 'the event’s own list of guests a leader named, who are not account holders',
+        'posting_limit_hits.user_id' => 'the site’s own note that a person was asked to wait before posting again',
+        'content_holds.reviewed_by' => 'work done on another person’s post',
+        'safety_log.actor_id' => 'the site’s own history of who reviewed held posts and changed the safety settings',
         'event_hosts.invited_by' => 'another person’s request',
         'event_invites.invited_by' => 'another person’s invitation',
         'group_appeals.decided_by' => 'another person’s appeal',
@@ -166,10 +170,20 @@ class PersonalData
             'roles' => $user->getRoleNames()->all(),
         ];
         $names = [];
+        // What the person last wrote in an introduction, also where the site holds it for review: they are shown it, so they get it.
+        $waiting = ContentHold::where('person_id', $user->id)->whereIn('kind', ContentHold::FIELDS)->whereIn('status', [ContentHold::PENDING, ContentHold::REJECTED])->get();
         foreach (self::SECTIONS as $heading => [$table, $column, $columns]) {
             $data[$heading] = DB::table($table)->where($column, $column === 'email' ? $user->email : $user->id)->get($columns)
-                ->map(function (object $row) use (&$names) {
-                    return self::row((array) $row, $names);
+                ->map(function (object $row) use (&$names, $heading, $waiting) {
+                    $row = (array) $row;
+                    if ($heading === 'profile' && ($text = $waiting->firstWhere('kind', 'bio')?->snapshot) !== null) {
+                        $row['bio'] = $text;
+                    }
+                    if ($heading === 'group_memberships' && ($text = $waiting->where('kind', 'intro')->firstWhere('community_group_id', $row['community_group_id'] ?? null)?->snapshot) !== null) {
+                        $row['introduction'] = $text;
+                    }
+
+                    return self::row($row, $names);
                 })->all();
         }
 

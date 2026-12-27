@@ -28,6 +28,7 @@ use App\Support\Groups\PublicHosts;
 use App\Support\Groups\Questions;
 use App\Support\Groups\SharePicture;
 use App\Support\Groups\StructuredData;
+use App\Support\Safety\ContentHolds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -99,12 +100,12 @@ class GroupController extends Controller
                         'id' => $m->id,
                         'name' => $m->user->name,
                         'picture' => $m->user->profile?->pictureUrl(),
-                        'bio' => $m->user->profile?->bio,
+                        'bio' => $m->user_id === $user->id ? (ContentHolds::pendingText('bio', $m->user_id) ?? $m->user->profile?->bio) : $m->user->profile?->bio,
                         'city' => $m->user->profile?->city,
                         'role' => $m->role === 'member' ? null : GroupMembership::roleLabel($m->role),
                         'title' => $m->title,
                         'nickname' => $m->nickname,
-                        'introduction' => $m->introduction,
+                        'introduction' => $m->user_id === $user->id ? (ContentHolds::pendingText('intro', $m->id) ?? $m->introduction) : $m->introduction,
                         'tag' => $m->member_tag,
                         'you' => $m->user_id === $user->id,
                     ])

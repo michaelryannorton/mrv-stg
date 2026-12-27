@@ -3,6 +3,7 @@
 namespace App\Support\Groups;
 
 use App\Models\CommunityGroup;
+use App\Models\ContentHold;
 use App\Models\Event;
 use App\Models\GroupMembership;
 use App\Models\GroupPhoto;
@@ -10,6 +11,8 @@ use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\Report;
 use App\Models\User;
+use App\Support\Safety\ContentHolds;
+use App\Support\Safety\LimitHits;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -44,6 +47,14 @@ class LeaderWaiting
                 $add('questions', Questions::waiting($group, $user),
                     '1 question from someone outside the group', '%d questions from people outside the group',
                     route('groups.questions.index', $group->slug), 'Answer');
+            }
+            if (in_array($rules->role(), GroupMembership::LEADERS, true)) {
+                $add('site-held', ContentHolds::queue()->where('community_group_id', $group->id)->where('status', ContentHold::PENDING)->count(),
+                    '1 item is held for review', '%d items are held for review', route('groups.moderation.index', $group->slug), 'Review');
+            }
+            if (Conversations::moderates($group, $user)) {
+                $add('limit-hits', LimitHits::repeated($group)->count(), '1 member keeps reaching the posting limit',
+                    '%d members keep reaching the posting limit', route('groups.moderation.index', $group->slug), 'Read');
             }
             if ($rules->decidesJoins()) {
                 $add('applications', Applications::waiting($group), '1 person has asked to join', '%d people have asked to join',

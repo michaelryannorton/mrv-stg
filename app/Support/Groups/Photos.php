@@ -11,6 +11,7 @@ use App\Models\Report;
 use App\Models\User;
 use App\Services\Content\MediaStore;
 use App\Support\Content\ContentException;
+use App\Support\Safety\ContentHolds;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -50,12 +51,14 @@ class Photos
     {
         ['width' => $width, 'height' => $height, 'files' => $files] = $this->media->redraw($file->getRealPath());
 
-        $reason = Conversations::holdReason($group, $author, (string) $caption);
+        // The site's own check is silent and comes first; the group's rules are applied when a reviewer puts the photo up.
+        $siteRules = ContentHolds::screen($author, (string) $caption, 'photo');
+        $reason = $siteRules === null ? Conversations::holdReason($group, $author, (string) $caption) : null;
         $key = Str::lower(Str::random(24));
         Storage::disk('local')->put(self::path($group->id, $key, 'small'), $files[min(array_keys($files))]);
         Storage::disk('local')->put(self::path($group->id, $key, 'large'), $files[max(array_keys($files))]);
 
-        return GroupPhoto::create([
+        $photo = GroupPhoto::create([
             'uuid' => (string) Str::uuid(),
             'community_group_id' => $group->id,
             'event_id' => $event?->id,
@@ -68,6 +71,11 @@ class Photos
             'held_reason' => $reason,
             'public_consent_at' => $public ? now() : null,
         ]);
+        if ($siteRules !== null) {
+            ContentHolds::screenRow('photo', $photo, $author, $group->id, (string) $caption);
+        }
+
+        return $photo;
     }
 
     public static function path(int $groupId, string $key, string $size): string
@@ -187,7 +195,8 @@ class Photos
     /** Before an account is deleted: its photos go, except where a report holds one. */
     public static function forget(int $userId): void
     {
-        foreach (GroupPhoto::where('author_id', $userId)->get() as $photo) {
+        // Including one the site holds for review, which only its author is shown.
+        foreach (GroupPhoto::withoutGlobalScopes()->where('author_id', $userId)->get() as $photo) {
             if (self::reported($photo)) {
                 $photo->update(['removed_at' => $photo->removed_at ?? now(), 'caption' => null]);
 

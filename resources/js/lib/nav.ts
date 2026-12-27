@@ -28,6 +28,7 @@ import {
     PanelBottom,
     Rss,
     Settings,
+    ShieldCheck,
     Sparkles,
     Store,
     Trees,
@@ -36,7 +37,7 @@ import {
 } from 'lucide-react';
 
 /** How much waits in each queue the signed-in person works; the server sends only those. */
-export type WaitingCounts = Partial<Record<'events' | 'submissions' | 'reports' | 'art', number>>;
+export type WaitingCounts = Partial<Record<'events' | 'submissions' | 'reports' | 'held' | 'art', number>>;
 
 /**
  * The sidebar for one account: its entries in groups, and only those it can use. The server enforces access; this
@@ -51,6 +52,9 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
                       items: [
                           { title: t('nav.groups'), url: '/groups', icon: UsersRound },
                           { title: t('nav.help'), url: '/groups/help', icon: BookOpen },
+                          ...(auth.permissions.includes('moderation.review')
+                              ? [{ title: 'Safety', url: '/admin/safety/queue', under: '/admin/safety', icon: ShieldCheck, count: waiting.held }]
+                              : []),
                       ],
                   },
               ]
@@ -128,6 +132,8 @@ export function sidebarGroups(auth: Auth, waiting: WaitingCounts = {}): NavGroup
                 admin && { title: 'Users', url: '/admin/users', icon: Users },
                 admin && auth.groups && { title: 'Manage groups', url: '/admin/groups', icon: UsersRound },
                 admin && auth.groups && { title: 'Reports', url: '/admin/reports', icon: Flag, count: waiting.reports },
+                (admin || can('moderation.review')) &&
+                    auth.groups && { title: 'Safety', url: '/admin/safety/queue', under: '/admin/safety', icon: ShieldCheck, count: waiting.held },
                 admin && auth.groups && { title: 'Removed photos', url: '/admin/photos', icon: ImageOff },
                 admin && auth.groups && { title: 'Attendance', url: '/admin/attendance', icon: ClipboardCheck },
             ),

@@ -32,6 +32,7 @@ class ScreenHelp
         'admin.photos.*' => ['help-admin-groups'],
         'admin.attendance.*' => ['help-admin-groups'],
         'admin.reports.*' => ['help-admin-groups'],
+        'admin.safety.*' => ['help-admin-safety'],
         'admin.channels.*' => ['help-admin-places'],
         'admin.places.*' => ['help-admin-places'],
         'admin.sources.*' => ['help-admin-places'],
