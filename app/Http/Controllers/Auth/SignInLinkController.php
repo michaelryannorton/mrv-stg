@@ -41,8 +41,8 @@ class SignInLinkController extends Controller
     }
 
     /**
-     * The page behind the link. The person signs in with the button on it, because mail programs open links on their
-     * own to check them, and that must not use the link up.
+     * The page behind the link. It sends the request that signs the person in by itself. Fetching the page does not use
+     * the link up, because mail programs fetch links on their own to check them.
      */
     public function show(Request $request, string $token): Response
     {
