@@ -133,6 +133,16 @@ Administrators, editors and curators, and anyone who owns, co-organizes or moder
 - **Replies.** The site sends from one address that is not meant for answers. A reply goes to an address that fits the email: one for accounts and sign-in, one for groups, and one for artists and page owners. Each email's page says which.
 - **Samples.** Names, dates and codes in a preview are samples, and its links do nothing. Looking at an email sends nothing.
 
+### Switching an email off {#help-admin-email-switch}
+
+Five emails can be switched off for the whole site, on the email's own page: **New event**, **You are going**, **Reminder the day before**, **Someone started a conversation** and **New reply in a conversation**. The page says what people miss while it is off.
+
+- An email that is off is not sent, by itself or in the daily summary. What was waiting is dropped. When you switch it on again, it is sent from then on, and nothing that was missed is sent late.
+- The list of emails marks it **Off**, with who switched it off and when. The email's page keeps the history.
+- Members see in their email choices that the site is not sending it at present. Their choices are kept.
+- Someone whose request to come to an event is approved is told in any case, also while **You are going** is off.
+- The other emails have no switch, because someone would be locked out, travel to a cancelled event, or wait for an answer that was given.
+
 ### Changing the words of an email {#help-admin-email-words}
 
 Open an email and choose **Change the words**. The preview beside or below the boxes follows your typing.
@@ -150,6 +160,8 @@ Open an email and choose **Change the words**. The preview beside or below the b
 - **Download changed words** gives you a file of the published words and the drafts.
 
 ### The emails that come to you {#help-admin-email-yours}
+
+Under **Settings**, **Staff email**, you choose whether you get the ones that say something is waiting: event submissions, art, the daily list of reports, and held posts. What waits is counted in the sidebar in any case. If nobody else gets one of them, you cannot turn it off, and the box says so. If everyone who wanted one has left, it goes to everyone who can act on it. The others below come to every administrator.
 
 - **Event submissions:** one email at 8:07 AM Pacific on days when any are waiting.
 - **Art:** one when an artist sends something for review.

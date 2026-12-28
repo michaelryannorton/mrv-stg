@@ -19,6 +19,7 @@ use App\Notifications\GroupDigestMail;
 use App\Notifications\GroupEventMail;
 use App\Notifications\GroupMessageMail;
 use App\Notifications\GroupReplyMail;
+use App\Support\Emails\EmailSwitches;
 use App\Support\Emails\EmailWording;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -593,10 +594,25 @@ class GroupNotices
         return ['item' => ['kind' => $notice->kind, 'group' => $mail->groupName, 'title' => $title, 'url' => $url], 'settings' => $mail->settingsUrl];
     }
 
+    /** Drops what is waiting of one kind, because an administrator switched that email off or on again. */
+    public static function dropWaiting(string $kind): void
+    {
+        GroupNotice::whereNull('outcome')->where('kind', $kind)->get()
+            ->reject(fn (GroupNotice $notice) => self::isApproval($notice))
+            ->each(fn (GroupNotice $notice) => $notice->update(['outcome' => 'skipped', 'done_at' => now()]));
+    }
+
+    /** "You are going" is also how a person hears that a leader approved their request, which is sent in any case. */
+    private static function isApproval(GroupNotice $notice): bool
+    {
+        return $notice->kind === 'confirmed'
+            && EventResponse::where('event_id', $notice->event_id)->where('user_id', $notice->user_id)->whereNotNull('approved_at')->exists();
+    }
+
     /** The message as it stands now, or null when it no longer applies or is not wanted. */
     private static function mailFor(GroupNotice $notice): GroupEventMail|GroupMessageMail|GroupReplyMail|GroupApplicationMail|null
     {
-        if ($notice->user->isSuspended()) {
+        if ($notice->user->isSuspended() || (EmailSwitches::isOff($notice->kind) && ! self::isApproval($notice))) {
             return null;
         }
         if ($notice->kind === 'welcome') {

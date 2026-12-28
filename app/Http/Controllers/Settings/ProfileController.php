@@ -13,6 +13,7 @@ use App\Support\Account\EmailChange;
 use App\Support\Account\PersonalData;
 use App\Support\Account\ProfilePictures;
 use App\Support\Content\ContentException;
+use App\Support\Emails\StaffNotices;
 use App\Support\Groups\QuietHours;
 use App\Support\Pictures\ImageDeclaration;
 use App\Support\Safety\ContentHolds;
@@ -21,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -54,6 +56,8 @@ class ProfileController extends Controller
                 'until' => $user->profile?->quiet_until,
                 'digest' => (bool) $user->profile?->email_digest,
             ],
+            // Offered to staff whose work has a queue; empty hides it.
+            'staffEmail' => StaffNotices::of($user),
         ]);
     }
 
@@ -63,6 +67,17 @@ class ProfileController extends Controller
         UserProfile::updateOrCreate(['user_id' => $request->user()->id], ['event_email' => $data['event_email']]);
 
         return back()->with('success', __('groups.done.email_saved'));
+    }
+
+    /** Whether a member of staff is emailed that something of one kind is waiting. */
+    public function staffEmail(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $data = $request->validate(['notice' => ['required', Rule::in(array_column(StaffNotices::of($user), 'key'))], 'on' => 'required|boolean']);
+
+        return StaffNotices::choose($user, $data['notice'], $data['on'])
+            ? back()->with('success', __('groups.done.email_saved'))
+            : back()->with('error', __('account.staff_email_last'));
     }
 
     /** Quiet hours, in Pacific time, and whether new things arrive as one summary each morning. */

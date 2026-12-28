@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\HolidaySubmission;
 use App\Models\User;
 use App\Notifications\HolidaySignupWaiting;
+use App\Support\Emails\StaffNotices;
 
 /** Tells the administrators there is something to review. A send that fails is reported and does not block the sender. */
 class HolidayMail
@@ -20,8 +21,7 @@ class HolidayMail
             return;
         }
 
-        User::role('administrator')->get()
-            ->reject(fn (User $user) => $user->isPending())
+        StaffNotices::recipients(StaffNotices::HOLIDAY)
             ->each(fn (User $user) => rescue(fn () => $user->notify(new HolidaySignupWaiting($change))));
     }
 }

@@ -17,6 +17,7 @@ interface Email {
     timing: string;
     edited: boolean;
     draft: boolean;
+    off: { by: string; at: string } | null;
 }
 
 interface Section {
@@ -80,6 +81,16 @@ export default function Emails({ sections }: { sections: Section[] }) {
                                             <Badge variant="outline" className="ml-2">
                                                 Draft
                                             </Badge>
+                                        )}
+                                        {email.off && (
+                                            <>
+                                                <Badge variant="destructive" className="ml-2">
+                                                    Off
+                                                </Badge>
+                                                <p className="text-sm">
+                                                    Switched off by {email.off.by}, {email.off.at}
+                                                </p>
+                                            </>
                                         )}
                                         <p className="text-sm break-words">
                                             Subject: {email.subjects[0]}

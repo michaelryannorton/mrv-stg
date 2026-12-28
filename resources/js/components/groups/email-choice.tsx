@@ -1,5 +1,13 @@
 import { Checkbox } from '@/components/ui/checkbox';
-import { t } from '@/lib/i18n';
+import { t, type MessageKey } from '@/lib/i18n';
+
+const PAUSED: Record<string, MessageKey> = {
+    new_event: 'email.paused.new_event',
+    confirmed: 'email.paused.confirmed',
+    reminder: 'email.paused.reminder',
+    new_topic: 'email.paused.new_topic',
+    reply: 'email.paused.reply',
+};
 
 /** What to email about a group's events. The same choices on the group's page and on the page a message links to. */
 export function EmailChoice({
@@ -7,6 +15,7 @@ export function EmailChoice({
     announcements,
     newEvents,
     replies,
+    off,
     onChange,
     onAnnouncements,
     onNewEvents,
@@ -16,6 +25,8 @@ export function EmailChoice({
     announcements: boolean;
     newEvents: boolean;
     replies: boolean;
+    /** The kinds of email that the site is not sending to anyone at present. */
+    off: string[];
     onChange: (level: string) => void;
     onAnnouncements: (on: boolean) => void;
     onNewEvents: (on: boolean) => void;
@@ -26,6 +37,8 @@ export function EmailChoice({
         { level: 'changes', label: t('email.changes'), help: t('email.changesHelp') },
         { level: 'none', label: t('email.none'), help: t('email.noneHelp') },
     ];
+
+    const paused = off.filter((kind) => kind in PAUSED).map((kind) => t(PAUSED[kind]));
 
     return (
         <div className="flex flex-col gap-3">
@@ -60,6 +73,16 @@ export function EmailChoice({
                 <Checkbox checked={announcements} onCheckedChange={(on) => onAnnouncements(on === true)} />
                 {t('email.announcements')}
             </label>
+            {paused.length > 0 && (
+                <div className="border-border bg-muted/50 rounded-md border px-3 py-2 text-sm">
+                    <p>{t('email.paused')}</p>
+                    <ul className="mt-1 list-disc pl-5">
+                        {paused.map((what) => (
+                            <li key={what}>{what}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
         </div>
     );
 }

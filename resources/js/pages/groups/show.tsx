@@ -79,6 +79,7 @@ interface ShowProps {
     announcementEmail: boolean;
     newEventEmail: boolean;
     replyEmail: boolean;
+    emailsOff: string[];
     /** For the owner and co-organizers of a group that takes requests: what they chose to be emailed about them. */
     joinRequestMail: 'every' | 'first' | 'none' | null;
     messages: Message[];
@@ -165,6 +166,7 @@ export default function ShowGroup({
     announcementEmail,
     newEventEmail,
     replyEmail,
+    emailsOff,
     joinRequestMail,
     messages,
     scheduledMessages,
@@ -398,6 +400,7 @@ export default function ShowGroup({
                                                             onAnnouncements={(on) => email({ announcements: on })}
                                                             newEvents={newEventEmail}
                                                             replies={replyEmail}
+                                                            off={emailsOff}
                                                             onNewEvents={(on) => email({ new_events: on })}
                                                             onReplies={(on) => email({ replies: on })}
                                                         />

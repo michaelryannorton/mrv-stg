@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\UserProfile;
 use App\Notifications\ContentWaitingForReview;
 use App\Support\Account\Suspension;
+use App\Support\Emails\StaffNotices;
 use App\Support\Groups\Conversations;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\Questions;
@@ -318,10 +319,7 @@ class ContentHolds
             return;
         }
         $oldest = (clone $waiting)->min('created_at');
-        $people = User::query()->whereNotNull('email')->where(fn (Builder $any) => $any
-            ->whereHas('roles', fn ($roles) => $roles->where('name', 'administrator'))
-            ->orWhereHas('permissions', fn ($permissions) => $permissions->where('name', SafetyAccess::REVIEW))
-            ->orWhereHas('roles.permissions', fn ($permissions) => $permissions->where('name', SafetyAccess::REVIEW)))->get();
+        $people = StaffNotices::recipients(StaffNotices::HELD);
         foreach ($people as $person) {
             try {
                 $person->notify(new ContentWaitingForReview($count, Carbon::parse($oldest)));

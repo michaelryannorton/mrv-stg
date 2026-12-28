@@ -505,6 +505,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('test', [EmailWordingController::class, 'test'])->middleware('throttle:10,10')->name('test');
         });
         Route::get('{key}', [EmailController::class, 'show'])->name('show');
+        Route::put('{key}/switch', [EmailController::class, 'switch'])->name('switch');
     });
 
     Route::prefix('admin/photos')->name('admin.photos.')->middleware('role:administrator')->group(function () {

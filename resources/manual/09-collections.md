@@ -112,4 +112,4 @@ This part is for the seven collections that go through review: **Outdoors**, **A
 - A person who was given only Public Art sees the **Artworks** tab and the artwork pictures, and not the artists, shows or changes.
 - **Private notes** on an artwork never appear on the public pages. Artists and shows have a Private notes box as well, for anything that does not fit a field. The line under its title says who can read it: administrators and people who manage art. The artist cannot see it, and it is not part of what an artist can change on their own page.
 
-You get an email when an artist sends something in for review. No second one is sent while something from that artist is still waiting.
+You get an email when an artist sends something in for review. No second one is sent while something from that artist is still waiting. To stop it, untick **Artist pages** under **Settings**, **Staff email**; if nobody else gets it, it stays on.

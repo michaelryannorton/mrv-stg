@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\Report;
-use App\Models\User;
 use App\Notifications\OpenReportsDigest;
+use App\Support\Emails\StaffNotices;
 use App\Support\Groups\MailText;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -31,7 +31,7 @@ class NotifyOpenReports extends Command
             .', made '.$r->created_at->setTimezone('America/Los_Angeles')->format('F j').'.')->all();
 
         $failed = 0;
-        foreach (User::role('administrator')->whereNotNull('email')->get() as $administrator) {
+        foreach (StaffNotices::recipients(StaffNotices::REPORTS) as $administrator) {
             try {
                 $administrator->notify(new OpenReportsDigest($lines, $reports->where('urgent', true)->count()));
             } catch (\Throwable $e) {

@@ -11,6 +11,7 @@ use App\Models\GroupReply;
 use App\Models\GroupTopic;
 use App\Models\Report;
 use App\Support\Content\MarkdownTree;
+use App\Support\Emails\EmailSwitches;
 use App\Support\ExternalUrl;
 use App\Support\Groups\Applications;
 use App\Support\Groups\Blocks;
@@ -137,6 +138,8 @@ class GroupController extends Controller
             'announcementEmail' => (bool) $mine?->announcement_email,
             'newEventEmail' => (bool) $mine?->new_event_email,
             'replyEmail' => (bool) $mine?->reply_email,
+            // What the site is not emailing to anyone at present, said beside the choice it concerns.
+            'emailsOff' => $mine === null ? [] : EmailSwitches::off(),
             // The owner's and co-organizers' own choice of mail about requests to join; others have none.
             'joinRequestMail' => $mine !== null && in_array($mine->role, GroupMembership::LEADERS, true) && $group->admission === 'approval' ? $mine->join_request_mail : null,
             'messages' => GroupMessages::view($group, null, $user),

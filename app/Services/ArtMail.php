@@ -8,6 +8,7 @@ use App\Models\ArtShow;
 use App\Models\User;
 use App\Notifications\ArtReviewed;
 use App\Notifications\ArtWaitingForReview;
+use App\Support\Emails\StaffNotices;
 
 /**
  * The emails around an artist's submissions. A send that fails is reported and does not undo or block what the person
@@ -23,11 +24,10 @@ class ArtMail
             || ArtShow::awaiting()->where('sent_by', $sender->id)->exists();
     }
 
-    /** Administrators and editors who have set a password, other than the sender. */
+    /** Those who look after the artist pages and want to be told, other than the sender. */
     public function tellReviewers(Artist $artist, User $sender): void
     {
-        User::permission('art.manage')->whereKeyNot($sender->id)->get()
-            ->reject(fn (User $user) => $user->isPending())
+        StaffNotices::recipients(StaffNotices::ART, except: $sender)
             ->each(fn (User $user) => rescue(fn () => $user->notify(new ArtWaitingForReview($artist->name))));
     }
 

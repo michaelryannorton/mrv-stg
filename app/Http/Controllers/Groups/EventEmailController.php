@@ -7,6 +7,7 @@ use App\Models\CommunityGroup;
 use App\Models\GroupMembership;
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Support\Emails\EmailSwitches;
 use App\Support\Groups\GroupNotices;
 use App\Support\Groups\MemberAccess;
 use Illuminate\Http\RedirectResponse;
@@ -61,6 +62,7 @@ class EventEmailController extends Controller
             'announcements' => $membership->announcement_email,
             'newEvents' => $membership->new_event_email,
             'replies' => $membership->reply_email,
+            'emailsOff' => EmailSwitches::off(),
             'everyGroupOff' => $membership->user->profile?->event_email === false,
             'action' => URL::signedRoute('groups.unsubscribe.update', ['membership' => $membership->id], absolute: false),
         ]);

@@ -17,7 +17,7 @@ class PersonalData
     /** heading => [table, the column that holds this person, the columns they are given] */
     private const SECTIONS = [
         'account' => ['users', 'id', ['name', 'email', 'email_verified_at', 'pending_email', 'invited_at', 'invitation_accepted_at', 'deletion_requested_at', 'suspended_at', 'created_at']],
-        'profile' => ['user_profiles', 'user_id', ['bio', 'city', 'event_email', 'quiet_from', 'quiet_until', 'email_digest', 'calendar_on', 'created_at', 'updated_at']],
+        'profile' => ['user_profiles', 'user_id', ['bio', 'city', 'event_email', 'quiet_from', 'quiet_until', 'email_digest', 'staff_email_off', 'calendar_on', 'created_at', 'updated_at']],
         'terms_accepted' => ['terms_acceptances', 'user_id', ['version', 'adult_confirmed_at', 'accepted_at']],
         'group_memberships' => ['group_memberships', 'user_id', ['community_group_id', 'role', 'title', 'nickname', 'introduction', 'member_tag', 'status', 'joined_at', 'ended_at', 'event_email', 'announcement_email', 'new_event_email', 'reply_email', 'posting_paused_until', 'named_publicly']],
         'event_answers' => ['event_responses', 'user_id', ['event_id', 'answer', 'hide_name', 'guests', 'answers', 'admission', 'guest_admissions', 'guest_answers', 'waitlisted_at', 'offered_at', 'offer_expires_at', 'approved_at', 'refused_at', 'created_at', 'updated_at']],

@@ -12,12 +12,13 @@ interface EmailProps {
     announcements: boolean;
     newEvents: boolean;
     replies: boolean;
+    emailsOff: string[];
     everyGroupOff: boolean;
     action: string;
 }
 
 /** Reached from the link in a message, without signing in. */
-export default function EventEmail({ group, level, announcements, newEvents, replies, everyGroupOff, action }: EmailProps) {
+export default function EventEmail({ group, level, announcements, newEvents, replies, emailsOff, everyGroupOff, action }: EmailProps) {
     const { flash } = usePage<SharedData>().props;
     const form = useForm({ level, announcements, new_events: newEvents, replies, every_group_off: everyGroupOff });
 
@@ -40,6 +41,7 @@ export default function EventEmail({ group, level, announcements, newEvents, rep
                     onAnnouncements={(on) => form.setData('announcements', on)}
                     newEvents={form.data.new_events}
                     replies={form.data.replies}
+                    off={emailsOff}
                     onNewEvents={(on) => form.setData('new_events', on)}
                     onReplies={(on) => form.setData('replies', on)}
                 />

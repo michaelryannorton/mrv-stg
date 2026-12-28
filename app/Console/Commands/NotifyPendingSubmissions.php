@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\PublicSubmission;
-use App\Models\User;
 use App\Notifications\PendingSubmissionsDigest;
+use App\Support\Emails\StaffNotices;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
@@ -31,7 +31,7 @@ class NotifyPendingSubmissions extends Command
         }
 
         $oldest = (clone $pending)->oldest('created_at')->firstOrFail()->created_at;
-        $administrators = User::role('administrator')->whereNotNull('email')->get();
+        $administrators = StaffNotices::recipients(StaffNotices::SUBMISSIONS);
 
         if ($administrators->isEmpty()) {
             $this->warn("{$count} pending, but there is no administrator to email.");

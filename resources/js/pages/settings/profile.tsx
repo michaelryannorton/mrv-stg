@@ -22,6 +22,8 @@ interface ProfileProps {
     canAskForDeletion: boolean;
     eventEmail: boolean | null;
     emailTiming: { from: number | null; until: number | null; digest: boolean };
+    /** The notices about waiting work that this member of staff can get; empty for anyone else. */
+    staffEmail: { key: string; label: string; note: string; on: boolean; last: boolean }[];
 }
 
 function Saved({ show }: { show: boolean }) {
@@ -34,7 +36,7 @@ function Saved({ show }: { show: boolean }) {
     );
 }
 
-export default function Profile({ profile, pendingEmail, deletionRequested, canAskForDeletion, eventEmail, emailTiming }: ProfileProps) {
+export default function Profile({ profile, pendingEmail, deletionRequested, canAskForDeletion, eventEmail, emailTiming, staffEmail }: ProfileProps) {
     const { auth } = usePage<SharedData>().props;
     const breadcrumbs: BreadcrumbItem[] = [{ title: t('account.title'), href: '/settings/profile' }];
     const account = useForm({ name: auth.user.name, email: auth.user.email, current_password: '' });
@@ -292,6 +294,37 @@ export default function Profile({ profile, pendingEmail, deletionRequested, canA
                                 <Saved show={timing.recentlySuccessful} />
                             </div>
                         </form>
+                    </Panel>
+                )}
+
+                {staffEmail.length > 0 && (
+                    <Panel title={t('account.staffEmail')} description={t('account.staffEmailNote')}>
+                        <ul className="grid gap-3">
+                            {staffEmail.map((notice) => (
+                                <li key={notice.key}>
+                                    <label className="flex items-start gap-2 text-sm">
+                                        <Checkbox
+                                            checked={notice.on}
+                                            disabled={notice.last}
+                                            aria-describedby={`staff-email-${notice.key}`}
+                                            onCheckedChange={(on) =>
+                                                router.put(
+                                                    route('profile.staff-email'),
+                                                    { notice: notice.key, on: on === true },
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                            className="mt-0.5"
+                                        />
+                                        <span className="font-medium">{notice.label}</span>
+                                    </label>
+                                    <p id={`staff-email-${notice.key}`} className="text-muted-foreground pl-8 text-sm">
+                                        {notice.note}
+                                        {notice.last && ` ${t('account.staffEmailLast')}`}
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
                     </Panel>
                 )}
 
