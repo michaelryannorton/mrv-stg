@@ -313,6 +313,9 @@ final class MrvChecks
     /** First year of a backfill (START_YEAR in the worker). */
     public const BACKFILL_START_YEAR = 2016;
 
+    /** Last year of a backfill (END_YEAR in the worker): the daily job has collected every target since 2026-07-26. */
+    public const BACKFILL_END_YEAR = 2026;
+
     /**
      * backfill_progress.completed_at is MySQL NOW() on the host, which runs on Eastern time (checked 2026-11-22: NOW() read
      * 19:12 EST while UTC was 00:12).
@@ -350,8 +353,7 @@ final class MrvChecks
             ->whereIn('place_type', ['city', 'grid'])
             ->whereNotIn('name', self::BACKFILL_ORIGINAL_CITIES)
             ->pluck('id')->all();
-        $year = (int) $this->now->setTimezone($clock)->format('Y');
-        $years = max(0, $year - self::BACKFILL_START_YEAR + 1);
+        $years = self::BACKFILL_END_YEAR - self::BACKFILL_START_YEAR + 1;
         $done = 0;
         $last = null;
         $recent = 0;
@@ -359,7 +361,7 @@ final class MrvChecks
             $chunks = $this->weather()->table('backfill_progress')
                 ->where('kind', 'backfill')
                 ->whereIn('city_id', $targets)
-                ->whereBetween('year', [self::BACKFILL_START_YEAR, $year]);
+                ->whereBetween('year', [self::BACKFILL_START_YEAR, self::BACKFILL_END_YEAR]);
             $done = (clone $chunks)->select('city_id', 'year')->groupBy('city_id', 'year')->get()->count();
             $newest = (clone $chunks)->max('completed_at');
             $last = $newest !== null ? CarbonImmutable::createFromFormat('Y-m-d H:i:s', (string) $newest, $clock) : null;

@@ -988,7 +988,7 @@ class MrvChecksTest extends StatusHealthTestCase
 
     // --- backfill checks (plan C) ---------------------------------------------------------------------------------------------
 
-    /** Three backfill targets (two named, one grid) and one of the original 11, which the backfill skips. The clock gives 2026, so 11 years. */
+    /** Three backfill targets (two named, one grid) and one of the original 11, which the backfill skips. 2016 to 2026: 11 years. */
     private function backfillTargets(): void
     {
         $this->city(1, 'Victorville');
@@ -1080,6 +1080,21 @@ class MrvChecksTest extends StatusHealthTestCase
         $this->assertNull($this->mrv()->backfillEtaDays(), 'nothing in the last 7 days');
     }
 
+    public function test_the_backfill_does_not_grow_with_the_new_year(): void
+    {
+        $this->backfillTargets();
+        $next = new MrvChecks(CarbonImmutable::parse('2027-01-02 12:00:00', 'UTC'));
+        $this->assertSame(33.0, $next->backfillChunksRemaining(), '3 targets x 11 years, 2016 to 2026');
+
+        foreach ([101, 102, 500] as $city) {
+            for ($year = 2016; $year <= 2026; $year++) {
+                $this->chunk($city, $year, '2027-01-01 12:00:00');
+            }
+        }
+        $done = new MrvChecks(CarbonImmutable::parse('2027-01-02 12:00:00', 'UTC'));
+        $this->assertSame('Backfill complete', $done->backfillProgress()['message']);
+    }
+
     public function test_the_backfill_clock_is_read_as_eastern_time_in_winter_too(): void
     {
         $this->backfillTargets();
@@ -1142,6 +1157,7 @@ class MrvChecksTest extends StatusHealthTestCase
         $this->assertEqualsCanonicalizing($names[1], MrvChecks::BACKFILL_ORIGINAL_CITIES);
         $this->assertSame((int) 2016, MrvChecks::BACKFILL_START_YEAR);
         $this->assertStringContainsString('const START_YEAR = 2016;', (string) file_get_contents($worker));
+        $this->assertStringContainsString('const END_YEAR = '.MrvChecks::BACKFILL_END_YEAR.';', (string) file_get_contents($worker));
     }
 
     // --- footprint -------------------------------------------------------------------------------------------------------
