@@ -41,6 +41,7 @@ import {
     precipChart,
     setOverlayMetric,
     setOverlayZoom,
+    SKY_NOTE,
     skyGroupsChart,
     snowChart,
     snowSeasonsChart,
@@ -57,7 +58,17 @@ import {
     type OverlayMetric,
 } from '@/lib/mrv/city';
 import { fetchLatest, liveCard, type LiveCardState } from '@/lib/mrv/live';
-import { computeSnowNormals, computeSolarNormals, computeWindRose, excludeYear, getYearsPresent, type ApiRow, type DayRow } from '@/lib/mrv/stats';
+import {
+    computeConditionFrequency,
+    computeSnowNormals,
+    computeSolarNormals,
+    computeWindRose,
+    excludeYear,
+    getYearsPresent,
+    skyDays,
+    type ApiRow,
+    type DayRow,
+} from '@/lib/mrv/stats';
 import { weatherData, type LoadResult } from '@/lib/mrv/weather-data';
 import { Head } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -226,7 +237,6 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
     // ---- what the page shows ------------------------------------------------------------------------------------------------
     const dailyTick = cs?.dailyTick;
     const overlayTick = cs?.overlayTick;
-    const stats = useMemo(() => (rows && rows.length ? cityStatCards(rows) : null), [rows]);
     const notes = useMemo(() => (rows && rows.length ? normalsNote(rows) : ''), [rows]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const daily = useMemo(() => (rows && cs && cs.range ? dailyChart(rows, cs) : null), [rows, dailyTick]);
@@ -235,8 +245,6 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
     const annual = useMemo(() => (rows && rows.length ? annualTrendChart(rows) : null), [rows]);
     const normals = useMemo(() => (rows && rows.length ? normalsChart(rows) : null), [rows]);
     const precip = useMemo(() => (rows && rows.length ? precipChart(rows) : null), [rows]);
-    const skyGroups = useMemo(() => (rows && rows.length ? skyGroupsChart(rows) : null), [rows]);
-    const conditions = useMemo(() => (rows && rows.length ? conditionsChart(rows) : null), [rows]);
     const wind = useMemo(() => (rows && rows.length ? windChart(rows) : null), [rows]);
     const years = useMemo(() => (rows ? getYearsPresent(rows) : []), [rows]);
     const controls = cs && bounds && cs.range ? dailyControls(cs, years, bounds) : null;
@@ -244,8 +252,12 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
     const enriched = useMemo(() => {
         if (!enrichment.rows) return null;
         const solar = computeSolarNormals(enrichment.rows);
+        const sky = skyDays(enrichment.rows);
 
         return {
+            mostCommonSky: computeConditionFrequency(sky)[0]?.wx ?? null,
+            skyGroups: skyGroupsChart(sky),
+            conditions: conditionsChart(sky),
             daylight: daylightChart(solar),
             solarRadiation: solarRadiationChart(solar),
             windRose: windRoseChart(computeWindRose(enrichment.rows)),
@@ -255,6 +267,10 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
     const snow = useMemo(() => (enriched ? snowChart(enriched.snowNormals, observed) : null), [enriched, observed]);
     const snowSeasons = useMemo(() => (observed ? snowSeasonsChart(observed) : null), [observed]);
     const sectionNote = enrichment.status === 'loading' ? 'loading' : enrichment.status === 'error' ? 'error' : 'ready';
+    // While another city loads, `enriched` is still the previous city's.
+    const mostCommonSky = sectionNote === 'ready' ? (enriched?.mostCommonSky ?? null) : sectionNote === 'loading' ? '…' : null;
+    const stats = useMemo(() => (rows && rows.length ? cityStatCards(rows, mostCommonSky) : null), [rows, mostCommonSky]);
+    const skyNote = sectionNote === 'loading' ? ENRICHMENT_LOADING.sky : sectionNote === 'error' ? ENRICHMENT_FAILED : SKY_NOTE;
     const sunNote = sectionNote === 'loading' ? ENRICHMENT_LOADING.sun : sectionNote === 'error' ? ENRICHMENT_FAILED : '';
     const windNote = sectionNote === 'loading' ? ENRICHMENT_LOADING.wind : sectionNote === 'error' ? ENRICHMENT_FAILED : '';
 
@@ -522,11 +538,13 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                         <div className="card chart-card">
                             <h3>Weather Conditions</h3>
                             <ChartHelp id="chart-city-conditions" />
-                            <p className="card-note">Sky character at a glance, then the full breakdown below. Both bars use a fixed 0–100% scale.</p>
+                            <p className="card-note" id="sky-note">
+                                {skyNote}
+                            </p>
                             <div style={{ height: '150px' }}>
-                                <MrvChart id="chart-sky-groups" config={skyGroups} />
+                                <MrvChart id="chart-sky-groups" config={sectionNote === 'error' ? null : (enriched?.skyGroups ?? null)} />
                             </div>
-                            <MrvChart id="chart-conditions" config={conditions} />
+                            <MrvChart id="chart-conditions" config={sectionNote === 'error' ? null : (enriched?.conditions ?? null)} />
                         </div>
                         <div className="card chart-card">
                             <h3>Monthly Wind Gusts</h3>

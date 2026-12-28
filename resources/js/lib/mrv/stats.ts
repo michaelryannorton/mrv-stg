@@ -158,7 +158,40 @@ const SKY_GROUP_MAP: Map<string, string> = (() => {
 // console instead of quietly zeroing a category.
 const warnedConditions = new Set<string>();
 
-export function computeSkyGroups(rows: DayRow[]) {
+function warnUnknownCondition(wx: string): void {
+    if (warnedConditions.has(wx)) return;
+    warnedConditions.add(wx);
+    console.warn(`computeSkyGroups: unmapped weather condition "${wx}" — excluded from sky groups. Add it to SKY_GROUP_MAP.`);
+}
+
+/** Average cloud cover, in percent, under which a dry day is clear, mainly clear or partly cloudy; the rest are overcast. */
+export const SKY_CLOUD_LIMITS = { clear: 10, mainlyClear: 30, partlyCloudy: 70 };
+
+/**
+ * The name of a day's sky: its rain or snow if any fell, otherwise its average cloud cover. The source's own daily label is
+ * the most severe hour of the day, so one cloudy hour made a sunny day "Overcast": 40% of Victorville's days carried that
+ * label with 93% of their daylight in sun (scripts/weather/sky_label_check.py; Michael's decision, 2026-12-27).
+ */
+export function skyOfDay(row: ApiRow): string | null {
+    // Without the cloud cover no day is named, wet ones included: naming only those would make rain the most common sky.
+    const cloud = num(row.cloud_cover_avg_pct);
+    if (cloud === null) return null;
+    const label = row.weather_condition ? String(row.weather_condition) : null;
+    const group = label ? SKY_GROUP_MAP.get(normalizeCondition(label)) : undefined;
+    if (label && group === 'Precipitation') return label;
+    if (label && !group) warnUnknownCondition(label);
+    if (cloud < SKY_CLOUD_LIMITS.clear) return 'Clear sky';
+    if (cloud < SKY_CLOUD_LIMITS.mainlyClear) return 'Mainly clear';
+
+    return cloud < SKY_CLOUD_LIMITS.partlyCloudy ? 'Partly cloudy' : 'Overcast';
+}
+
+/** A named day, as the two sky charts and the "Most Common Sky" card count them. */
+export type SkyDay = Pick<DayRow, 'wx'>;
+
+export const skyDays = (rows: ApiRow[]): SkyDay[] => rows.map((r) => ({ wx: skyOfDay(r) }));
+
+export function computeSkyGroups(rows: SkyDay[]) {
     const counts = new Map<string, number>(SKY_GROUP_ORDER.map((g) => [g, 0]));
     let total = 0;
     for (const r of rows) {
@@ -166,9 +199,8 @@ export function computeSkyGroups(rows: DayRow[]) {
         const group = SKY_GROUP_MAP.get(normalizeCondition(r.wx));
         if (group) {
             counts.set(group, (counts.get(group) as number) + 1);
-        } else if (!warnedConditions.has(r.wx)) {
-            warnedConditions.add(r.wx);
-            console.warn(`computeSkyGroups: unmapped weather condition "${r.wx}" — excluded from sky groups. Add it to SKY_GROUP_MAP.`);
+        } else {
+            warnUnknownCondition(r.wx);
         }
         total += 1;
     }
@@ -179,7 +211,7 @@ export function computeSkyGroups(rows: DayRow[]) {
     }));
 }
 
-export function computeConditionFrequency(rows: DayRow[]) {
+export function computeConditionFrequency(rows: SkyDay[]) {
     const counts = new Map<string, number>();
     let total = 0;
     for (const r of rows) {

@@ -105,3 +105,49 @@ describe('statistics (port of stats.js)', () => {
         expect(asJson({ COMPASS_16: S.COMPASS_16, SOIL_DEPTHS: S.SOIL_DEPTHS })).toEqual(golden.helpers.constants);
     });
 });
+
+// Not in the legacy code: City Explorer and Compare Cities name a day by its cloud cover since 2026-12-27.
+describe('the name of a day’s sky', () => {
+    const name = (weather_condition: string | null, cloud_cover_avg_pct: unknown) =>
+        S.skyOfDay({ date: '2024-01-01', weather_condition, cloud_cover_avg_pct });
+
+    it('is its average cloud cover on a dry day, whatever the most severe hour was', () => {
+        expect(['0', '9.9', '10', '29.9', '30', '69.9', '70', '100'].map((c) => name('Overcast', c))).toEqual([
+            'Clear sky',
+            'Clear sky',
+            'Mainly clear',
+            'Mainly clear',
+            'Partly cloudy',
+            'Partly cloudy',
+            'Overcast',
+            'Overcast',
+        ]);
+        expect(name('Clear sky', 85)).toBe('Overcast');
+        expect(name('Fog', '5')).toBe('Clear sky');
+    });
+
+    it('is the rain or snow when any fell, and nothing when the cloud cover is missing', () => {
+        expect(name('Slight snow fall', '5')).toBe('Slight snow fall');
+        expect(name('Thunderstorm', null)).toBeNull();
+        expect(name('Overcast', null)).toBeNull();
+        expect(name(null, '')).toBeNull();
+    });
+
+    it('gives mostly clear days in Victorville and Big Bear City, and leaves wet days as they were', () => {
+        const saved = readGolden<Record<string, ApiRow[]>>('sky-days.json.gz');
+        const pct = (days: S.SkyDay[]) => Object.fromEntries(S.computeSkyGroups(days).map((g) => [g.group, g.pct]));
+        const before = (rows: ApiRow[]) => pct(rows.map((r) => ({ wx: r.weather_condition as string })));
+        expect(before(saved.victorville).Overcast).toBe(39.7);
+        expect(pct(S.skyDays(saved.victorville))).toEqual({
+            'Full Sun': 41.7,
+            'Mostly Sunny': 18.1,
+            'Partly Cloudy': 19.6,
+            Overcast: 7.1,
+            Precipitation: 13.5,
+        });
+        for (const rows of Object.values(saved)) {
+            expect(S.computeConditionFrequency(S.skyDays(rows))[0].wx).toBe('Clear sky');
+            expect(pct(S.skyDays(rows)).Precipitation).toBe(before(rows).Precipitation);
+        }
+    });
+});

@@ -41,7 +41,7 @@ The newest reading from a [National Weather Service station](#source-nws) near t
 - **Data Range:** the first and last year, and the number of days recorded.
 - **Avg. Annual High / Low / Precip:** averaged over years with at least 300 days of data.
 - **Record High / Low:** the most extreme day in this site's records for the community since 2017. These are model values, not official station records.
-- **Most Common Sky:** the daily condition that occurs most often. A day is named for its most severe hour, so "Overcast" can be a day with some clouds and plenty of sun.
+- **Most Common Sky:** the name that fits the most days. A dry day is named for its average cloud cover; see [Weather Conditions](#chart-city-conditions).
 
 ### Daily Temperatures {#chart-city-daily}
 
@@ -69,7 +69,16 @@ The average total precipitation in each month, in inches, counting snow as the w
 
 ### Weather Conditions {#chart-city-conditions}
 
-The first bar chart groups days into full sun, mostly sunny, partly cloudy, overcast (including fog) and precipitation, as a percent of days. The second lists each condition separately. Both run from 0 to 100 percent. **Each day is named for its most severe hour**, not for the day as a whole: one cloudy hour makes a day "Overcast". For how sunny the days are, use [Daylight and Sunshine](#chart-city-daylight).
+Each day gets one name. A day with rain, snow or a thunderstorm at any hour is named for it. Any other day is named for its **average cloud cover** over the 24 hours:
+
+| Name | First chart | Average cloud cover |
+|---|---|---|
+| Clear sky | Full Sun | under 10% |
+| Mainly clear | Mostly Sunny | 10% to under 30% |
+| Partly cloudy | Partly Cloudy | 30% to under 70% |
+| Overcast | Overcast | 70% or more |
+
+The first bar chart shows these groups, with rain and snow together as Precipitation. The second lists each name separately. Both run from 0 to 100 percent of days. The cloud cover comes from a weather model, not from someone looking at the sky.
 
 ### Monthly Wind Gusts {#chart-city-gusts}
 
@@ -113,7 +122,7 @@ The figures cover 2017 to now. They are [weather-model values](#source-open-mete
 One row for each measure and one column for each community. Select a community's name to open it in City Explorer.
 
 - **Average summer high** covers June, July and August. **Average winter low** covers December, January and February.
-- **Days at 100°F or hotter**, **Nights at 32°F or colder** and **Wet days** are averages a year, over years with at least 360 days of data.
+- **Days at 100°F or hotter**, **Nights at 32°F or colder**, **Clear or mostly clear days** and **Wet days** are averages a year, over years with at least 360 days of data. A day is clear or mostly clear when it had no rain or snow and its average cloud cover was under 30%, the names [Weather Conditions](#chart-city-conditions) uses.
 - **Rain and melted snow** is the average total a year, over years with at least 300 days of data.
 - **Hottest day, Coldest night** and **Strongest gust** are the most extreme values since 2017, with their dates. They are not official station records.
 

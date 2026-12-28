@@ -138,8 +138,8 @@ describe('the figures', () => {
             const s = overview.stats[name];
             expect(table[0].cells[i].value).toBe(`${METRICS.summerHigh.compute(s.normals, s.summary)}°F`);
             expect(table[1].cells[i].value).toBe(`${METRICS.winterLow.compute(s.normals, s.summary) ?? '—'}°F`.replace('—°F', '—'));
-            expect(table[4].cells[i].value).toBe(s.summary.avgAnnualPrecip === null ? '—' : `${s.summary.avgAnnualPrecip} in`);
-            expect(table[6].cells[i]).toEqual({
+            expect(table[5].cells[i].value).toBe(s.summary.avgAnnualPrecip === null ? '—' : `${s.summary.avgAnnualPrecip} in`);
+            expect(table[7].cells[i]).toEqual({
                 value: `${s.summary.records.hottest?.tmax}°F`,
                 sub: dayLabel(s.summary.records.hottest?.date as string),
             });
@@ -152,6 +152,26 @@ describe('the figures', () => {
         const rows = [...year(2021, 365, 10), ...year(2022, 365, 21), ...year(2023, 200, 200)];
         expect(daysPerYear(rows, (r) => (r.tmax as number) >= 100)).toBe(16);
         expect(daysPerYear(year(2023, 200, 200), () => true)).toBeNull();
+    });
+
+    it('name each day by its cloud cover, and leave the row empty where cloud cover is missing', async () => {
+        const from = (row: Record<string, unknown>) =>
+            createCompareData(async (url) => ({
+                ok: true,
+                status: 200,
+                json: async () =>
+                    url.includes('table=cities')
+                        ? inputs.cities
+                        : Array.from({ length: 365 }, (_, i) => ({ date: new Date(Date.UTC(2021, 0, 1 + i)).toISOString().slice(0, 10), ...row })),
+            }));
+        const cell = async (row: Record<string, unknown>) => {
+            const table = glanceRows([{ name: 'Victorville', slot: 0, rows: await from(row).rows('Victorville') }]);
+
+            return table.find((r) => r.label.startsWith('Clear'))?.cells[0].value;
+        };
+        expect(await cell({ weather_condition: 'Overcast', cloud_cover_avg_pct: '12.5' })).toBe('365');
+        expect(await cell({ weather_condition: 'Overcast', cloud_cover_avg_pct: '30.0' })).toBe('0');
+        expect(await cell({ weather_condition: 'Overcast' })).toBe('—');
     });
 
     it('say in words which community is hotter and which is wetter', () => {

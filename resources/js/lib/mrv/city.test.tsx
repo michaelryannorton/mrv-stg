@@ -64,7 +64,7 @@ import {
 import { asJson, readGolden } from './golden';
 import { destroyMap, initMiniMap } from './leaflet-map';
 import { alertSeverity, compassLabel, fetchLatest, fmtObservedAt, liveCard } from './live';
-import { computeSnowNormals, computeSolarNormals, computeWindRose, excludeYear, type ApiRow, type DayRow } from './stats';
+import { computeAnnualSummary, computeSnowNormals, computeSolarNormals, computeWindRose, excludeYear, type ApiRow, type DayRow } from './stats';
 import { canon } from './test-helpers/html-canon';
 import { createWeatherData } from './weather-data';
 
@@ -272,7 +272,9 @@ async function replay({ name, search, steps, opts = {} }: Scenario) {
         expect(enrichFailed ? ENRICHMENT_FAILED : '', label).toBe(step.texts['wind-snow-note']);
         if (!enrichFailed) expect(settledObserved ? OBSERVED_SNOW_NOTE : MODELED_SNOW_NOTE, label).toBe(step.texts['snow-depth-note']);
         void ENRICHMENT_LOADING;
-        expect(canon(html(<StatCards cards={cityStatCards(rows)} />), 'grid'), label).toBe(canon(step.stats, 'grid'));
+        expect(canon(html(<StatCards cards={cityStatCards(rows, computeAnnualSummary(rows).mostCommonCondition)} />), 'grid'), label).toBe(
+            canon(step.stats, 'grid'),
+        );
         expect(names.map((n) => `<option value="${n}">${n}</option>`).join(''), label).toBe(step.options);
 
         // The year-over-year sentence.

@@ -24,6 +24,7 @@ import {
     getDateRange,
     getYearsPresent,
     MONTH_NAMES,
+    type SkyDay,
 } from './stats';
 
 type Cfg = ChartConfiguration<any, any, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -575,7 +576,8 @@ export { findNearestCity } from './garden';
 
 // ---- statistics cards -------------------------------------------------------------------------------------------------------
 
-export function cityStatCards(rows: DayRow[]): StatCardData[] {
+/** `sky` is the most common name of a day (skyDays), which comes with the city's full columns, after the other cards. */
+export function cityStatCards(rows: DayRow[], sky: string | null): StatCardData[] {
     const summary = computeAnnualSummary(rows);
     const r = summary.records;
     const dr = summary.dateRange as { first: string; last: string };
@@ -587,7 +589,7 @@ export function cityStatCards(rows: DayRow[]): StatCardData[] {
         { label: 'Avg. Annual Precip', value: summary.avgAnnualPrecip != null ? `${summary.avgAnnualPrecip}"` : '—', sub: '' },
         { label: 'Record High', value: r.hottest ? `${r.hottest.tmax}°F` : '—', sub: r.hottest ? r.hottest.date : '' },
         { label: 'Record Low', value: r.coldest ? `${r.coldest.tmin}°F` : '—', sub: r.coldest ? r.coldest.date : '' },
-        { label: 'Most Common Sky', value: summary.mostCommonCondition || '—', sub: '' },
+        { label: 'Most Common Sky', value: sky || '—', sub: '' },
     ];
 }
 
@@ -961,7 +963,7 @@ export function precipChart(rows: DayRow[]): Cfg {
     };
 }
 
-export function conditionsChart(rows: DayRow[]): Cfg {
+export function conditionsChart(rows: SkyDay[]): Cfg {
     const freq = computeConditionFrequency(rows);
 
     return {
@@ -987,7 +989,7 @@ export function conditionsChart(rows: DayRow[]): Cfg {
     };
 }
 
-export function skyGroupsChart(rows: DayRow[]): Cfg {
+export function skyGroupsChart(rows: SkyDay[]): Cfg {
     const groups = computeSkyGroups(rows);
     const groupColors: Record<string, string> = {
         'Full Sun': PALETTE.gold,
@@ -1266,7 +1268,13 @@ export function snowSeasonsChart(observed: ObservedSnow): Cfg {
     };
 }
 
-export const ENRICHMENT_LOADING = { sun: 'Loading additional sun/solar/wind data…', wind: 'Loading additional wind/snow data…' };
+export const ENRICHMENT_LOADING = {
+    sky: 'Loading cloud cover…',
+    sun: 'Loading additional sun/solar/wind data…',
+    wind: 'Loading additional wind/snow data…',
+};
+export const SKY_NOTE =
+    'Each day is named for its rain or snow if any fell, otherwise for its average cloud cover. The first chart groups the names in the second. Both use a fixed 0–100% scale.';
 export const ENRICHMENT_FAILED = "Couldn't load this section's data right now.";
 
 /** The geolocation note under the selector. */

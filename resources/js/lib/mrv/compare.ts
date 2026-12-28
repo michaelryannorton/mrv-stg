@@ -8,7 +8,7 @@ import type { ChartConfiguration } from 'chart.js';
 import { fetchJson, MRV_API_BASE, type FetchLike } from './api';
 import { CATEGORICAL } from './chart-theme';
 import { METRICS } from './overview';
-import { computeAnnualSummary, computeMonthlyNormals, dateParts, mean, MONTH_NAMES, num, type ApiRow, type DayRow } from './stats';
+import { computeAnnualSummary, computeMonthlyNormals, dateParts, mean, MONTH_NAMES, num, skyOfDay, type ApiRow, type DayRow } from './stats';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Cfg = ChartConfiguration<any, any, any>;
@@ -90,7 +90,7 @@ export const removeSlot = (slots: Slots, index: number): Slots =>
 
 // ---- Data --------------------------------------------------------------------------------------------------------------
 
-const COLUMNS = ['temp_max_f', 'temp_min_f', 'precipitation_in', 'wind_gust_max_mph', 'weather_condition'];
+const COLUMNS = ['temp_max_f', 'temp_min_f', 'precipitation_in', 'wind_gust_max_mph', 'weather_condition', 'cloud_cover_avg_pct'];
 
 export function createCompareData(fetchImpl?: FetchLike, apiBase = MRV_API_BASE) {
     let list: Promise<Map<string, number | string>> | null = null;
@@ -134,7 +134,7 @@ export function createCompareData(fetchImpl?: FetchLike, apiBase = MRV_API_BASE)
                 fmin: null,
                 precip: num(r.precipitation_in),
                 gust: num(r.wind_gust_max_mph),
-                wx: (r.weather_condition as string) || null,
+                wx: skyOfDay(r),
             }));
         })();
         days.set(name, request);
@@ -201,6 +201,10 @@ function figures(rows: DayRow[]) {
         annualPrecip: METRICS.annualPrecip.compute(normals, summary),
         hotDays: daysPerYear(rows, (r) => r.tmax != null && r.tmax >= 100),
         freezingNights: daysPerYear(rows, (r) => r.tmin != null && r.tmin <= 32),
+        clearDays: daysPerYear(
+            rows.filter((r) => r.wx !== null),
+            (r) => r.wx === 'Clear sky' || r.wx === 'Mainly clear',
+        ),
         wetDays: daysPerYear(rows, (r) => r.precip != null && r.precip >= 0.1),
         records: summary.records,
     };
@@ -226,6 +230,7 @@ export function glanceRows(series: Series[]): GlanceRow[] {
         plain('Average winter low', (f) => f.winterLow, '°F'),
         plain('Days at 100°F or hotter, a year', (f) => f.hotDays, ''),
         plain('Nights at 32°F or colder, a year', (f) => f.freezingNights, ''),
+        plain('Clear or mostly clear days, a year', (f) => f.clearDays, ''),
         plain('Rain and melted snow, a year', (f) => f.annualPrecip, ' in'),
         plain('Wet days (0.1 inch or more), a year', (f) => f.wetDays, ''),
         record('Hottest day', (f) => f.records.hottest, 'tmax', '°F'),
