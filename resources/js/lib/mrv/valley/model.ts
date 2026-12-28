@@ -31,6 +31,8 @@ export interface ValleyTown {
     cold: number;
     inches: number;
     windy: number;
+    /** Null where cloud cover is not known. */
+    clear: number | null;
 }
 export type RecordKind = 'hot' | 'cold' | 'wet' | 'gust';
 export interface Valley {
@@ -142,7 +144,7 @@ export function inkOn(hex: string): string {
 
     return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#2E2A26' : '#FFFFFF';
 }
-const HEAT = ramp([
+export const HEAT = ramp([
     [15, '#1F4E86'],
     [32, '#5B90C6'],
     [48, '#B4CEE4'],
@@ -151,7 +153,7 @@ const HEAT = ramp([
     [94, '#CF6F40'],
     [108, '#8E2F14'],
 ]);
-const wet = (top: number) =>
+export const wet = (top: number) =>
     ramp([
         [0, '#F0E9DA'],
         [top * 0.3, '#A9C8E2'],

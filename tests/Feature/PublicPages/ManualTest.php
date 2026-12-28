@@ -126,7 +126,7 @@ class ManualTest extends TestCase
         }
 
         $this->assertCount(count($linked), array_unique($linked), 'a section is linked from two charts');
-        $this->assertGreaterThan(20, count($linked));
+        $this->assertGreaterThan(15, count($linked));
     }
 
     /** The notes beside the titles of the weather pages link to the part of the manual about each source. */

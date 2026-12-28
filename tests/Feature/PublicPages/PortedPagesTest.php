@@ -32,7 +32,7 @@ class PortedPagesTest extends TestCase
             'Groundwater' => ['/groundwater', 'groundwater.index', 'groundwater/index'],
             'Air Quality' => ['/air-quality', 'airquality.index', 'airquality/index'],
             'Weather by Town' => ['/weather-by-town', 'city.index', 'city/index'],
-            'Compare Cities' => ['/compare-cities', 'compare.index', 'compare/index'],
+            'Compare Towns' => ['/compare-cities', 'compare.index', 'compare/index'],
             'Garden and Grow' => ['/garden-and-grow', 'garden.index', 'garden/index'],
             'Climate Projections' => ['/climate-projections', 'climate.index', 'climate/index'],
         ];

@@ -41,7 +41,7 @@ export const SITE_NAV: NavItem[] = [
             { id: 'overview', label: 'Overview', ready: true, route: 'overview.index' },
             { id: 'city', label: 'Weather by Town', ready: true, route: 'city.index' },
             // Neither is on the old production site. Climate Trends is not built.
-            { id: 'compare', label: 'Compare Cities', ready: true, route: 'compare.index' },
+            { id: 'compare', label: 'Compare Towns', ready: true, route: 'compare.index' },
             { id: 'trends', label: 'Climate Trends', ready: false },
             { id: 'garden', label: 'Garden & Grow', ready: true, route: 'garden.index' },
             { id: 'airquality', label: 'Air Quality', ready: true, route: 'airquality.index' },
@@ -107,7 +107,7 @@ export const PRODUCTION_PREVIEW_NAV: NavItem[] = [
         children: [
             { id: 'overview', label: 'Overview', ready: true, href: '#overview' },
             { id: 'city', label: 'Weather by Town', ready: true, href: '#city' },
-            { id: 'compare', label: 'Compare Cities', ready: false },
+            { id: 'compare', label: 'Compare Towns', ready: false },
             { id: 'trends', label: 'Climate Trends', ready: false },
             { id: 'garden', label: 'Garden & Grow', ready: true, href: '#garden' },
             { id: 'airquality', label: 'Air Quality', ready: true, href: '#airquality' },

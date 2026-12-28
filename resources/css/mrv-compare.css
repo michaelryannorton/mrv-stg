@@ -1,0 +1,288 @@
+/* Compare Towns (pages/compare/index.tsx). It is built on the styles of Weather by Town (mrv-town.css). */
+.mrv-site {
+    .compare-page h1.eyebrow {
+        font: 600 0.82rem/1.5 var(--font-body);
+    }
+    .compare-lede {
+        margin: 18px 0 0;
+    }
+    .compare-manual {
+        margin: 18px 0 0;
+    }
+    .compare-days {
+        transition: opacity 0.2s;
+    }
+    .compare-days.waiting {
+        opacity: 0.45;
+    }
+
+    /* ---- the towns, by name ------------------------------------------------------------------------------------------------- */
+    .compare-names {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px 16px;
+        color: var(--color-dusk);
+        font: 600 clamp(1.9rem, 4.2vw, 3.1rem) / 1.25 var(--font-heading);
+    }
+    .compare-names .and {
+        color: var(--color-dusk-soft);
+        font-size: 0.72em;
+        font-style: italic;
+        font-weight: 400;
+    }
+    .compare-names .who {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        border-bottom: 5px solid;
+    }
+    .compare-names .pick,
+    .compare-names .add {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .compare-names .arrow {
+        flex: none;
+        color: var(--color-dusk-soft);
+    }
+    .compare-names select {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        font: 400 1rem var(--font-body);
+        opacity: 0;
+        cursor: pointer;
+        appearance: none;
+    }
+    .compare-names .pick:hover,
+    .compare-names .pick:hover .arrow {
+        color: var(--color-terracotta-dark);
+    }
+    .compare-names .pick:has(select:focus-visible),
+    .compare-names .add:has(select:focus-visible) {
+        outline: 3px solid var(--color-sky-dark);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+    .compare-names button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        margin-left: 4px;
+        padding: 0;
+        color: var(--color-dusk-soft);
+        background: none;
+        border: 0;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+    .compare-names button:hover {
+        color: var(--color-dusk);
+        background: var(--color-sand-200);
+    }
+    .compare-names .add {
+        align-self: center;
+        min-height: 42px;
+        padding: 6px 16px;
+        color: var(--color-sky-dark);
+        font: 500 1rem var(--font-body);
+        border: 1px dashed var(--color-dusk-soft);
+        border-radius: 100px;
+    }
+    .compare-names .add .arrow {
+        width: 12px;
+    }
+    .compare-names .add:hover {
+        background: var(--color-white);
+    }
+    .compare-starts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 10px;
+        margin-top: 22px;
+        color: var(--color-dusk-soft);
+        font-size: 0.92rem;
+    }
+    .compare-starts .town-button {
+        background: var(--color-white);
+    }
+    .compare-starts .town-button:hover {
+        background: var(--color-sand-100);
+        border-color: var(--color-terracotta);
+    }
+
+    /* ---- in an average year ------------------------------------------------------------------------------------------------- */
+    .compare-scales {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 44px;
+    }
+    .compare-scales h3 {
+        margin: 0;
+        font: 600 1rem/1.4 var(--font-body);
+    }
+    .town-chart .compare-value {
+        font-weight: 600;
+        fill: var(--color-dusk);
+    }
+    .compare-same {
+        margin-top: 18px;
+    }
+
+    /* ---- controls ------------------------------------------------------------------------------------------------------------- */
+    .compare-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px 24px;
+        margin-bottom: 12px;
+    }
+    .compare-controls .town-legend {
+        margin: 0;
+    }
+    .compare-controls .town-pair button {
+        min-height: 38px;
+    }
+    .compare-gap {
+        margin: 16px 0 4px;
+    }
+    .compare-dash {
+        margin-right: 6px;
+        vertical-align: 1px;
+    }
+
+    /* ---- as warm as ------------------------------------------------------------------------------------------------------------- */
+    .compare-from {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin-bottom: 14px;
+    }
+    .compare-from .town-seg {
+        margin: 0;
+    }
+    #compare-alike {
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    #compare-alike .compare-first {
+        cursor: pointer;
+    }
+    .town-chart .compare-month {
+        pointer-events: none;
+    }
+    .town-chart .compare-date {
+        font-weight: 600;
+        fill: var(--color-white);
+    }
+    .compare-knob {
+        cursor: ew-resize;
+        touch-action: none;
+    }
+
+    /* ---- wet days --------------------------------------------------------------------------------------------------------------- */
+    .compare-drops {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 4px 0 16px;
+    }
+    .compare-drops i {
+        width: 18px;
+        height: 18px;
+        border-radius: 50% 2px 50% 50%;
+        transform: rotate(-45deg) scale(0.86);
+    }
+    .compare-wet {
+        display: grid;
+        gap: 7px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .compare-wet li {
+        display: grid;
+        grid-template-columns: 22px 2.2em 1fr;
+        align-items: baseline;
+    }
+    .compare-wet i {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+    }
+    .compare-wet b {
+        font-size: 1.12rem;
+        font-weight: 600;
+    }
+    .compare-wet span {
+        color: var(--color-dusk-soft);
+    }
+
+    /* ---- look back -------------------------------------------------------------------------------------------------------------- */
+    .compare-line .year {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-dusk-soft);
+        font-size: 0.85rem;
+        border-left: 1px solid var(--color-sand-200);
+        pointer-events: none;
+    }
+    .compare-line .year:first-child {
+        border: 0;
+    }
+    .compare-line .brief {
+        display: none;
+    }
+    .compare-line .window {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        min-width: 14px;
+        background: rgb(46 42 38 / 0.82);
+        border-radius: 6px;
+        cursor: grab;
+        touch-action: none;
+    }
+    .compare-line .window:active {
+        cursor: grabbing;
+    }
+
+    @media (max-width: 860px) {
+        .compare-scales {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    @media (max-width: 640px) {
+        .compare-names {
+            gap: 6px 12px;
+        }
+        .compare-drops i {
+            width: 16px;
+            height: 16px;
+        }
+        .compare-line .long {
+            display: none;
+        }
+        .compare-line .brief {
+            display: inline;
+        }
+        #compare-back + .town-table th,
+        #compare-back + .town-table td {
+            padding: 6px 5px;
+            font-size: 0.82rem;
+        }
+    }
+}

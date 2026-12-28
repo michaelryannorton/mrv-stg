@@ -19,6 +19,7 @@ const town = (id: number, name: string, ft: number, high: number, more: Partial<
     cold: 20,
     inches: 6,
     windy: 30,
+    clear: 200,
     ...more,
 });
 const towns = [

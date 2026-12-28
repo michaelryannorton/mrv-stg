@@ -1,312 +1,324 @@
-import MrvChart from '@/components/mrv/chart';
-import ChartHelp from '@/components/mrv/chart-help';
+import { Names, Starts } from '@/components/mrv/compare/names';
+import { AsWarm, HowOften, InAYear, LookBack, ThisWeek, ThroughTheYear } from '@/components/mrv/compare/sections';
+import { NotedHeading } from '@/components/mrv/data-note';
 import { pageById, resolveNav } from '@/components/mrv/navigation';
 import { type DataStatus } from '@/components/mrv/site-footer';
 import { pageHref } from '@/components/mrv/site-header';
-import TemperatureNote from '@/components/mrv/temperature-note';
-import { ToggleButtons } from '@/components/mrv/toggle-buttons';
+import { Tip } from '@/components/mrv/town/parts';
 import PublicLayout from '@/layouts/public-layout';
 import { replaceSearch } from '@/lib/mrv/address';
-import {
-    addCity,
-    chosen,
-    compareData,
-    dailyChart,
-    dayLabel,
-    glanceRows,
-    MAX_CITIES,
-    MEASURES,
-    MIN_CITIES,
-    monthlyPrecipitationChart,
-    monthlyTemperatureChart,
-    RANGES,
-    removeSlot,
-    searchOf,
-    seriesOf,
-    setSlot,
-    SLOT_COLORS,
-    stateFromSearch,
-    summaryText,
-    type CompareState,
-    type Measure,
-    type Range,
-} from '@/lib/mrv/compare';
-import { type DayRow } from '@/lib/mrv/stats';
+import { classes } from '@/lib/mrv/classes';
+import { choicesFrom, placed, searchOf, type Choices, type Placed, type Side, type Slots } from '@/lib/mrv/compare/model';
+import { topWords } from '@/lib/mrv/compare/words';
+import { list, type Town } from '@/lib/mrv/town/days';
+import { loadTown } from '@/lib/mrv/town/load';
+import { fetchValley, fetchWeek, makeWeek, type Valley, type WeekAnswer } from '@/lib/mrv/valley/model';
 import { Head } from '@inertiajs/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-// Compare Cities: two to four communities side by side. The address keeps the choices (`cities`, `measure`, `range`).
+// Compare Towns: two to four towns side by side, for someone choosing between them, moving from one to the other, or driving there this
+// week. The address keeps the choices. The yearly figures come from the server's summary of the 36 towns, which the Overview uses, and
+// the days since 2017 are asked for only for the towns chosen. The figures and the sentences are in lib/mrv/compare/.
 
-const DESCRIPTION = 'Compare the weather of two to four Mojave River Valley communities: summer heat, freezing nights, rain and recent days.';
+const DESCRIPTION =
+    'Compare the weather of two to four Mojave River Valley towns: an average year, this week, how often they differ, and each day since 2017.';
+
+/** `waiting` until it arrives, null when it did not. */
+type Loaded<T> = T | 'waiting' | null;
 
 export default function CompareIndex({ preview = false }: { preview?: boolean }) {
     const { pages, account } = resolveNav(preview);
-    const [names, setNames] = useState<string[] | null>(null);
-    const [failed, setFailed] = useState(false);
-    const [state, setState] = useState<CompareState | null>(null);
-    const [loaded, setLoaded] = useState<Record<string, DayRow[]>>({});
-    const [missing, setMissing] = useState<string[]>([]);
-    const mounted = useRef(true);
+    const [valley, setValley] = useState<Loaded<Valley>>('waiting');
+    const [answer, setAnswer] = useState<Loaded<WeekAnswer>>('waiting');
+    const [choices, setChoices] = useState<Choices | null>(null);
+    /** The days of each town asked for, by its id; null when they did not arrive. */
+    const [days, setDays] = useState<Record<number, Town | null>>({});
 
     useEffect(() => {
-        mounted.current = true;
-        compareData.cities().then(
-            (cities) => {
-                if (!mounted.current) return;
-                const list = [...cities.keys()];
-                setNames(list);
-                setState(stateFromSearch(window.location.search, list));
-            },
-            (err: Error) => {
-                console.error(err);
-                if (mounted.current) setFailed(true);
-            },
-        );
+        let alive = true;
+        const failed = (err: unknown) => {
+            console.error(err);
+            return null;
+        };
+        fetchValley()
+            .catch(failed)
+            .then((v) => {
+                if (!alive) return;
+                if (v)
+                    setChoices(
+                        choicesFrom(
+                            window.location.search,
+                            v.towns.map((t) => t.name),
+                        ),
+                    );
+                setValley(v);
+            });
+        fetchWeek()
+            .catch(failed)
+            .then((v) => alive && setAnswer(v));
 
         return () => {
-            mounted.current = false;
+            alive = false;
         };
     }, []);
 
-    const slots = state?.slots;
-    const picked = useMemo(() => (slots ? chosen(slots) : []), [slots]);
-
+    const ready = valley === 'waiting' ? null : valley;
+    const slots = choices?.slots;
+    const who = useMemo(() => (ready && slots ? placed(slots, ready.towns) : []), [ready, slots]);
+    const asked = useRef(new Set<number>());
     useEffect(() => {
-        setMissing([]);
-        for (const name of picked) {
-            compareData.rows(name).then(
-                (rows) => mounted.current && setLoaded((known) => (known[name] ? known : { ...known, [name]: rows })),
-                (err: Error) => {
+        for (const t of who) {
+            if (asked.current.has(t.id)) continue;
+            asked.current.add(t.id);
+            const keep = (town: Town | null) => setDays((d) => ({ ...d, [t.id]: town }));
+            loadTown(t).then(
+                (h) => keep(h.town),
+                (err) => {
                     console.error(err);
-                    if (mounted.current) setMissing((m) => (m.includes(name) ? m : [...m, name]));
+                    asked.current.delete(t.id); // asked for again at the next change
+                    keep(null);
                 },
             );
         }
-    }, [picked]);
+    }, [who]);
 
-    useEffect(() => (state ? replaceSearch(searchOf(state)) : undefined), [state]);
+    const settled = who.length > 0 && who.every((t) => t.id in days);
+    const now = useMemo(() => who.flatMap((t): Side[] => (days[t.id] ? [{ ...t, town: days[t.id] as Town }] : [])), [who, days]);
+    // The towns before stay on the page, pale, until the days of a new one arrive.
+    const before = useRef<Side[]>([]);
+    useEffect(() => {
+        if (settled) before.current = now;
+    }, [settled, now]);
+    const sides = settled ? now : before.current;
+    const lost = who.filter((t) => days[t.id] === null).map((t) => t.name);
 
-    const series = useMemo(() => (slots ? seriesOf(slots, loaded) : []), [slots, loaded]);
-    const measure = state?.measure ?? 'high';
-    const range = state?.range ?? '90';
-    const glance = useMemo(() => glanceRows(series), [series]);
-    const summary = useMemo(() => summaryText(series), [series]);
-    const temperature = useMemo(() => monthlyTemperatureChart(series, measure), [series, measure]);
-    const precipitation = useMemo(() => monthlyPrecipitationChart(series), [series]);
-    const daily = useMemo(() => dailyChart(series, measure, range), [series, measure, range]);
+    // Dragging changes the dates many times a second; the address follows when it stops.
+    useEffect(() => {
+        if (!choices) return;
+        let cancel = () => {};
+        const timer = setTimeout(() => (cancel = replaceSearch(searchOf(choices))), 250);
 
-    const change = (part: Partial<CompareState>) => setState((s) => (s ? { ...s, ...part } : s));
-    const problems = missing.filter((name) => picked.includes(name) && !loaded[name]);
-    const waiting = picked.length > series.length + problems.length;
-    const cityPage = pageById(pages, 'city');
-    const dataStatus: DataStatus | null = failed
-        ? { state: 'error', message: 'Data failed to load' }
-        : daily
-          ? { state: problems.length ? 'error' : '', message: `Data through ${dayLabel(daily.last)}` }
+        return () => {
+            clearTimeout(timer);
+            cancel();
+        };
+    }, [choices]);
+
+    const week = useMemo(() => (answer && answer !== 'waiting' && ready ? makeWeek(answer, ready.towns) : null), [answer, ready]);
+    const forecast = week ? who.filter((t) => week.days.some((d) => week.at(t.id, d)?.hi != null)) : [];
+    const alerts = (answer && answer !== 'waiting' ? (answer.alerts ?? []) : [])
+        .map((a) => ({ event: a.event, towns: who.filter((t) => a.towns.includes(t.id)).map((t) => t.name) }))
+        .filter((a) => a.towns.length);
+
+    const change = (part: Partial<Choices>) => setChoices((c) => c && { ...c, ...part });
+    const setSlots = (next: Slots) => change({ slots: next });
+    const names = useMemo(() => (ready ? ready.towns.map((t) => t.name).sort((a, b) => a.localeCompare(b)) : []), [ready]);
+
+    const city = pageById(pages, 'city');
+    const overview = pageById(pages, 'overview');
+    const townHref = (name: string) => `${city ? pageHref(city) : '/weather-by-town'}?city=${encodeURIComponent(name)}`;
+    const dataStatus: DataStatus | null = ready
+        ? { state: '', message: `Data to ${ready.last}` }
+        : valley === null
+          ? { state: 'error', message: 'Data failed to load' }
           : null;
 
-    const measureButtons = (
-        <div className="control-row">
-            <span className="control-row-label">Show:</span>
-            <div className="map-controls">
-                <ToggleButtons options={MEASURES} active={measure} attribute="measure" onChange={(key) => change({ measure: key as Measure })} />
+    const forecastPart = ready && (
+        <section id="compare-forecast" className="alt">
+            <div className="mrv-container">
+                <NotedHeading
+                    text="The National Weather Service forecast for each town. A low belongs to the night that follows the day."
+                    sources={['forecast']}
+                >
+                    This week, side by side
+                </NotedHeading>
+                {week && forecast.length > 1 ? (
+                    <ThisWeek
+                        who={forecast}
+                        week={week}
+                        alerts={alerts}
+                        missing={who.filter((t) => !forecast.includes(t)).map((t) => t.name)}
+                        townHref={townHref}
+                    />
+                ) : (
+                    <p className="town-say" role="status">
+                        {answer === 'waiting'
+                            ? 'Loading the forecast…'
+                            : 'The forecast for these towns is not available right now. Please try again in a few minutes.'}
+                    </p>
+                )}
             </div>
-        </div>
+        </section>
     );
 
     return (
         <PublicLayout activeId="compare" pages={pages} account={account} dataStatus={dataStatus}>
-            <Head title="Compare Cities — Mojave River Valley">
+            <Head title="Compare Towns — Mojave River Valley">
                 <meta head-key="description" name="description" content={DESCRIPTION} />
             </Head>
-
-            <section className="hero" style={{ padding: '36px 0' }}>
-                <div className="mrv-container">
-                    <div className="eyebrow">Compare Cities</div>
-                    <h1 style={{ fontSize: 'clamp(1.8rem, 3.4vw, 2.6rem)' }}>The same weather, in different places</h1>
-                    <p style={{ maxWidth: '640px' }}>
-                        Choose two to four communities to see how their summers, winters and rain compare. The figures cover 2017 to now.
-                    </p>
-                    <p className="card-note">
-                        <a href="/manual#page-compare">How to read this page</a>.
-                    </p>
-
-                    {state && names ? (
-                        <div className="compare-cities">
-                            {state.slots.map((name, i) =>
-                                name ? (
-                                    <div className="compare-city" key={i}>
-                                        <span className="table-type-swatch" style={{ background: SLOT_COLORS[i] }} aria-hidden="true" />
-                                        <select
-                                            className="select"
-                                            aria-label={`Community ${picked.indexOf(name) + 1}`}
-                                            value={name}
-                                            onChange={(e) => change({ slots: setSlot(state.slots, i, e.target.value) })}
-                                        >
-                                            {names.map((n) => (
-                                                <option key={n} value={n} disabled={n !== name && picked.includes(n)}>
-                                                    {n}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        {picked.length > MIN_CITIES ? (
-                                            <button
-                                                type="button"
-                                                className="btn-toggle"
-                                                aria-label={`Remove ${name}`}
-                                                onClick={() => change({ slots: removeSlot(state.slots, i) })}
-                                            >
-                                                Remove
-                                            </button>
-                                        ) : null}
-                                    </div>
-                                ) : null,
-                            )}
-                            {picked.length < MAX_CITIES ? (
-                                <select
-                                    className="select"
-                                    aria-label="Add a community"
-                                    value=""
-                                    onChange={(e) => change({ slots: addCity(state.slots, e.target.value) })}
-                                >
-                                    <option value="" disabled>
-                                        Add a community
-                                    </option>
-                                    {names
-                                        .filter((n) => !picked.includes(n))
-                                        .map((n) => (
-                                            <option key={n} value={n}>
-                                                {n}
-                                            </option>
-                                        ))}
-                                </select>
-                            ) : null}
-                        </div>
-                    ) : null}
-                </div>
-            </section>
-
-            <section>
-                <div className="mrv-container">
-                    <div className="section-heading">
-                        <h2>At a Glance</h2>
-                        <p aria-live="polite">{summary}</p>
-                        <ChartHelp id="chart-compare-glance" />
+            <div className="town-page compare-page">
+                <section className="hero town-hero">
+                    <div className="mrv-container">
+                        <h1 className="eyebrow">Compare Towns</h1>
+                        {choices && (
+                            <>
+                                <Names who={who} names={names} slots={choices.slots} change={setSlots} />
+                                <p className="town-lede compare-lede" aria-live="polite">
+                                    {topWords(who)}
+                                </p>
+                                <Starts names={names} change={setSlots} />
+                            </>
+                        )}
                     </div>
-                    {failed ? <div className="error-panel">The weather data could not be loaded right now. Please try again later.</div> : null}
-                    {problems.length ? (
-                        <div className="error-panel">
-                            The data for {problems.join(' and ')} could not be loaded right now. Please try again later.
-                        </div>
-                    ) : null}
-                    {!failed && (waiting || !state) ? <div className="loading-panel">Loading weather data…</div> : null}
-                    {series.length ? (
-                        <div className="chart-scroll">
-                            <table className="data-table compare-table">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Measure</th>
-                                        {series.map((s) => (
-                                            <th scope="col" key={s.name}>
-                                                <span className="table-type-swatch" style={{ background: SLOT_COLORS[s.slot] }} aria-hidden="true" />
-                                                {cityPage?.ready ? (
-                                                    <a href={`${pageHref(cityPage)}?city=${encodeURIComponent(s.name)}`}>{s.name}</a>
-                                                ) : (
-                                                    s.name
-                                                )}
-                                            </th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {glance.map((row) => (
-                                        <tr key={row.label}>
-                                            <th scope="row">{row.label}</th>
-                                            {row.cells.map((cell, i) => (
-                                                <td key={series[i].name}>
-                                                    {cell.value}
-                                                    {cell.sub ? <span className="compare-date">{cell.sub}</span> : null}
-                                                </td>
-                                            ))}
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : null}
-                    <p className="card-note" style={{ maxWidth: '720px', marginTop: '14px' }}>
-                        These figures are for one point in each community and are not thermometer readings, so the extremes are not official records.
-                        Communities a few miles apart can look much the same.
-                    </p>
-                    <TemperatureNote />
-                </div>
-            </section>
+                </section>
 
-            {series.length ? (
-                <>
-                    <section className="alt">
-                        <div className="mrv-container">
-                            <div className="section-heading">
-                                <h2>A Typical Year</h2>
-                                <p>The average daily {measure === 'high' ? 'high' : 'low'} in each month.</p>
-                                <ChartHelp id="chart-compare-temperature" />
-                            </div>
-                            {measureButtons}
-                            <div className="card chart-card">
-                                <div className="chart-tall">
-                                    <MrvChart id="chart-compare-temperature" config={temperature} />
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
+                {(!ready || !choices) && (
                     <section>
                         <div className="mrv-container">
-                            <div className="section-heading">
-                                <h2>Rain and Snow by Month</h2>
-                                <p>The average total in each month, with snow counted as the water it melts to.</p>
-                                <ChartHelp id="chart-compare-precipitation" />
-                            </div>
-                            <div className="card chart-card">
-                                <div className="chart-tall">
-                                    <MrvChart id="chart-compare-precipitation" config={precipitation} />
-                                </div>
-                            </div>
+                            <p className="town-say" role="status">
+                                {valley === null
+                                    ? 'The weather for this page did not load. Please try again in a few minutes.'
+                                    : 'Loading the weather…'}
+                            </p>
                         </div>
                     </section>
-
-                    <section className="alt">
-                        <div className="mrv-container">
-                            <div className="section-heading">
-                                <h2>The Same Days</h2>
-                                <p>
-                                    {daily
-                                        ? `The ${measure === 'high' ? 'high' : 'low'} of each day, ${dayLabel(daily.first)} to ${dayLabel(daily.last)}.`
-                                        : ''}
+                )}
+                {ready && choices && (
+                    <>
+                        <section id="compare-year">
+                            <div className="mrv-container">
+                                <NotedHeading
+                                    text={`Averages of ${ready.span} from a weather model, with corrected temperatures. Wind has not been checked against local stations. Weather varies within a town too.`}
+                                    sources={['temperatures', 'model']}
+                                >
+                                    In an average year
+                                </NotedHeading>
+                                <InAYear who={who} towns={ready.towns} />
+                            </div>
+                        </section>
+                        {lost.length > 0 && (
+                            <section>
+                                <div className="mrv-container">
+                                    <p className="town-say" role="status">
+                                        The days of {list(lost)} did not load. Choose another town, or try again in a few minutes.
+                                    </p>
+                                </div>
+                            </section>
+                        )}
+                        {sides.length > 1 ? (
+                            <div className={classes('compare-days', !settled && 'waiting')} aria-busy={!settled}>
+                                <Daily sides={sides} span={ready.span} choices={choices} change={change}>
+                                    {forecastPart}
+                                </Daily>
+                            </div>
+                        ) : (
+                            <>
+                                {!lost.length && (
+                                    <section>
+                                        <div className="mrv-container">
+                                            <p className="town-say" role="status">
+                                                Loading the days since 2017…
+                                            </p>
+                                        </div>
+                                    </section>
+                                )}
+                                {forecastPart}
+                            </>
+                        )}
+                        <section>
+                            <div className="mrv-container">
+                                <h2 id="compare-closer">Look closer</h2>
+                                <nav className="town-more" aria-labelledby="compare-closer">
+                                    <Closer who={who} townHref={townHref} />
+                                    {overview?.ready && (
+                                        <a href={pageHref(overview)}>
+                                            <b>{overview.label}</b>
+                                            All {ready.towns.length} towns, and which would suit you
+                                        </a>
+                                    )}
+                                </nav>
+                                <p className="town-sub compare-manual">
+                                    <a href="/manual#page-compare">How to read this page</a>
                                 </p>
-                                <ChartHelp id="chart-compare-days" />
                             </div>
-                            {measureButtons}
-                            <div className="control-row">
-                                <span className="control-row-label">Period:</span>
-                                <div className="map-controls">
-                                    <ToggleButtons
-                                        options={RANGES}
-                                        active={range}
-                                        attribute="range"
-                                        onChange={(key) => change({ range: key as Range })}
-                                    />
-                                </div>
-                            </div>
-                            <div className="card chart-card">
-                                <div className="chart-tall">
-                                    <MrvChart id="chart-compare-days" config={daily?.config ?? null} />
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                </>
-            ) : null}
+                        </section>
+                    </>
+                )}
+            </div>
+            <Tip />
         </PublicLayout>
+    );
+}
+
+const Closer = ({ who, townHref }: { who: Placed[]; townHref: (name: string) => string }) =>
+    who.map((t) => (
+        <a key={t.id} href={townHref(t.name)}>
+            <b>{t.name}</b>
+            This week, any date, and each day since 2017
+        </a>
+    ));
+
+/** The parts that need the days of the chosen towns, with the week between them. */
+function Daily({
+    sides,
+    span,
+    choices,
+    change,
+    children,
+}: {
+    sides: Side[];
+    span: string;
+    choices: Choices;
+    change: (part: Partial<Choices>) => void;
+    children: ReactNode;
+}) {
+    return (
+        <>
+            <section id="compare-seasons" className="alt">
+                <div className="mrv-container">
+                    <NotedHeading
+                        text={`Usual means the middle value of the days near a date, ${span}. Rain and windy days are averages. From a weather model with corrected temperatures.`}
+                        sources={['temperatures', 'model']}
+                    >
+                        Through the year
+                    </NotedHeading>
+                    <ThroughTheYear sides={sides} measure={choices.measure} onMeasure={(measure) => change({ measure })} />
+                </div>
+            </section>
+            <section id="compare-warm">
+                <div className="mrv-container">
+                    <NotedHeading
+                        text="Matches the usual high only, to within a degree. Sun, wind and nights can still feel different."
+                        sources={['temperatures', 'model']}
+                    >
+                        When one is as warm as the other
+                    </NotedHeading>
+                    <AsWarm sides={sides} />
+                </div>
+            </section>
+            {children}
+            <section id="compare-often">
+                <div className="mrv-container">
+                    <NotedHeading
+                        text={`The high in each town on the same date, for each day of ${span}. From a weather model with corrected temperatures.`}
+                        sources={['temperatures', 'model']}
+                    >
+                        How often are they different?
+                    </NotedHeading>
+                    <HowOften sides={sides} />
+                </div>
+            </section>
+            <section id="compare-lookback" className="alt">
+                <div className="mrv-container">
+                    <NotedHeading
+                        text="Each day since 2017, from a weather model with corrected temperatures. Not official station records."
+                        sources={['temperatures', 'model']}
+                    >
+                        Look back
+                    </NotedHeading>
+                    <LookBack sides={sides} choices={choices} change={change} />
+                </div>
+            </section>
+        </>
     );
 }

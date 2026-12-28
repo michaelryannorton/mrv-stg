@@ -107,32 +107,42 @@ Shown for Big Bear City. These are real measurements by a volunteer at a [NOAA s
 
 One row for each year and one cell for each day. Choose whether the color shows warm and cool days for the date, highs, lows, rain or wind. Select a day to open its month in [Look back](#chart-city-compare).
 
-## Compare Cities {#page-compare}
+## Compare Towns {#page-compare}
 
-[Open Compare Cities](/compare-cities). It puts two to four communities side by side, with the same measures for each one. Choose a community in each box, or **Add a community**. Each keeps its color while you change the others. The address of the page keeps your choices, so you can share it.
+[Open Compare Towns](/compare-cities). It puts two to four towns side by side. Select a name at the top to choose another town, or **Add a town**. Each town keeps its color while you change the others. The address of the page keeps your choices, so you can share it.
 
-The figures cover 2017 to now. They are [weather-model values](#source-open-meteo) for one point in each community, with the highs and lows [corrected](#source-temperature-correction), so places a few miles apart can look much the same.
+The history covers 2017 to now. It comes from a [weather model](#source-open-meteo), with the highs and lows [corrected](#source-temperature-correction). Two towns close together can share one point of the model, which gives them the same rain and wind; a note appears under the chart when that is the case.
 
-### At a Glance {#chart-compare-glance}
+### In an average year {#chart-compare-glance}
 
-One row for each measure and one column for each community. Select a community's name to open it in Weather by Town.
+Each line runs from the lowest of the 36 towns to the highest, so you can see where yours fall. The pale marks are the other towns.
 
-- **Average summer high** covers June, July and August. **Average winter low** covers December, January and February.
-- **Days at 100°F or hotter**, **Nights at 32°F or colder**, **Clear or mostly clear days** and **Wet days** are averages a year, over years with at least 360 days of data. A day is clear or mostly clear when it had no rain or snow and its average cloud cover was under 30%.
-- **Rain and melted snow** is the average total a year, over years with at least 300 days of data.
-- **Hottest day, Coldest night** and **Strongest gust** are the most extreme values since 2017, with their dates. They are not official station records.
+- **Usual high in July** and **usual low in January** are the middle values of all the days in that month.
+- A day is **clear or mostly clear** when it had no rain or snow and its average cloud cover was under 30%.
+- The numbers use complete years only.
 
-### A Typical Year {#chart-compare-temperature}
+### Through the year {#chart-compare-temperature}
 
-The average daily high, or low, in each month. **Highs** and **Lows** change this chart and The Same Days together.
+The usual high or low on each date, or the rain or windy days of each month. With two towns, the color between the lines is that of the warmer one, and the marks show where the gap is widest and narrowest. A windy day has a gust of 30 mph or more.
 
-### Rain and Snow by Month {#chart-compare-precipitation}
+### When one is as warm as the other {#chart-compare-alike}
 
-The average total precipitation in each month, in inches, counting snow as the water it melts to. One or two storms can make up most of a desert month's average.
+Pick a date in one town by dragging the dark marker, and the boxes show when the usual high is the same in the others, to within a degree. It compares highs only; sun, wind and nights can still feel different.
 
-### The Same Days {#chart-compare-days}
+### This week, side by side {#chart-compare-week}
 
-Each community's high, or low, on the same dates, for the last 30 days, 90 days or 12 months. The newest day is usually a few days ago. A break in a line is a day without data.
+The [National Weather Service forecast](#source-nws) for each town. A bar runs from the day's high to the low of the night that follows, with the chance of rain or snow below. Alerts in force for these towns are named above the chart.
+
+### How often are they different? {#chart-compare-days}
+
+- **The gap, day by day** counts the days of an average year by how far apart the two highs were on the same date.
+- **Wet days** has one drop for each day with a tenth of an inch or more, and shows whether it fell in one town or in both.
+
+With three or four towns, the first is compared with each of the others.
+
+### Look back {#chart-compare-back}
+
+The same dates in each town, for a month, three months or a year. Drag the window along the line, or select a place on it. Over a year the lines are seven-day averages. The newest day is usually a few days ago, and a break in a line is a day without data.
 
 ## Garden & Grow {#page-garden}
 

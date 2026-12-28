@@ -10,6 +10,7 @@
 @import './mrv-art.css' layer(mrv);
 @import './mrv-town.css' layer(mrv);
 @import './mrv-valley.css' layer(mrv);
+@import './mrv-compare.css' layer(mrv);
 @import './mrv-leaflet.css';
 @import './mrv-fonts.css';
 /* The signed-in screens' font (the starter kit linked it from fonts.bunny.net); self-hosted like the others. */

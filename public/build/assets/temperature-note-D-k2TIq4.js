@@ -1,1 +1,0 @@
-import{j as e}from"./app-DpeuyXMT.js";function t(){return e.jsxs("p",{className:"card-note temperature-note",style:{marginTop:"8px",maxWidth:"640px"},children:["Highs and lows come from a weather model, corrected with weather station records."," ",e.jsx("a",{href:"/manual#source-temperature-correction",children:"How they are corrected"}),"."]})}export{t as T};

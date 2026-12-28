@@ -93,7 +93,9 @@ export const setTip = (e: HTMLElement | null) => {
 export function hideTip() {
     if (tip) tip.hidden = true;
 }
-export function showTip(at: At, title: string, lines: string[]) {
+/** A line of the box with the color of what it is about. */
+export type Swatched = { ink: string; text: string };
+export function showTip(at: At, title: string, lines: Array<string | Swatched>) {
     if (!tip) return;
     const b = document.createElement('b');
     b.textContent = title;
@@ -101,8 +103,14 @@ export function showTip(at: At, title: string, lines: string[]) {
         b,
         ...lines.filter(Boolean).map((l, i) => {
             const p = document.createElement('div');
-            if (i === 0) p.className = 'big';
-            p.textContent = l;
+            if (typeof l === 'string') {
+                if (i === 0) p.className = 'big';
+                p.textContent = l;
+            } else {
+                const c = document.createElement('i');
+                c.style.background = l.ink;
+                p.append(c, l.text);
+            }
             return p;
         }),
     );
@@ -115,7 +123,7 @@ export function showTip(at: At, title: string, lines: string[]) {
 
 const here = (e: PointerEvent): At => ({ x: e.clientX, y: e.clientY });
 /** A see-through box over one part of a chart that says something when pointed at. A touch leaves the words up. */
-export function hit(parent: Element, box: { x: number; y: number; width: number; height: number }, title: string, lines: string[]) {
+export function hit(parent: Element, box: { x: number; y: number; width: number; height: number }, title: string, lines: Array<string | Swatched>) {
     const r = el(parent, 'rect', { ...box, fill: 'transparent' });
     const show = (e: PointerEvent) => showTip(here(e), title, lines);
     r.addEventListener('pointermove', show);

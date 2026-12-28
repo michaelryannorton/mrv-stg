@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * What the Overview page needs from the daily weather of the 36 communities, worked out here so that the page does not load every
- * day of every town: usual values by month, days a year past a mark, each month since 2017 against its usual, four records, and
- * the usual high and low of each date.
+ * What the Overview and Compare Towns need from the daily weather of the 36 communities, worked out here so that a page does not
+ * load every day of every town: usual values by month, days a year past a mark, each month since 2017 against its usual, four
+ * records, and the usual high and low of each date.
  *
- * "Usual" follows the rules of Weather by Town (resources/js/lib/mrv/town/days.ts), so that the two pages agree: the years that are
+ * "Usual" follows the rules of Weather by Town (resources/js/lib/mrv/town/days.ts), so that the pages agree: the years that are
  * over, from 2017; and for a date, the middle value of the days within a week either side of it, smoothed over the same two weeks.
  * Highs and lows are corrected (TemperatureCorrection). The answer is kept for six hours; after that a visitor gets the kept one
  * while a new one is worked out behind it.
@@ -19,12 +19,15 @@ class ValleySummary
 {
     private const FIRST = '2017-01-01';
 
+    /** February as it is on average. */
+    private const MONTH_DAYS = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
     private const MONTH_STARTS = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
 
     /** @return array{page: array<string, mixed>|null, usual: array<int, array{hi: list<int|null>, lo: list<int|null>}>} */
     public function read(): array
     {
-        return Cache::flexible('weather.valley:1', [6 * 3600, 48 * 3600], fn () => $this->work());
+        return Cache::flexible('weather.valley:2', [6 * 3600, 48 * 3600], fn () => $this->work());
     }
 
     /** The place of a date in the calendar, 0 to 365; February 29 has its own in every year. */
@@ -49,12 +52,12 @@ class ValleySummary
         $records = ['hot' => null, 'cold' => null, 'wet' => null, 'gust' => null];
 
         foreach ($places as $place) {
-            $by = array_fill(0, 12, ['hi' => [], 'lo' => [], 'mid' => [], 'rain' => 0.0, 'gust' => 0]);
+            $by = array_fill(0, 12, ['hi' => [], 'lo' => [], 'mid' => [], 'rain' => 0.0, 'gust' => 0, 'sky' => 0, 'clear' => 0]);
             $on = array_fill(0, 366, []);
             $year = ['hot' => 0, 'cold' => 0, 'inches' => 0.0, 'windy' => 0];
             $mids = [];
             $rows = $db->table('weather_daily')->where('city_id', $place->id)->where('date', '>=', self::FIRST)->orderBy('date')
-                ->select(['city_id', 'date', 'temp_max_f', 'temp_min_f', 'precipitation_in', 'wind_gust_max_mph'])->cursor();
+                ->select(['city_id', 'date', 'temp_max_f', 'temp_min_f', 'precipitation_in', 'wind_gust_max_mph', 'cloud_cover_avg_pct'])->cursor();
             foreach ($rows as $row) {
                 $correction->row($row);
                 $date = substr((string) $row->date, 0, 10);
@@ -82,6 +85,10 @@ class ValleySummary
                 }
                 $by[$month]['rain'] += $rain ?? 0;
                 $by[$month]['gust'] += ($gust ?? 0) >= 30 ? 1 : 0;
+                if ($row->cloud_cover_avg_pct !== null) { // some days have no cloud cover, so clear days are a share of those that do
+                    $by[$month]['sky']++;
+                    $by[$month]['clear'] += (float) $row->cloud_cover_avg_pct < 30 && ($rain ?? 0) < 0.01 ? 1 : 0;
+                }
                 $year['hot'] += $hi !== null && $hi >= 100 ? 1 : 0;
                 $year['cold'] += $lo !== null && $lo <= 32 ? 1 : 0;
                 $year['inches'] += $rain ?? 0;
@@ -104,6 +111,9 @@ class ValleySummary
                 'gust' => array_map(fn (array $m) => round($m['gust'] / $years, 1), $by),
                 'hot' => (int) round($year['hot'] / $years), 'cold' => (int) round($year['cold'] / $years),
                 'inches' => round($year['inches'] / $years, 1), 'windy' => (int) round($year['windy'] / $years),
+                'clear' => array_sum(array_column($by, 'sky')) // null where cloud cover is not known at all
+                    ? (int) round(array_sum(array_map(fn (array $m, float $days) => $m['sky'] ? $m['clear'] / $m['sky'] * $days : 0, $by, self::MONTH_DAYS)))
+                    : null,
             ];
         }
         if (! $towns) {

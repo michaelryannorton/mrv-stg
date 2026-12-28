@@ -35,7 +35,7 @@ class ValleyTest extends TestCase
         $rows = [];
         for ($d = Carbon::parse('2017-01-01'); $d->toDateString() <= $to; $d->addDay()) {
             $date = $d->toDateString();
-            $rows[] = ['city_id' => self::VICTORVILLE, 'date' => $date, 'temp_max_f' => '90.0', 'temp_min_f' => '50.0', 'precipitation_in' => '0.010', 'wind_gust_max_mph' => '20.0', ...($special[$date] ?? [])];
+            $rows[] = ['city_id' => self::VICTORVILLE, 'date' => $date, 'temp_max_f' => '90.0', 'temp_min_f' => '50.0', 'precipitation_in' => '0.010', 'wind_gust_max_mph' => '20.0', 'cloud_cover_avg_pct' => '10.0', ...($special[$date] ?? [])];
         }
         foreach (array_chunk($rows, 100) as $some) {
             DB::connection('weather')->table('weather_daily')->insert($some);
@@ -67,6 +67,23 @@ class ValleyTest extends TestCase
         $this->assertArrayHasKey('2019-01', $answer['months']);
         $this->assertArrayNotHasKey('2019-02', $answer['months']);
         $this->assertEqualsWithDelta(0, $answer['months']['2018-07'], 0.3);
+    }
+
+    /** Some days have no cloud cover: clear days are counted among those that do, month by month. */
+    public function test_counts_clear_days_as_a_share_of_the_days_with_cloud_cover(): void
+    {
+        $this->days('2018-01-05');
+        $dry = DB::connection('weather')->table('weather_daily')->where('precipitation_in', '0.010');
+        $dry->clone()->whereBetween('date', ['2017-06-01', '2017-06-30'])->update(['precipitation_in' => '0.000']);
+        $dry->clone()->where('date', '2017-07-01')->update(['precipitation_in' => '0.000']);
+        // June: ten days unknown, ten clear, ten cloudy. July: one clear day and 30 with rain.
+        DB::connection('weather')->table('weather_daily')->whereBetween('date', ['2017-06-01', '2017-06-10'])->update(['cloud_cover_avg_pct' => null]);
+        DB::connection('weather')->table('weather_daily')->whereBetween('date', ['2017-06-11', '2017-06-20'])->update(['cloud_cover_avg_pct' => '30.0']);
+        $this->getJson('/data/v1/valley')->assertOk()->assertJsonPath('towns.0.clear', 16);
+
+        DB::connection('weather')->table('weather_daily')->update(['cloud_cover_avg_pct' => null]);
+        Cache::flush();
+        $this->getJson('/data/v1/valley')->assertOk()->assertJsonPath('towns.0.clear', null);
     }
 
     public function test_works_it_out_once_and_keeps_it(): void

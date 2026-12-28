@@ -106,7 +106,7 @@ describe('statistics (port of stats.js)', () => {
     });
 });
 
-// Not in the legacy code: City Explorer and Compare Cities name a day by its cloud cover since 2026-12-27.
+// Not in the legacy code: a day named by its cloud cover. No page has used it since the redesign of 2026-12-28.
 describe('the name of a day’s sky', () => {
     const name = (weather_condition: string | null, cloud_cover_avg_pct: unknown) =>
         S.skyOfDay({ date: '2024-01-01', weather_condition, cloud_cover_avg_pct });

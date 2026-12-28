@@ -18,7 +18,7 @@ In this region the weather model's days run too cool and its nights too warm, so
 
 - **Barstow, Big Bear City, Joshua Tree, Palmdale, Spring Valley Lake, Victorville and Yermo** are matched to a weather station within 5 miles, from NOAA's [Global Historical Climatology Network](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily).
 - **The other 29 communities** are matched to [Daymet](https://daymet.ornl.gov/), a map of daily weather drawn from station readings, in squares of 1 kilometer.
-- **Used by:** [Weather by Town](#page-city), [Overview](#page-overview), [Compare Cities](#page-compare), [Garden & Grow](#page-garden) frost dates, and the usual temperatures on outdoor events. "Feels like" moves by the same number of degrees.
+- **Used by:** [Weather by Town](#page-city), [Overview](#page-overview), [Compare Towns](#page-compare), [Garden & Grow](#page-garden) frost dates, and the usual temperatures on outdoor events. "Feels like" moves by the same number of degrees.
 - **Not corrected:** rain, wind, sun, soil and snow, and the recorded figures on [Climate Projections](#page-climate).
 - **Limits:** the correction is worked out from 2017 to 2025. In communities matched to Daymet, freezing nights in low ground are probably still too few.
 
