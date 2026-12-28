@@ -138,7 +138,7 @@ Open an email and choose **Change the words**. The preview beside or below the b
 
 - **Drafts.** **Save draft** keeps your changes on the site, so they are there after you sign out and in again, and on another device. People keep getting the current words until you choose **Publish**. An email has one draft, which other administrators see too.
 - **Undoing.** **Discard changes** drops the draft and what you have typed, and brings back the current words. **Use the original words** goes back to the words the site came with. Under **History**, **Bring back** puts earlier published words in the draft.
-- **Text.** The larger boxes have headings, bold, italic, lists, quotes, links and a line across. The two buttons at the right of the toolbar switch between the formatted view and Markdown. Pictures and tables are not available.
+- **Text.** The larger boxes have headings, bold, italic, lists, quotes, links and a line across. The two buttons at the right of the toolbar switch between the formatted view and Markdown. A quote is drawn as a shaded box, as around the details of an event. Pictures and tables are not available.
 - **Parts that are filled in.** A name in braces, such as {group}, becomes the real thing when the email is sent. Choose one from **Insert**, or type it. Some have to stay, such as the link to a person's email choices; the table under the boxes says which.
 - **Links** go to this site only.
 - **Checking.** A problem is described in red under its box, and the email cannot be published until it is put right. **Send me a test** sends what is in the boxes to your own address and to nobody else.

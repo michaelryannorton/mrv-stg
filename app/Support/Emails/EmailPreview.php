@@ -27,13 +27,9 @@ class EmailPreview
         /** @var MailMessage $message */
         $message = $notification->toMail($to ?? EmailSamples::person());
         $data = $message->data();
-        if (isset($message->view)) {
-            [$html, $text] = array_map(fn (string $view) => (string) view($view, $data)->render(), $message->view);
-        } else {
-            $markdown = app(Markdown::class);
-            $html = (string) $markdown->render($message->markdown, $data);
-            $text = (string) $markdown->renderText($message->markdown, $data);
-        }
+        $markdown = app(Markdown::class);
+        $html = (string) $markdown->render($message->markdown, $data);
+        $text = (string) $markdown->renderText($message->markdown, $data);
         $email = new Email;
         foreach ($message->callbacks as $callback) {
             $callback($email);
@@ -46,7 +42,7 @@ class EmailPreview
             $text,
             $email->getHeaders()->toString(),
             $message instanceof EmailMessage ? $message->values : [],
-            $message->actionText ?? $data['see'] ?? null,
+            $message->actionText,
         );
     }
 

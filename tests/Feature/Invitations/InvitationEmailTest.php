@@ -45,7 +45,7 @@ class InvitationEmailTest extends TestCase
         $this->assertSame('casey@example.test', $email->getTo()[0]->getAddress());
         $this->assertSame('no-reply@mojaverivervalley.org', $email->getFrom()[0]->getAddress());
         $this->assertSame('Mojave River Valley', $email->getFrom()[0]->getName());
-        $this->assertSame('You are invited to Mojave River Valley Community', $email->getSubject());
+        $this->assertSame('You are invited to Mojave River Valley', $email->getSubject());
     }
 
     public function test_the_body_names_the_inviter_the_role_the_link_and_the_expiry(): void

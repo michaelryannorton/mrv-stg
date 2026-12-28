@@ -40,38 +40,37 @@ class EmailWording
     }
 
     /**
-     * An email in the standard layout.
+     * An email with a greeting, a text, a button and a text below it.
      *
      * @param  array<string, string|EmailValue>  $values
      */
     public static function message(string $template, array $values = [], ?string $buttonUrl = null): EmailMessage
     {
         $values = array_map(EmailValue::from(...), $values);
-        if (($saved = self::saved($template, $values)) !== null) {
-            return self::edited($template, $saved, $values, $buttonUrl);
-        }
-        $words = self::template($template);
+        $words = self::saved($template, $values) ?? self::template($template);
+        $above = self::paragraphs($words['above'] ?? '', $values);
+        $below = self::paragraphs($words['below'] ?? '', $values);
 
-        $mail = self::start($template, $words, $values);
-        $mail->greeting(self::inline($words['greeting'] ?? self::shared('greeting'), $values));
-        foreach (self::paragraphs($words['above'] ?? '', $values) as $line) {
-            $mail->line($line);
-        }
+        $mail = self::start($template, $words, $values)
+            ->greeting(self::inline($words['greeting'] ?? self::shared('greeting'), $values))
+            ->lines($above)
+            ->salutation(self::inline($words['sign_off'] ?? self::shared('sign_off'), $values));
         if ($buttonUrl !== null) {
             $mail->action(self::plain($words['button'], $values), $buttonUrl);
         }
-        foreach (self::paragraphs($words['below'] ?? '', $values) as $line) {
-            $mail->line($line);
-        }
-        // An email that sets no sign-off of its own gets the shared one; false leaves the layout's own closing words.
-        $signOff = $words['sign_off'] ?? self::shared('sign_off');
+        $mail->lines($below);
 
-        return $signOff === false ? $mail : $mail->salutation(self::inline($signOff, $values));
+        return self::laidOut(
+            $mail,
+            $mail->subject,
+            [EmailText::line(Str::squish($mail->greeting)), EmailText::markdown(implode("\n\n", $above))],
+            [EmailText::markdown(implode("\n\n", $below)), EmailText::line(Str::squish($mail->salutation))],
+        );
     }
 
     /**
-     * An email in the plain layout for a message from a group: an introduction, a heading, a body, and a link to the site.
-     * Its views escape the values, so words from outside go in as they were written.
+     * A message from a group: an introduction, a heading, a body and a link to the site. The words and the values are
+     * read as they were typed, not as Markdown, because people write the body.
      *
      * @param  array<string, string|EmailValue>  $values
      */
@@ -80,42 +79,37 @@ class EmailWording
         $words = self::saved($template, $values) ?? self::template($template);
         $raw = array_map(fn ($value) => $value instanceof EmailValue ? implode("\n\n", $value->paragraphs) : $value, $values);
         $fill = fn (string $text) => trim(self::replace($text, $raw));
+        $choices = EmailText::line(self::label($outsider ? 'note_choices_outsider' : 'note_choices', $raw))->linkedTo($choicesUrl);
 
-        return self::start($template, $words, array_map(EmailValue::from(...), $values))
-            ->view(['emails.group-message', 'emails.group-message-text'], [
-                'intro' => $fill($words['intro']),
-                'heading' => self::replace($words['heading'], $raw),
-                'body' => $fill($words['body']),
-                'pageUrl' => $pageUrl,
-                'see' => $fill($words['button']),
-                'closing' => $fill($words['below'] ?? ''),
-                'settingsUrl' => $choicesUrl,
-                'settingsLabel' => self::label($outsider ? 'note_choices_outsider' : 'note_choices', $raw),
-                'signOff' => $fill($words['sign_off'] ?? self::shared('sign_off')),
-            ])
+        $mail = self::start($template, $words, array_map(EmailValue::from(...), $values))
+            ->action($fill($words['button']), $pageUrl)
             ->unsubscribe($choicesUrl);
+
+        return self::laidOut(
+            $mail,
+            Str::squish($fill($words['heading'])),
+            [EmailText::typed($fill($words['intro'])), EmailText::typed($fill($words['body']))],
+            [EmailText::typed($fill($words['below'] ?? '')), $choices, EmailText::typed($fill($words['sign_off'] ?? self::shared('sign_off')))],
+        );
     }
 
     /**
-     * An email whose words were changed on the Emails screen: the standard layout, with the text read as Markdown as a
-     * whole, so that lists, headings and quotes work, and a plain-text version without the marks.
+     * Puts an email's pieces into the layout they all share (resources/views/emails/message.blade.php).
      *
-     * @param  array<string, string>  $words
-     * @param  array<string, EmailValue>  $values
+     * @param  list<EmailText>  $above
+     * @param  list<EmailText>  $below
      */
-    private static function edited(string $template, array $words, array $values, ?string $buttonUrl): EmailMessage
+    private static function laidOut(EmailMessage $mail, string $heading, array $above, array $below): EmailMessage
     {
-        $line = fn (string $text) => Str::squish(self::inline($text, $values));
-        $text = fn (string $text) => EmailText::markdown(implode("\n\n", self::paragraphs($text, $values)));
+        // After the subject, a list of messages shows how the text begins: the greeting would waste that.
+        $begins = Str::squish(EmailText::join(count($above) > 1 ? array_slice($above, 1) : $above)->plain());
 
-        $mail = self::start($template, $words, $values)->markdown('emails.edited', [
-            'opening' => EmailText::line($line($words['greeting'] ?? self::shared('greeting')), '# '),
-            'above' => $text($words['above'] ?? ''),
-            'below' => $text($words['below'] ?? ''),
-            'closing' => EmailText::line($line($words['sign_off'] ?? self::shared('sign_off'))),
+        return $mail->markdown('emails.message', [
+            'heading' => EmailText::line($heading, '# '),
+            'above' => EmailText::join($above),
+            'below' => EmailText::join($below),
+            'preheader' => Str::limit($begins, 140),
         ]);
-
-        return $buttonUrl === null ? $mail : $mail->action(self::plain($words['button'], $values), $buttonUrl);
     }
 
     /**
@@ -177,7 +171,7 @@ class EmailWording
         return app(SavedWording::class)->for($entry, array_keys($values));
     }
 
-    /** @return array<string, string|false> */
+    /** @return array<string, string> */
     private static function template(string $template): array
     {
         $words = __("emails.templates.{$template}");
@@ -199,7 +193,7 @@ class EmailWording
     }
 
     /**
-     * @param  array<string, string|false>  $words
+     * @param  array<string, string>  $words
      * @param  array<string, EmailValue>  $values
      */
     private static function start(string $template, array $words, array $values): EmailMessage

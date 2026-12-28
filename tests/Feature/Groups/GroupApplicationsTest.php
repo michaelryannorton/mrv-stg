@@ -9,6 +9,7 @@ use App\Models\GroupNotice;
 use App\Models\ModerationLog;
 use App\Models\User;
 use App\Notifications\GroupApplicationMail;
+use App\Support\Emails\EmailPreview;
 use App\Support\Groups\Applications;
 use App\Support\Groups\EventQuestions;
 use App\Support\Groups\GroupNotices;
@@ -200,10 +201,9 @@ class GroupApplicationsTest extends TestCase
 
         GroupNotices::send();
         Notification::assertSentTo($application->user, GroupApplicationMail::class, function (GroupApplicationMail $mail) use ($application) {
-            $text = (string) $mail->toMail($application->user)->subject;
-            $body = $mail->toMail($application->user)->viewData['body'];
+            $sent = EmailPreview::of($mail, $application->user);
 
-            return $mail->kind === 'declined' && str_contains($body, 'Not a fit just now.') && ! str_contains($body.$text, 'Olive');
+            return $mail->kind === 'declined' && str_contains($sent->text, 'Not a fit just now.') && ! str_contains($sent->subject.$sent->text.$sent->html, 'Olive');
         });
     }
 
@@ -278,9 +278,10 @@ class GroupApplicationsTest extends TestCase
         Notification::assertNotSentTo($quiet, GroupApplicationMail::class);
         Notification::assertNotSentTo($moderator, GroupApplicationMail::class);
         Notification::assertSentTo($this->owner, GroupApplicationMail::class, function (GroupApplicationMail $mail) {
-            $view = $mail->toMail($this->owner)->viewData;
+            $sent = EmailPreview::of($mail, $this->owner);
+            $all = $sent->subject.$sent->text.$sent->html;
 
-            return str_contains($view['heading'], 'Nina Newcomer') && ! str_contains(json_encode($view), 'Desert skies') && ! str_contains(json_encode($view), 'Glad to find you');
+            return str_contains($sent->text, 'Nina Newcomer asked to join') && ! str_contains($all, 'Desert skies') && ! str_contains($all, 'Glad to find you');
         });
         $this->assertNotNull($one);
     }

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Notifications\GroupEventMail;
 use App\Notifications\GroupMessageMail;
 use App\Notifications\ReportReceived;
+use App\Support\Emails\EmailPreview;
 use App\Support\Groups\Blocks;
 use App\Support\Groups\EventResponses;
 use App\Support\Groups\GroupEvents;
@@ -120,10 +121,10 @@ class GroupMessageTest extends TestCase
         GroupNotices::send();
 
         Notification::assertSentTo($this->ana, GroupMessageMail::class, function (GroupMessageMail $mail) {
-            $message = $mail->toMail($this->ana);
-            $html = view($message->view[0], $message->viewData)->render();
-            $text = view($message->view[1], $message->viewData)->render();
-            $this->assertSame('Walkers: Bring water', $message->subject);
+            $sent = EmailPreview::of($mail, $this->ana);
+            [$html, $text] = [$sent->html, $sent->text];
+            $this->assertSame('Walkers: Bring water', $sent->subject);
+            $this->assertStringContainsString("Meet (by the gate).\n[Our page](https://example.org/x) <b>bold</b>", $text);
             $this->assertStringContainsString('[Our page](https://example.org/x) &lt;b&gt;bold&lt;/b&gt;', $html);
             $this->assertStringNotContainsString('href="https://example.org', $html);
             $this->assertStringContainsString('Meet (by the gate).', $text);

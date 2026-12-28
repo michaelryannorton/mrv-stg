@@ -3,6 +3,7 @@
 namespace Tests\Feature\Emails;
 
 use App\Notifications\EmailChangeRequested;
+use App\Notifications\GroupMessageMail;
 use App\Support\Emails\EmailCatalog;
 use App\Support\Emails\EmailPreview;
 use App\Support\Emails\EmailSamples;
@@ -143,5 +144,31 @@ class EmailWordingTest extends TestCase
                 $this->assertArrayHasKey($name, EmailCatalog::VALUES, $id);
             }
         }
+    }
+
+    public function test_each_email_has_the_site_s_look_and_no_marks_in_its_plain_text(): void
+    {
+        foreach (EmailSamples::all() as $id => $notification) {
+            $mail = EmailPreview::of($notification);
+            $this->assertStringContainsString('Mojave River <span class="accent"', $mail->html, $id);
+            $this->assertSame(1, preg_match_all('/<h1[ >]/', $mail->html), $id);
+            $this->assertDoesNotMatchRegularExpression('/\*\*|\]\(|^#|^>|<\/?[a-z]/m', $mail->text, $id);
+            $this->assertStringNotContainsString('Laravel', $mail->html.$mail->text, $id);
+            // What a list of messages shows is not the greeting.
+            preg_match('/<div class="preheader"[^>]*>(.*?)<\/div>/s', $mail->html, $begins);
+            $this->assertDoesNotMatchRegularExpression('/^(Hello|$)/', trim($begins[1]), $id);
+        }
+        $this->assertStringContainsString('<p class="code"', EmailPreview::of(EmailSamples::all()['second-step-code'])->html);
+    }
+
+    public function test_what_a_person_typed_keeps_its_lines_and_means_only_itself(): void
+    {
+        $typed = "# Not a heading\n===\n- not a list\n1. nor this\n\n    <b>four spaces</b> & [x](https://evil.example) `a` **b**";
+        $html = EmailPreview::of(new GroupMessageMail('Walkers', 'Hi', $typed, null, 'https://mojaverivervalley.org/g', 'https://mojaverivervalley.org/c'))->html;
+
+        foreach (['<h2', '<ul', '<ol', '<code', '<pre', 'href="https://evil.example', '<b>'] as $mark) {
+            $this->assertStringNotContainsString($mark, $html);
+        }
+        $this->assertStringContainsString('# Not a heading<br>', preg_replace('/<br[^>]*>/', '<br>', $html));
     }
 }

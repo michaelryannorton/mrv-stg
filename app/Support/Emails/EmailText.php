@@ -27,7 +27,26 @@ final class EmailText
     /** One line whose characters mean only themselves, such as a greeting. */
     public static function line(string $line, string $before = ''): self
     {
-        return new self($before.preg_replace('/([\\\\`*_{}\[\]()#+\-.!|~>])/', '\\\\$1', $line));
+        return new self($before.preg_replace('/([\\\\`*_{}\[\]()#+\-.!|~>=])/', '\\\\$1', $line));
+    }
+
+    /** Text as a person typed it: blank lines separate paragraphs, line breaks stay, and characters mean only themselves. */
+    public static function typed(string $text): self
+    {
+        $lines = fn (string $paragraph) => implode("\\\n", array_map(fn (string $line) => self::line(trim($line))->markdown, explode("\n", trim($paragraph))));
+
+        return new self(implode("\n\n", array_map($lines, preg_split('/\n\s*\n/', trim(str_replace("\r", '', $text))))));
+    }
+
+    public function linkedTo(string $address): self
+    {
+        return new self("[{$this->markdown}]({$address})");
+    }
+
+    /** @param  list<self>  $pieces */
+    public static function join(array $pieces): self
+    {
+        return new self(implode("\n\n", array_filter(array_map(fn (self $piece) => $piece->markdown, $pieces), fn (string $text) => trim($text) !== '')));
     }
 
     /** Markdown for the mail layout, which reads it. HTML in it is shown as typed, never used. */
@@ -64,7 +83,8 @@ final class EmailText
             $parts[] = match (true) {
                 $node instanceof Paragraph, $node instanceof B\Heading => self::words($node),
                 $node instanceof B\ListBlock => self::list($node),
-                $node instanceof B\BlockQuote => preg_replace('/^/m', '> ', self::blocks($node)),
+                // A quote is drawn as a box in the HTML version. Without marks here: mail programs fold away lines that start with ">".
+                $node instanceof B\BlockQuote => self::blocks($node),
                 $node instanceof B\ThematicBreak => '---',
                 $node instanceof StringContainerInterface => rtrim($node->getLiteral()),
                 default => self::words($node),

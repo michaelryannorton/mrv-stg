@@ -110,17 +110,17 @@ class EditableWording
         if (isset($words['intro'])) {
             return [
                 $field('subject', 'Subject', 'line', 150),
-                $field('intro', 'First line', 'text', 500),
                 $field('heading', 'Heading', 'line', 150),
+                $field('intro', 'First line', 'text', 500),
                 $field('body', 'Text', 'text', 5000),
-                $field('button', 'Words of the link to the site', 'line', 60),
-                $field('below', 'Text below the link', 'text', 2000, true),
+                $field('button', 'Button', 'line', 60, false, 'Where the button goes cannot be changed.'),
+                $field('below', 'Text below the button', 'text', 2000, true),
                 $signOff,
             ];
         }
 
         return array_values(array_filter([
-            $field('subject', 'Subject', 'line', 150),
+            $field('subject', 'Subject', 'line', 150, false, 'It is also the heading at the top of the email.'),
             $field('greeting', 'Greeting', 'line', 150, true, "Leave it empty for the shared one: “{$shared['greeting']}”."),
             $field('above', isset($words['button']) ? 'Text above the button' : 'Text', 'markdown', 5000),
             isset($words['button']) ? $field('button', 'Button', 'line', 60, false, 'Where the button goes cannot be changed.') : null,

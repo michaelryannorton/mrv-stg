@@ -6,14 +6,14 @@
 | change to that record.
 |
 | templates: subject, greeting (left out: the shared one), above and below (the text above and below the button; a blank
-| line starts a new paragraph; Markdown), button, sign_off (left out: the shared one). The emails in the plain group
-| layout have intro, heading and body in place of greeting and above, and are not read as Markdown.
+| line starts a new paragraph; Markdown), button, sign_off (left out: the shared one). Messages from a group have intro,
+| heading and body in place of greeting and above, and are not read as Markdown.
 | phrases: pieces that several emails share, or that depend on a count or a choice.
 */
 
 $event = fn (string $subject, string $intro) => [
     'subject' => $subject,
-    'above' => "{$intro}\n\n{reason}\n\n{title}\n\nWhen: {when} (Pacific time)\n\n{where}",
+    'above' => "{$intro}\n\n{reason}\n\n> **{title}**\n>\n> When: {when} (Pacific time)\n>\n> {where}",
     'button' => 'See the event',
     'below' => '{choices}',
 ];
@@ -33,6 +33,10 @@ $note = fn (string $subject, string $intro, string $heading, string $body) => [
 ];
 
 return [
+    'layout' => [
+        'button_help' => 'If the button does not work, copy this address into your browser:',
+    ],
+
     'phrases' => [
         'greeting' => 'Hello,',
         'sign_off' => 'Mojave River Valley',
@@ -105,15 +109,13 @@ return [
             'below' => "The link works once, within {minutes} minutes.\n\nIf you did not ask for it, ignore this email. Do not forward it: anyone with the link can sign in as you.",
         ],
         'password-reset' => [
-            'subject' => 'Reset Password Notification',
-            'greeting' => 'Hello!',
-            'above' => 'You are receiving this email because we received a password reset request for your account.',
-            'button' => 'Reset Password',
-            'below' => "This password reset link will expire in {minutes} minutes.\n\nIf you did not request a password reset, no further action is required.",
-            'sign_off' => false, // the layout's own: "Regards," and the site's name
+            'subject' => 'Reset your password',
+            'above' => 'Someone asked to reset the password for your account on Mojave River Valley.',
+            'button' => 'Choose a new password',
+            'below' => "The link works for {minutes} minutes.\n\nIf that was not you, ignore this email. Your password stays as it is.",
         ],
         'site-invitation' => [
-            'subject' => 'You are invited to Mojave River Valley Community',
+            'subject' => 'You are invited to Mojave River Valley',
             'greeting' => 'Hello {name},',
             'above' => "{invitation}\n\n{collections}",
             'button' => 'Set your password',
