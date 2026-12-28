@@ -30,7 +30,7 @@ class TownNowTest extends TestCase
 
     private function observation(?float $celsius, string $at = '2026-12-28T19:40:00+00:00'): array
     {
-        return ['properties' => ['timestamp' => $at, 'temperature' => ['value' => $celsius]]];
+        return ['features' => [['properties' => ['timestamp' => $at, 'temperature' => ['value' => $celsius]]]]];
     }
 
     private function alert(string $event): array
@@ -43,7 +43,7 @@ class TownNowTest extends TestCase
         Http::fake([
             '*/forecast' => Http::response($this->forecast()),
             '*/alerts/*' => Http::response(['features' => [$this->alert('Wind Advisory'), $this->alert('Wind Advisory')]]),
-            '*/observations/latest' => Http::response($this->observation(10)),
+            '*/observations*' => Http::response($this->observation(10)),
         ]);
 
         $this->getJson('/data/v1/now/1')->assertOk()
@@ -60,7 +60,7 @@ class TownNowTest extends TestCase
         Http::fake([
             '*/forecast' => Http::response($this->forecast()),
             '*/alerts/*' => Http::response(['features' => []]),
-            '*/observations/latest' => Http::response($this->observation(10)),
+            '*/observations*' => Http::response($this->observation(10)),
         ]);
         $first = count((new TownNow)->for(self::VICTORVILLE)) ? Http::recorded()->count() : 0;
         (new TownNow)->for(self::VICTORVILLE);
@@ -97,6 +97,20 @@ class TownNowTest extends TestCase
 
         $this->travel(7)->hours();
         $this->assertNull((new TownNow)->for(self::VICTORVILLE)['forecast']);
+    }
+
+    public function test_takes_the_newest_report_that_has_a_temperature(): void
+    {
+        Http::fake([
+            '*/observations*' => Http::response(['features' => [
+                ...$this->observation(null, '2026-12-28T19:55:00+00:00')['features'],
+                ...$this->observation(10, '2026-12-28T19:35:00+00:00')['features'],
+                ...$this->observation(20, '2026-12-28T19:15:00+00:00')['features'],
+            ]]),
+            '*' => Http::response([], 503),
+        ]);
+
+        $this->assertSame('2026-12-28T19:35:00+00:00', app(TownNow::class)->for(self::VICTORVILLE)['reading']['at']);
     }
 
     public function test_passes_over_a_station_that_is_silent_or_has_no_temperature(): void

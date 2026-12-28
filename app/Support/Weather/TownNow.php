@@ -55,7 +55,7 @@ class TownNow
             'alerts' => ['alerts', "/alerts/active?point=$point"],
         ];
         foreach ($town['stations'] as $station) {
-            $parts[$station['id']] = ['station', "/stations/{$station['id']}/observations/latest"];
+            $parts[$station['id']] = ['station', "/stations/{$station['id']}/observations?limit=12"];
         }
         $values = $this->read($parts);
 
@@ -104,7 +104,7 @@ class TownNow
                     $value = match ($kind) {
                         'forecast' => $this->forecast($answer->json('properties.periods')),
                         'alerts' => $this->alerts($answer->json('features')),
-                        default => $this->station($answer->json('properties')),
+                        default => $this->station($answer->json('features')),
                     };
                 }
             } catch (Throwable $e) {
@@ -170,13 +170,21 @@ class TownNow
         ])->unique('event')->values()->all();
     }
 
-    /** @return array{f: float, at: string}|null */
-    private function station(mixed $properties): ?array
+    /**
+     * The newest report that has a temperature: many stations send some reports without one.
+     *
+     * @return array{f: float, at: string}|null
+     */
+    private function station(mixed $features): ?array
     {
-        $celsius = $properties['temperature']['value'] ?? null;
+        foreach (is_array($features) ? $features : [] as $feature) {
+            $report = $feature['properties'] ?? [];
+            $celsius = $report['temperature']['value'] ?? null;
+            if (is_numeric($celsius) && isset($report['timestamp'])) {
+                return ['f' => round($celsius * 1.8 + 32, 1), 'at' => (string) $report['timestamp']];
+            }
+        }
 
-        return is_numeric($celsius) && isset($properties['timestamp'])
-            ? ['f' => round($celsius * 1.8 + 32, 1), 'at' => (string) $properties['timestamp']]
-            : null;
+        return null;
     }
 }
