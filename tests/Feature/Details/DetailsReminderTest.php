@@ -5,6 +5,7 @@ namespace Tests\Feature\Details;
 use App\Models\DetailReminder;
 use App\Models\Market;
 use App\Models\MarketAssignment;
+use App\Models\RecordRevision;
 use App\Models\User;
 use App\Notifications\ConfirmDetails;
 use App\Services\Places\Geocoder;
@@ -252,6 +253,112 @@ class DetailsReminderTest extends TestCase
         $user = $this->manager($market);
 
         $this->actingAs($user)->get("/my-markets/{$market->id}")->assertInertia(fn (Assert $page) => $page->where('manager.due', false)->etc());
+    }
+
+    private function admin(): User
+    {
+        return User::factory()->create()->assignRole('administrator');
+    }
+
+    public function test_an_administrator_asks_one_manager_even_when_the_market_was_checked_lately(): void
+    {
+        Notification::fake();
+        $market = $this->market('2026-12-01');
+        $user = $this->manager($market);
+        $other = $this->manager($market);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get("/manage/markets/{$market->id}")->assertInertia(fn (Assert $page) => $page
+            ->where('reminders.shown', true)->has('reminders.people', 2)
+            ->where('reminders.people.0', ['id' => $user->id, 'name' => $user->name, 'asked' => null, 'answered' => null, 'recent' => false])->etc());
+
+        $this->post("/manage/markets/{$market->id}/remind", ['user' => $user->id])->assertSessionHas('success', "Sent to {$user->name}.");
+
+        Notification::assertSentToTimes($user, ConfirmDetails::class, 1);
+        Notification::assertNotSentTo($other, ConfirmDetails::class);
+        $this->assertSame([$user->id], DetailReminder::pluck('user_id')->all());
+        $line = RecordRevision::where('action', 'reminder_sent')->sole();
+        $this->assertSame([$admin->id, $market->id, 'markets'], [$line->user_id, $line->record_id, $line->collection]);
+        $this->assertSame('2026-12-01', $market->refresh()->checked_on->toDateString());
+        $this->get("/manage/markets/{$market->id}")->assertInertia(fn (Assert $page) => $page
+            ->where('reminders.people.0.asked', 'Dec 21, 2026')->where('reminders.people.0.recent', true)
+            ->where('history.0.action', 'reminder_sent')->etc());
+    }
+
+    public function test_a_second_reminder_within_a_month_needs_to_be_asked_for(): void
+    {
+        Notification::fake();
+        $market = $this->market();
+        $user = $this->manager($market);
+        $this->actingAs($this->admin())->post("/manage/markets/{$market->id}/remind", ['user' => $user->id])->assertSessionHas('success');
+
+        $this->post("/manage/markets/{$market->id}/remind", ['user' => $user->id])
+            ->assertSessionHas('error', "Not sent. {$user->name} was already asked on Dec 21, 2026. Use Send again if you still want to.");
+        Notification::assertSentToTimes($user, ConfirmDetails::class, 1);
+
+        $this->post("/manage/markets/{$market->id}/remind", ['user' => $user->id, 'again' => true])->assertSessionHas('success');
+        Notification::assertSentToTimes($user, ConfirmDetails::class, 2);
+
+        // The command still counts it: nobody is asked by itself again within the month.
+        $this->assertSame([], Reminders::due('2026-12-21'));
+        $this->travelTo('2027-01-25 20:00:00 UTC');
+        $this->post("/manage/markets/{$market->id}/remind", ['user' => $user->id])->assertSessionHas('success');
+    }
+
+    public function test_only_an_administrator_can_ask_and_only_a_manager_of_a_market_on_the_page_is_asked(): void
+    {
+        Notification::fake();
+        $market = $this->market();
+        $user = $this->manager($market);
+        $stranger = User::factory()->create()->assignRole('market_manager');
+        $address = "/manage/markets/{$market->id}/remind";
+
+        $editor = User::factory()->create()->assignRole('editor');
+        $this->actingAs($editor)->get("/manage/markets/{$market->id}")->assertOk()->assertInertia(fn (Assert $page) => $page->where('reminders', null)->etc());
+        $this->post($address, ['user' => $user->id])->assertForbidden();
+        $this->actingAs($user)->post($address, ['user' => $user->id])->assertForbidden();
+
+        $this->actingAs($this->admin())->post($address, ['user' => $stranger->id])->assertSessionHas('error');
+        $user->forceFill(['suspended_at' => now()])->save();
+        $this->post($address, ['user' => $user->id])->assertSessionHas('error');
+        $user->forceFill(['suspended_at' => null])->save();
+        $market->update(['is_hidden' => true]);
+        $this->post($address, ['user' => $user->id])->assertSessionHas('error');
+
+        Notification::assertNothingSent();
+        $this->assertSame(0, DetailReminder::count());
+    }
+
+    public function test_a_reminder_that_cannot_be_sent_is_not_recorded(): void
+    {
+        $market = $this->market();
+        $user = $this->manager($market);
+        Notification::shouldReceive('send')->andThrow(new \RuntimeException('mail server away'));
+
+        $this->actingAs($this->admin())->post("/manage/markets/{$market->id}/remind", ['user' => $user->id])
+            ->assertSessionHas('error', 'The email could not be sent. Try again in a few minutes.');
+
+        $this->assertSame(0, DetailReminder::count());
+        $this->assertSame(0, RecordRevision::where('action', 'reminder_sent')->count());
+    }
+
+    public function test_a_manager_who_was_asked_sees_the_confirm_box_until_they_answer_or_an_editor_checks(): void
+    {
+        Notification::fake();
+        $market = $this->market('2026-12-01');
+        $user = $this->manager($market);
+        $box = fn (bool $due) => $this->actingAs($user)->get("/my-markets/{$market->id}")
+            ->assertInertia(fn (Assert $page) => $page->where('manager.due', $due)->etc());
+
+        Reminders::send(new MarketKind, $market, $user);
+        $box(true);
+        $this->post("/my-markets/{$market->id}/checked");
+        $box(false);
+
+        Reminders::send(new MarketKind, $market->refresh(), $user);
+        $box(true);
+        $market->refresh()->update(['checked_on' => '2026-12-22']);
+        $box(false);
     }
 
     public function test_the_kind_finds_the_market_and_its_edit_page(): void

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Ingestion;
 
+use App\Models\Event;
+use App\Models\EventSource;
 use App\Models\Source;
 use App\Models\SourceRecord;
 use App\Services\Ingestion\EventIngestor;
@@ -68,15 +70,78 @@ class FullRecordTest extends TestCase
         $this->assertArrayNotHasKey('raw_text', $record->toArray());
     }
 
-    public function test_a_change_the_normalized_fields_do_not_show_writes_a_new_record(): void
+    /** An item as a WordPress feed sends it: the count is of all events in the category and moves by itself. */
+    private function tribeItem(int $count, string $cost = 'Free', string $city = 'Hesperia'): array
     {
-        $source = $this->source();
-        $this->ingest($source, $this->item());
-        $this->ingest($source, $this->item());
+        return $this->item(['raw' => json_encode([
+            'title' => 'Line dancing', 'cost' => $cost,
+            'venue' => ['venue' => 'Library', 'address' => '9650 7th Ave', 'city' => $city, 'state' => 'CA', 'zip' => '92345'],
+            'categories' => [['name' => 'Kids', 'count' => $count]],
+        ])]);
+    }
+
+    public function test_a_change_of_cost_or_place_in_the_full_record_writes_a_new_record(): void
+    {
+        $source = $this->source('tribe_events');
+        $this->ingest($source, $this->tribeItem(101));
+        $this->ingest($source, $this->tribeItem(101));
         $this->assertSame(1, SourceRecord::count());
 
-        $this->ingest($source, $this->item(['raw' => '{"title":"Line dancing","cost":"$5"}']));
+        $this->ingest($source, $this->tribeItem(101, '$5'));
+        $this->assertSame(2, SourceRecord::count());
+        $this->assertFalse((bool) Event::sole()->is_free);
 
+        $this->ingest($source, $this->tribeItem(101, '$5', 'Victorville'));
+        $this->assertSame(3, SourceRecord::count());
+        $this->assertSame('Victorville', Event::sole()->venue->city);
+    }
+
+    public function test_a_count_that_moves_in_the_full_record_keeps_one_record_with_the_newest_text(): void
+    {
+        $source = $this->source('tribe_events');
+        $this->ingest($source, $this->tribeItem(101));
+        $record = SourceRecord::sole();
+        // Something a person cleared stays cleared.
+        Event::sole()->update(['is_free' => null]);
+
+        $this->ingest($source, $this->tribeItem(100));
+        $this->ingest($source, $this->tribeItem(102));
+
+        $now = SourceRecord::sole();
+        $this->assertSame($record->id, $now->id);
+        $this->assertStringContainsString('"count":102', $now->raw_text);
+        $this->assertNotSame($record->content_hash, $now->content_hash);
+        $this->assertSame($record->id, EventSource::sole()->source_record_id);
+        $this->assertNull(Event::sole()->is_free);
+    }
+
+    public function test_pruning_joins_records_that_differ_only_in_such_a_count_and_keeps_the_newest_text(): void
+    {
+        $source = $this->source('tribe_events');
+        $this->ingest($source, $this->tribeItem(101));
+        $first = SourceRecord::sole();
+        $ids = [$first->id];
+        foreach ([[100, 'Free'], [102, 'Free'], [102, '$5'], [103, '$5']] as [$count, $cost]) {
+            $copy = $first->replicate(['uuid']);
+            $copy->raw_text = $this->tribeItem($count, $cost)['raw'];
+            $copy->content_hash = hash('sha256', $copy->raw_text);
+            $copy->save();
+            $ids[] = $copy->id;
+        }
+        EventSource::sole()->update(['source_record_id' => end($ids)]);
+
+        $this->artisan('ingest:prune-source-records')
+            ->expectsOutput('Source records: 5. Repeats: 3. Kept: 2. Event links to move: 1.')->assertSuccessful();
+        $this->assertStringContainsString('"count":101', $first->fresh()->raw_text);
+
+        $this->artisan('ingest:prune-source-records --apply')->assertSuccessful();
+
+        $this->assertSame([$ids[0], $ids[3]], SourceRecord::orderBy('id')->pluck('id')->all());
+        $this->assertStringContainsString('"count":102', SourceRecord::find($ids[0])->raw_text);
+        $this->assertStringContainsString('"count":103', SourceRecord::find($ids[3])->raw_text);
+        $this->assertSame($ids[3], EventSource::sole()->source_record_id);
+        // The next run of the same feed adds nothing.
+        $this->ingest($source, $this->tribeItem(103, '$5'));
         $this->assertSame(2, SourceRecord::count());
     }
 

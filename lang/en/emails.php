@@ -240,7 +240,7 @@ return [
             'greeting' => 'Hello {name},',
             'above' => "You look after the page for {page} on Mojave River Valley. Visitors use it to plan a trip, so we ask now and then whether it is still right: hours, address, what is sold, how to reach you.\n\nThe button opens the page for it, where you can look over the details, tap **Confirm current** if they are right, or change them if they are not.",
             'button' => 'Review and confirm',
-            'below' => 'The button signs you in and works for {days} days. You will not be asked about the same page more than once a month.',
+            'below' => 'The button signs you in and works for {days} days.',
         ],
 
         // Groups: joining

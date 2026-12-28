@@ -13,15 +13,20 @@ use App\Support\Collections\CollectionFilters;
 use App\Support\Collections\Collections;
 use App\Support\Collections\Review;
 use App\Support\Collections\Revisions;
+use App\Support\Details\MarketKind;
+use App\Support\Details\Reminders;
 use App\Support\Markets\MarketAttention;
 use App\Support\Markets\MarketForm;
 use App\Support\Markets\MarketSaver;
 use App\Support\Markets\MarketSeasons;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 /** Editors of Farmers Markets: the market records behind /farmers-markets. A record reaches the page only when an administrator makes it Public. */
 class MarketController extends Controller
@@ -116,6 +121,7 @@ class MarketController extends Controller
                 'blockers' => Collections::get('markets')->blockers($market),
             ],
             'review' => $this->reviewProps($request),
+            'reminders' => $request->user()->hasRole('administrator') ? $this->reminders($market) : null,
             'pictures' => $market->pictures()->with('media')->get()->map(fn (PlacePicture $p) => PlacePictureController::row($p))->all(),
             'history' => Revisions::recent($market, CollectionAccess::canReadNotes($request->user(), 'markets')),
         ]);
@@ -141,6 +147,65 @@ class MarketController extends Controller
         $refusal = Review::apply($market, 'checked', $request->user());
 
         return $refusal ? back()->with('error', $refusal) : back()->with('success', "{$market->name}: marked as checked today.");
+    }
+
+    /**
+     * An administrator asks one manager whether the details are still current, with the same email as the scheduled one
+     * (App\Support\Details\Reminders). A person asked within the last month is asked again only when `again` says so.
+     */
+    public function remind(Request $request, Market $market): RedirectResponse
+    {
+        $data = $request->validate(['user' => ['required', 'integer'], 'again' => ['nullable', 'boolean']]);
+        $kind = new MarketKind;
+        $user = $kind->managersOf($market)->firstWhere('id', (int) $data['user']);
+
+        if ($market->is_hidden) {
+            return back()->with('error', 'Not sent. This market is not on the page, so there is nothing for visitors to check.');
+        }
+        if ($user === null) {
+            return back()->with('error', 'Not sent. That person no longer looks after this market, or their account cannot be used.');
+        }
+        $last = Reminders::last($kind, $market, $user);
+        if (Reminders::isRecent($last, MarketSeasons::today()) && ! $request->boolean('again')) {
+            return back()->with('error', "Not sent. {$user->name} was already asked on {$this->day($last->sent_at)}. Use Send again if you still want to.");
+        }
+
+        try {
+            Reminders::send($kind, $market, $user);
+        } catch (Throwable $e) {
+            Log::error("Details reminder failed for market {$market->id}, user {$user->id}: {$e->getMessage()}");
+
+            return back()->with('error', 'The email could not be sent. Try again in a few minutes.');
+        }
+        Revisions::record($market, 'reminder_sent', $request->user());
+
+        return back()->with('success', "Sent to {$user->name}.");
+    }
+
+    /** @return array{shown: bool, people: list<array{id: int, name: string, asked: ?string, answered: ?string, recent: bool}>} */
+    private function reminders(Market $market): array
+    {
+        $kind = new MarketKind;
+
+        return [
+            'shown' => ! $market->is_hidden,
+            'people' => $kind->managersOf($market)->map(function (User $user) use ($kind, $market) {
+                $last = Reminders::last($kind, $market, $user);
+
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'asked' => $last ? $this->day($last->sent_at) : null,
+                    'answered' => $last?->confirmed_at ? $this->day($last->confirmed_at) : null,
+                    'recent' => Reminders::isRecent($last, MarketSeasons::today()),
+                ];
+            })->all(),
+        ];
+    }
+
+    private function day(CarbonInterface $when): string
+    {
+        return $when->copy()->timezone(MarketSeasons::TIMEZONE)->format('M j, Y');
     }
 
     private function saved(Market $market, ?string $problem): RedirectResponse

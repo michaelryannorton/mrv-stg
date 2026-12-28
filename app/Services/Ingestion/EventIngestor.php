@@ -78,7 +78,10 @@ class EventIngestor
 
             // What the feed said before this run, for telling its own values from a person's.
             $before = $record;
-            $isNewOrChanged = $rawChanged || ! PayloadComparison::same($record?->raw_payload, $payload);
+            $isNewOrChanged = ! PayloadComparison::same($record?->raw_payload, $payload)
+                || ($rawChanged && ! PayloadComparison::sameFacts(
+                    $source->collector_type, $record->raw_text, $record->raw_payload['location'] ?? null, $raw, $item['location'],
+                ));
 
             if ($isNewOrChanged) {
                 $record = SourceRecord::create([
@@ -93,8 +96,9 @@ class EventIngestor
                     'processed_at' => now(),
                     'processing_status' => 'processed',
                 ]);
-            } elseif ($raw !== null && $record->content_hash === null) {
-                // A record written before full records were kept: filled in place, not repeated.
+            } elseif ($raw !== null && $record->content_hash !== $hash) {
+                // The same item with other text around it (a count the feed keeps of its categories), or a record
+                // written before full records were kept: the newest text is kept in place, not as a second record.
                 $record->update(['raw_text' => $raw, 'content_hash' => $hash]);
             }
 

@@ -4,6 +4,7 @@ namespace App\Support\Details;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /** One kind of record whose managers are asked to confirm that its details are current. */
 interface DetailKind
@@ -25,6 +26,14 @@ interface DetailKind
      * @return list<array{record: Model, user: User}>
      */
     public function due(string $today): array;
+
+    /**
+     * The people who can be asked about this record: its active managers with an email address, an account that is not
+     * suspended and the role that opens the record.
+     *
+     * @return Collection<int, User>
+     */
+    public function managersOf(Model $record): Collection;
 
     /** Does this person look after this record? */
     public function manages(User $user, Model $record): bool;

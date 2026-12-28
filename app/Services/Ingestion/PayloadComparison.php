@@ -2,6 +2,8 @@
 
 namespace App\Services\Ingestion;
 
+use App\Services\Places\FeedFacts;
+
 /**
  * Whether two source payloads say the same thing. EventIngestor uses it to write a record only when an
  * item changed, and ingest:prune-source-records uses it to find repeats, so the two cannot disagree.
@@ -18,6 +20,17 @@ final class PayloadComparison
     public static function same(?array $a, ?array $b): bool
     {
         return $a !== null && $b !== null && self::stored($a) === self::stored($b);
+    }
+
+    /**
+     * Whether two versions of an item's full text (source_records.raw_text) say the same about its place, cost and
+     * audience, which are read from the text and not from the payload. Anything else that differs in the text, such as
+     * a feed's running count of its categories, is not a change to the item. A missing text says nothing either way.
+     */
+    public static function sameFacts(string $collector, ?string $a, ?string $locationA, ?string $b, ?string $locationB): bool
+    {
+        return $a === null || $b === null || $a === $b
+            || FeedFacts::from($collector, $a, $locationA) === FeedFacts::from($collector, $b, $locationB);
     }
 
     /**

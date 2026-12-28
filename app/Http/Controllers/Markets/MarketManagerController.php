@@ -9,6 +9,7 @@ use App\Models\PlacePicture;
 use App\Models\User;
 use App\Rules\ImageDeclared;
 use App\Support\Collections\Revisions;
+use App\Support\Details\MarketKind;
 use App\Support\Details\Reminders;
 use App\Support\Markets\MarketAttention;
 use App\Support\Markets\MarketForm;
@@ -75,12 +76,23 @@ class MarketManagerController extends Controller
                     'status' => PlacePictureController::row($p)['rights']['shown'] ? 'On the page' : 'Waiting for an administrator to check it',
                 ])->all(),
                 'checkedOn' => $market->checked_on?->format('M j, Y'),
-                // The details have not been checked for the staleness period: the screen asks, near the top, whether they are current.
-                'due' => $market->checked_on === null || $market->checked_on->toDateString() < MarketAttention::staleBefore(MarketSeasons::today()),
+                // The details have not been checked for the staleness period, or this person was sent a reminder that
+                // nobody has answered since: the screen asks, near the top, whether they are current.
+                'due' => $market->checked_on === null || $market->checked_on->toDateString() < MarketAttention::staleBefore(MarketSeasons::today())
+                    || $this->asked($request->user(), $market),
                 'hidden' => $market->is_hidden,
                 'flagged' => $market->needs_check,
             ],
         ]);
+    }
+
+    /** Was this person's newest reminder about the market sent since the details were last checked, and not answered? */
+    private function asked(User $user, Market $market): bool
+    {
+        $last = Reminders::last(new MarketKind, $market, $user);
+
+        return $last !== null && $last->confirmed_at === null
+            && $last->sent_at->copy()->timezone(MarketSeasons::TIMEZONE)->toDateString() >= $market->checked_on->toDateString();
     }
 
     public function update(Request $request, Market $market, MarketSaver $saver): RedirectResponse

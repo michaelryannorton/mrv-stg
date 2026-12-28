@@ -6,6 +6,7 @@ use App\Models\Market;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /** Farmers markets: asked of the people assigned to look after the market's page. */
 class MarketKind implements DetailKind
@@ -41,15 +42,20 @@ class MarketKind implements DetailKind
             ->orderBy('name')
             ->get()
             ->each(function (Market $market) use (&$due) {
-                $market->assignments()->where('status', 'active')->with('user')->get()
-                    ->map(fn ($assignment) => $assignment->user)
-                    ->filter(fn (?User $user) => $user !== null && $user->email && ! $user->isSuspended() && $this->manages($user, $market))
-                    ->each(function (User $user) use (&$due, $market) {
-                        $due[] = ['record' => $market, 'user' => $user];
-                    });
+                $this->managersOf($market)->each(function (User $user) use (&$due, $market) {
+                    $due[] = ['record' => $market, 'user' => $user];
+                });
             });
 
         return $due;
+    }
+
+    public function managersOf(Model $record): Collection
+    {
+        return $record->assignments()->where('status', 'active')->with('user')->get()
+            ->map(fn ($assignment) => $assignment->user)
+            ->filter(fn (?User $user) => $user !== null && $user->email && ! $user->isSuspended() && $this->manages($user, $record))
+            ->unique('id')->values();
     }
 
     public function manages(User $user, Model $record): bool

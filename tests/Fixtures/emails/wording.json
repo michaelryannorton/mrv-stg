@@ -346,7 +346,7 @@
     },
     "confirm-details": {
         "subject": "Are the details for Barstow Farmers Market still current?",
-        "text": "Are the details for Barstow Farmers Market still current?\n\nHello Sample Person,\n\nYou look after the page for Barstow Farmers Market on Mojave River Valley. Visitors use it to plan a trip, so we ask now and then whether it is still right: hours, address, what is sold, how to reach you.\n\nThe button opens the page for it, where you can look over the details, tap Confirm current if they are right, or change them if they are not.\n\nReview and confirm: https://mojaverivervalley.org/details/open/market/1?signature=sample\n\nThe button signs you in and works for 3 days. You will not be asked about the same page more than once a month.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
+        "text": "Are the details for Barstow Farmers Market still current?\n\nHello Sample Person,\n\nYou look after the page for Barstow Farmers Market on Mojave River Valley. Visitors use it to plan a trip, so we ask now and then whether it is still right: hours, address, what is sold, how to reach you.\n\nThe button opens the page for it, where you can look over the details, tap Confirm current if they are right, or change them if they are not.\n\nReview and confirm: https://mojaverivervalley.org/details/open/market/1?signature=sample\n\nThe button signs you in and works for 3 days.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
         "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "held-items-one": {

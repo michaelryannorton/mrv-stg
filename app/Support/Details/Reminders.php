@@ -20,7 +20,7 @@ class Reminders
      */
     public static function due(string $today, ?int $limit = null, ?string $only = null): array
     {
-        $since = CarbonImmutable::parse($today)->subDays((int) config('details.repeat_days'))->startOfDay();
+        $since = self::repeatSince($today);
         $rows = [];
 
         foreach (Kinds::all() as $kind) {
@@ -37,6 +37,25 @@ class Reminders
         }
 
         return array_slice($rows, 0, $limit ?? (int) config('details.per_run'));
+    }
+
+    /** A reminder sent since this moment is recent: the same person is not asked again by itself. */
+    private static function repeatSince(string $today): CarbonImmutable
+    {
+        return CarbonImmutable::parse($today)->subDays((int) config('details.repeat_days'))->startOfDay();
+    }
+
+    /** The newest reminder this person was sent about this record. */
+    public static function last(DetailKind $kind, Model $record, User $user): ?DetailReminder
+    {
+        return DetailReminder::where('subject_type', $kind->key())->where('subject_id', $record->getKey())
+            ->where('user_id', $user->id)->orderByDesc('sent_at')->orderByDesc('id')->first();
+    }
+
+    /** Was this reminder sent so lately that a person has to say they want to send another? */
+    public static function isRecent(?DetailReminder $reminder, string $today): bool
+    {
+        return $reminder !== null && $reminder->sent_at->greaterThanOrEqualTo(self::repeatSince($today));
     }
 
     /** Sends one reminder and logs it. */

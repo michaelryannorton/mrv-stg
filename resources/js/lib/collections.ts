@@ -76,6 +76,7 @@ export const ACTION_LABELS: Record<string, string> = {
     imported: 'Imported',
     bulk: 'Bulk change',
     file_update: 'Updated from a file',
+    reminder_sent: 'Emailed a manager to check the details',
 };
 
 /**

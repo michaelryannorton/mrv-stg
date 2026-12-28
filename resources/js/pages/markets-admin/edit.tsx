@@ -6,6 +6,7 @@ import { Flash } from '@/components/groups/flash';
 import InputError from '@/components/input-error';
 import { FormSection, SaveBar } from '@/components/layout/form-section';
 import { PageHeader } from '@/components/layout/page';
+import { AskManager, type ManagerReminders } from '@/components/markets/ask-manager';
 import { ManagerPictures, type ManagerPicture } from '@/components/markets/manager-pictures';
 import { SeasonsFields } from '@/components/markets/seasons-fields';
 import PictureEditor from '@/components/museums/picture-editor';
@@ -68,6 +69,7 @@ export default function MarketEdit({
     review,
     history,
     pictures = [],
+    reminders = null,
 }: {
     market: (Saved & Partial<ReviewRecord>) | null;
     values: Omit<MarketValues, 'version'>;
@@ -76,6 +78,7 @@ export default function MarketEdit({
     review?: ReviewProps;
     history?: HistoryLine[];
     pictures?: PictureRow[];
+    reminders?: ManagerReminders | null;
 }) {
     const form = useForm<MarketValues>({ ...values, version: market?.version ?? '' });
     // The review panel, private notes and history are for editors; a market's manager sees none of them.
@@ -390,6 +393,8 @@ export default function MarketEdit({
                 {manager && market && <ManagerPictures pictures={manager.pictures} url={manager.pictureUrl} wording={manager.pictureWording} />}
 
                 {reviewed && market && <PictureEditor pictures={pictures} ownerId={market.id} setup={MARKET_PICTURES} />}
+
+                {reviewed && market && reminders && <AskManager marketId={market.id} reminders={reminders} />}
 
                 {reviewed && <HistoryPanel history={history ?? []} />}
             </div>

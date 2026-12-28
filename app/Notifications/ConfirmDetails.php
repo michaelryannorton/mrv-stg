@@ -8,7 +8,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * The "are your details current?" email: one button, to the page where the details are checked. Sent from `php artisan details:remind --send`, one message for
+ * The "are your details current?" email: one button, to the page where the details are checked. Sent from `php artisan details:remind --send` or by an administrator on a market's staff screen, one message for
  * each person and record, so it is sent at once and not queued.
  */
 class ConfirmDetails extends Notification

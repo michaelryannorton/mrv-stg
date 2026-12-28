@@ -597,6 +597,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('{market}', [MarketController::class, 'edit'])->whereNumber('market')->name('edit');
         Route::put('{market}', [MarketController::class, 'update'])->whereNumber('market')->name('update');
         Route::post('{market}/checked', [MarketController::class, 'checked'])->whereNumber('market')->name('checked');
+        Route::post('{market}/remind', [MarketController::class, 'remind'])->whereNumber('market')->middleware('role:administrator')->name('remind');
         Route::post('bulk', [MarketController::class, 'bulk'])->name('bulk');
         Route::post('{record}/review', [MarketController::class, 'review'])->whereNumber('record')->name('review');
         Route::post('{record}/pictures', [PlacePictureController::class, 'store'])->whereNumber('record')->defaults('type', 'market')->name('pictures.store');
