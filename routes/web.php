@@ -45,6 +45,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Data\QueryController;
 use App\Http\Controllers\Data\SummaryController;
 use App\Http\Controllers\Data\TownNowController;
+use App\Http\Controllers\Data\ValleyController;
 use App\Http\Controllers\DetailsController;
 use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
@@ -184,6 +185,8 @@ Route::prefix('data/v1')->middleware('throttle:weather-data')->withoutMiddleware
     Route::get('groundwater_summary.php', [SummaryController::class, 'groundwater'])->name('data.groundwater');
     Route::get('snow_summary.php', [SummaryController::class, 'snow'])->name('data.snow');
     Route::get('now/{city}', TownNowController::class)->whereNumber('city')->name('data.now');
+    Route::get('valley', [ValleyController::class, 'summary'])->name('data.valley');
+    Route::get('valley/week', [ValleyController::class, 'week'])->name('data.valley.week');
 });
 
 // Local environment only: the port's component sheet (port/phase-1), compared with production's look. Never

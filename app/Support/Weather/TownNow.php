@@ -13,7 +13,7 @@ use Throwable;
 
 /**
  * What the National Weather Service says now for one of the 36 communities: the newest reading near it, active alerts and the
- * seven-day forecast, for the Weather by Town page.
+ * seven-day forecast, for the Weather by Town page; and the forecasts and alerts of all 36 together, for the Overview.
  *
  * Nothing is asked for until a visitor opens a town, and the answers are shared by everyone who opens it after: the number of
  * requests follows the clock, not the visitors. The addresses come only from resources/data/weather/nws-towns.json (written by
@@ -23,7 +23,10 @@ use Throwable;
 class TownNow
 {
     /** For each part: seconds before it is asked for again, and seconds after which an old answer is no longer shown. */
-    private const TIMES = ['forecast' => [3600, 6 * 3600], 'alerts' => [300, 1800], 'station' => [600, 3 * 3600]];
+    private const TIMES = ['forecast' => [3600, 6 * 3600], 'alerts' => [300, 1800], 'station' => [600, 3 * 3600], 'zones' => [300, 1800]];
+
+    /** How many requests are under way at one time. */
+    private const AT_ONCE = 12;
 
     private const RETRY_AFTER = 120;
 
@@ -77,6 +80,33 @@ class TownNow
     }
 
     /**
+     * The forecast of each town, kept in the same place as for(), and the alerts that touch any of them, from one request for the
+     * zones they lie in (resources/data/weather/valley-towns.json, written by scripts/weather/export_valley_towns.py).
+     *
+     * @return array{forecasts: array<int, ?list<array<string, mixed>>>, alerts: ?list<array{event: string, towns: list<int>}>}
+     */
+    public function everyTown(): array
+    {
+        $parts = [];
+        foreach ($this->towns as $id => $town) {
+            $parts["town $id"] = ['forecast', "/gridpoints/{$town['grid']}/forecast"];
+        }
+        $zones = collect($this->zones())->flatten()->unique()->sort()->implode(',');
+        $values = $this->read([...$parts, 'zones' => ['zones', "/alerts/active?zone=$zones"]]);
+
+        return [
+            'forecasts' => collect($this->towns)->map(fn (array $town, int $id) => $values["town $id"])->all(),
+            'alerts' => $values['zones'],
+        ];
+    }
+
+    /** @return array<int, list<string>> */
+    private function zones(): array
+    {
+        return array_map(fn (array $t) => $t['zones'], json_decode((string) file_get_contents(resource_path('data/weather/valley-towns.json')), true, flags: JSON_THROW_ON_ERROR)['towns']);
+    }
+
+    /**
      * Each part from the cache, asking the Weather Service at the same time for those that are due.
      *
      * @param  array<string, array{0: string, 1: string}>  $parts
@@ -91,7 +121,7 @@ class TownNow
             $kept[$name] = Cache::get($this->key($path)) ?? ['value' => null, 'at' => 0, 'tried' => 0];
             $wait = $kept[$name]['at'] === $kept[$name]['tried'] ? self::TIMES[$kind][0] : self::RETRY_AFTER;
             // The one who marks a part as being asked for asks for it; anyone else meanwhile gets the answer that is kept.
-            if ($now - $kept[$name]['tried'] >= $wait && Cache::add($this->key($path).':asking', 1, 15)) {
+            if ($now - $kept[$name]['tried'] >= $wait && Cache::add($this->key($path).':asking', 1, 30)) {
                 $due[$name] = $path;
             }
         }
@@ -104,6 +134,7 @@ class TownNow
                     $value = match ($kind) {
                         'forecast' => $this->forecast($answer->json('properties.periods')),
                         'alerts' => $this->alerts($answer->json('features')),
+                        'zones' => $this->alertsByTown($answer->json('features')),
                         default => $this->station($answer->json('features')),
                     };
                 }
@@ -129,7 +160,7 @@ class TownNow
     {
         return Http::pool(fn (Pool $pool) => collect($paths)->map(fn (string $path, string $name) => $pool->as($name)
             ->withUserAgent(config('services.nws.user_agent'))->accept('application/geo+json')->connectTimeout(3)->timeout(6)
-            ->get(self::API.$path))->all());
+            ->get(self::API.$path))->all(), self::AT_ONCE);
     }
 
     private function key(string $path): string
@@ -150,6 +181,8 @@ class TownNow
             'f' => (int) $p['temperature'],
             'rain' => (int) ($p['probabilityOfPrecipitation']['value'] ?? 0),
             'short' => (string) $p['shortForecast'],
+            // "10 to 15 mph": the larger.
+            'wind' => preg_match_all('/\d+/', $p['windSpeed'] ?? '', $speeds) ? max(array_map(intval(...), $speeds[0])) : 0,
             // The strongest gust is given only in the sentence.
             'gust' => preg_match('/gusts as high as (\d+)/', $p['detailedForecast'] ?? '', $m) ? (int) $m[1] : 0,
         ], array_values($periods));
@@ -168,6 +201,52 @@ class TownNow
             'headline' => (string) ($f['properties']['headline'] ?? ''),
             'ends' => $f['properties']['ends'] ?? $f['properties']['expires'] ?? null,
         ])->unique('event')->values()->all();
+    }
+
+    /**
+     * Each kind of alert with the towns it covers. A warning drawn as a shape on the map covers the towns inside the shape, though
+     * it names the whole county; any other covers the towns in its zones.
+     *
+     * @return list<array{event: string, towns: list<int>}>|null
+     */
+    private function alertsByTown(mixed $features): ?array
+    {
+        if (! is_array($features)) {
+            return null;
+        }
+        $zones = $this->zones();
+        $by = [];
+        foreach ($features as $f) {
+            $named = array_map(fn (string $url) => basename($url), $f['properties']['affectedZones'] ?? []);
+            foreach ($this->towns as $id => $town) {
+                $covers = isset($f['geometry']) ? self::inside($town['lon'], $town['lat'], $f['geometry']) : array_intersect($zones[$id], $named) !== [];
+                if ($covers) {
+                    $by[(string) $f['properties']['event']][$id] = $id;
+                }
+            }
+        }
+
+        return array_map(fn (string $event, array $ids) => ['event' => $event, 'towns' => array_values($ids)], array_keys($by), $by);
+    }
+
+    /** Whether a point is inside a GeoJSON Polygon or MultiPolygon (its outer rings; alerts have no holes that matter here). */
+    private static function inside(float $x, float $y, array $geometry): bool
+    {
+        $polygons = $geometry['type'] === 'MultiPolygon' ? $geometry['coordinates'] : [$geometry['coordinates']];
+        foreach ($polygons as [$ring]) {
+            $in = false;
+            for ($i = 0, $j = count($ring) - 1; $i < count($ring); $j = $i++) {
+                [[$xi, $yi], [$xj, $yj]] = [$ring[$i], $ring[$j]];
+                if (($yi > $y) !== ($yj > $y) && $x < ($xj - $xi) * ($y - $yi) / ($yj - $yi) + $xi) {
+                    $in = ! $in;
+                }
+            }
+            if ($in) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

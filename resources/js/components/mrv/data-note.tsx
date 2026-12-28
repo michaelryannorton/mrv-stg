@@ -7,6 +7,7 @@ export const SOURCES = {
     temperatures: ['temperature-correction', 'How temperatures are corrected'],
     forecast: ['nws', 'National Weather Service'],
     snow: ['snow', 'Measured snow at Big Bear Lake'],
+    drought: ['drought', 'U.S. Drought Monitor'],
 } as const;
 export type Source = keyof typeof SOURCES;
 

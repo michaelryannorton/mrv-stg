@@ -1,0 +1,386 @@
+/* The Overview, "Weather across the valley" (pages/overview/index.tsx). It is built on the styles of Weather by Town (mrv-town.css). */
+.mrv-site {
+    .valley-page .short {
+        display: none;
+    }
+    .valley-lede {
+        margin: 16px 0 0;
+    }
+    .valley-go {
+        margin-top: 24px;
+        gap: 10px 12px;
+    }
+    .valley-go label {
+        font-weight: 500;
+    }
+    .valley-open {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 6px 18px;
+        font-weight: 500;
+        color: var(--color-white);
+        text-decoration: none;
+        background: var(--color-dusk);
+        border-radius: 100px;
+    }
+    .valley-open:hover {
+        color: var(--color-white);
+        background: var(--color-terracotta-dark);
+    }
+
+    /* ---- pick a day, or a month ------------------------------------------------------------------------------------------- */
+    .valley-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px 24px;
+        margin-bottom: 12px;
+    }
+    .valley-controls .town-pair button {
+        min-height: 40px;
+        padding: 6px 20px;
+    }
+    .valley-times {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        min-height: 54px;
+        overflow: hidden;
+        background: var(--color-sand-100);
+        border-radius: 8px;
+    }
+    .valley-times button {
+        padding: 5px 2px;
+        font: 500 0.9rem var(--font-body);
+        line-height: 1.25;
+        color: var(--color-dusk-soft);
+        background: none;
+        border: 0;
+        border-left: 1px solid var(--color-sand-200);
+        cursor: pointer;
+    }
+    .valley-times button:first-child {
+        border-left: 0;
+    }
+    .valley-times button:hover {
+        background: var(--color-sand-200);
+    }
+    .valley-times button[aria-pressed='true'] {
+        color: var(--color-white);
+        font-weight: 600;
+        background: var(--color-dusk);
+    }
+    .valley-times button:focus-visible {
+        outline-offset: -3px;
+    }
+    .valley-times small {
+        position: relative;
+        display: block;
+        white-space: nowrap;
+        font-size: 0.76rem;
+    }
+    .valley-groups {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0 28px;
+        margin: 18px 0 20px;
+    }
+    .valley-groups button {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: flex-start;
+        padding: 9px 0 4px;
+        text-align: left;
+        font: 400 1rem/1.35 var(--font-body);
+        color: var(--color-dusk);
+        background: none;
+        border: 0;
+        border-top: 2px solid var(--color-dusk);
+        cursor: pointer;
+    }
+    .valley-groups button:hover,
+    .valley-groups button[aria-pressed='true'] {
+        border-color: var(--color-terracotta);
+    }
+    .valley-groups button[aria-pressed='true'] {
+        box-shadow: inset 0 2px 0 var(--color-terracotta);
+    }
+    .valley-groups .v {
+        font-size: 1.55rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+    }
+    .valley-groups .v small {
+        font-size: 1.05rem;
+        font-weight: 500;
+    }
+    .valley-groups .l {
+        color: var(--color-dusk-soft);
+        font-size: 0.9rem;
+    }
+    .valley-groups .l b {
+        color: var(--color-dusk);
+        font-weight: 600;
+    }
+    .valley-picked {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 18px;
+        min-height: 3.2em;
+        margin: 0 0 18px;
+        padding: 11px 0;
+        color: var(--color-dusk-soft);
+        border-top: 1px solid var(--town-grid);
+        border-bottom: 1px solid var(--town-grid);
+    }
+    .valley-picked b {
+        color: var(--color-dusk);
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+    .valley-views {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 30px;
+    }
+    .valley-views .town-sub {
+        min-height: 3em;
+        margin: 2px 0 6px;
+    }
+    .valley-map .ground {
+        fill: #f7f0e2;
+    }
+    .valley-page .town-chart text.land {
+        font: italic 14px var(--font-heading);
+        fill: #7d725d;
+    }
+    .valley-town {
+        cursor: pointer;
+    }
+    .valley-town.off,
+    .valley-way.off {
+        opacity: 0.16;
+    }
+    .valley-town .mark {
+        stroke: var(--color-white);
+        stroke-width: 1.5;
+        transition: fill 0.25s;
+    }
+    .valley-town .dot {
+        stroke: #8c8270;
+        stroke-width: 1;
+        transition: fill 0.25s;
+    }
+    .valley-town .moves {
+        transition: transform 0.35s;
+    }
+    .valley-town.on .mark,
+    .valley-town.on .dot {
+        stroke: var(--color-dusk);
+        stroke-width: 3;
+    }
+    .valley-page .town-chart text.value {
+        font-size: 13px;
+        font-weight: 600;
+        text-anchor: middle;
+    }
+    .valley-page text.name {
+        pointer-events: none;
+    }
+
+    /* ---- which towns would suit you ------------------------------------------------------------------------------------------ */
+    .valley-stripname {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        margin-top: 12px;
+    }
+    .valley-stripname b {
+        font-weight: 600;
+    }
+    .valley-stripname span {
+        color: var(--color-dusk-soft);
+        font-size: 0.95rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .valley-range {
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    .valley-range .grip {
+        position: absolute;
+        width: 12px;
+        height: 26px;
+        margin-left: -6px;
+        padding: 0;
+        background: var(--color-dusk);
+        border: 2px solid var(--color-white);
+        border-radius: 7px;
+        cursor: ew-resize;
+        touch-action: none;
+    }
+    .valley-range .grip:hover {
+        background: var(--color-terracotta-dark);
+    }
+    .valley-range .grip::before {
+        content: '';
+        position: absolute;
+        inset: -8px -14px;
+    }
+    .valley-count {
+        margin: 20px 0 10px;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+    .valley-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .valley-chips a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 4px 14px;
+        color: var(--color-dusk);
+        font-size: 0.92rem;
+        text-decoration: none;
+        border: 1px solid var(--color-sand-300);
+        border-radius: 100px;
+    }
+    .valley-chips a:hover,
+    .valley-chips a.on {
+        background: var(--color-sand-100);
+        border-color: var(--color-terracotta);
+    }
+    .valley-next {
+        margin: 12px 0 0;
+    }
+
+    /* ---- month by month --------------------------------------------------------------------------------------------------------- */
+    .valley-months {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 3px;
+        font-size: 0.9rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .valley-months th {
+        padding: 2px;
+        color: var(--color-dusk-soft);
+        font-weight: 500;
+        text-align: center;
+    }
+    .valley-months th:first-child {
+        width: 3.6em;
+        color: var(--color-dusk);
+        font-weight: 600;
+        text-align: left;
+    }
+    .valley-months td {
+        padding: 9px 0;
+        font-weight: 500;
+        text-align: center;
+        border-radius: 5px;
+    }
+    .valley-records {
+        margin: 34px 0 0;
+    }
+    .valley-records .l {
+        min-height: 0;
+    }
+    .valley-records .l a {
+        font-weight: 500;
+    }
+    .valley-manual {
+        margin: 20px 0 0;
+    }
+
+    @media (max-width: 860px) {
+        .valley-views {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 22px;
+        }
+        .valley-views .town-sub {
+            min-height: 0;
+        }
+    }
+    @media (max-width: 640px) {
+        .valley-page .long {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+        .valley-page .short {
+            display: inline;
+        }
+        .valley-go {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .valley-controls .town-pair,
+        .valley-controls .town-pair button {
+            width: 100%;
+        }
+        .valley-controls .town-pair button {
+            padding: 6px 4px;
+        }
+        .valley-times {
+            min-height: 48px;
+        }
+        .valley-times button {
+            position: relative;
+            font-size: 0.8rem;
+        }
+        .valley-groups {
+            gap: 0 12px;
+        }
+        .valley-groups .v {
+            font-size: 1.15rem;
+        }
+        .valley-groups .v small {
+            font-size: 0.8rem;
+        }
+        .valley-groups .l {
+            font-size: 0.78rem;
+        }
+        .valley-picked {
+            min-height: 8.4em;
+            align-content: flex-start;
+        }
+        .valley-page .town-legend .ramp {
+            width: 110px;
+        }
+        .valley-months {
+            border-spacing: 2px;
+            font-size: 0.68rem;
+        }
+        .valley-months th {
+            position: relative;
+        }
+        .valley-months th:first-child {
+            width: 3em;
+        }
+        .valley-months td {
+            padding: 7px 0;
+            letter-spacing: -0.03em;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mrv-site .valley-town .mark,
+    .mrv-site .valley-town .dot,
+    .mrv-site .valley-town .moves {
+        transition: none;
+    }
+}

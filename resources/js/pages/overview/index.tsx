@@ -1,187 +1,234 @@
-import ChartHelp from '@/components/mrv/chart-help';
-import { DroughtBody } from '@/components/mrv/drought';
-import { RegionMapView } from '@/components/mrv/map';
+import { CitySelect } from '@/components/mrv/city-select';
+import { NotedHeading } from '@/components/mrv/data-note';
 import { pageById, resolveNav } from '@/components/mrv/navigation';
-import { MetricLegend } from '@/components/mrv/overview';
 import { type DataStatus } from '@/components/mrv/site-footer';
 import { pageHref } from '@/components/mrv/site-header';
-import { StatCards } from '@/components/mrv/stat-card';
-import TemperatureNote from '@/components/mrv/temperature-note';
-import { ToggleButtons } from '@/components/mrv/toggle-buttons';
+import { Tip } from '@/components/mrv/town/parts';
+import { DroughtHistory } from '@/components/mrv/valley/drought-history';
+import { FitTowns } from '@/components/mrv/valley/fit';
+import { PickDay, type WeekState } from '@/components/mrv/valley/pick';
+import { MonthByMonth } from '@/components/mrv/valley/years';
 import PublicLayout from '@/layouts/public-layout';
-import { fetchDrought, type DroughtRow } from '@/lib/mrv/drought';
-import { type MapPoint } from '@/lib/mrv/leaflet-map';
-import {
-    cityPopupHtml,
-    computeCityStats,
-    dataStatusMessage,
-    DEFAULT_METRIC,
-    legendSteps,
-    METRICS,
-    metricValues,
-    regionStats,
-} from '@/lib/mrv/overview';
-import { weatherData, type LoadResult } from '@/lib/mrv/weather-data';
+import { fetchDrought, type Drought } from '@/lib/mrv/valley/drought';
+import { fetchValley, fetchWeek, makeWeek, type Valley, type ValleyTown, type WeekAnswer } from '@/lib/mrv/valley/model';
+import { openingWords } from '@/lib/mrv/valley/words';
 import { Head } from '@inertiajs/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-// Geography Overview (production: overview.html with js/overview.js and js/drought.js): the region map by metric, the
-// region's records, and the drought status. The weather data come from the shared data layer (lib/mrv/weather-data.ts).
+// The Overview, "Weather across the valley": how the weather changes from town to town, for someone who lives here or who has not yet
+// chosen a town. Weather by Town takes over from there. The figures are in lib/mrv/valley/, and the server sums up the 36 towns
+// (App\Support\Weather\ValleySummary), so this page never loads every day of every town.
 
 const DESCRIPTION =
-    'Ten years of daily weather data for communities across the Mojave River Valley — interactive maps, charts, and climate insights.';
+    'How the weather changes from town to town across the Mojave River Valley: this week, a usual month, which towns would suit you, and drought since 2000.';
+const FIRST_TOWN = 'Victorville';
 
-type Weather = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: LoadResult };
-type Drought = { status: 'loading' } | { status: 'message'; text: string } | { status: 'ready'; rows: DroughtRow[] };
-
-const METRIC_OPTIONS = Object.entries(METRICS).map(([key, m]) => ({ key, label: m.label }));
+/** `waiting` until it arrives, null when it did not. */
+type Loaded<T> = T | 'waiting' | null;
 
 export default function OverviewIndex({ preview = false }: { preview?: boolean }) {
     const { pages, account } = resolveNav(preview);
-    const [weather, setWeather] = useState<Weather>({ status: 'loading' });
-    const [drought, setDrought] = useState<Drought>({ status: 'loading' });
-    const [metric, setMetric] = useState(DEFAULT_METRIC);
-    const [scale, setScale] = useState<{ min: number | null; max: number | null }>({ min: null, max: null });
+    const [valley, setValley] = useState<Loaded<Valley>>('waiting');
+    const [answer, setAnswer] = useState<Loaded<WeekAnswer>>('waiting');
+    const [drought, setDrought] = useState<Loaded<Drought>>('waiting');
 
     useEffect(() => {
-        let live = true;
-        weatherData.load().then(
-            (data) => live && setWeather({ status: 'ready', data }),
-            (err: Error) => {
-                console.error(err);
-                if (live) setWeather({ status: 'error', message: err.message });
-            },
-        );
-        fetchDrought().then(
-            (rows) => {
-                if (!live) return;
-                setDrought(rows.length ? { status: 'ready', rows } : { status: 'message', text: 'Drought data has not been loaded yet.' });
-            },
-            (err: Error) => {
-                console.error('Drought fetch failed:', err);
-                if (live) setDrought({ status: 'message', text: 'Drought data could not be loaded right now.' });
-            },
-        );
+        let alive = true;
+        const read = <T,>(asked: Promise<T | null>, set: (v: Loaded<T>) => void) =>
+            asked.then(
+                (v) => alive && set(v),
+                (err) => {
+                    console.error(err);
+                    if (alive) set(null);
+                },
+            );
+        read(fetchValley(), setValley);
+        read(fetchWeek(), setAnswer);
+        read(fetchDrought(), setDrought);
 
         return () => {
-            live = false;
+            alive = false;
         };
     }, []);
 
-    const computed = useMemo(() => (weather.status === 'ready' ? computeCityStats(weather.data.cities) : null), [weather]);
-    const points = useMemo<MapPoint[]>(
-        () => (computed ? computed.names.map((name) => ({ name, lat: computed.stats[name].lat, lon: computed.stats[name].lon })) : []),
-        [computed],
-    );
-    const values = useMemo(() => (computed ? metricValues(metric, computed.names, computed.stats) : {}), [computed, metric]);
-    const summary = useMemo(() => (computed ? regionStats(computed.names, computed.stats) : null), [computed]);
-
-    // The popup links to Weather by Town (production's link is `city.html?city=`).
-    const cityPage = pageById(pages, 'city');
-    const formatPopup = useCallback(
-        (point: MapPoint, value: number | null | undefined) => {
-            const href = cityPage?.ready ? `${pageHref(cityPage)}?city=${encodeURIComponent(point.name)}` : null;
-
-            return cityPopupHtml(point.name, value, metric, (computed as NonNullable<typeof computed>).stats[point.name], href);
-        },
-        [computed, metric, cityPage],
+    const ready = valley === 'waiting' ? null : valley;
+    const week = useMemo<WeekState>(
+        () => (answer === 'waiting' ? 'waiting' : answer && ready ? makeWeek(answer, ready.towns) : null),
+        [answer, ready],
     );
 
-    const legend = legendSteps(scale.min, scale.max, metric);
-    const noCities = computed !== null && computed.names.length === 0;
-    // Production stops before it sets the footer's line when there are no cities.
-    const dataStatus: DataStatus | null =
-        weather.status === 'ready' && !noCities
-            ? {
-                  state: weather.data.stale ? 'error' : '',
-                  message: dataStatusMessage(weather.data.fetchedAt, weather.data.fromCache, weather.data.stale),
-              }
-            : weather.status === 'error'
-              ? { state: 'error', message: 'Data failed to load' }
-              : null;
+    const city = pageById(pages, 'city');
+    const compare = pageById(pages, 'compare');
+    const townHref = (name: string, more = '') => `${city ? pageHref(city) : '/weather-by-town'}?city=${encodeURIComponent(name)}${more}`;
+    const compareHref = compare?.ready ? (names: string[]) => `${pageHref(compare)}?cities=${names.map(encodeURIComponent).join(',')}` : null;
+    const closer = [
+        ['city', 'One town: this week, any date, and each day since 2017'],
+        ['compare', 'Two to four towns side by side'],
+        ['garden', 'Frost dates, soil and watering'],
+        ['climate', 'What models expect by 2050'],
+    ].flatMap(([id, words]) => {
+        const page = pageById(pages, id);
+        return page?.ready ? [{ page, words }] : [];
+    });
+    const dataStatus: DataStatus | null = ready
+        ? { state: '', message: `Data to ${ready.last}` }
+        : valley === null
+          ? { state: 'error', message: 'Data failed to load' }
+          : null;
 
     return (
         <PublicLayout activeId="overview" pages={pages} account={account} dataStatus={dataStatus}>
-            <Head title="Geography Overview — Mojave River Valley">
+            <Head title="Weather Across the Valley — Mojave River Valley">
                 <meta head-key="description" name="description" content={DESCRIPTION} />
             </Head>
-
-            <section className="hero">
-                <div className="mrv-container">
-                    <div className="eyebrow">Geography &middot; Weather &amp; Climate</div>
-                    <h1>Ten years of daily weather, mapped across the Mojave River Valley</h1>
-                    <p className="lede">
-                        From Victorville to Big Bear, explore a decade of temperature, rainfall, and wind data for the communities that make up the
-                        region — built for locals, visitors, gardeners, and climate watchers alike.
-                    </p>
-                    <p className="card-note">
-                        <a href="/manual#page-overview">How to read this page</a>.
-                    </p>
-                    <TemperatureNote />
-                </div>
-            </section>
-
-            <section>
-                <div className="mrv-container">
-                    <div className="section-heading">
-                        <h2>Region Map</h2>
-                        <p>Click a city for a quick climate snapshot, or choose a metric below.</p>
-                        <ChartHelp id="chart-overview-map" />
+            <div className="town-page valley-page">
+                <section className="hero town-hero">
+                    <div className="mrv-container">
+                        <div className="eyebrow">Overview</div>
+                        <h1>Weather across the valley</h1>
+                        {ready && <p className="town-lede valley-lede">{openingWords(ready.towns, week === 'waiting' ? null : week)}</p>}
+                        {ready && answer !== 'waiting' && <Alerts alerts={answer?.alerts ?? []} towns={ready.towns} townHref={townHref} />}
+                        {ready && <GoToTown towns={ready.towns} townHref={townHref} />}
                     </div>
-                    <div className="map-controls" id="map-metric-controls">
-                        {computed && !noCities ? (
-                            <ToggleButtons options={METRIC_OPTIONS} active={metric} attribute="metric" onChange={setMetric} typed={false} />
-                        ) : null}
-                    </div>
-                    {computed && !noCities ? (
-                        <RegionMapView id="map" points={points} values={values} formatPopup={formatPopup} onScale={setScale} />
-                    ) : (
-                        <div id="map">
-                            {weather.status === 'error' ? (
-                                <div className="error-panel">Couldn't load weather data right now. {weather.message}</div>
-                            ) : null}
-                            {noCities ? <div className="error-panel">No city data found in the workbook yet.</div> : null}
+                </section>
+
+                {!ready && (
+                    <section>
+                        <div className="mrv-container">
+                            <p className="town-say" role="status">
+                                {valley === null
+                                    ? 'The weather for this page did not load. Please try again in a few minutes.'
+                                    : 'Loading the weather…'}
+                            </p>
                         </div>
-                    )}
-                    <div className="map-legend" id="map-legend">
-                        {legend ? <MetricLegend legend={legend} /> : null}
+                    </section>
+                )}
+                {ready && (
+                    <>
+                        <section id="valley-pick">
+                            <div className="mrv-container">
+                                <NotedHeading
+                                    text={`This week is the National Weather Service forecast. A usual year is the middle high and low, and the average rain and windy days, of ${ready.span}, from a weather model with corrected temperatures.`}
+                                    sources={['forecast', 'temperatures', 'model']}
+                                >
+                                    Pick a day, or a month
+                                </NotedHeading>
+                                <PickDay towns={ready.towns} week={week} month={new Date().getMonth()} townHref={townHref} />
+                            </div>
+                        </section>
+                        <section id="valley-fit" className="alt">
+                            <div className="mrv-container">
+                                <NotedHeading
+                                    text={`Averages of ${ready.span} from a weather model, with corrected temperatures. Wind has not been checked against local stations. Weather varies within a town too.`}
+                                    sources={['temperatures', 'model']}
+                                >
+                                    Which towns would suit you?
+                                </NotedHeading>
+                                <p className="town-say">
+                                    Each dot is a town. Drag the ends of a line to say what you would put up with, and see which towns are left.
+                                </p>
+                                <FitTowns towns={ready.towns} townHref={townHref} compareHref={compareHref} />
+                            </div>
+                        </section>
+                        <section id="valley-months">
+                            <div className="mrv-container">
+                                <NotedHeading
+                                    text={`Each month against the middle value of that month, ${ready.span}, averaged over the towns. From a weather model with corrected temperatures. The extremes are not official records.`}
+                                    sources={['temperatures', 'model']}
+                                >
+                                    Month by month since 2017
+                                </NotedHeading>
+                                <MonthByMonth valley={ready} monthHref={townHref} />
+                            </div>
+                        </section>
+                    </>
+                )}
+                <section id="valley-drought" className="alt">
+                    <div className="mrv-container">
+                        <NotedHeading
+                            text="Published each week for San Bernardino County, which is far larger than the valley. A few of the towns are in other counties."
+                            sources={['drought']}
+                        >
+                            Drought
+                        </NotedHeading>
+                        {drought && drought !== 'waiting' ? (
+                            <DroughtHistory d={drought} />
+                        ) : (
+                            <p className="town-say" role="status">
+                                {drought === null
+                                    ? 'The drought figures did not load. Please try again in a few minutes.'
+                                    : 'Loading the drought figures…'}
+                            </p>
+                        )}
                     </div>
-                </div>
-            </section>
-
-            <section className="alt">
-                <div className="mrv-container">
-                    <div className="section-heading">
-                        <h2>The Region, By the Numbers</h2>
-                        <p id="region-summary-note">{summary && !noCities ? summary.note : ''}</p>
-                        <ChartHelp id="chart-overview-numbers" />
+                </section>
+                <section>
+                    <div className="mrv-container">
+                        <h2 id="valley-closer">Look closer</h2>
+                        <nav className="town-more" aria-labelledby="valley-closer">
+                            {closer.map(({ page, words }) => (
+                                <a key={page.id} href={pageHref(page)}>
+                                    <b>{page.label}</b>
+                                    {words}
+                                </a>
+                            ))}
+                        </nav>
+                        <p className="town-sub valley-manual">
+                            <a href="/manual#page-overview">How to read this page</a>
+                        </p>
                     </div>
-                    <div className="grid-stats grid" id="region-stats">
-                        {summary && !noCities ? <StatCards cards={summary.cards} /> : null}
-                        {!summary || noCities ? <div className="loading-panel">Crunching a decade of daily records&hellip;</div> : null}
-                    </div>
-                </div>
-            </section>
-
-            <section id="drought-section">
-                <div className="mrv-container">
-                    <div className="section-heading">
-                        <h2>Drought Status</h2>
-                        <p>How much of San Bernardino County is in drought, week by week since 2000, from the U.S. Drought Monitor.</p>
-                        <ChartHelp id="chart-overview-drought" />
-                    </div>
-                    <div
-                        className={drought.status === 'message' ? 'error-panel' : 'loading-panel'}
-                        data-drought-loading=""
-                        hidden={drought.status === 'ready'}
-                    >
-                        {drought.status === 'message' ? drought.text : 'Loading drought data…'}
-                    </div>
-                    <div data-drought-body="" hidden={drought.status !== 'ready'}>
-                        <DroughtBody rows={drought.status === 'ready' ? drought.rows : null} />
-                    </div>
-                </div>
-            </section>
+                </section>
+            </div>
+            <Tip />
         </PublicLayout>
+    );
+}
+
+/** Each kind of alert with the towns it covers; a town's own page has its words. */
+function Alerts({
+    alerts,
+    towns,
+    townHref,
+}: {
+    alerts: Array<{ event: string; towns: number[] }>;
+    towns: ValleyTown[];
+    townHref: (name: string) => string;
+}) {
+    const named = alerts
+        .map((a) => ({ event: a.event, names: towns.filter((t) => a.towns.includes(t.id)).map((t) => t.name) }))
+        .filter((a) => a.names.length);
+
+    return named.map(({ event, names }) => (
+        <div key={event} className="town-alert">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3L22 20H2Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                <path d="M12 10v4M12 17v.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+            <div>
+                <b>{event}</b>
+                {names.length === towns.length
+                    ? `All ${towns.length} towns`
+                    : names.map((name, i) => (
+                          <span key={name}>
+                              {i > 0 && (i === names.length - 1 ? ' and ' : ', ')}
+                              <a href={townHref(name)}>{name}</a>
+                          </span>
+                      ))}
+            </div>
+        </div>
+    ));
+}
+
+function GoToTown({ towns, townHref }: { towns: ValleyTown[]; townHref: (name: string) => string }) {
+    const [name, setName] = useState(() => (towns.find((t) => t.name === FIRST_TOWN) ?? towns[0]).name);
+
+    return (
+        <div className="town-pick valley-go">
+            <label htmlFor="valley-town">See one town in detail</label>
+            <CitySelect id="valley-town" names={towns.map((t) => t.name)} value={name} onChange={setName} />
+            <a className="valley-open" href={townHref(name)}>
+                Open Weather by Town
+            </a>
+        </div>
     );
 }

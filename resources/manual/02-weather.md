@@ -4,29 +4,39 @@ audience: everyone
 ---
 ## Overview {#page-overview}
 
-[Open the Overview page](/overview). It compares communities across the region and shows county drought.
+[Open the Overview page](/overview). It shows how the weather changes from town to town: this week, in a usual month, over a year, and since 2017. For one town in detail, go to [Weather by Town](#page-city).
 
-### Region map {#chart-overview-map}
+A small **i** beside a title says where the numbers come from, with a link to the source in this manual. The top of the page lists the [weather alerts](#source-nws) in force and the towns each one covers.
 
-One marker per community, colored by the measure you choose. The legend under the map gives the value range of each color. Select a marker for that community's figures.
+**Usual** means the same as in Weather by Town: the middle value of the days near a date, in the years that are complete. For a month, the usual high and low are the middle values of its days, and rain and windy days are averages.
 
-- **Avg. Summer High:** the average daily high in June, July and August.
-- **Avg. Winter Low:** the average daily low in December, January and February.
-- **Avg. Annual Precip:** the average rain and melted snow in a year, in inches, using years with at least 300 days of data.
+### Pick a day, or a month {#chart-overview-pick}
 
-### The Region, By the Numbers {#chart-overview-numbers}
+**This week** shows the [National Weather Service forecast](#source-nws). **A usual year** shows what a month is normally like. Choose a day or a month, then highs, lows, rain or wind.
 
-The number of communities and years covered, and the hottest day, coldest day, wettest day and strongest wind gust in the daily records of those communities since 2017. These are not official records. The temperatures are [corrected model values](#source-temperature-correction); the rain and wind are the model's own.
+- **Where** has one mark for each town. Where towns are close together, the marks are moved apart, and a short line runs to the town's place.
+- **How high up** has one dot for each town, placed by its height above sea level. The dotted line shows how much cooler it gets with height. It is left out when height explains little.
+- Select a town to find it in both charts and read its figures. Select **High desert**, **Mountains** or **South of the mountains** to pick out those towns.
+- A low belongs to the night that follows the day: Tuesday's low is Tuesday night.
+- **Wind** is the strongest gust in the forecast, or the strongest wind where the forecast gives no gust. **Windy days**, in a usual year, are days with a gust of 30 mph or more.
+- **Show the numbers** opens a table of every town.
 
-### Drought Status {#chart-overview-drought}
+### Which towns would suit you? {#chart-overview-fit}
 
-How much of **San Bernardino County** was in drought each week since 2000, from the [U.S. Drought Monitor](#source-drought). The county is far larger than the valley, so this describes the wider region.
+Four lines, with one dot for each town: very hot days, freezing nights, rain, and very windy days in an average year. Drag the ends of a line, or move them with the arrow keys, to leave out towns with more or less than you want. The towns that are left are listed under the lines. When four or fewer are left, a link compares them side by side.
 
-- **Range:** Last 5 Years, Last 10 Years or Since 2000 changes what the chart shows. The cards always use the whole record.
-- **Categories:** D0 Abnormally Dry (not yet drought), D1 Moderate, D2 Severe, D3 Extreme, D4 Exceptional.
-- **The chart** stacks the categories. Each color is the share of the county in that category and no worse. The total height of the colors is the share that is at least abnormally dry.
-- **The cards:** "In Drought Now" is D1 or worse in the latest week, and "Abnormally Dry or Worse" is D0 or worse in the same week. "Worst Week Since 2000" is the week with the largest share in D3 or worse. "Weeks Mostly in Drought" is the share of weeks when more than half the county was in D1 or worse.
-- **The table** of the latest 12 weeks counts each column as that category *or worse*, which is how the Drought Monitor publishes it. So its numbers differ from the bands on the chart.
+### Month by month since 2017 {#chart-overview-months}
+
+Each square is one month, averaged over the towns: how many degrees its days and nights were above or below usual. Under it are the hottest day, the coldest night, the most rain in a day and the strongest gust in these records. They are not official records. The temperatures are [corrected model values](#source-temperature-correction); the rain and wind are the model's own.
+
+### Drought {#chart-overview-drought}
+
+How much of **San Bernardino County** was in drought each week since 2000, from the [U.S. Drought Monitor](#source-drought). The county is far larger than the valley, and a few of the towns are in other counties.
+
+- The colors run from abnormally dry, which is not yet drought, to exceptional drought. The top of each color is the share of the county in that category or worse.
+- "In drought" in the text means moderate drought or worse.
+- The brackets mark stretches of about two years or more with half the county or more in drought.
+- Point at the chart, or use the arrow keys, to read a week.
 
 ## Weather by Town {#page-city}
 

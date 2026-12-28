@@ -28,8 +28,8 @@ Daymet: Thornton, M.M., and others, 2022. *Daymet: Daily Surface Weather Data on
 
 Station readings, active alerts and the seven-day forecast from [api.weather.gov](https://www.weather.gov/documentation/services-web-api), a U.S. government service. This site is not endorsed by the Weather Service.
 
-- **Used by:** [the top of Weather by Town](#chart-city-now) and [This week against the usual](#chart-city-week).
-- **Updated:** when someone opens a town: alerts at most every 5 minutes, readings every 10 minutes and the forecast every hour.
+- **Used by:** [the top of Weather by Town](#chart-city-now), [This week against the usual](#chart-city-week), and the alerts and forecast on the [Overview](#chart-overview-pick).
+- **Updated:** when someone opens one of these pages: alerts at most every 5 minutes, readings every 10 minutes and the forecast every hour.
 - **Limits:** the reading comes from the nearest station with a new one, within 12 miles and 700 feet of height, and some communities have none. When the Weather Service cannot be reached the page may show no alert although there is one. For warnings, go to [weather.gov](https://www.weather.gov/).
 
 ## USGS: earthquakes {#source-earthquakes}
@@ -50,7 +50,7 @@ Field measurements from the [USGS Water Data service](https://waterdata.usgs.gov
 
 Weekly drought statistics for San Bernardino County. The U.S. Drought Monitor is jointly produced by the National Drought Mitigation Center at the University of Nebraska-Lincoln, the United States Department of Agriculture, the National Oceanic and Atmospheric Administration and the National Aeronautics and Space Administration. [droughtmonitor.unl.edu](https://droughtmonitor.unl.edu/)
 
-- **Used by:** [Drought Status](#chart-overview-drought).
+- **Used by:** [Drought](#chart-overview-drought).
 - **Covers:** every week since 2000.
 - **Updated:** a new map is published on Thursdays; the site checks daily.
 

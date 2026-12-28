@@ -49,7 +49,7 @@ class TownNowTest extends TestCase
         $this->getJson('/data/v1/now/1')->assertOk()
             ->assertJsonPath('reading.f', 50)
             ->assertJsonCount(1, 'alerts')
-            ->assertJsonPath('forecast.0', ['start' => '2026-12-28T06:00:00-08:00', 'day' => true, 'f' => 57, 'rain' => 0, 'short' => 'Sunny', 'gust' => 35])
+            ->assertJsonPath('forecast.0', ['start' => '2026-12-28T06:00:00-08:00', 'day' => true, 'f' => 57, 'rain' => 0, 'short' => 'Sunny', 'wind' => 0, 'gust' => 35])
             ->assertJsonPath('forecast.1.rain', 40);
 
         Http::assertSent(fn ($request) => $request->hasHeader('User-Agent', config('services.nws.user_agent')));
