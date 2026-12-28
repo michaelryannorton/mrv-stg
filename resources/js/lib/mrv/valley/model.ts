@@ -315,8 +315,8 @@ export interface Label {
     anchor: 'start' | 'middle' | 'end';
 }
 const LATS = [33.93, 35.2];
-/** The shaded ground: what scripts/weather/relief/make_relief.py (in the project's root) drew, with even steps of longitude and latitude. */
-export const RELIEF = { src: '/images/valley-relief.webp', west: -118.5, east: -116 };
+/** The shaded ground: what scripts/weather/relief/make_relief.py (in the project's root) drew, with even steps of longitude and latitude. The number after `?v=` goes up when it is drawn again, so that no browser keeps the old one. */
+export const RELIEF = { src: '/images/valley-relief.webp?v=2', west: -118.5, east: -116 };
 const LAND: Array<[string, number, number]> = [
     ['Mojave Desert', 35.12, -117.33],
     ['San Gabriel Mountains', 34.24, -117.98],
