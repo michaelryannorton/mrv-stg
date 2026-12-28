@@ -28,101 +28,87 @@ How much of **San Bernardino County** was in drought each week since 2000, from 
 - **The cards:** "In Drought Now" is D1 or worse in the latest week, and "Abnormally Dry or Worse" is D0 or worse in the same week. "Worst Week Since 2000" is the week with the largest share in D3 or worse. "Weeks Mostly in Drought" is the share of weeks when more than half the county was in D1 or worse.
 - **The table** of the latest 12 weeks counts each column as that category *or worse*, which is how the Drought Monitor publishes it. So its numbers differ from the bands on the chart.
 
-## City Explorer {#page-city}
+## Weather by Town {#page-city}
 
-[Open City Explorer](/city-explorer). Pick a community to see its current conditions, its daily records and its typical year. The season buttons also change the page's colors.
+[Open Weather by Town](/weather-by-town). Pick a community, or select **Nearest to me**, to see the weather now, what is usual there, and every day since 2017. Your location stays in your browser, which works out the nearest town itself. The page was called City Explorer before December 2026.
 
-### Right Now card {#chart-city-now}
+A small **i** beside a chart's title says where its numbers come from, with a link to the source in this manual.
 
-The newest reading from a [National Weather Service station](#source-nws) near the community: temperature, sky, humidity and wind, with any active weather alert. **Check the "as of" time.** Stations report every 20 to 60 minutes at best and can fall silent for longer. The card covers 11 communities; for the others it does not appear.
+**Usual** means the middle value of the days within a week of a date, in the years that are complete. A day is **unusually warm** when it is warmer than 9 in 10 of those days, and **unusually cool** when it is cooler than 9 in 10. Both go by the middle of the day's high and low.
 
-### Summary cards {#chart-city-cards}
+### The top of the page {#chart-city-now}
 
-- **Data Range:** the first and last year, and the number of days recorded.
-- **Avg. Annual High / Low / Precip:** averaged over years with at least 300 days of data.
-- **Record High / Low:** the most extreme day in this site's records for the community since 2017. These are [corrected model values](#source-temperature-correction), not official station records.
-- **Most Common Sky:** the name that fits the most days. A dry day is named for its average cloud cover; see [Weather Conditions](#chart-city-conditions).
+The newest reading from a [National Weather Service station](#source-nws) near the community, with its time and distance, any active weather alert, and how today's forecast high compares with the usual one. Stations report every 20 to 60 minutes at best. A reading more than 3 hours old is not shown, and neither is a station more than 12 miles away or more than 700 feet higher or lower, so some communities have no reading.
 
-### Daily Temperatures {#chart-city-daily}
+### This week against the usual {#chart-city-week}
 
-Each day's [corrected](#source-temperature-correction) high and low, with the "feels like" high and low, for the period you choose. Use the date box, the presets, or jump to a season, year or month; the arrows move one period back or forward.
+One bar for each day of the [forecast](#source-nws), from its low to its high, over a band that runs from the usual low to the usual high. Under it are the chance of rain and the strongest gust, where the forecast gives one. The section is missing when the Weather Service cannot be reached.
 
-- **7-Day Avg** smooths the lines to show the trend through single hot or cold days.
-- **Compare to Last Year** adds the same dates a year earlier, with a sentence comparing the two.
-- A note says when part of the period has no data.
+### Around this date {#chart-city-around}
 
-### Annual Averages Trend {#chart-city-annual}
+What to expect around today, or around any date you pick.
 
-The average daily high and low for each year. A year named as partial in the note has fewer than 300 days, so compare it with care.
+- **How often it happens** counts the nights that froze, the days that reached 100°, and the wet and windy days in that part of the year.
+- **How warm the days got** has one dot for each day, stacked by its high.
+- **What comes next** gives the usual dates of the first and last freeze and of the first and last very hot day. The dot is the middle year, and the line runs from the earliest year to the latest.
 
-### Compare Specific Years {#chart-city-compare}
+### Look back, and compare years {#chart-city-compare}
 
-Daily highs and lows of up to six years laid over the same calendar. Choose highs, lows or both, and zoom to one month to see the differences.
+Choose the years, then the dates. Type dates, pick a season, select a month on the strip, or drag across it.
 
-### Monthly Temperature Normals {#chart-city-normals}
+- **One year** shows each day as a bar from its low to its high, or each week when there is no room for days.
+- **Two to ten years** become lines over the same dates, highs or lows. With four or more years, select a line or a row of the table to pick out its year.
+- The small column over each year is how many degrees it was above or below usual in the chosen dates.
+- When a year lacks part of the dates, the years are compared on the dates they share, and the page says which.
+- Dates that cross New Year are named for the year they end in: the winter of 2023–24 ends in 2024.
 
-The average daily high and low in each month, across the years on record. "Normal" here means the average of this site's records, which is a shorter period than official 30-year climate normals.
+The address in your browser keeps your choices, so you can save it or send it to someone.
 
-### Monthly Precipitation {#chart-city-precip}
+### The whole year {#chart-city-cards}
 
-The average total precipitation in each month, in inches, counting snow as the water it melts to. A desert month's average can come from one or two storms in a few years.
+How many days of a kind an average year has: very hot days, freezing nights, inches of rain, windy days, and clear or mostly clear days. The small bars run from January to December. The hottest day and coldest night are the most extreme in this site's records since 2017. These are [corrected model values](#source-temperature-correction), not official station records.
 
-### Weather Conditions {#chart-city-conditions}
+### What each month is like {#chart-city-months}
 
-Each day gets one name. A day with rain, snow or a thunderstorm at any hour is named for it. Any other day is named for its **average cloud cover** over the 24 hours:
+The days of an average month by how warm they get, from under 50° to 100° and up, with the usual high, the usual low and the freezing nights. Select one kind of day to see it alone.
 
-| Name | First chart | Average cloud cover |
-|---|---|---|
-| Clear sky | Full Sun | under 10% |
-| Mainly clear | Mostly Sunny | 10% to under 30% |
-| Partly cloudy | Partly Cloudy | 30% to under 70% |
-| Overcast | Overcast | 70% or more |
+### When it rains {#chart-city-precip}
 
-The first bar chart shows these groups, with rain and snow together as Precipitation. The second lists each name separately. Both run from 0 to 100 percent of days. The cloud cover comes from a weather model, not from someone looking at the sky.
+- **How a rain season adds up** follows the inches from October 1. The season you choose is blue, the others are pale, and the marks under it are the days it rained. Mountain snow counts as the water it melts to.
+- **The same month, different years** has one dot for the total of each month in each year. In the desert one or two storms can make most of a year's rain.
 
-### Monthly Wind Gusts {#chart-city-gusts}
+### When the wind blows {#chart-city-gusts}
 
-The average, in each month, of the strongest gust of each day, in miles per hour. It is not the strongest gust ever.
+The days in each month with a gust of 30 mph or more, darker for stronger. The arrow points the way the wind blows, and a dark arrow means it came from around that side on at least half of days.
 
-### Daylight and Sunshine {#chart-city-daylight}
+### Sun for solar panels {#chart-city-solar}
 
-Average hours per day in each month. **Daylight** is the time from sunrise to sunset. **Sunshine** is the part of it with direct sun, so the gap between the two shows cloud.
+Hours of full-strength sun a day in each month. One hour is 1 kilowatt-hour reaching a square meter of flat ground, which solar installers call a peak sun hour. A tilted panel receives more in winter.
 
-### Solar Radiation {#chart-city-solar}
+### Snow on the ground {#chart-city-snow}
 
-The average energy from the sun reaching a flat square meter in a day, in megajoules (MJ/m²). **Total** is everything arriving, **direct** comes straight from the sun, and **diffuse** is scattered by sky and cloud. Useful for judging solar panels or shade.
+Shown only where snow stays for at least five days in an average winter. Each row is a winter and each mark is a day with an inch or more, darker for deeper. The depth comes from a weather model.
 
-### Wind Rose {#chart-city-windrose}
-
-How often the wind came mainly **from** each of 16 compass directions, as a percent of days. A longer wedge means more days. Point at a wedge for the average wind speed from that direction.
-
-### Snow Depth {#chart-city-snow}
-
-The average modeled depth of snow on the ground in each month. It matters mainly for the mountain communities. For Big Bear City the chart also shows what was measured at Big Bear Lake, from 2017 onward.
-
-### Observed snowfall at Big Bear Lake {#chart-city-snow-observed}
+### Snowfall measured at Big Bear Lake {#chart-city-snow-observed}
 
 Shown for Big Bear City. These are real measurements by a volunteer at a [NOAA station](#source-snow) since 1960.
 
-- **Cards:** the snowiest winter, the average winter, the most snow in one day and the deepest snow on the ground.
-- **Snowfall by Winter:** total snowfall for each winter, July through June. Lighter bars are winters with many missing days, or the winter in progress; their true totals are at least that much.
+### Every day since 2017 {#chart-city-every}
 
-### Where It Is {#chart-city-where}
-
-A small map of the point the figures are for.
+One row for each year and one cell for each day. Choose whether the color shows warm and cool days for the date, highs, lows, rain or wind. Select a day to open its month in [Look back](#chart-city-compare).
 
 ## Compare Cities {#page-compare}
 
-[Open Compare Cities](/compare-cities). It puts two to four communities side by side, with the same figures City Explorer shows for each one. Choose a community in each box, or **Add a community**. Each keeps its color while you change the others. The address of the page keeps your choices, so you can share it.
+[Open Compare Cities](/compare-cities). It puts two to four communities side by side, with the same measures for each one. Choose a community in each box, or **Add a community**. Each keeps its color while you change the others. The address of the page keeps your choices, so you can share it.
 
 The figures cover 2017 to now. They are [weather-model values](#source-open-meteo) for one point in each community, with the highs and lows [corrected](#source-temperature-correction), so places a few miles apart can look much the same.
 
 ### At a Glance {#chart-compare-glance}
 
-One row for each measure and one column for each community. Select a community's name to open it in City Explorer.
+One row for each measure and one column for each community. Select a community's name to open it in Weather by Town.
 
 - **Average summer high** covers June, July and August. **Average winter low** covers December, January and February.
-- **Days at 100°F or hotter**, **Nights at 32°F or colder**, **Clear or mostly clear days** and **Wet days** are averages a year, over years with at least 360 days of data. A day is clear or mostly clear when it had no rain or snow and its average cloud cover was under 30%, the names [Weather Conditions](#chart-city-conditions) uses.
+- **Days at 100°F or hotter**, **Nights at 32°F or colder**, **Clear or mostly clear days** and **Wet days** are averages a year, over years with at least 360 days of data. A day is clear or mostly clear when it had no rain or snow and its average cloud cover was under 30%.
 - **Rain and melted snow** is the average total a year, over years with at least 300 days of data.
 - **Hottest day, Coldest night** and **Strongest gust** are the most extreme values since 2017, with their dates. They are not official station records.
 
@@ -228,7 +214,7 @@ Each figure compares **2035 to 2049** with **1991 to 2020**. The large number is
 
 Choose a measure: days at or above 100°F or 105°F, the average daily high, nights at or below 32°F, or yearly precipitation. Each thin line is one model and the heavy line is the middle of them. **Each point is the average of the ten years ending then**, so a single odd year does not stand out. Lines far apart mean the models disagree.
 
-The two cards under the chart compare what was recorded here in 2017 to 2025 with what the models gave for the same years. It is a rough check that the models start from about the right place, not a test of them. Both cards use uncorrected weather-model values, because the climate models are adjusted to a weather model of the same kind. City Explorer shows [corrected temperatures](#source-temperature-correction), so its counts of hot days and freezing nights differ, usually upward.
+The two cards under the chart compare what was recorded here in 2017 to 2025 with what the models gave for the same years. It is a rough check that the models start from about the right place, not a test of them. Both cards use uncorrected weather-model values, because the climate models are adjusted to a weather model of the same kind. Weather by Town shows [corrected temperatures](#source-temperature-correction), so its counts of hot days and freezing nights differ, usually upward.
 
 ### Which Months Warm Most {#chart-climate-months}
 

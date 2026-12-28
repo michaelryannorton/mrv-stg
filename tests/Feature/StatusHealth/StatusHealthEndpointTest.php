@@ -107,7 +107,7 @@ class StatusHealthEndpointTest extends StatusHealthTestCase
         $this->report()->assertOk()->assertHeaderMissing('Location');
 
         // The same gate does redirect an ordinary page, so the test above means something.
-        $this->get('/city-explorer')->assertRedirect(route('login'));
+        $this->get('/weather-by-town')->assertRedirect(route('login'));
     }
 
     public function test_the_route_sits_outside_the_web_group(): void

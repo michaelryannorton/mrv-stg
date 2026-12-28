@@ -84,4 +84,8 @@ return [
         'base_url' => env('HEALTHCHECKS_BASE_URL', 'https://healthchecks.io/api/v3'),
     ],
 
+    // The Weather Service asks a program to say whose it is; this is the name the station collector (api/cron/live_update.php) uses.
+    'nws' => [
+        'user_agent' => '(mojaverivervalley.org, MRV-weather-data-project)',
+    ],
 ];

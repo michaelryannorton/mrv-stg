@@ -12,7 +12,7 @@ export type Season = 'winter' | 'spring' | 'summer' | 'fall';
 interface PublicLayoutProps {
     /** The id of the current page in the navigation (components/mrv/navigation.ts). */
     activeId?: string;
-    /** Sets the seasonal color theme (production: City Explorer's season buttons). Unset is the native summer-desert palette. */
+    /** Sets the seasonal color theme (the old City Explorer's season buttons did). Unset is the native summer-desert palette. */
     season?: Season;
     dataStatus?: DataStatus | null;
     /** `route66` adds the Route 66 section's stylesheet (resources/css/mrv-route66.css), which production loads on those pages only. */

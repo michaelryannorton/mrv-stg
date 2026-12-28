@@ -31,7 +31,7 @@ class PortedPagesTest extends TestCase
             'Earthquakes' => ['/earthquakes', 'earthquakes.index', 'earthquakes/index'],
             'Groundwater' => ['/groundwater', 'groundwater.index', 'groundwater/index'],
             'Air Quality' => ['/air-quality', 'airquality.index', 'airquality/index'],
-            'City Explorer' => ['/city-explorer', 'city.index', 'city/index'],
+            'Weather by Town' => ['/weather-by-town', 'city.index', 'city/index'],
             'Compare Cities' => ['/compare-cities', 'compare.index', 'compare/index'],
             'Garden and Grow' => ['/garden-and-grow', 'garden.index', 'garden/index'],
             'Climate Projections' => ['/climate-projections', 'climate.index', 'climate/index'],
@@ -86,7 +86,7 @@ class PortedPagesTest extends TestCase
         config(['app.invite_only' => false]);
         $this->assertSame('testing', app()->environment());
 
-        foreach (['/', '/route-66', '/farmers-markets', '/data-explorer', '/public-art', '/overview', '/earthquakes', '/groundwater', '/air-quality', '/city-explorer', '/compare-cities', '/garden-and-grow', '/climate-projections', '/route-66/AM-004'] as $path) {
+        foreach (['/', '/route-66', '/farmers-markets', '/data-explorer', '/public-art', '/overview', '/earthquakes', '/groundwater', '/air-quality', '/weather-by-town', '/compare-cities', '/garden-and-grow', '/climate-projections', '/route-66/AM-004'] as $path) {
             $this->get($path.'?preview=1')->assertOk()->assertInertia(fn (Assert $page) => $page->missing('preview'));
         }
     }

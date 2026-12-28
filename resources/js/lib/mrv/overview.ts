@@ -58,7 +58,7 @@ export function metricValues(metricKey: string, names: string[], stats: Record<s
     return values;
 }
 
-/** The popup of a city marker. `profileHref` is the City Explorer's address for the city, or null while that page is not ported. */
+/** The popup of a city marker. `profileHref` is the address of Weather by Town for the city, or null while that page is not ported. */
 export function cityPopupHtml(name: string, value: number | null | undefined, metricKey: string, stat: CityStat, profileHref: string | null): string {
     const s = stat.summary;
     const m = METRICS[metricKey];

@@ -44,6 +44,7 @@ use App\Http\Controllers\CuratorProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Data\QueryController;
 use App\Http\Controllers\Data\SummaryController;
+use App\Http\Controllers\Data\TownNowController;
 use App\Http\Controllers\DetailsController;
 use App\Http\Controllers\EventCalendarController;
 use App\Http\Controllers\EventController;
@@ -154,7 +155,9 @@ Route::prefix('manage/holiday')->name('holiday.manage.')->middleware([EnsureHoli
     Route::delete('{submission}', [HolidayReviewController::class, 'destroy'])->whereNumber('submission')->name('destroy');
 });
 Route::get('data-explorer', [PublicPageController::class, 'dataExplorer'])->name('data.index');
-Route::get('city-explorer', [PublicPageController::class, 'city'])->name('city.index');
+Route::get('weather-by-town', [PublicPageController::class, 'city'])->name('city.index');
+// The page's name until 2026-12-28. Links keep their town.
+Route::get('city-explorer', fn (Request $request) => redirect()->route('city.index', $request->only('city'), 301));
 Route::get('compare-cities', [PublicPageController::class, 'compare'])->name('compare.index');
 Route::get('overview', [PublicPageController::class, 'overview'])->name('overview.index');
 Route::get('earthquakes', [PublicPageController::class, 'earthquakes'])->name('earthquakes.index');
@@ -180,6 +183,7 @@ Route::prefix('data/v1')->middleware('throttle:weather-data')->withoutMiddleware
     Route::get('climate_summary.php', [SummaryController::class, 'climate'])->name('data.climate');
     Route::get('groundwater_summary.php', [SummaryController::class, 'groundwater'])->name('data.groundwater');
     Route::get('snow_summary.php', [SummaryController::class, 'snow'])->name('data.snow');
+    Route::get('now/{city}', TownNowController::class)->whereNumber('city')->name('data.now');
 });
 
 // Local environment only: the port's component sheet (port/phase-1), compared with production's look. Never

@@ -76,7 +76,7 @@ export default function OverviewIndex({ preview = false }: { preview?: boolean }
     const values = useMemo(() => (computed ? metricValues(metric, computed.names, computed.stats) : {}), [computed, metric]);
     const summary = useMemo(() => (computed ? regionStats(computed.names, computed.stats) : null), [computed]);
 
-    // The popup links to the City Explorer once that page exists (production's link is `city.html?city=`).
+    // The popup links to Weather by Town (production's link is `city.html?city=`).
     const cityPage = pageById(pages, 'city');
     const formatPopup = useCallback(
         (point: MapPoint, value: number | null | undefined) => {

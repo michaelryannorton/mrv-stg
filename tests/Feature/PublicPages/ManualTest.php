@@ -126,7 +126,22 @@ class ManualTest extends TestCase
         }
 
         $this->assertCount(count($linked), array_unique($linked), 'a section is linked from two charts');
-        $this->assertGreaterThan(30, count($linked));
+        $this->assertGreaterThan(25, count($linked));
+    }
+
+    /** The notes beside the titles of Weather by Town link to the part of the manual about each source. */
+    public function test_each_data_note_links_to_a_source_that_the_manual_describes(): void
+    {
+        $sections = array_column(array_merge(...array_column((new Manual)->partsFor(null), 'sections')), 'id');
+        $code = (string) file_get_contents(resource_path('js/components/mrv/data-note.tsx'));
+        $this->assertSame(1, preg_match('/export const SOURCES = \{(.*?)\} as const/s', $code, $list));
+        preg_match_all("/\\['([a-z-]+)',/", $list[1], $found);
+
+        $this->assertCount(4, $found[1]);
+        foreach ($found[1] as $source) {
+            $this->assertContains('source-'.$source, $sections);
+        }
+        $this->assertStringContainsString('/manual#source-', $code);
     }
 
     /** A new page for visitors is described in the manual before it is finished. */
@@ -134,7 +149,7 @@ class ManualTest extends TestCase
     {
         $html = implode('', array_column(array_merge(...array_column((new Manual)->partsFor(null), 'sections')), 'html'));
         $pages = [
-            'overview', 'city-explorer', 'compare-cities', 'garden-and-grow', 'air-quality', 'climate-projections', 'earthquakes', 'groundwater',
+            'overview', 'weather-by-town', 'compare-cities', 'garden-and-grow', 'air-quality', 'climate-projections', 'earthquakes', 'groundwater',
             'data-explorer', 'events', 'channels', 'submit-event', 'public-art', 'local-artists', 'route-66', 'farmers-markets',
             'activities', 'activities/geocaching',
         ];

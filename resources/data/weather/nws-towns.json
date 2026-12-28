@@ -1,0 +1,582 @@
+{
+ "towns": {
+  "1": {
+   "name": "Victorville",
+   "lat": 34.5361,
+   "lon": -117.2911,
+   "grid": "SGX/65,94",
+   "stations": [
+    {
+     "id": "KAPV",
+     "name": "Apple Valley",
+     "miles": 6.6
+    },
+    {
+     "id": "KVCV",
+     "name": "Victorville, Southern California Logistics Airport",
+     "miles": 6.7
+    },
+    {
+     "id": "GNTC1",
+     "name": "APPLE VALLEY 2",
+     "miles": 8.0
+    }
+   ]
+  },
+  "2": {
+   "name": "Hesperia",
+   "lat": 34.4128,
+   "lon": -117.3061,
+   "grid": "SGX/64,89",
+   "stations": [
+    {
+     "id": "E3060",
+     "name": "EW3060 Hesperia",
+     "miles": 1.2
+    }
+   ]
+  },
+  "3": {
+   "name": "Apple Valley",
+   "lat": 34.5008,
+   "lon": -117.1858,
+   "grid": "SGX/69,92",
+   "stations": [
+    {
+     "id": "KAPV",
+     "name": "Apple Valley",
+     "miles": 5.1
+    },
+    {
+     "id": "GNTC1",
+     "name": "APPLE VALLEY 2",
+     "miles": 6.4
+    },
+    {
+     "id": "E3060",
+     "name": "EW3060 Hesperia",
+     "miles": 8.2
+    }
+   ]
+  },
+  "4": {
+   "name": "Adelanto",
+   "lat": 34.5761,
+   "lon": -117.4328,
+   "grid": "SGX/60,97",
+   "stations": [
+    {
+     "id": "KVCV",
+     "name": "Victorville, Southern California Logistics Airport",
+     "miles": 3.2
+    }
+   ]
+  },
+  "5": {
+   "name": "Barstow",
+   "lat": 34.8798,
+   "lon": -117.053,
+   "grid": "VEF/45,52",
+   "stations": []
+  },
+  "6": {
+   "name": "Phelan",
+   "lat": 34.4206,
+   "lon": -117.5203,
+   "grid": "SGX/56,91",
+   "stations": [
+    {
+     "id": "MNCC1",
+     "name": "MORMON ROCK",
+     "miles": 7.3
+    }
+   ]
+  },
+  "7": {
+   "name": "Big Bear City",
+   "lat": 34.2611,
+   "lon": -116.845,
+   "grid": "SGX/79,80",
+   "stations": [
+    {
+     "id": "KL35",
+     "name": "Big Bear City Airport",
+     "miles": 0.7
+    },
+    {
+     "id": "E3043",
+     "name": "EW3043 Big Bear City",
+     "miles": 1.7
+    },
+    {
+     "id": "FWSC1",
+     "name": "FAWNSKIN",
+     "miles": 3.1
+    }
+   ]
+  },
+  "8": {
+   "name": "Joshua Tree",
+   "lat": 34.1347,
+   "lon": -116.3131,
+   "grid": "VEF/67,15",
+   "stations": [
+    {
+     "id": "UCCC1",
+     "name": "YUCCA VALLEY",
+     "miles": 5.5
+    }
+   ]
+  },
+  "9": {
+   "name": "Mojave",
+   "lat": 35.0525,
+   "lon": -118.1739,
+   "grid": "HNX/96,15",
+   "stations": [
+    {
+     "id": "KMHV",
+     "name": "Mojave",
+     "miles": 1.7
+    }
+   ]
+  },
+  "10": {
+   "name": "Lucerne Valley",
+   "lat": 34.4439,
+   "lon": -116.9669,
+   "grid": "SGX/76,88",
+   "stations": []
+  },
+  "11": {
+   "name": "Oak Hills",
+   "lat": 34.39,
+   "lon": -117.4031,
+   "grid": "SGX/60,89",
+   "stations": [
+    {
+     "id": "E3060",
+     "name": "EW3060 Hesperia",
+     "miles": 6.9
+    },
+    {
+     "id": "MNCC1",
+     "name": "MORMON ROCK",
+     "miles": 7.7
+    }
+   ]
+  },
+  "23": {
+   "name": "Spring Valley Lake",
+   "lat": 34.4989,
+   "lon": -117.2653,
+   "grid": "SGX/66,92",
+   "stations": [
+    {
+     "id": "E3060",
+     "name": "EW3060 Hesperia",
+     "miles": 5.9
+    },
+    {
+     "id": "KAPV",
+     "name": "Apple Valley",
+     "miles": 6.9
+    },
+    {
+     "id": "GNTC1",
+     "name": "APPLE VALLEY 2",
+     "miles": 8.5
+    }
+   ]
+  },
+  "24": {
+   "name": "Baldy Mesa",
+   "lat": 34.4394,
+   "lon": -117.4869,
+   "grid": "SGX/57,91",
+   "stations": [
+    {
+     "id": "MNCC1",
+     "name": "MORMON ROCK",
+     "miles": 8.6
+    },
+    {
+     "id": "E3060",
+     "name": "EW3060 Hesperia",
+     "miles": 11.6
+    }
+   ]
+  },
+  "25": {
+   "name": "Summit Valley",
+   "lat": 34.3592,
+   "lon": -117.3311,
+   "grid": "SGX/62,87",
+   "stations": [
+    {
+     "id": "E3060",
+     "name": "EW3060 Hesperia",
+     "miles": 4.7
+    },
+    {
+     "id": "MNCC1",
+     "name": "MORMON ROCK",
+     "miles": 10.3
+    }
+   ]
+  },
+  "26": {
+   "name": "Silver Lakes",
+   "lat": 34.7014,
+   "lon": -117.2461,
+   "grid": "SGX/68,101",
+   "stations": [
+    {
+     "id": "GNTC1",
+     "name": "APPLE VALLEY 2",
+     "miles": 8.7
+    },
+    {
+     "id": "KAPV",
+     "name": "Apple Valley",
+     "miles": 9.4
+    },
+    {
+     "id": "KVCV",
+     "name": "Victorville, Southern California Logistics Airport",
+     "miles": 10.6
+    }
+   ]
+  },
+  "27": {
+   "name": "Helendale",
+   "lat": 34.7442,
+   "lon": -117.3306,
+   "grid": "SGX/65,104",
+   "stations": [
+    {
+     "id": "KVCV",
+     "name": "Victorville, Southern California Logistics Airport",
+     "miles": 10.6
+    }
+   ]
+  },
+  "28": {
+   "name": "El Mirage",
+   "lat": 34.6339,
+   "lon": -117.5989,
+   "grid": "SGX/55,100",
+   "stations": []
+  },
+  "29": {
+   "name": "Pinon Hills",
+   "lat": 34.4172,
+   "lon": -117.6531,
+   "grid": "SGX/51,91",
+   "stations": []
+  },
+  "30": {
+   "name": "Crestline",
+   "lat": 34.2436,
+   "lon": -117.2836,
+   "grid": "SGX/63,81",
+   "stations": [
+    {
+     "id": "E9929",
+     "name": "EW9929 Crestline",
+     "miles": 1.2
+    },
+    {
+     "id": "RCPC1",
+     "name": "ROCK CAMP",
+     "miles": 5.2
+    }
+   ]
+  },
+  "31": {
+   "name": "Wrightwood",
+   "lat": 34.3617,
+   "lon": -117.6317,
+   "grid": "SGX/52,89",
+   "stations": [
+    {
+     "id": "E0585",
+     "name": "EW0585 Wrightwood",
+     "miles": 1.0
+    }
+   ]
+  },
+  "32": {
+   "name": "Lake Arrowhead",
+   "lat": 34.2536,
+   "lon": -117.1811,
+   "grid": "SGX/67,81",
+   "stations": [
+    {
+     "id": "F0025",
+     "name": "FW0025 Lake Arrowhead South",
+     "miles": 1.2
+    },
+    {
+     "id": "E9930",
+     "name": "EW9930 Rim Forest",
+     "miles": 2.9
+    },
+    {
+     "id": "RCPC1",
+     "name": "ROCK CAMP",
+     "miles": 3.2
+    }
+   ]
+  },
+  "33": {
+   "name": "Running Springs",
+   "lat": 34.2081,
+   "lon": -117.1108,
+   "grid": "SGX/69,79",
+   "stations": [
+    {
+     "id": "E3172",
+     "name": "EW3172 Running Springs",
+     "miles": 1.5
+    },
+    {
+     "id": "F0025",
+     "name": "FW0025 Lake Arrowhead South",
+     "miles": 4.3
+    },
+    {
+     "id": "E9930",
+     "name": "EW9930 Rim Forest",
+     "miles": 6.5
+    }
+   ]
+  },
+  "34": {
+   "name": "Rialto",
+   "lat": 34.1064,
+   "lon": -117.3703,
+   "grid": "SGX/59,76",
+   "stations": [
+    {
+     "id": "DVOC1",
+     "name": "DEVORE",
+     "miles": 5.3
+    },
+    {
+     "id": "CQ057",
+     "name": "Fontana-Arrow Highway",
+     "miles": 7.0
+    },
+    {
+     "id": "KSBD",
+     "name": "San Bernardino Intl. Airport",
+     "miles": 7.1
+    }
+   ]
+  },
+  "35": {
+   "name": "Fontana",
+   "lat": 34.0922,
+   "lon": -117.435,
+   "grid": "SGX/57,76",
+   "stations": [
+    {
+     "id": "CQ057",
+     "name": "Fontana-Arrow Highway",
+     "miles": 3.3
+    },
+    {
+     "id": "DVOC1",
+     "name": "DEVORE",
+     "miles": 6.8
+    },
+    {
+     "id": "KONT",
+     "name": "Ontario International Airport",
+     "miles": 8.6
+    }
+   ]
+  },
+  "36": {
+   "name": "Redlands",
+   "lat": 34.0556,
+   "lon": -117.1825,
+   "grid": "SGX/66,73",
+   "stations": [
+    {
+     "id": "D0394",
+     "name": "DW0394 Redlands",
+     "miles": 1.1
+    },
+    {
+     "id": "KREI",
+     "name": "REDLANDS",
+     "miles": 2.9
+    },
+    {
+     "id": "KSBD",
+     "name": "San Bernardino Intl. Airport",
+     "miles": 4.4
+    }
+   ]
+  },
+  "37": {
+   "name": "Daggett",
+   "lat": 34.8622,
+   "lon": -116.8867,
+   "grid": "VEF/51,50",
+   "stations": [
+    {
+     "id": "KDAG",
+     "name": "Daggett, Barstow-Daggett Airport",
+     "miles": 5.7
+    }
+   ]
+  },
+  "38": {
+   "name": "Yucaipa",
+   "lat": 34.0336,
+   "lon": -117.0431,
+   "grid": "SGX/70,71",
+   "stations": [
+    {
+     "id": "D8313",
+     "name": "DW8313 Yucaipa",
+     "miles": 1.7
+    },
+    {
+     "id": "MMKC1",
+     "name": "Mill Creek",
+     "miles": 3.2
+    },
+    {
+     "id": "BNTC1",
+     "name": "BEAUMONT",
+     "miles": 5.3
+    }
+   ]
+  },
+  "39": {
+   "name": "Yermo",
+   "lat": 34.9033,
+   "lon": -116.8253,
+   "grid": "VEF/54,52",
+   "stations": [
+    {
+     "id": "KDAG",
+     "name": "Daggett, Barstow-Daggett Airport",
+     "miles": 4.1
+    }
+   ]
+  },
+  "40": {
+   "name": "Newberry Springs",
+   "lat": 34.8339,
+   "lon": -116.6906,
+   "grid": "VEF/58,48",
+   "stations": [
+    {
+     "id": "KDAG",
+     "name": "Daggett, Barstow-Daggett Airport",
+     "miles": 5.6
+    }
+   ]
+  },
+  "41": {
+   "name": "Palmdale",
+   "lat": 34.5794,
+   "lon": -118.1165,
+   "grid": "LOX/164,67",
+   "stations": [
+    {
+     "id": "KPMD",
+     "name": "Palmdale",
+     "miles": 4.0
+    },
+    {
+     "id": "ATNC1",
+     "name": "ACTON",
+     "miles": 10.3
+    }
+   ]
+  },
+  "42": {
+   "name": "Lancaster",
+   "lat": 34.6868,
+   "lon": -118.1542,
+   "grid": "LOX/163,72",
+   "stations": [
+    {
+     "id": "KWJF",
+     "name": "General Wm J Fox Airfield",
+     "miles": 5.0
+    },
+    {
+     "id": "KPMD",
+     "name": "Palmdale",
+     "miles": 5.7
+    }
+   ]
+  },
+  "43": {
+   "name": "Morongo Valley",
+   "lat": 34.0533,
+   "lon": -116.5822,
+   "grid": "VEF/56,13",
+   "stations": [
+    {
+     "id": "UCCC1",
+     "name": "YUCCA VALLEY",
+     "miles": 11.1
+    }
+   ]
+  },
+  "44": {
+   "name": "Pioneertown",
+   "lat": 34.1461,
+   "lon": -116.4917,
+   "grid": "SGX/91,72",
+   "stations": []
+  },
+  "45": {
+   "name": "California City",
+   "lat": 35.1258,
+   "lon": -117.9861,
+   "grid": "HNX/103,17",
+   "stations": [
+    {
+     "id": "KMHV",
+     "name": "Mojave",
+     "miles": 10.1
+    }
+   ]
+  },
+  "46": {
+   "name": "Landers",
+   "lat": 34.2947,
+   "lon": -116.4131,
+   "grid": "VEF/64,23",
+   "stations": [
+    {
+     "id": "UCCC1",
+     "name": "YUCCA VALLEY",
+     "miles": 11.8
+    }
+   ]
+  },
+  "47": {
+   "name": "Yucca Valley",
+   "lat": 34.1147,
+   "lon": -116.4322,
+   "grid": "VEF/62,15",
+   "stations": [
+    {
+     "id": "UCCC1",
+     "name": "YUCCA VALLEY",
+     "miles": 1.5
+    }
+   ]
+  }
+ }
+}

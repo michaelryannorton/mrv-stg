@@ -8,10 +8,8 @@
 @import './mrv-route66.css' layer(mrv);
 @import './mrv-port.css' layer(mrv);
 @import './mrv-art.css' layer(mrv);
+@import './mrv-town.css' layer(mrv);
 @import './mrv-leaflet.css';
-/* The date-range picker: its own stylesheet, then the site's theme for it, both unlayered (see mrv-flatpickr.css). */
-@import 'flatpickr/dist/flatpickr.min.css';
-@import './mrv-flatpickr.css';
 @import './mrv-fonts.css';
 /* The signed-in screens' font (the starter kit linked it from fonts.bunny.net); self-hosted like the others. */
 @import '@fontsource-variable/instrument-sans/wght.css';

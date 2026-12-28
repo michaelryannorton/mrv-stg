@@ -10,7 +10,7 @@
    - Every rule sits inside one `.mrv-site` block (native CSS nesting), so none of it applies
      outside the public layout's wrapper (/admin, /curate, /settings and sign-in are untouched).
    - `:root` and `body` rules apply to the wrapper itself; `html[data-season="x"]` is
-     `[data-season="x"]` on the wrapper (the City Explorer season switch sets it there).
+     `[data-season="x"]` on the wrapper (the public layout's `season` sets it there).
    - The Google Fonts @import is gone; resources/js/layouts/public-layout.tsx loads Fraunces and Inter.
    - `* { box-sizing: border-box }` is part of the reset below.
    - ONE class is renamed: `.container` is `.mrv-container`. Tailwind has a `container` utility (generated whenever
@@ -1048,7 +1048,6 @@ html:has(.mrv-site) { scroll-behavior: smooth; }
     border-radius: var(--radius);
   }
 
-  /* ---------- Flatpickr theme: moved to resources/css/mrv-flatpickr.css (see the note there) ---------- */
 
   /* ---------- Farmers Market Directory ---------- */
 

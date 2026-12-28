@@ -1,0 +1,838 @@
+/* Weather by Town (pages/city/index.tsx), and the note about the data beside a chart's title (components/mrv/data-note.tsx), which
+   any page can use. */
+.mrv-site {
+    /* ---- the note about the data ---------------------------------------------------------------------------------------- */
+    .data-note-heading {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .data-note {
+        position: relative;
+        flex: none;
+        display: inline-flex;
+    }
+    .data-note-button {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: 100px;
+        background: none;
+        color: var(--color-dusk-soft);
+        cursor: pointer;
+    }
+    .data-note-button:hover,
+    .data-note-button[aria-expanded='true'] {
+        color: var(--color-terracotta-dark);
+    }
+    .data-note-button[aria-expanded='true'] {
+        background: var(--color-sand-200);
+    }
+    .data-note-box {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: -8px;
+        z-index: 30;
+        display: block;
+        width: min(300px, calc(100vw - 24px));
+        padding: 14px 16px 12px;
+        background: var(--color-white);
+        color: var(--color-dusk);
+        border: 1px solid var(--color-sand-300);
+        border-radius: 12px;
+        box-shadow: var(--shadow-lg);
+        font: 400 0.9rem/1.5 var(--font-body);
+    }
+    /* The pointer can cross from the icon to the note without closing it. */
+    .data-note-box::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -8px;
+        height: 8px;
+    }
+    .data-note-box.up {
+        top: auto;
+        bottom: calc(100% + 6px);
+    }
+    .data-note-box.up::before {
+        top: auto;
+        bottom: -8px;
+    }
+    .data-note-box > span {
+        display: block;
+        margin-bottom: 8px;
+    }
+    .data-note-box > a {
+        display: block;
+        padding: 4px 0;
+        font-weight: 500;
+    }
+    .data-note-unseen {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    /* ---- the page --------------------------------------------------------------------------------------------------------- */
+    .town-page {
+        --town-grid: #ebe3d3;
+        h2,
+        h3 {
+            margin: 0;
+            text-wrap: balance;
+        }
+        h2 {
+            font-size: clamp(1.6rem, 3vw, 2.15rem);
+        }
+        h3 {
+            font-size: 1.2rem;
+        }
+        .card {
+            min-width: 0;
+            padding: 22px 24px;
+        }
+        .card:hover {
+            transform: none;
+        }
+        :focus-visible {
+            outline: 3px solid var(--color-sky-dark);
+            outline-offset: 2px;
+        }
+    }
+    .town-hero {
+        padding: 40px 0 34px;
+    }
+    .town-hero h1 {
+        margin: 0;
+        font-size: clamp(2.3rem, 5vw, 3.6rem);
+    }
+    .town-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 22px;
+    }
+    .town-pick {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+    }
+    .town-pick select {
+        min-height: 42px;
+        padding: 9px 14px;
+        font: 500 0.95rem var(--font-body);
+        color: var(--color-dusk);
+        background: var(--color-white);
+        border: 1px solid var(--color-sand-300);
+        border-radius: 100px;
+    }
+    .town-say {
+        max-width: 46rem;
+        margin: 10px 0 22px;
+        color: var(--color-dusk-soft);
+        font-size: 1.06rem;
+    }
+    .town-say b {
+        color: var(--color-dusk);
+        font-weight: 600;
+    }
+    .town-sub {
+        margin: 4px 0 12px;
+        color: var(--color-dusk-soft);
+        font-size: 0.9rem;
+    }
+    .town-hint {
+        margin: 0;
+        color: var(--color-dusk-soft);
+        font-size: 0.87rem;
+    }
+    .town-hint.error {
+        color: var(--color-terracotta-dark);
+    }
+    .town-hint:empty {
+        display: none;
+    }
+    .town-gap {
+        margin-top: 20px;
+    }
+    .town-anchor {
+        scroll-margin-top: 90px;
+    }
+    .town-two {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .town-alert {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        max-width: 46rem;
+        margin: 18px 0 0;
+        padding: 12px 16px;
+        background: var(--color-status-moderate-bg);
+        border: 1px solid #e3b77f;
+        border-left: 5px solid #b4621a;
+        border-radius: 10px;
+    }
+    .town-alert svg {
+        flex: none;
+        margin-top: 2px;
+        color: #8a4510;
+    }
+    .town-alert p {
+        margin: 0 0 6px;
+    }
+    .town-alert b {
+        display: block;
+        font-weight: 600;
+    }
+    .town-now {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 34px;
+        align-items: center;
+        margin-top: 20px;
+    }
+    .town-reading {
+        max-width: 17rem;
+    }
+    .town-reading .deg {
+        font-size: 4.2rem;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.03em;
+    }
+    .town-reading .none {
+        font-size: 1.2rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+    .town-reading .town-sub {
+        display: block;
+        margin: 6px 0 0;
+    }
+    .town-lede {
+        flex: 1 1 24rem;
+        max-width: 46rem;
+        margin: 0;
+        font-size: 1.2rem;
+        line-height: 1.5;
+    }
+
+    .town-button,
+    .town-seg button,
+    .town-stepper button {
+        min-height: 38px;
+        padding: 6px 14px;
+        font: 500 0.9rem var(--font-body);
+        color: var(--color-dusk);
+        background: none;
+        border: 1px solid var(--color-sand-300);
+        border-radius: 100px;
+        cursor: pointer;
+    }
+    .town-button:hover,
+    .town-seg button:hover,
+    .town-stepper button:hover {
+        background: var(--color-sand-100);
+    }
+    .town-seg button[aria-pressed='true'] {
+        background: var(--color-dusk);
+        border-color: var(--color-dusk);
+        color: var(--color-white);
+    }
+    .town-page button:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+    .town-seg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+    .town-seg i {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        margin-right: 7px;
+        border-radius: 3px;
+        vertical-align: -1px;
+    }
+    .town-stepper {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+    .town-stepper button {
+        min-width: 40px;
+        padding: 4px 0;
+        font-size: 1.1rem;
+    }
+    .town-plain {
+        padding: 4px 6px;
+        font: 500 0.87rem var(--font-body);
+        color: var(--color-sky-dark);
+        background: none;
+        border: 0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+    }
+
+    /* ---- charts ----------------------------------------------------------------------------------------------------------- */
+    .town-chart {
+        position: relative;
+        border-radius: 6px;
+    }
+    .town-chart svg,
+    .town-chart canvas {
+        display: block;
+        width: 100%;
+        max-width: none;
+        touch-action: pan-y;
+    }
+    .town-chart text {
+        font: 500 12px var(--font-body);
+        fill: var(--color-dusk-soft);
+    }
+    .town-chart text.strong {
+        font-weight: 600;
+        fill: var(--color-dusk);
+    }
+    .town-chart text.halo {
+        paint-order: stroke;
+        stroke: var(--color-white);
+        stroke-width: 4px;
+        stroke-linejoin: round;
+    }
+    .town-legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 20px;
+        margin-top: 12px;
+        color: var(--color-dusk-soft);
+        font-size: 0.87rem;
+    }
+    .town-legend.top {
+        margin: 0 0 10px;
+    }
+    .town-legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 7px;
+        border-radius: 3px;
+        vertical-align: -1px;
+    }
+    .town-legend i.line {
+        width: 18px;
+        height: 3px;
+        vertical-align: 4px;
+    }
+    .town-legend .ramp {
+        display: inline-block;
+        width: 150px;
+        height: 10px;
+        margin: 0 8px;
+        border-radius: 5px;
+    }
+    .town-tip {
+        position: fixed;
+        z-index: 1000;
+        max-width: 270px;
+        padding: 10px 13px;
+        pointer-events: none;
+        background: var(--color-dusk);
+        color: var(--color-white);
+        border-radius: 10px;
+        box-shadow: var(--shadow-lg);
+        font-size: 0.86rem;
+        line-height: 1.45;
+    }
+    .town-tip b {
+        display: block;
+        margin-bottom: 2px;
+        font-weight: 600;
+    }
+    .town-tip .big {
+        font-size: 1.15rem;
+        font-weight: 600;
+    }
+
+    /* ---- around a date ------------------------------------------------------------------------------------------------------ */
+    .town-datebar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin: 12px 0 0;
+    }
+    .town-datebar label {
+        font-weight: 500;
+    }
+    .town-datebar input {
+        min-height: 42px;
+        padding: 8px 12px;
+        font: 500 0.95rem var(--font-body);
+        color: var(--color-dusk);
+        background: var(--color-white);
+        border: 1px solid var(--color-sand-300);
+        border-radius: 10px;
+    }
+    .town-odds {
+        margin: 14px 0 0;
+    }
+    .town-odds > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 16px;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--town-grid);
+    }
+    .town-odds > div:first-child {
+        padding-top: 0;
+    }
+    .town-odds > div:last-child {
+        padding-bottom: 0;
+        border: 0;
+    }
+    .town-odds dt {
+        color: var(--color-dusk-soft);
+    }
+    .town-odds dd {
+        margin: 0;
+        font-size: 1.12rem;
+        font-weight: 600;
+        text-align: right;
+    }
+    .town-odds .bar {
+        grid-column: 1 / -1;
+        height: 8px;
+        overflow: hidden;
+        background: var(--town-grid);
+        border-radius: 4px;
+    }
+    .town-odds .bar i {
+        display: block;
+        height: 100%;
+        border-radius: 4px;
+    }
+    .town-more {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin-top: 20px;
+    }
+    .town-more a {
+        display: block;
+        padding: 15px 18px;
+        color: var(--color-dusk-soft);
+        font-size: 0.92rem;
+        text-decoration: none;
+        background: var(--color-white);
+        border: 1px solid var(--color-sand-200);
+        border-radius: var(--radius);
+    }
+    .town-more a:hover {
+        border-color: var(--color-terracotta);
+    }
+    .town-more b {
+        display: block;
+        color: var(--color-sky-dark);
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    /* ---- look back ------------------------------------------------------------------------------------------------------------ */
+    .town-lookhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        min-height: 34px;
+        margin-bottom: 6px;
+    }
+    .town-pair {
+        display: flex;
+        flex: none;
+        overflow: hidden;
+        border: 1px solid var(--color-sand-300);
+        border-radius: 100px;
+    }
+    .town-pair button {
+        min-height: 32px;
+        padding: 4px 16px;
+        font: 500 0.9rem var(--font-body);
+        color: var(--color-dusk);
+        background: none;
+        border: 0;
+        cursor: pointer;
+    }
+    .town-pair button[aria-pressed='true'] {
+        background: var(--color-dusk);
+        color: var(--color-white);
+    }
+    .town-pair button:focus-visible {
+        outline-offset: -3px;
+    }
+    .town-years {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+        gap: 4px;
+        margin: 0 0 14px;
+    }
+    .town-years button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 96px;
+        padding: 6px 2px 8px;
+        line-height: 1.3;
+        font: 500 0.9rem var(--font-body);
+        color: var(--color-dusk);
+        background: none;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    .town-years button:hover {
+        background: var(--color-sand-100);
+    }
+    .town-years button[aria-pressed='true'] {
+        background: var(--color-sand-100);
+        box-shadow: inset 0 -4px 0 var(--ink, var(--color-dusk));
+    }
+    .town-years .y {
+        font-weight: 600;
+    }
+    .town-years .d {
+        font-size: 0.8rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .town-years svg {
+        display: block;
+        width: 100%;
+        height: 44px;
+        margin: 4px 0 2px;
+    }
+    .town-dates {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--town-grid);
+    }
+    .town-dateline {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px 24px;
+        margin-bottom: 10px;
+    }
+    .town-span {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        color: var(--color-dusk-soft);
+    }
+    .town-span input {
+        width: 4.6em;
+        padding: 6px 2px;
+        font: 600 1.05rem var(--font-body);
+        text-align: center;
+        color: var(--color-dusk);
+        background: none;
+        border: 0;
+        border-bottom: 2px solid var(--color-sand-300);
+        border-radius: 0;
+    }
+    .town-span input:hover,
+    .town-span input:focus {
+        border-color: var(--color-terracotta);
+    }
+    .town-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+    }
+    .town-presets button {
+        min-height: 38px;
+        padding: 6px 11px;
+        font: 500 0.9rem var(--font-body);
+        color: var(--color-dusk-soft);
+        background: none;
+        border: 0;
+        cursor: pointer;
+    }
+    .town-presets button:hover {
+        color: var(--color-dusk);
+    }
+    .town-presets button[aria-pressed='true'] {
+        color: var(--color-dusk);
+        font-weight: 600;
+        box-shadow: inset 0 -2px 0 var(--color-terracotta);
+    }
+    .town-strip {
+        position: relative;
+        height: 46px;
+        margin: 0 0 8px;
+        background: var(--color-sand-100);
+        border-radius: 8px;
+        cursor: pointer;
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    .town-strip .months {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        pointer-events: none;
+    }
+    .town-strip .months span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-dusk-soft);
+        font-size: 0.85rem;
+        border-left: 1px solid var(--color-sand-200);
+    }
+    .town-strip .months span:first-child {
+        border: 0;
+    }
+    .town-strip .months span.in {
+        color: var(--color-dusk);
+        font-weight: 600;
+    }
+    .town-strip .block {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: var(--color-sand-300);
+        cursor: grab;
+    }
+    .town-strip .grip {
+        position: absolute;
+        top: -3px;
+        bottom: -3px;
+        width: 12px;
+        margin-left: -6px;
+        padding: 0;
+        background: var(--color-dusk);
+        border: 2px solid var(--color-white);
+        border-radius: 7px;
+        cursor: ew-resize;
+        touch-action: none;
+    }
+    .town-strip .grip:hover {
+        background: var(--color-terracotta-dark);
+    }
+    .town-strip .grip::before {
+        content: '';
+        position: absolute;
+        inset: -6px -14px;
+    }
+
+    /* ---- tables ----------------------------------------------------------------------------------------------------------------- */
+    .town-table {
+        margin-top: 10px;
+        overflow-x: auto;
+    }
+    .town-table table {
+        min-width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .town-table th,
+    .town-table td {
+        padding: 6px 10px;
+        text-align: right;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--town-grid);
+    }
+    .town-table th {
+        font-weight: 600;
+    }
+    .town-table tbody th {
+        font-weight: 400;
+    }
+    .town-table tr > :first-child {
+        text-align: left;
+    }
+    .town-table caption {
+        padding: 0 0 6px 10px;
+        text-align: left;
+        color: var(--color-dusk-soft);
+        font-size: 0.87rem;
+    }
+    .town-numbers {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid var(--town-grid);
+    }
+    .town-numbers summary {
+        color: var(--color-sky-dark);
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+    }
+    .town-compare {
+        margin-top: 16px;
+    }
+    .town-compare thead th {
+        color: var(--color-dusk-soft);
+        font-size: 0.82rem;
+        font-weight: 500;
+    }
+    .town-compare tbody th,
+    .town-compare tbody td {
+        padding: 9px 10px;
+        font-size: 1.02rem;
+        font-weight: 500;
+    }
+    .town-compare i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 8px;
+        border-radius: 3px;
+    }
+    .town-compare.many tbody tr {
+        cursor: pointer;
+    }
+    .town-compare tr.on > * {
+        background: var(--color-sand-100);
+    }
+    .town-pickyear {
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .town-compare tr.on .town-pickyear {
+        font-weight: 700;
+    }
+
+    /* ---- the rest ----------------------------------------------------------------------------------------------------------------- */
+    .town-facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+        gap: 0 34px;
+        margin-bottom: 18px;
+    }
+    .town-facts > div {
+        padding: 12px 0 6px;
+        border-top: 2px solid var(--color-dusk);
+    }
+    .town-facts .v {
+        font-size: 2.3rem;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+    .town-facts .v small {
+        font-size: 1.1rem;
+        font-weight: 500;
+        letter-spacing: 0;
+    }
+    .town-facts .l {
+        min-height: 2.9em;
+        color: var(--color-dusk-soft);
+        font-size: 0.93rem;
+    }
+    .town-facts svg {
+        width: 156px;
+    }
+    .town-about p {
+        max-width: 46rem;
+        color: var(--color-dusk-soft);
+    }
+
+    @media (max-width: 860px) {
+        .town-two {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    @media (max-width: 640px) {
+        /* The header is four lines tall here. */
+        .town-anchor {
+            scroll-margin-top: 215px;
+        }
+        .town-page .card {
+            padding: 16px 14px;
+        }
+        .town-years {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+        .town-reading .deg {
+            font-size: 3.4rem;
+        }
+        .town-facts {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 18px;
+        }
+        .town-facts .v {
+            font-size: 1.8rem;
+        }
+        .town-facts svg {
+            width: 100%;
+        }
+        .town-presets {
+            width: 100%;
+            justify-content: space-between;
+        }
+        .town-presets button {
+            padding: 6px 4px;
+        }
+        .town-lookhead {
+            align-items: flex-start;
+        }
+        .town-chart text {
+            font-size: 11px;
+        }
+        .town-compare tbody th,
+        .town-compare tbody td {
+            padding: 8px 6px;
+        }
+        .town-compare i {
+            width: 10px;
+            height: 10px;
+            margin-right: 5px;
+        }
+        .town-compare.many thead th {
+            padding: 6px 3px;
+            font-size: 0.72rem;
+            line-height: 1.25;
+            white-space: normal;
+            vertical-align: bottom;
+        }
+        .town-compare.many tbody th,
+        .town-compare.many tbody td {
+            padding: 8px 3px;
+            font-size: 0.92rem;
+        }
+        .town-compare.many i {
+            width: 9px;
+            height: 9px;
+            margin-right: 4px;
+        }
+    }
+}

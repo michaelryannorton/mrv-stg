@@ -7,10 +7,10 @@ audience: everyone
 
 [Open-Meteo](https://open-meteo.com/) provides modeled weather: a weather model fed by stations, satellites and other observations, filling in places that have no station. Licensed [CC BY 4.0](https://open-meteo.com/en/license).
 
-- **Used by:** [City Explorer](#page-city), [Overview](#page-overview), [Garden & Grow](#page-garden) and [Air Quality](#page-air).
+- **Used by:** [Weather by Town](#page-city), [Overview](#page-overview), [Garden & Grow](#page-garden) and [Air Quality](#page-air).
 - **Covers:** daily weather shown from 2017; air quality from August 2022. Both run up to yesterday.
 - **Updated:** weather once a day; air quality every hour. The last few days are re-read, because the model can revise them.
-- **Limits:** a grid of roughly 5 miles; not a measurement at your address.
+- **Limits:** squares about 6 miles wide; not a measurement at your address.
 
 ## NOAA stations and Daymet: temperature correction {#source-temperature-correction}
 
@@ -18,19 +18,19 @@ In this region the weather model's days run too cool and its nights too warm, so
 
 - **Barstow, Big Bear City, Joshua Tree, Palmdale, Spring Valley Lake, Victorville and Yermo** are matched to a weather station within 5 miles, from NOAA's [Global Historical Climatology Network](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily).
 - **The other 29 communities** are matched to [Daymet](https://daymet.ornl.gov/), a map of daily weather drawn from station readings, in squares of 1 kilometer.
-- **Used by:** [City Explorer](#page-city), [Overview](#page-overview), [Compare Cities](#page-compare), [Garden & Grow](#page-garden) frost dates, and the usual temperatures on outdoor events. "Feels like" moves by the same number of degrees.
+- **Used by:** [Weather by Town](#page-city), [Overview](#page-overview), [Compare Cities](#page-compare), [Garden & Grow](#page-garden) frost dates, and the usual temperatures on outdoor events. "Feels like" moves by the same number of degrees.
 - **Not corrected:** rain, wind, sun, soil and snow, and the recorded figures on [Climate Projections](#page-climate).
 - **Limits:** the correction is worked out from 2017 to 2025. In communities matched to Daymet, freezing nights in low ground are probably still too few.
 
 Daymet: Thornton, M.M., and others, 2022. *Daymet: Daily Surface Weather Data on a 1-km Grid for North America, Version 4 R1.* ORNL DAAC. [doi.org/10.3334/ORNLDAAC/2129](https://doi.org/10.3334/ORNLDAAC/2129)
 
-## National Weather Service: current conditions and alerts {#source-nws}
+## National Weather Service: readings, alerts and forecast {#source-nws}
 
-Readings from stations and active alerts from [api.weather.gov](https://www.weather.gov/documentation/services-web-api), a U.S. government service. This site is not endorsed by the Weather Service.
+Station readings, active alerts and the seven-day forecast from [api.weather.gov](https://www.weather.gov/documentation/services-web-api), a U.S. government service. This site is not endorsed by the Weather Service.
 
-- **Used by:** the [Right Now card](#chart-city-now).
-- **Updated:** checked every 10 minutes.
-- **Limits:** one station per community, which may be some miles away; some communities share a station.
+- **Used by:** [the top of Weather by Town](#chart-city-now) and [This week against the usual](#chart-city-week).
+- **Updated:** when someone opens a town: alerts at most every 5 minutes, readings every 10 minutes and the forecast every hour.
+- **Limits:** the reading comes from the nearest station with a new one, within 12 miles and 700 feet of height, and some communities have none. When the Weather Service cannot be reached the page may show no alert although there is one. For warnings, go to [weather.gov](https://www.weather.gov/).
 
 ## USGS: earthquakes {#source-earthquakes}
 

@@ -1,6 +1,6 @@
 /**
  * Compare Cities: two to four communities side by side, for the same measures and the same dates. Not on the old production
- * site. The figures come from the functions City Explorer and the Overview use (stats.ts, overview.ts), so a number here is
+ * site. The figures come from the functions the Overview uses (stats.ts, overview.ts), so a number here is
  * the number there. Only the chosen communities are requested, one request each, from 2017 on: the record before 2017 comes
  * from a coarser model (docs/data-sources/open-meteo.md).
  */
