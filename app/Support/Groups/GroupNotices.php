@@ -30,7 +30,8 @@ use Illuminate\Support\Facades\URL;
 
 /**
  * Email from groups, about events, replies and from their leaders: what is queued, who still wants it when it is due, and how much goes out. Nothing is sent
- * from a web request. A scheduled command sends a few at a time, within a daily limit.
+ * from a web request. A scheduled command sends a few at a time, within a daily limit. News that an event is off, moved or
+ * changed may go past that limit, by a fixed number of its own.
  */
 class GroupNotices
 {
@@ -464,12 +465,15 @@ class GroupNotices
         $dayStart = now('America/Los_Angeles')->startOfDay()->setTimezone(config('app.timezone'));
         // A summary counts once, however many items it holds.
         $left = config('groups.mail_daily_limit') - GroupNotice::where('outcome', 'sent')->where('in_digest', false)->where('done_at', '>=', $dayStart)->count();
-        if ($left <= 0) {
+        $onlyUrgent = $left <= 0;
+        if ($onlyUrgent) {
             if (self::hasWaiting()) {
                 Log::warning('Event email: the daily limit is reached, and messages are waiting.');
             }
-
-            return 0;
+            $left += config('groups.mail_daily_extra_for_changes');
+            if ($left <= 0) {
+                return 0;
+            }
         }
         $limit = min($left, config('groups.mail_per_run'));
         $sent = 0;
@@ -477,6 +481,7 @@ class GroupNotices
 
         // What changes a person's plans goes first, so that a limit holds back confirmations and reminders before it.
         $waiting = self::due()
+            ->when($onlyUrgent, fn (Builder $query) => $query->whereIn('kind', QuietHours::URGENT_KINDS))
             ->orderByRaw("case kind when 'cancelled' then 0 when 'cancelled_series' then 0 when 'postponed' then 0 when 'rescheduled' then 1 when 'host_asked' then 2 when 'changed' then 1 when 'changed_series' then 1 when 'restored' then 1 when 'message' then 2 when 'asks_to_come' then 2 when 'approved_waiting' then 3 when 'not_approved' then 3 when 'invited' then 4 when 'moved_up' then 3 when 'offered' then 2 when 'offer_lapsed' then 3 when 'confirmed' then 4 when 'reminder' then 5 when 'announcement' then 6 when 'application_approved' then 3 when 'application_declined' then 3 when 'application_received' then 6 when 'new_event' then 7 when 'new_topic' then 8 when 'mention' then 7 when 'reply' then 8 else 9 end")
             ->orderBy('id')
             ->limit($limit * 5)
@@ -511,7 +516,7 @@ class GroupNotices
             }
         }
 
-        return $sent + ($failures < self::FAILURES_IN_A_ROW ? self::sendDigests($limit - $sent) : 0);
+        return $sent + (! $onlyUrgent && $failures < self::FAILURES_IN_A_ROW ? self::sendDigests($limit - $sent) : 0);
     }
 
     private static function failed(GroupNotice $notice, \Throwable $e): void

@@ -276,6 +276,40 @@ class GroupMailTest extends TestCase
         $this->assertSame(['cancelled'], Notification::sent($this->ben, GroupEventMail::class)->pluck('kind')->all());
     }
 
+    public function test_news_that_an_event_is_off_goes_after_the_days_limit_and_nothing_else_does(): void
+    {
+        config(['groups.mail_daily_limit' => 1, 'groups.mail_daily_extra_for_changes' => 5]);
+        $event = $this->event();
+        $other = $this->event(['title' => 'Another walk']);
+        $this->answer($this->ana, $event);
+        $this->answer($this->ben, $event);
+        GroupNotice::query()->delete();
+        GroupNotice::create(['event_id' => $other->id, 'user_id' => $this->ana->id, 'kind' => 'new_event']);
+        GroupNotice::create(['event_id' => $other->id, 'user_id' => $this->ben->id, 'kind' => 'new_event']);
+
+        $this->assertSame(1, GroupNotices::send());
+        $this->assertSame(0, GroupNotices::send());
+
+        $this->actingAs($this->owner)->post("/groups/walkers/events/{$event->uuid}/cancel");
+        $this->assertSame(2, GroupNotices::send());
+        $this->assertSame(2, GroupNotice::where('kind', 'cancelled')->where('outcome', 'sent')->count());
+        $this->assertSame(1, GroupNotice::where('kind', 'new_event')->whereNull('outcome')->count());
+        $this->assertSame(0, GroupNotices::send());
+    }
+
+    public function test_news_that_an_event_is_off_has_a_limit_of_its_own_past_the_days_limit(): void
+    {
+        config(['groups.mail_daily_limit' => 0, 'groups.mail_daily_extra_for_changes' => 1]);
+        $event = $this->event();
+        $this->answer($this->ana, $event);
+        $this->answer($this->ben, $event);
+        $this->actingAs($this->owner)->post("/groups/walkers/events/{$event->uuid}/cancel");
+
+        $this->assertSame(1, GroupNotices::send());
+        $this->assertSame(0, GroupNotices::send());
+        $this->assertSame(1, GroupNotice::where('kind', 'cancelled')->whereNull('outcome')->count());
+    }
+
     public function test_what_is_waiting_for_someone_who_has_dropped_out_or_a_group_that_stopped_is_not_sent(): void
     {
         $event = $this->event();

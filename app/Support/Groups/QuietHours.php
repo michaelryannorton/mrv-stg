@@ -15,8 +15,8 @@ use Carbon\CarbonInterface;
  */
 class QuietHours
 {
-    /** What may still be sent in quiet hours, when its event is near. */
-    private const URGENT_KINDS = ['cancelled', 'cancelled_series', 'postponed', 'rescheduled', 'changed', 'changed_series', 'restored'];
+    /** What may still be sent in quiet hours, when its event is near, and past the day's limit (GroupNotices::send). */
+    public const URGENT_KINDS = ['cancelled', 'cancelled_series', 'postponed', 'rescheduled', 'changed', 'changed_series', 'restored'];
 
     private const URGENT_HOURS = 12;
 

@@ -27,4 +27,8 @@ return [
     // so that a mistake or a very large group cannot use up what the mail service allows.
     'mail_per_run' => 20,
     'mail_daily_limit' => (int) env('GROUPS_MAIL_DAILY_LIMIT', 200),
+
+    // How many more may go in a day once that limit is reached, for news that an event is cancelled, postponed, moved,
+    // changed or back on. A number of its own, so that a fault cannot send without end.
+    'mail_daily_extra_for_changes' => (int) env('GROUPS_MAIL_DAILY_EXTRA_FOR_CHANGES', 300),
 ];
