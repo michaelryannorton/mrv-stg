@@ -22,6 +22,7 @@ describe('navigation', () => {
             'channels',
             'city',
             'climate',
+            'compare',
             'data',
             'earthquakes',
             'events',

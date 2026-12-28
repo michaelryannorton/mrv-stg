@@ -99,13 +99,13 @@ describe('the page renderer', () => {
                 width: 480,
                 height: 320,
             }),
-            block('DoorwayCard', { kicker: 'Where', title: 'Attractions', text: 'Murals.', links: [{ page: 'art' }, { page: 'compare' }] }),
+            block('DoorwayCard', { kicker: 'Where', title: 'Attractions', text: 'Murals.', links: [{ page: 'art' }, { page: 'trends' }] }),
             block('SpotlightCard', { page: 'art', look: 'art', tag: 'Public Art', title: 'Murals', text: 'A directory.', src: '', alt: '' }),
             block('SpotlightCard', { page: 'route66', look: 'photo', tag: 'T', title: 'U', text: 'V', src: '/b.jpg', alt: 'B' }),
         ]);
         expect(out).toContain('<figure class="topo-hero-photo"><img src="/a.jpg" srcSet="/a-480.webp 480w"');
         expect(out).toContain('<figcaption>Amboy \u00b7 Photo: X</figcaption>');
-        expect(out).toContain('<div class="doorway-links"><a href="/art.index">Public Art</a><span class="doorway-soon">Compare Cities</span></div>');
+        expect(out).toContain('<div class="doorway-links"><a href="/art.index">Public Art</a><span class="doorway-soon">Climate Trends</span></div>');
         expect(out).toContain('<a class="spotlight-card spotlight-plain spotlight-art" href="/art.index">');
         expect(out).toContain('<a class="spotlight-card" href="/route66.index"><img src="/b.jpg" alt="B"/>');
     });

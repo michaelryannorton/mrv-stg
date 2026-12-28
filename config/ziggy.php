@@ -68,6 +68,7 @@ return [
             'artists.show',
             'overview.index',
             'city.index',
+            'compare.index',
             'earthquakes.index',
             'groundwater.index',
             'airquality.index',

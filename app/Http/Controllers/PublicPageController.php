@@ -154,6 +154,12 @@ class PublicPageController extends Controller
         return $this->page($request, 'city/index');
     }
 
+    /** Two to four communities side by side (resources/js/lib/mrv/compare.ts). Not on the old production site. */
+    public function compare(Request $request): Response
+    {
+        return $this->page($request, 'compare/index');
+    }
+
     public function garden(Request $request): Response
     {
         return $this->page($request, 'garden/index');

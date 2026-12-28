@@ -134,7 +134,7 @@ class ManualTest extends TestCase
     {
         $html = implode('', array_column(array_merge(...array_column((new Manual)->partsFor(null), 'sections')), 'html'));
         $pages = [
-            'overview', 'city-explorer', 'garden-and-grow', 'air-quality', 'climate-projections', 'earthquakes', 'groundwater',
+            'overview', 'city-explorer', 'compare-cities', 'garden-and-grow', 'air-quality', 'climate-projections', 'earthquakes', 'groundwater',
             'data-explorer', 'events', 'channels', 'submit-event', 'public-art', 'local-artists', 'route-66', 'farmers-markets',
             'activities', 'activities/geocaching',
         ];

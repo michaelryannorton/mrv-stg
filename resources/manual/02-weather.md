@@ -41,7 +41,7 @@ The newest reading from a [National Weather Service station](#source-nws) near t
 - **Data Range:** the first and last year, and the number of days recorded.
 - **Avg. Annual High / Low / Precip:** averaged over years with at least 300 days of data.
 - **Record High / Low:** the most extreme day in this site's records for the community since 2017. These are model values, not official station records.
-- **Most Common Sky:** the daily condition that occurs most often.
+- **Most Common Sky:** the daily condition that occurs most often. A day is named for its most severe hour, so "Overcast" can be a day with some clouds and plenty of sun.
 
 ### Daily Temperatures {#chart-city-daily}
 
@@ -69,7 +69,7 @@ The average total precipitation in each month, in inches, counting snow as the w
 
 ### Weather Conditions {#chart-city-conditions}
 
-The first bar chart groups days into full sun, mostly sunny, partly cloudy, overcast (including fog) and precipitation, as a percent of days. The second lists each condition separately. Both run from 0 to 100 percent.
+The first bar chart groups days into full sun, mostly sunny, partly cloudy, overcast (including fog) and precipitation, as a percent of days. The second lists each condition separately. Both run from 0 to 100 percent. **Each day is named for its most severe hour**, not for the day as a whole: one cloudy hour makes a day "Overcast". For how sunny the days are, use [Daylight and Sunshine](#chart-city-daylight).
 
 ### Monthly Wind Gusts {#chart-city-gusts}
 
@@ -101,6 +101,33 @@ Shown for Big Bear City. These are real measurements by a volunteer at a [NOAA s
 ### Where It Is {#chart-city-where}
 
 A small map of the point the figures are for.
+
+## Compare Cities {#page-compare}
+
+[Open Compare Cities](/compare-cities). It puts two to four communities side by side, with the same figures City Explorer shows for each one. Choose a community in each box, or **Add a community**. Each keeps its color while you change the others. The address of the page keeps your choices, so you can share it.
+
+The figures cover 2017 to now. They are [weather-model values](#source-open-meteo) for one point in each community, so places a few miles apart can look much the same.
+
+### At a Glance {#chart-compare-glance}
+
+One row for each measure and one column for each community. Select a community's name to open it in City Explorer.
+
+- **Average summer high** covers June, July and August. **Average winter low** covers December, January and February.
+- **Days at 100°F or hotter**, **Nights at 32°F or colder** and **Wet days** are averages a year, over years with at least 360 days of data.
+- **Rain and melted snow** is the average total a year, over years with at least 300 days of data.
+- **Hottest day, Coldest night** and **Strongest gust** are the most extreme values since 2017, with their dates. They are not official station records.
+
+### A Typical Year {#chart-compare-temperature}
+
+The average daily high, or low, in each month. **Highs** and **Lows** change this chart and The Same Days together.
+
+### Rain and Snow by Month {#chart-compare-precipitation}
+
+The average total precipitation in each month, in inches, counting snow as the water it melts to. One or two storms can make up most of a desert month's average.
+
+### The Same Days {#chart-compare-days}
+
+Each community's high, or low, on the same dates, for the last 30 days, 90 days or 12 months. The newest day is usually a few days ago. A break in a line is a day without data.
 
 ## Garden & Grow {#page-garden}
 

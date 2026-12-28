@@ -40,8 +40,8 @@ export const SITE_NAV: NavItem[] = [
         children: [
             { id: 'overview', label: 'Overview', ready: true, route: 'overview.index' },
             { id: 'city', label: 'City Explorer', ready: true, route: 'city.index' },
-            // Not built on production either (greyed out there): later work items.
-            { id: 'compare', label: 'Compare Cities', ready: false },
+            // Neither is on the old production site. Climate Trends is not built.
+            { id: 'compare', label: 'Compare Cities', ready: true, route: 'compare.index' },
             { id: 'trends', label: 'Climate Trends', ready: false },
             { id: 'garden', label: 'Garden & Grow', ready: true, route: 'garden.index' },
             { id: 'airquality', label: 'Air Quality', ready: true, route: 'airquality.index' },

@@ -155,6 +155,7 @@ Route::prefix('manage/holiday')->name('holiday.manage.')->middleware([EnsureHoli
 });
 Route::get('data-explorer', [PublicPageController::class, 'dataExplorer'])->name('data.index');
 Route::get('city-explorer', [PublicPageController::class, 'city'])->name('city.index');
+Route::get('compare-cities', [PublicPageController::class, 'compare'])->name('compare.index');
 Route::get('overview', [PublicPageController::class, 'overview'])->name('overview.index');
 Route::get('earthquakes', [PublicPageController::class, 'earthquakes'])->name('earthquakes.index');
 Route::get('groundwater', [PublicPageController::class, 'groundwater'])->name('groundwater.index');

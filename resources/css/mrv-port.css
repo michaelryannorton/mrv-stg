@@ -701,6 +701,30 @@
     .directory-group + .directory-group {
         margin-top: 32px;
     }
+    /* Compare Cities: the choice of communities, and the date under a record. */
+    .compare-cities {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 18px;
+        margin-top: 18px;
+    }
+    .compare-city {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .compare-table tbody th {
+        background: none;
+        color: inherit;
+        font-size: 0.92rem;
+        letter-spacing: normal;
+        text-transform: none;
+    }
+    .compare-date {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--color-dusk-soft);
+    }
     .activity-grid {
         grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
         margin-top: 16px;

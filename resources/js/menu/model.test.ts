@@ -70,7 +70,7 @@ describe('the built-in menu', () => {
         const menu = builtInMenu();
         expect(menu.items.find((i) => i.id === 'data')?.hidden).toBe(true);
         const ids = JSON.stringify(menu);
-        expect(ids).not.toContain('compare');
+        expect(ids).toContain('compare');
         expect(ids).not.toContain('trends');
     });
 
