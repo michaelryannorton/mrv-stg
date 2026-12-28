@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Data;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Data\Concerns\CompressesJson;
+use App\Support\Weather\TemperatureCorrection;
 use App\Support\Weather\WeatherTables;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Differences from the legacy file, all in cases it leaves undefined: rows with the same date come out in a fixed order (the
  * table's unique key) instead of the database's; a negative `limit` is 0; a value given as an array is ignored; text that is not
  * valid UTF-8 is written with replacement characters instead of failing the whole response.
+ *
+ * One addition: `temps=corrected` on weather_daily answers with the highs and lows corrected (App\Support\Weather\TemperatureCorrection).
+ * Without it the values are the stored ones, as the legacy file gave them.
  */
 class QueryController extends Controller
 {
@@ -60,7 +64,17 @@ class QueryController extends Controller
             $identity = array_values(array_intersect(self::IDENTITY_COLUMNS, $cols));
             $select = array_values(array_unique(array_merge($identity, $requested ?: $cols)));
         }
-        $query->select($select);
+        // A corrected "feels like" needs the temperature it moves with, asked for or not.
+        $correct = $table === 'weather_daily' && ($input['temps'] ?? null) === 'corrected';
+        $extra = [];
+        if ($correct && $select !== ['*']) {
+            foreach (TemperatureCorrection::COLUMNS as $column => [, $feels]) {
+                if (in_array($feels, $select, true) && ! in_array($column, $select, true)) {
+                    $extra[] = $column;
+                }
+            }
+        }
+        $query->select(array_merge($select, $extra));
 
         // One id or a comma-separated list; every id goes through (int) before it is bound.
         if (isset($input['city_id']) && is_string($input['city_id']) && in_array('city_id', $cols, true)) {
@@ -103,6 +117,19 @@ class QueryController extends Controller
         $limit = max(0, min((int) ($input['limit'] ?? 5000), self::MAX_LIMIT));
         $query->limit($limit);
 
-        return $this->streamRows($request, $query->cursor());
+        $rows = $query->cursor();
+        if ($correct) {
+            $correction = TemperatureCorrection::load();
+            $rows = $rows->map(function (object $row) use ($correction, $extra) {
+                $row = $correction->row($row);
+                foreach ($extra as $column) {
+                    unset($row->{$column});
+                }
+
+                return $row;
+            });
+        }
+
+        return $this->streamRows($request, $rows);
     }
 }

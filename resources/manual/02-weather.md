@@ -16,7 +16,7 @@ One marker per community, colored by the measure you choose. The legend under th
 
 ### The Region, By the Numbers {#chart-overview-numbers}
 
-The number of communities and years covered, and the hottest day, coldest day, wettest day and strongest wind gust in the daily records of those communities since 2017. These are model values, not official records.
+The number of communities and years covered, and the hottest day, coldest day, wettest day and strongest wind gust in the daily records of those communities since 2017. These are not official records. The temperatures are [corrected model values](#source-temperature-correction); the rain and wind are the model's own.
 
 ### Drought Status {#chart-overview-drought}
 
@@ -40,12 +40,12 @@ The newest reading from a [National Weather Service station](#source-nws) near t
 
 - **Data Range:** the first and last year, and the number of days recorded.
 - **Avg. Annual High / Low / Precip:** averaged over years with at least 300 days of data.
-- **Record High / Low:** the most extreme day in this site's records for the community since 2017. These are model values, not official station records.
+- **Record High / Low:** the most extreme day in this site's records for the community since 2017. These are [corrected model values](#source-temperature-correction), not official station records.
 - **Most Common Sky:** the name that fits the most days. A dry day is named for its average cloud cover; see [Weather Conditions](#chart-city-conditions).
 
 ### Daily Temperatures {#chart-city-daily}
 
-Each day's high and low, with the "feels like" high and low, for the period you choose. Use the date box, the presets, or jump to a season, year or month; the arrows move one period back or forward.
+Each day's [corrected](#source-temperature-correction) high and low, with the "feels like" high and low, for the period you choose. Use the date box, the presets, or jump to a season, year or month; the arrows move one period back or forward.
 
 - **7-Day Avg** smooths the lines to show the trend through single hot or cold days.
 - **Compare to Last Year** adds the same dates a year earlier, with a sentence comparing the two.
@@ -115,7 +115,7 @@ A small map of the point the figures are for.
 
 [Open Compare Cities](/compare-cities). It puts two to four communities side by side, with the same figures City Explorer shows for each one. Choose a community in each box, or **Add a community**. Each keeps its color while you change the others. The address of the page keeps your choices, so you can share it.
 
-The figures cover 2017 to now. They are [weather-model values](#source-open-meteo) for one point in each community, so places a few miles apart can look much the same.
+The figures cover 2017 to now. They are [weather-model values](#source-open-meteo) for one point in each community, with the highs and lows [corrected](#source-temperature-correction), so places a few miles apart can look much the same.
 
 ### At a Glance {#chart-compare-glance}
 
@@ -146,6 +146,8 @@ Each community's high, or low, on the same dates, for the last 30 days, 90 days 
 
 - **Typical Last Spring Frost** and **Typical First Fall Frost:** the average date of the last, or first, day with a low below 32°F, over the years that had one. The small print says how many did.
 - **Typical Frost-Free Growing Season:** the days between those two dates.
+
+The lows are [corrected with station records](#source-temperature-correction). Low ground collects cold air, so a garden in a dip can freeze when the figures here do not.
 
 These are averages. In many years the real frost comes later in spring or earlier in fall than the date shown, so leave a margin.
 
@@ -226,7 +228,7 @@ Each figure compares **2035 to 2049** with **1991 to 2020**. The large number is
 
 Choose a measure: days at or above 100°F or 105°F, the average daily high, nights at or below 32°F, or yearly precipitation. Each thin line is one model and the heavy line is the middle of them. **Each point is the average of the ten years ending then**, so a single odd year does not stand out. Lines far apart mean the models disagree.
 
-The two cards under the chart compare what was recorded here in 2017 to 2025 with what the models gave for the same years. It is a rough check that the models start from about the right place, not a test of them.
+The two cards under the chart compare what was recorded here in 2017 to 2025 with what the models gave for the same years. It is a rough check that the models start from about the right place, not a test of them. Both cards use uncorrected weather-model values, because the climate models are adjusted to a weather model of the same kind. City Explorer shows [corrected temperatures](#source-temperature-correction), so its counts of hot days and freezing nights differ, usually upward.
 
 ### Which Months Warm Most {#chart-climate-months}
 

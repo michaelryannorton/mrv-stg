@@ -394,7 +394,9 @@ describe('City Explorer (city.js)', () => {
 
             return { ok: true, status: 200, json: async () => [] };
         });
-        expect([...fetched].sort()).toEqual([...step.fetched].sort());
+        // Intended difference since 2026-12-28: the daily weather is asked for with its temperatures corrected.
+        expect(fetched.filter((url) => url.includes('table=weather_daily')).every((url) => url.endsWith('&temps=corrected'))).toBe(true);
+        expect(fetched.map((url) => url.replace('&temps=corrected', '')).sort()).toEqual([...step.fetched].sort());
     });
 
     it('asks for the observed snow once, and tries again after a failure', async () => {

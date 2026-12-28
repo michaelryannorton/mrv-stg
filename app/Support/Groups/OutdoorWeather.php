@@ -3,6 +3,7 @@
 namespace App\Support\Groups;
 
 use App\Models\Event;
+use App\Support\Weather\TemperatureCorrection;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -58,13 +59,15 @@ class OutdoorWeather
         }
     }
 
-    /** The average high and low recorded on this day of the year. */
+    /** The average high and low on this day of the year since 2017, corrected as on the weather pages. */
     private static function typical(int $city, CarbonImmutable $date): ?array
     {
-        return Cache::remember("groups.weather.typical.{$city}.{$date->format('md')}", now()->addDay(), function () use ($city, $date) {
+        return Cache::remember("groups.weather.usual.{$city}.{$date->format('md')}", now()->addDay(), function () use ($city, $date) {
             $rows = DB::connection('weather')->table('weather_daily')->where('city_id', $city)
-                ->whereMonth('date', $date->month)->whereDay('date', $date->day)
-                ->whereNotNull('temp_max_f')->whereNotNull('temp_min_f')->get(['date', 'temp_max_f', 'temp_min_f']);
+                ->where('date', '>=', '2017-01-01')->whereMonth('date', $date->month)->whereDay('date', $date->day)
+                ->whereNotNull('temp_max_f')->whereNotNull('temp_min_f')->get(['city_id', 'date', 'temp_max_f', 'temp_min_f']);
+            $correction = TemperatureCorrection::load();
+            $rows->each(fn (object $row) => $correction->row($row));
 
             return $rows->isEmpty() ? null : [
                 'high' => (int) round($rows->avg('temp_max_f')),

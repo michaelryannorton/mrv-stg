@@ -331,6 +331,60 @@ class WeatherEndpointsTest extends TestCase
         $this->assertCount(1, $this->answer('/data/v1/query.php?table=cities&site_id=A&from=2020-01-01'), 'a table without that column ignores the filter');
     }
 
+    /** Worked examples printed by scripts/weather/export_correction.py. */
+    public function test_temperatures_are_corrected_only_when_asked(): void
+    {
+        $cases = [
+            [1, 'low', '2025-01-15', '36.0', '32.2'], // Victorville
+            [1, 'low', '2025-12-31', '34.0', '29.0'],
+            [1, 'high', '2025-07-01', '98.0', '99.7'],
+            [1, 'high', '2025-07-20', '120.0', '122.4'],
+            [7, 'low', '2025-05-10', '33.3', '30.9'], // Big Bear City
+            [42, 'low', '2025-11-03', '10.0', '4.8'], // Lancaster
+            [1, 'low', '2016-01-15', '36.0', '36.0'], // before the years it was fitted to
+            [999, 'low', '2025-01-15', '36.0', '36.0'], // not a community
+        ];
+        foreach ($cases as [$city, $which, $date, $model, $corrected]) {
+            [$column, $feels] = $which === 'low' ? ['temp_min_f', 'feels_min_f'] : ['temp_max_f', 'feels_max_f'];
+            $this->insertWeatherRows('weather_daily', [['id' => 1, 'city_id' => $city, 'date' => $date, $column => $model, $feels => '20.0', 'precipitation_in' => '0.100']]);
+
+            $stored = $this->answer('/data/v1/query.php?table=weather_daily')[0];
+            $this->assertSame([$model, '20.0'], [$stored[$column], $stored[$feels]]);
+            $row = $this->answer('/data/v1/query.php?table=weather_daily&temps=corrected')[0];
+            $this->assertSame([$corrected, '0.100'], [$row[$column], $row['precipitation_in']], "$city $which $date");
+            $felt = number_format(20 + (float) $corrected - (float) $model, 1, '.', '');
+            $this->assertSame($felt, $row[$feels], 'feels like moves by the same number of degrees');
+
+            // Asked for alone, it still moves, and the temperature it needed is not added to the answer.
+            $alone = $this->answer("/data/v1/query.php?table=weather_daily&columns={$feels}&temps=corrected")[0];
+            $this->assertSame(['city_id' => $city, 'date' => $date, $feels => $felt], $alone);
+        }
+        $this->insertWeatherRows('weather_daily', [['id' => 1, 'city_id' => 1, 'date' => '2025-01-15', 'temp_max_f' => null, 'temp_min_f' => null, 'feels_min_f' => '20.0']]);
+        $row = $this->answer('/data/v1/query.php?table=weather_daily&temps=corrected')[0];
+        $this->assertSame([null, null, '20.0'], [$row['temp_max_f'], $row['temp_min_f'], $row['feels_min_f']]);
+
+        // Redlands on a gray day: the two corrections cross, and the low stops at the high.
+        $this->insertWeatherRows('weather_daily', [['id' => 1, 'city_id' => 36, 'date' => '2017-01-12', 'temp_max_f' => '51.1', 'temp_min_f' => '48.7']]);
+        $row = $this->answer('/data/v1/query.php?table=weather_daily&temps=corrected')[0];
+        $this->assertSame(['52.0', '52.0'], [$row['temp_max_f'], $row['temp_min_f']]);
+    }
+
+    public function test_the_correction_names_the_communities_the_site_shows(): void
+    {
+        $towns = json_decode(file_get_contents(resource_path('data/weather/temperature-correction.json')), true)['towns'];
+        $this->assertCount(36, $towns);
+        $this->assertSame(['Victorville', 'Big Bear City', 'Lancaster'], [$towns[1]['name'], $towns[7]['name'], $towns[42]['name']]);
+        foreach ($towns as $town) {
+            foreach (array_merge($town['high'], $town['low']) as [$model, $true]) {
+                $this->assertSame(count($model), count($true));
+                $sorted = [$model, $true];
+                sort($sorted[0]);
+                sort($sorted[1]);
+                $this->assertSame([$model, $true], $sorted, $town['name'].': both sides rise');
+            }
+        }
+    }
+
     public function test_an_empty_table_answers_an_empty_array_and_unknown_tables_are_refused(): void
     {
         $this->assertSame('[]', $this->body($this->get('/data/v1/query.php?table=weather_daily')->assertOk()));

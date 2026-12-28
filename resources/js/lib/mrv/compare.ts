@@ -9,6 +9,7 @@ import { fetchJson, MRV_API_BASE, type FetchLike } from './api';
 import { CATEGORICAL } from './chart-theme';
 import { METRICS } from './overview';
 import { computeAnnualSummary, computeMonthlyNormals, dateParts, mean, MONTH_NAMES, num, skyOfDay, type ApiRow, type DayRow } from './stats';
+import { CORRECTED } from './weather-data';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Cfg = ChartConfiguration<any, any, any>;
@@ -121,7 +122,7 @@ export function createCompareData(fetchImpl?: FetchLike, apiBase = MRV_API_BASE)
             const id = (await cities()).get(name);
             if (id === undefined) throw new Error(`Unknown community "${name}"`);
             const raw = await fetchJson<ApiRow[]>(
-                `${apiBase}/query.php?table=weather_daily&columns=${COLUMNS.join(',')}&city_id=${id}&from=${FIRST_DAY}&limit=20000`,
+                `${apiBase}/query.php?table=weather_daily&columns=${COLUMNS.join(',')}&city_id=${id}&from=${FIRST_DAY}&limit=20000&${CORRECTED}`,
                 fetchImpl,
             );
             if (!raw.length) throw new Error(`No rows for "${name}"`);

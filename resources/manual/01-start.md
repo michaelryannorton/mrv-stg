@@ -24,7 +24,7 @@ Main parts: [weather and climate pages](#page-overview), [land and water pages](
 
 ## How to read the weather figures {#reading-figures}
 
-**Most weather figures are modeled, not measured on your street.** The daily weather, soil and air quality figures come from [Open-Meteo](#source-open-meteo), which uses weather models fed by real observations. They are good for comparing places and seasons. They will not match a thermometer in your yard. The exceptions are the ["Right Now" card](#chart-city-now), [observed snow at Big Bear Lake](#chart-city-snow-observed), [earthquakes](#page-earthquakes), [groundwater](#page-groundwater) and [drought](#chart-overview-drought).
+**Most weather figures are modeled, not measured on your street.** The daily weather, soil and air quality figures come from [Open-Meteo](#source-open-meteo), which uses weather models fed by real observations. They are good for comparing places and seasons. Highs and lows are then [corrected with station records](#source-temperature-correction). They will still not match a thermometer in your yard. The exceptions are the ["Right Now" card](#chart-city-now), [observed snow at Big Bear Lake](#chart-city-snow-observed), [earthquakes](#page-earthquakes), [groundwater](#page-groundwater) and [drought](#chart-overview-drought).
 
 **Nearby places can show the same numbers.** The model works on a grid of roughly 5 miles, so two places close together may read alike.
 

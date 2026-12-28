@@ -12,6 +12,18 @@ audience: everyone
 - **Updated:** weather once a day; air quality every hour. The last few days are re-read, because the model can revise them.
 - **Limits:** a grid of roughly 5 miles; not a measurement at your address.
 
+## NOAA stations and Daymet: temperature correction {#source-temperature-correction}
+
+In this region the weather model's days run too cool and its nights too warm, so on its own it shows too few freezing nights and too few days at 100°F. The site corrects the daily highs and lows before showing them. For each month, the model's values are matched to those of a better record, coldest with coldest and hottest with hottest.
+
+- **Barstow, Big Bear City, Joshua Tree, Palmdale, Spring Valley Lake, Victorville and Yermo** are matched to a weather station within 5 miles, from NOAA's [Global Historical Climatology Network](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily).
+- **The other 29 communities** are matched to [Daymet](https://daymet.ornl.gov/), a map of daily weather drawn from station readings, in squares of 1 kilometer.
+- **Used by:** [City Explorer](#page-city), [Overview](#page-overview), [Compare Cities](#page-compare), [Garden & Grow](#page-garden) frost dates, and the usual temperatures on outdoor events. "Feels like" moves by the same number of degrees.
+- **Not corrected:** rain, wind, sun, soil and snow, and the recorded figures on [Climate Projections](#page-climate).
+- **Limits:** the correction is worked out from 2017 to 2025. In communities matched to Daymet, freezing nights in low ground are probably still too few.
+
+Daymet: Thornton, M.M., and others, 2022. *Daymet: Daily Surface Weather Data on a 1-km Grid for North America, Version 4 R1.* ORNL DAAC. [doi.org/10.3334/ORNLDAAC/2129](https://doi.org/10.3334/ORNLDAAC/2129)
+
 ## National Weather Service: current conditions and alerts {#source-nws}
 
 Readings from stations and active alerts from [api.weather.gov](https://www.weather.gov/documentation/services-web-api), a U.S. government service. This site is not endorsed by the Weather Service.

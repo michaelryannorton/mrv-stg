@@ -6,6 +6,7 @@ import { MiniMapView } from '@/components/mrv/map';
 import { resolveNav } from '@/components/mrv/navigation';
 import { type DataStatus } from '@/components/mrv/site-footer';
 import { PanelContent, StatCards } from '@/components/mrv/stat-card';
+import TemperatureNote from '@/components/mrv/temperature-note';
 import { ToggleButtons } from '@/components/mrv/toggle-buttons';
 import PublicLayout from '@/layouts/public-layout';
 import { replaceSearch } from '@/lib/mrv/address';
@@ -334,6 +335,7 @@ export default function CityIndex({ preview = false }: { preview?: boolean }) {
                     <p className="card-note" style={{ marginTop: '8px' }}>
                         <a href="/manual#page-city">How to read this page</a>.
                     </p>
+                    <TemperatureNote />
                     <p className="card-note" id="geo-note" style={{ marginTop: '8px' }}>
                         {geo}
                     </p>

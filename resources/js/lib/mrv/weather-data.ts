@@ -11,6 +11,10 @@
  * weather-data.test.ts prove it against the legacy code itself (port/phase-2/tools/make_golden.mjs). One known
  * legacy weakness is kept on purpose: the cache write fails with a quota error on the real data size (phase 0
  * finding), after which every visit refetches; it is not fixed here.
+ *
+ * Two intended differences since 2026-12-28: the daily weather is asked for with `temps=corrected`, so the server answers with the
+ * highs and lows corrected (App\Support\Weather\TemperatureCorrection), and the cache key moved on, so no browser goes on showing
+ * the uncorrected values it had stored.
  */
 import { fetchJson, MRV_API_BASE, type FetchLike } from './api';
 
@@ -58,8 +62,10 @@ export interface WeatherDataEnv {
 }
 
 // Bumped v2->v3 2026-07-30, v3->v4 2026-08-24 (a truncated response had been cached): the key tracks the shape of
-// what is stored in localStorage, not file identity.
-export const CACHE_KEY = 'mrv_weather_cache_v4';
+// what is stored in localStorage, not file identity. v4->v5 2026-12-28: the stored temperatures are corrected ones.
+export const CACHE_KEY = 'mrv_weather_cache_v5';
+/** Asks the server for corrected highs and lows. Climate Projections does not: its models are adjusted to an uncorrected weather model. */
+export const CORRECTED = 'temps=corrected';
 export const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 export const BASE_COLUMNS = [
     'city_id',
@@ -121,7 +127,7 @@ export function createWeatherData(env: WeatherDataEnv = {}) {
         // unscoped request is truncated by the row limit long before it reaches recent years (production bug, 2026-08-24).
         const namedCityIds = namedCities.map((c) => c.id).join(',');
         const rowsRaw = await getJson<Array<Record<string, unknown>>>(
-            `${apiBase}/query.php?table=weather_daily&columns=${BASE_COLUMNS.join(',')}&city_id=${namedCityIds}&limit=500000`,
+            `${apiBase}/query.php?table=weather_daily&columns=${BASE_COLUMNS.join(',')}&city_id=${namedCityIds}&limit=500000&${CORRECTED}`,
         );
         const cities: Record<string, CityData> = {};
         for (const c of namedCities) {
@@ -299,7 +305,7 @@ export function createWeatherData(env: WeatherDataEnv = {}) {
         const promise = (async () => {
             const city = cache && cache.cities[name];
             if (!city) throw new Error(`WeatherData.getCityEnrichment: unknown city "${name}"`);
-            return getJson<T>(`${apiBase}/query.php?table=weather_daily&city_id=${city.id}&limit=20000`);
+            return getJson<T>(`${apiBase}/query.php?table=weather_daily&city_id=${city.id}&limit=20000&${CORRECTED}`);
         })();
         enrichmentCache.set(name, promise);
         return promise;

@@ -190,7 +190,9 @@ export default function ClimateIndex({ preview = false }: { preview?: boolean })
                         {reality ? <StatCards cards={reality.cards} /> : null}
                     </div>
                     <p className="card-note" id="cl-reality-note" style={{ maxWidth: '720px', marginTop: '8px' }}>
-                        {reality ? reality.note : ''}
+                        {reality
+                            ? `${reality.note} Both cards use uncorrected weather-model values, like the ones the climate models are adjusted to, so City Explorer's counts differ.`
+                            : ''}
                     </p>
                 </div>
             </section>

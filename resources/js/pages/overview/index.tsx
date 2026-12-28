@@ -6,6 +6,7 @@ import { MetricLegend } from '@/components/mrv/overview';
 import { type DataStatus } from '@/components/mrv/site-footer';
 import { pageHref } from '@/components/mrv/site-header';
 import { StatCards } from '@/components/mrv/stat-card';
+import TemperatureNote from '@/components/mrv/temperature-note';
 import { ToggleButtons } from '@/components/mrv/toggle-buttons';
 import PublicLayout from '@/layouts/public-layout';
 import { fetchDrought, type DroughtRow } from '@/lib/mrv/drought';
@@ -116,6 +117,7 @@ export default function OverviewIndex({ preview = false }: { preview?: boolean }
                     <p className="card-note">
                         <a href="/manual#page-overview">How to read this page</a>.
                     </p>
+                    <TemperatureNote />
                 </div>
             </section>
 

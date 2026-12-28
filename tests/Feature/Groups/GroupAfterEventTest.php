@@ -14,6 +14,7 @@ use App\Support\Groups\EventHosts;
 use App\Support\Groups\EventQuestions;
 use App\Support\Groups\GroupEvents;
 use App\Support\Groups\Invitations;
+use App\Support\Weather\TemperatureCorrection;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
@@ -276,6 +277,7 @@ class GroupAfterEventTest extends TestCase
         $this->insertWeatherRows('weather_daily', [
             ['city_id' => 1, 'date' => $date->subYears(2)->toDateString(), 'temp_max_f' => 100, 'temp_min_f' => 70],
             ['city_id' => 1, 'date' => $date->subYears(1)->toDateString(), 'temp_max_f' => 104, 'temp_min_f' => 72],
+            ['city_id' => 1, 'date' => '2016-'.$date->format('m-d'), 'temp_max_f' => 10, 'temp_min_f' => 5],
             ['city_id' => 2, 'date' => $date->subYears(1)->toDateString(), 'temp_max_f' => 50, 'temp_min_f' => 30],
         ], ['temp_max_f' => 'REAL', 'temp_min_f' => 'REAL']);
         $this->insertWeatherRows('live_conditions_log', [
@@ -283,7 +285,11 @@ class GroupAfterEventTest extends TestCase
         ], ['temp_f' => 'REAL']);
 
         $weather = $this->props($this->owner, $far)['weather'];
-        $this->assertSame(['Victorville', 102, 71], [$weather['town'], $weather['typical']['high'], $weather['typical']['low']]);
+        // The model's values corrected as on the weather pages, 2016 left out.
+        $correction = TemperatureCorrection::load();
+        $usual = fn (string $which, array $values) => (int) round(collect($values)
+            ->map(fn (int $value, int $ago) => round($correction->value(1, $which, $date->subYears($ago)->toDateString(), $value), 1))->avg());
+        $this->assertSame(['Victorville', $usual('high', [2 => 100, 1 => 104]), $usual('low', [2 => 70, 1 => 72])], [$weather['town'], $weather['typical']['high'], $weather['typical']['low']]);
         $this->assertNull($weather['now']);
 
         $far->update(['start_at' => now()->addHours(3), 'end_at' => null]);

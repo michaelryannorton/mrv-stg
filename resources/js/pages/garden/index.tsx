@@ -4,6 +4,7 @@ import { CitySelect, cityFromUrl, rememberCity } from '@/components/mrv/city-sel
 import { resolveNav } from '@/components/mrv/navigation';
 import { type DataStatus } from '@/components/mrv/site-footer';
 import { PanelContent } from '@/components/mrv/stat-card';
+import TemperatureNote from '@/components/mrv/temperature-note';
 import PublicLayout from '@/layouts/public-layout';
 import { type Panel } from '@/lib/mrv/air-quality';
 import { ET0_NOTE, et0Config, findNearestCity, frostCards, soilMoistureConfig, soilTempConfig, vpdConfig } from '@/lib/mrv/garden';
@@ -152,6 +153,7 @@ export default function GardenIndex({ preview = false }: { preview?: boolean }) 
                     <div className="grid-stats grid" id="garden-frost-stats">
                         <PanelContent panel={panel} />
                     </div>
+                    <TemperatureNote />
                 </div>
             </section>
 

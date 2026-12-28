@@ -3,6 +3,7 @@ import ChartHelp from '@/components/mrv/chart-help';
 import { pageById, resolveNav } from '@/components/mrv/navigation';
 import { type DataStatus } from '@/components/mrv/site-footer';
 import { pageHref } from '@/components/mrv/site-header';
+import TemperatureNote from '@/components/mrv/temperature-note';
 import { ToggleButtons } from '@/components/mrv/toggle-buttons';
 import PublicLayout from '@/layouts/public-layout';
 import { replaceSearch } from '@/lib/mrv/address';
@@ -234,9 +235,10 @@ export default function CompareIndex({ preview = false }: { preview?: boolean })
                         </div>
                     ) : null}
                     <p className="card-note" style={{ maxWidth: '720px', marginTop: '14px' }}>
-                        These are weather-model values for each community's location, not thermometer readings, so the extremes are not official
-                        records. Communities a few miles apart can look much the same.
+                        These figures are for one point in each community and are not thermometer readings, so the extremes are not official records.
+                        Communities a few miles apart can look much the same.
                     </p>
+                    <TemperatureNote />
                 </div>
             </section>
 
