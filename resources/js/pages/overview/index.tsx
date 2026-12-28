@@ -108,8 +108,8 @@ export default function OverviewIndex({ preview = false }: { preview?: boolean }
                         <section id="valley-pick">
                             <div className="mrv-container">
                                 <NotedHeading
-                                    text={`This week is the National Weather Service forecast. A usual year is the middle high and low, and the average rain and windy days, of ${ready.span}, from a weather model with corrected temperatures.`}
-                                    sources={['forecast', 'temperatures', 'model']}
+                                    text={`This week is the National Weather Service forecast. A usual year is the middle high and low, and the average rain and windy days, of ${ready.span}, from a weather model with corrected temperatures. The shaded ground is from the USGS National Map 3D Elevation Program.`}
+                                    sources={['forecast', 'temperatures', 'model', 'elevation']}
                                 >
                                     Pick a day, or a month
                                 </NotedHeading>

@@ -152,12 +152,28 @@
         min-height: 3em;
         margin: 2px 0 6px;
     }
+    .valley-map svg {
+        overflow: hidden;
+        border-radius: 10px;
+    }
+    .valley-page .valley-map text {
+        paint-order: stroke;
+        stroke: #f7f0e2;
+        stroke-width: 3px;
+        stroke-linejoin: round;
+    }
+    .valley-page .valley-map text.value {
+        stroke: none;
+    }
+    .valley-page .valley-map text.name {
+        fill: var(--color-dusk);
+    }
     .valley-map .ground {
         fill: #f7f0e2;
     }
     .valley-page .town-chart text.land {
         font: italic 14px var(--font-heading);
-        fill: #7d725d;
+        fill: #453c2b;
     }
     .valley-town {
         cursor: pointer;

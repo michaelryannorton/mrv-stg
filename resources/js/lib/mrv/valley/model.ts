@@ -315,6 +315,8 @@ export interface Label {
     anchor: 'start' | 'middle' | 'end';
 }
 const LATS = [33.93, 35.2];
+/** The shaded ground: what scripts/weather/relief/make_relief.py (in the project's root) drew, with even steps of longitude and latitude. */
+export const RELIEF = { src: '/images/valley-relief.webp', west: -118.5, east: -116 };
 const LAND: Array<[string, number, number]> = [
     ['Mojave Desert', 35.12, -117.33],
     ['San Gabriel Mountains', 34.24, -117.98],
@@ -426,7 +428,9 @@ export function layMap(towns: ValleyTown[], width: number) {
         if (place) labels.set(name, place);
     }
 
-    return { big, w, h, size, width, height, marks, labels, land, bar };
+    const relief = { x: px(RELIEF.west), y: 0, width: px(RELIEF.east) - px(RELIEF.west), height };
+
+    return { big, w, h, size, width, height, marks, labels, land, bar, relief };
 }
 
 /** Places for a few names on the height chart: the two ends first, then towns people know. */

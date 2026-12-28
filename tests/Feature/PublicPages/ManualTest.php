@@ -137,7 +137,7 @@ class ManualTest extends TestCase
         $this->assertSame(1, preg_match('/export const SOURCES = \{(.*?)\} as const/s', $code, $list));
         preg_match_all("/\\['([a-z-]+)',/", $list[1], $found);
 
-        $this->assertCount(5, $found[1]);
+        $this->assertCount(6, $found[1]);
         foreach ($found[1] as $source) {
             $this->assertContains('source-'.$source, $sections);
         }

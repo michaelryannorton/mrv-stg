@@ -54,6 +54,14 @@ Weekly drought statistics for San Bernardino County. The U.S. Drought Monitor is
 - **Covers:** every week since 2000.
 - **Updated:** a new map is published on Thursdays; the site checks daily.
 
+## USGS: height of the land {#source-elevation}
+
+The shaded ground under the Overview's map is drawn from the [USGS National Map 3D Elevation Program (3DEP)](https://www.usgs.gov/3d-elevation-program). Public domain. Data available from U.S. Geological Survey, National Geospatial Program.
+
+- **Used by:** the map in [Pick a day, or a month](#chart-overview-pick).
+- **Covers:** one picture made in December 2026, with a height about every 200 yards. It is there to show where the mountains are, not to measure from.
+- **Limits:** the height given for each town is that of one place in it. A town on a slope can be hundreds of feet higher or lower elsewhere.
+
 ## NOAA: observed snow at Big Bear Lake {#source-snow}
 
 Daily readings from a volunteer observer station (USC00040741) in NOAA's [Global Historical Climatology Network](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily).

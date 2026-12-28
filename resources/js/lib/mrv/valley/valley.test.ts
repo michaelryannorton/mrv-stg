@@ -141,6 +141,13 @@ describe('the map', () => {
             for (const b of marks.slice(i + 1)) expect(Math.abs(a.x - b.x) > w * 0.8 || Math.abs(a.y - b.y) > h * 0.8).toBe(true);
         }
     });
+    it.each([270, 440, 441, 600, 800])('has shaded ground from edge to edge at %i wide', (width) => {
+        // The real towns' west and east ends (Mojave and Joshua Tree), which set the scale.
+        const ends = [town(1, 'Mojave', 2766, 99, { lat: 35.05, lon: -118.1739 }), town(2, 'Joshua Tree', 2746, 101, { lat: 34.13, lon: -116.3131 })];
+        const { relief } = layMap(ends, width);
+        expect(relief.x).toBeLessThanOrEqual(0);
+        expect(relief.x + relief.width).toBeGreaterThanOrEqual(width);
+    });
     it('has a color and words for every measure', () => {
         for (const mode of ['week', 'year'] as const)
             for (const m of Object.values(MEASURES[mode])) expect(m.color((m.ends[0] + m.ends[1]) / 2)).toMatch(/^#[0-9a-f]{6}$/);

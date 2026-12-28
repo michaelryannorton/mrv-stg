@@ -14,7 +14,7 @@ A small **i** beside a title says where the numbers come from, with a link to th
 
 **This week** shows the [National Weather Service forecast](#source-nws). **A usual year** shows what a month is normally like. Choose a day or a month, then highs, lows, rain or wind.
 
-- **Where** has one mark for each town. Where towns are close together, the marks are moved apart, and a short line runs to the town's place.
+- **Where** has one mark for each town. Where towns are close together, the marks are moved apart, and a short line runs to the town's place. The [shaded ground](#source-elevation) shows the mountains.
 - **How high up** has one dot for each town, placed by its height above sea level. The dotted line shows how much cooler it gets with height. It is left out when height explains little.
 - Select a town to find it in both charts and read its figures. Select **High desert**, **Mountains** or **South of the mountains** to pick out those towns.
 - A low belongs to the night that follows the day: Tuesday's low is Tuesday night.

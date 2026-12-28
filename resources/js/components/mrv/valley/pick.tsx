@@ -12,6 +12,7 @@ import {
     most,
     nameDots,
     rampColors,
+    RELIEF,
     shortDay,
     slope,
     valueOf,
@@ -222,6 +223,7 @@ function TownMap(chart: Shared) {
                     aria-label={`Map of the ${towns.length} towns with the chosen value for each. The table below has the same numbers.`}
                 >
                     <rect width={lay.width} height={lay.height} rx={10} className="ground" />
+                    <image href={RELIEF.src} {...lay.relief} preserveAspectRatio="none" />
                     {lay.land.map((l) => (
                         <text key={l.name} x={l.x} y={l.y} className="land">
                             {l.name}
@@ -264,13 +266,7 @@ function TownMap(chart: Shared) {
                                     </text>
                                 )}
                                 {name && (
-                                    <text
-                                        x={name.x}
-                                        y={name.y}
-                                        textAnchor={name.anchor}
-                                        className={classes('name', !label && 'halo')}
-                                        style={{ fontSize: lay.size }}
-                                    >
+                                    <text x={name.x} y={name.y} textAnchor={name.anchor} className="name halo" style={{ fontSize: lay.size }}>
                                         {lay.big || v === null ? t.name : `${t.name} ${measure.show(v)}`}
                                     </text>
                                 )}
