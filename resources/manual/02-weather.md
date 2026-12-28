@@ -146,32 +146,45 @@ The same dates in each town, for a month, three months or a year. Drag the windo
 
 ## Garden & Grow {#page-garden}
 
-[Open Garden & Grow](/garden-and-grow). Figures for planting and watering, by community. The soil and drying figures are modeled; use them to plan and compare, not in place of a soil test.
+[Open Garden & Grow](/garden-and-grow). Can I plant this now, and what will it need? Choose a town at the top, then a date. The page opens on today.
 
-### Frost cards {#chart-garden-frost}
+**One date for the page.** The bar with the months stays in view. Drag along it, or drag on the frost, sowing or water chart, and each of them answers for that date. With the keyboard, the arrow keys move a day and Page Up and Page Down a month. The bluer the bar, the more years had frost risk then. The address of the page keeps the town and the date, so you can share it.
 
-- **Typical Last Spring Frost** and **Typical First Fall Frost:** the average date of the last, or first, day with a low below 32°F, over the years that had one. The small print says how many did.
-- **Typical Frost-Free Growing Season:** the days between those two dates.
+The history covers the complete years since 2017 and comes from a [weather model](#source-open-meteo), with the highs and lows [corrected](#source-temperature-correction). Use it to plan. It does not replace a look at tonight's forecast, a soil test, or the advice of someone who gardens near you.
 
-The lows are [corrected with station records](#source-temperature-correction). Low ground collects cold air, so a garden in a dip can freeze when the figures here do not.
+### Between the frosts {#chart-garden-frost}
 
-These are averages. In many years the real frost comes later in spring or earlier in fall than the date shown, so leave a margin.
+One row for each year. The blue marks are nights with **frost risk**, a low of 34°F or below, and the dark ones are a **hard freeze**, 28°F or below. The green bar is the time between the last risk in spring and the first in fall.
 
-### Irrigation Demand (ET0) {#chart-garden-et0}
+- The date at the top of the page is the one by which frost risk was over in all years but one. An average date would be too early in about half of the years.
+- Frost risk is counted from 34°F, not 32°F, because the model misses some of the last cold mornings. These nights are therefore more than the freezing nights on [Weather by Town](#page-city).
+- Low ground collects cold air, so a garden in a dip can freeze when the figures here do not.
+- In Fontana, Redlands, Rialto and Yucaipa no weather station had enough readings to check the dates.
 
-**Reference evapotranspiration:** how much water a well-watered grass crop would lose in a day, in inches, averaged by month. Higher means plants need more water to keep up. Multiply by the number of days for a rough monthly figure; your plants may use more or less than the reference crop.
+### What to sow, and when {#chart-garden-sow}
 
-### Vapor Pressure Deficit {#chart-garden-vpd}
+One row for each of 16 crops. Dark green is when the topsoil is at its best for the seed, and pale green when the seed comes up but not at its best. Pale blue is a wait for frost, and pale red is soil too hot for the seed. At the end of the row is how many days the seed takes to come up on the date you chose.
 
-How strongly the air pulls water from leaves and soil, in kilopascals, averaged by month. Higher is drier and harder on plants.
+- Crops that **take a light frost** wait only for the weeks when a hard freeze is likely.
+- Crops **killed by frost** wait until frost risk is over in all years but one, and stop when too few days are left to ripen before fall.
+- The topsoil is modeled for bare ground. Mulch and water keep a bed cooler in summer.
+- The colors are about the seed. They do not say how the crop does later in the heat.
 
-### Soil Temperature by Depth {#chart-garden-soil-temp}
+### How much water {#chart-garden-water}
 
-Average soil temperature by month at four depths, from the top 7 centimeters down to about 2.5 meters. Shallow soil follows the air; deep soil changes slowly. Seeds respond to the shallow figure.
+Gallons a week for the plants and the area you choose, against what rain gives. It starts from the water that well-watered grass loses to sun, wind and dry air (reference evapotranspiration, or ET0), times the share each kind of plant uses. Sprinklers lose some water on the way, so they need more.
 
-### Soil Moisture by Depth {#chart-garden-soil-moisture}
+**How long a soaking lasts** is the number of days until vegetables use half of the water that a foot of the usual ground here holds.
 
-The share of the soil's volume that is water (m³ per m³), at the same four depths. It is modeled for natural ground and takes no account of your watering.
+### Winter cold for fruit trees {#chart-garden-fruit}
+
+Fruit trees need a number of hours below 45°F each winter before they flower well. Each dot at the top is one winter, November through February, and each bar is what most kinds of a fruit need. Kinds differ a lot, so look at the label of the tree you want to buy.
+
+### The ground around town {#chart-garden-ground}
+
+What the [soil survey](#source-soil-survey) maps within about two miles of the center of town: the kind of soil in the top foot, how acid or alkaline it is, how much water it holds, its organic matter, and how much of the land has a layer that stops roots. The pale marks are the other towns.
+
+It describes the land around town, not your yard. Fill, grading and years of watering change the soil, and only a test of your own soil tells you what is in it.
 
 ## Air Quality & UV {#page-air}
 

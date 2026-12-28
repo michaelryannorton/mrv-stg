@@ -1,0 +1,1 @@
+import{r as t}from"./app-CfgnjF3E.js";function i(){const r=t.useRef(null),[o,c]=t.useState(0);return t.useEffect(()=>{const e=r.current;if(!e)return;const n=()=>c(Math.round(e.clientWidth));n();const s=new ResizeObserver(n);return s.observe(e),()=>s.disconnect()},[]),[r,o]}export{i as u};

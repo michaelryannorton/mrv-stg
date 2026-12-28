@@ -442,7 +442,7 @@ class WeatherEndpointsTest extends TestCase
     public function test_only_get_requests_reach_the_data_routes_and_all_of_them_are_throttled(): void
     {
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r) => str_starts_with($r->uri(), 'data/v1/'));
-        $this->assertCount(7, $routes);
+        $this->assertCount(8, $routes);
         foreach ($routes as $route) {
             $this->assertSame(['GET', 'HEAD'], $route->methods());
             $this->assertContains('throttle:weather-data', $route->gatherMiddleware());

@@ -10,7 +10,6 @@ import { LookBack } from '@/components/mrv/town/look-back';
 import { Drawing, Key, Numbers, Ramp, Tip, Words } from '@/components/mrv/town/parts';
 import PublicLayout from '@/layouts/public-layout';
 import { replaceSearch } from '@/lib/mrv/address';
-import { findNearestCity } from '@/lib/mrv/garden';
 import { loadObservedSnow, OBSERVED_SNOW_CITY, observedSnowCards, snowSeasonsChart, type ObservedSnow } from '@/lib/mrv/observed-snow';
 import {
     drawDots,
@@ -34,6 +33,7 @@ import {
 import { around, deg, marks, MLEN, MSTART, seasonName, slotShort, type Town } from '@/lib/mrv/town/days';
 import { loadPlaces, loadTown, type Place, type TownHistory } from '@/lib/mrv/town/load';
 import { lookFromSearch, lookToSearch, settle, withDates, withYears, type Look } from '@/lib/mrv/town/look';
+import { findNearestCity } from '@/lib/mrv/town/nearest';
 import {
     aroundWords,
     calendarDay,

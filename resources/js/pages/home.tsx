@@ -156,7 +156,7 @@ export default function Home({ preview = false }: { preview?: boolean }) {
                             className="spotlight-plain spotlight-garden"
                             tag="Garden & Grow"
                             title="When Does Your Last Frost Actually Happen?"
-                            text="Ten years of frost dates and irrigation demand, city by city."
+                            text="When frost risk ends, what to sow, and how much water it needs, town by town."
                         />
                         <Spotlight
                             pages={pages}

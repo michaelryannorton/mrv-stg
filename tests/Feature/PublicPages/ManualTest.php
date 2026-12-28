@@ -126,7 +126,7 @@ class ManualTest extends TestCase
         }
 
         $this->assertCount(count($linked), array_unique($linked), 'a section is linked from two charts');
-        $this->assertGreaterThan(15, count($linked));
+        $this->assertGreaterThanOrEqual(15, count($linked)); // the redesigned weather pages have notes instead
     }
 
     /** The notes beside the titles of the weather pages link to the part of the manual about each source. */
@@ -137,7 +137,7 @@ class ManualTest extends TestCase
         $this->assertSame(1, preg_match('/export const SOURCES = \{(.*?)\} as const/s', $code, $list));
         preg_match_all("/\\['([a-z-]+)',/", $list[1], $found);
 
-        $this->assertCount(6, $found[1]);
+        $this->assertCount(8, $found[1]);
         foreach ($found[1] as $source) {
             $this->assertContains('source-'.$source, $sections);
         }

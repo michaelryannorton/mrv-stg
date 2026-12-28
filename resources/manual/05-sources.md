@@ -18,7 +18,7 @@ In this region the weather model's days run too cool and its nights too warm, so
 
 - **Barstow, Big Bear City, Joshua Tree, Palmdale, Spring Valley Lake, Victorville and Yermo** are matched to a weather station within 5 miles, from NOAA's [Global Historical Climatology Network](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily).
 - **The other 29 communities** are matched to [Daymet](https://daymet.ornl.gov/), a map of daily weather drawn from station readings, in squares of 1 kilometer.
-- **Used by:** [Weather by Town](#page-city), [Overview](#page-overview), [Compare Towns](#page-compare), [Garden & Grow](#page-garden) frost dates, and the usual temperatures on outdoor events. "Feels like" moves by the same number of degrees.
+- **Used by:** [Weather by Town](#page-city), [Overview](#page-overview), [Compare Towns](#page-compare), [Garden & Grow](#page-garden) frost and winter cold, and the usual temperatures on outdoor events. "Feels like" moves by the same number of degrees.
 - **Not corrected:** rain, wind, sun, soil and snow, and the recorded figures on [Climate Projections](#page-climate).
 - **Limits:** the correction is worked out from 2017 to 2025. In communities matched to Daymet, freezing nights in low ground are probably still too few.
 
@@ -28,7 +28,7 @@ Daymet: Thornton, M.M., and others, 2022. *Daymet: Daily Surface Weather Data on
 
 Station readings, active alerts and the seven-day forecast from [api.weather.gov](https://www.weather.gov/documentation/services-web-api), a U.S. government service. This site is not endorsed by the Weather Service.
 
-- **Used by:** [the top of Weather by Town](#chart-city-now), [This week against the usual](#chart-city-week), and the alerts and forecast on the [Overview](#chart-overview-pick).
+- **Used by:** [the top of Weather by Town](#chart-city-now), [This week against the usual](#chart-city-week), the alerts and forecast on the [Overview](#chart-overview-pick), and this week's frost on [Garden & Grow](#page-garden).
 - **Updated:** when someone opens one of these pages: alerts at most every 5 minutes, readings every 10 minutes and the forecast every hour.
 - **Limits:** the reading comes from the nearest station with a new one, within 12 miles and 700 feet of height, and some communities have none. When the Weather Service cannot be reached the page may show no alert although there is one. For warnings, go to [weather.gov](https://www.weather.gov/).
 
@@ -61,6 +61,25 @@ The shaded ground under the Overview's map is drawn from the [USGS National Map 
 - **Used by:** the map in [Pick a day, or a month](#chart-overview-pick).
 - **Covers:** one picture made in December 2026, with a height about every 200 yards. It is there to show where the mountains are, not to measure from.
 - **Limits:** the height given for each town is that of one place in it. A town on a slope can be hundreds of feet higher or lower elsewhere.
+
+## USDA soil survey {#source-soil-survey}
+
+The [Soil Survey Geographic Database (SSURGO)](https://www.nrcs.usda.gov/resources/data-and-reports/soil-survey-geographic-database-ssurgo) of the USDA Natural Resources Conservation Service. Public domain.
+
+- **Used by:** [The ground around town](#chart-garden-ground) and how long a soaking lasts, on Garden & Grow.
+- **Covers:** the soils mapped in a square four miles across around the center of each of the 36 towns, read in December 2026. Each figure is an average over that land, by area.
+- **Limits:** it is a map of natural ground. Rock, washes and pavement are left out, and it does not know what was done to a yard.
+
+## University of California: garden tables {#source-garden-tables}
+
+What seeds, plants and fruit trees need, from the University of California's gardening programs.
+
+- [Soil warmth for seeds, and days to come up](https://ucanr.edu/program/uc-master-gardener-program/seed-germination-temperature-and-timing): UC Master Gardener Program, after J. F. Harrington.
+- **Days from seed to harvest, and the heat at which tomatoes stop setting fruit:** UC Marin Master Gardeners, *Backyard to Belly*, 2016. Where it gives no number of days, 60 is used.
+- [The share of water each kind of plant uses](https://ucanr.edu/site/center-landscape-urban-horticulture/plant-factor-or-crop-coefficient-whats-difference): UC Center for Landscape and Urban Horticulture.
+- [Winter cold for fruit trees](https://ipm.ucanr.edu/home-and-landscape/site-selection-fruit/): UC Statewide Integrated Pest Management Program.
+- **Used by:** [Garden & Grow](#page-garden).
+- **Limits:** they are for California in general. No planting calendar made for the high desert was found to check the dates against.
 
 ## NOAA: observed snow at Big Bear Lake {#source-snow}
 

@@ -108,11 +108,6 @@ export function probeAirQuality(config) {
     return out;
 }
 
-export function probeGarden(config) {
-    const cb = config.options.plugins.tooltip?.callbacks;
-    return cb ? { labels: [null, 0, 0.0123, 0.1, 0.25, 1.2345].map((v) => cb.label({ parsed: { y: v } })) } : {};
-}
-
 export function probeClimate(config) {
     const o = config.options;
     const cb = o.plugins.tooltip.callbacks;

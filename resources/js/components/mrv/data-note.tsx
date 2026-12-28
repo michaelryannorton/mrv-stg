@@ -9,6 +9,8 @@ export const SOURCES = {
     snow: ['snow', 'Measured snow at Big Bear Lake'],
     drought: ['drought', 'U.S. Drought Monitor'],
     elevation: ['elevation', 'USGS elevation'],
+    seeds: ['garden-tables', 'Garden tables, University of California'],
+    soil: ['soil-survey', 'Soil survey, US Department of Agriculture'],
 } as const;
 export type Source = keyof typeof SOURCES;
 

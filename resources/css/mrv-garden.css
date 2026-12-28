@@ -1,0 +1,162 @@
+/* Garden & Grow (pages/garden/index.tsx). It is built on the styles of Weather by Town (mrv-town.css) and Compare Towns
+   (mrv-compare.css). */
+.mrv-site {
+    .garden-week {
+        max-width: 46rem;
+        margin: 12px 0 0;
+        color: var(--color-dusk-soft);
+    }
+    .garden-week b {
+        color: var(--color-dusk);
+        font-weight: 600;
+    }
+
+    /* ---- the date for the whole page, under the site's own bar, whose height the page measures ------------------------------- */
+    .garden-when {
+        position: sticky;
+        top: var(--garden-top, 0px);
+        z-index: 40;
+        padding: 10px 0 12px;
+        background: var(--color-white);
+        border-bottom: 1px solid var(--color-sand-300);
+        box-shadow: 0 4px 14px rgb(46 42 38 / 0.06);
+    }
+    .garden-whenline {
+        display: flex;
+        align-items: baseline;
+        gap: 4px 14px;
+        min-height: 34px;
+        margin-bottom: 6px;
+    }
+    .garden-whenline b {
+        font: 650 1.35rem var(--font-heading);
+        white-space: nowrap;
+    }
+    .garden-whenline span {
+        flex: 1;
+        color: var(--color-dusk-soft);
+        font-size: 0.95rem;
+    }
+    .garden-whenline .town-button {
+        min-height: 32px;
+        padding: 3px 14px;
+    }
+    .garden-section {
+        scroll-margin-top: calc(var(--garden-top, 0px) + 100px);
+    }
+
+    /* ---- charts ---------------------------------------------------------------------------------------------------------------- */
+    .garden-drag {
+        cursor: ew-resize;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: pan-y;
+    }
+    .garden-bar {
+        height: 34px;
+    }
+    .garden-drag svg {
+        pointer-events: none;
+    }
+    .town-chart .garden-days {
+        font-weight: 600;
+        fill: #ffffff;
+    }
+    .town-legend i.garden-night {
+        width: 4px;
+        height: 14px;
+        border-radius: 1px;
+        vertical-align: -2px;
+    }
+    .garden-small {
+        max-width: 46rem;
+        margin-top: 12px;
+    }
+    .garden-small b {
+        color: var(--color-dusk);
+        font-weight: 600;
+    }
+
+    /* ---- water ------------------------------------------------------------------------------------------------------------------- */
+    .garden-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px 20px;
+        margin-bottom: 12px;
+    }
+    .garden-area {
+        margin: 0;
+        gap: 8px;
+        font-weight: 400;
+    }
+
+    /* ---- the ground -------------------------------------------------------------------------------------------------------------- */
+    .garden-kinds h3 {
+        font: 600 1rem/1.4 var(--font-body);
+    }
+    .garden-kinds .bar {
+        display: flex;
+        gap: 2px;
+        height: 40px;
+        margin-top: 8px;
+        overflow: hidden;
+        border-radius: 8px;
+    }
+    .garden-kinds .bar span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        overflow: hidden;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .garden-scales {
+        margin: 24px 0 18px;
+    }
+
+    /* On a small screen the site's menu takes several lines. It scrolls away here, and only the date stays. */
+    @media (max-width: 900px) {
+        &:has(.garden-page) .site-header {
+            position: relative;
+        }
+        .garden-when {
+            top: 0;
+        }
+        .garden-section {
+            scroll-margin-top: 100px;
+        }
+    }
+    @media (max-width: 640px) {
+        .garden-when {
+            padding: 8px 0;
+        }
+        .garden-whenline {
+            flex-wrap: wrap;
+            gap: 0 10px;
+            margin-bottom: 4px;
+        }
+        .garden-whenline b {
+            flex: 1;
+            font-size: 1.15rem;
+        }
+        .garden-whenline span {
+            order: 3;
+            flex: 1 0 100%;
+            font-size: 0.84rem;
+            line-height: 1.35;
+        }
+        .garden-section {
+            scroll-margin-top: 112px;
+        }
+        .garden-controls .town-presets {
+            justify-content: flex-start;
+        }
+        .garden-controls .town-presets button {
+            padding: 6px 7px;
+        }
+    }
+}
