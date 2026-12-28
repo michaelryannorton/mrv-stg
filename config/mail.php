@@ -116,6 +116,14 @@ return [
     // The site's name at the head and foot of an email. The copies of the site have longer names of their own in APP_NAME.
     'site_name' => 'Mojave River Valley',
 
+    // Where replies go, by what an email is about (App\Support\Emails\ReplyAddress). Each is a forwarder in cPanel: one
+    // that is added here has to receive mail first.
+    'replies' => [
+        'help' => 'help@mojaverivervalley.org',
+        'groups' => 'groups@mojaverivervalley.org',
+        'listings' => 'listings@mojaverivervalley.org',
+    ],
+
     // Off: each email is sent with the words in lang/en/emails.php, whatever was published on the Emails screen.
     'custom_wording' => (bool) env('MAIL_CUSTOM_WORDING', true),
 

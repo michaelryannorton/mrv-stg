@@ -152,7 +152,12 @@ class EmailWordingController extends Controller
         $preview = $this->render($entry, $words, isset($samples[$sample]) ? $sample : array_key_first($samples));
         $to = $request->user()->email;
         try {
-            Mail::send([], [], fn ($mail) => $mail->to($to)->subject("[Test] {$preview->subject}")->html($preview->html)->text($preview->text));
+            Mail::send([], [], function ($mail) use ($to, $preview) {
+                $mail->to($to)->subject("[Test] {$preview->subject}")->html($preview->html)->text($preview->text);
+                if ($preview->replyTo) {
+                    $mail->replyTo($preview->replyTo);
+                }
+            });
         } catch (\Throwable $e) {
             report($e);
 

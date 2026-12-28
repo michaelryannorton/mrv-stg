@@ -130,6 +130,7 @@ Administrators, editors and curators, and anyone who owns, co-organizes or moder
 - **Finding one.** The list is in sections. The search box looks at the names, the subjects and who gets them. Each email has a number, such as E12, that does not change.
 - **Reading one.** Open an email to see it as it arrives, at the width of a computer or a phone, or its plain-text version, which some mail programs show instead. Where an email has several versions, such as one for a member and one for someone outside the group, choose the version above the preview.
 - **What is filled in.** The table under the preview lists the parts that change from one email to the next, such as a name or a date, with the sample used.
+- **Replies.** The site sends from one address that is not meant for answers. A reply goes to an address that fits the email: one for accounts and sign-in, one for groups, and one for artists and page owners. Each email's page says which.
 - **Samples.** Names, dates and codes in a preview are samples, and its links do nothing. Looking at an email sends nothing.
 
 ### Changing the words of an email {#help-admin-email-words}

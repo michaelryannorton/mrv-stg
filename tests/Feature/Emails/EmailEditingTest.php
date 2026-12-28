@@ -257,6 +257,7 @@ class EmailEditingTest extends TestCase
         $mail = $messages->last()->getOriginalMessage();
         $this->assertSame(['ann@example.test'], array_map(fn ($to) => $to->getAddress(), $mail->getTo()));
         $this->assertStringStartsWith('[Test] Someone asked High Desert', $mail->getSubject());
+        $this->assertSame('groups@mojaverivervalley.org', $mail->getReplyTo()[0]->getAddress());
         $this->assertStringContainsString('- read it', $mail->getTextBody());
         $this->assertSame(0, EmailWordingVersion::count());
 

@@ -207,6 +207,9 @@ class EmailWording
         $mail = new EmailMessage;
         $mail->template = $template;
         $mail->values = $values;
+        if ($replies = ReplyAddress::for($template)) {
+            $mail->replyTo($replies);
+        }
 
         return $mail->subject(self::plain($words['subject'], $values));
     }

@@ -20,6 +20,7 @@ class EmailPreview
         public readonly string $headers,
         public readonly array $values,
         public readonly ?string $button,
+        public readonly ?string $replyTo,
     ) {}
 
     public static function of(Notification $notification, ?User $to = null): self
@@ -34,6 +35,9 @@ class EmailPreview
         foreach ($message->callbacks as $callback) {
             $callback($email);
         }
+        if ($replyTo = $message->replyTo[0][0] ?? null) {
+            $email->replyTo($replyTo);
+        }
 
         return new self(
             $message instanceof EmailMessage ? $message->template : '',
@@ -43,6 +47,7 @@ class EmailPreview
             $email->getHeaders()->toString(),
             $message instanceof EmailMessage ? $message->values : [],
             $message->actionText,
+            $replyTo,
         );
     }
 

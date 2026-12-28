@@ -2,72 +2,72 @@
     "second-step-code": {
         "subject": "Your sign-in code for Mojave River Valley",
         "text": "Your sign-in code for Mojave River Valley\n\nHello,\n\nYour sign-in code is:\n\n482 913\n\nType it where you are signing in, or use the button in that same browser. Both work for 10 minutes.\n\nFinish signing in: https://mojaverivervalley.org/two-step/link/SAMPLE-TOKEN\n\nIf you did not just sign in, someone has your password. Change it, and tell the site’s administrator.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "sign-in-link": {
         "subject": "Your sign-in link for Mojave River Valley",
         "text": "Your sign-in link for Mojave River Valley\n\nHello,\n\nUse the button to sign in to Mojave River Valley. You do not need your password.\n\nSign in: https://mojaverivervalley.org/login/link/SAMPLE-TOKEN\n\nThe link works once, within 15 minutes.\n\nIf you did not ask for it, ignore this email. Do not forward it: anyone with the link can sign in as you.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "password-reset": {
         "subject": "Reset your password",
         "text": "Reset your password\n\nHello,\n\nSomeone asked to reset the password for your account on Mojave River Valley.\n\nChoose a new password: https://mojaverivervalley.org/reset-password/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThe link works for 60 minutes.\n\nIf that was not you, ignore this email. Your password stays as it is.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-artist": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSample Administrator has invited you to look after your artist page on Mojave River Valley.\n\nSet your password: https://mojaverivervalley.org/invitation/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-editor": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSample Administrator has invited you to Mojave River Valley as an editor. You can edit pages, pictures and the art section and curate events for the channels assigned to you.\n\nSet your password: https://mojaverivervalley.org/invitation/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-market_manager": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSample Administrator has invited you to look after a farmers market's page on Mojave River Valley. After you set your password you can change what visitors read about your market.\n\nSet your password: https://mojaverivervalley.org/invitation/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-organization_manager": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSample Administrator has invited you to look after an organization's listings on Mojave River Valley. After you set your password you can keep its events and its profile up to date, and add events of your own.\n\nSet your password: https://mojaverivervalley.org/invitation/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-resident": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSample Administrator has invited you to Mojave River Valley. With an account you can see the community groups, answer their public events and ask their organizers a question. You need to be 18 or older.\n\nSet your password: https://mojaverivervalley.org/invitation/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-curator": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSample Administrator has invited you to help curate community events as a curator.\n\nSet your password: https://mojaverivervalley.org/invitation/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-several": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSample Administrator has invited you to Mojave River Valley as an editor and an artist.\n\nAs an editor you can edit pages, pictures and the art section and curate events for the channels assigned to you.\n\nAs an artist you look after your artist page.\n\nSet your password: https://mojaverivervalley.org/invitation/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-collections": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSample Administrator has invited you to Mojave River Valley. With an account you can see the community groups, answer their public events and ask their organizers a question. You need to be 18 or older.\n\nYou have also been asked to help with Museums and Outdoors. After you sign in you will find it in the menu; you can edit records there and mark them Complete, and an administrator reviews them before visitors see them.\n\nSet your password: https://mojaverivervalley.org/invitation/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "email-change-confirm": {
         "subject": "Confirm your new email address",
         "text": "Confirm your new email address\n\nHello,\n\nAn account on Mojave River Valley asked to use this address.\n\nConfirm this address: https://mojaverivervalley.org/settings/profile/email/confirm?signature=SAMPLE\n\nSign in with your current address if asked. The link works for 24 hours.\n\nIf that was not you, ignore this email. Nothing changes without this step.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "email-change-requested": {
         "subject": "A new email address was asked for",
         "text": "A new email address was asked for\n\nHello,\n\nYour account on Mojave River Valley asked to change its email address to new.address@example.org.\n\nIt changes only after that address is confirmed.\n\nIf you did not ask for this, sign in, cancel the change under Settings and set a new password.\n\nOpen settings: https://mojaverivervalley.org/settings/profile\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "email-change-in-use": {
         "subject": "This address already has an account",
         "text": "This address already has an account\n\nHello,\n\nThis address was entered as a new address for an account on Mojave River Valley. It already has an account of its own, so nothing was changed.\n\nSign in: https://mojaverivervalley.org/login\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "account-deletion-requested": {
         "subject": "A request to delete an account",
@@ -87,32 +87,32 @@
     "art-reviewed-published": {
         "subject": "Your artist page changes are published",
         "text": "Your artist page changes are published\n\nHello Sample Person,\n\nThe changes you sent for your artist page are now on it.\n\nOpen my artist page: https://mojaverivervalley.org/my-artist-page\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "art-reviewed-declined": {
         "subject": "Your artist page changes were not published",
         "text": "Your artist page changes were not published\n\nHello Sample Person,\n\nThe changes you sent for your artist page were not published.\n\nOpen my artist page: https://mojaverivervalley.org/my-artist-page\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "art-reviewed-declined-note": {
         "subject": "Your artist page changes were not published",
         "text": "Your artist page changes were not published\n\nHello Sample Person,\n\nThe changes you sent for your artist page were not published.\n\nNote: The photo is too small to show. Please send a larger one.\n\nOpen my artist page: https://mojaverivervalley.org/my-artist-page\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "art-reviewed-photos": {
         "subject": "We have looked at your photos",
         "text": "We have looked at your photos\n\nHello Sample Person,\n\nWe have looked at all the photos you sent. Your artist page lists the ones we kept.\n\nOpen my artist page: https://mojaverivervalley.org/my-artist-page\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "art-show-published": {
         "subject": "Your show is published",
         "text": "Your show is published\n\nHello Sample Person,\n\nYour show \"Desert Light\" is now on your artist page.\n\nOpen my artist page: https://mojaverivervalley.org/my-artist-page\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "art-show-declined": {
         "subject": "Your show was not published",
         "text": "Your show was not published\n\nHello Sample Person,\n\nWhat you sent for your show \"Desert Light\" was not published.\n\nNote: The dates are not clear.\n\nOpen my artist page: https://mojaverivervalley.org/my-artist-page\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "holiday-new": {
         "subject": "A Holiday Lights submission is waiting for review",
@@ -132,197 +132,197 @@
     "group-invitation": {
         "subject": "You are invited to High Desert Hackers & Devs",
         "text": "You are invited to High Desert Hackers & Devs\n\nHello,\n\nSample Administrator has invited you to join High Desert Hackers & Devs, a group on Mojave River Valley.\n\nSee the invitation: https://mojaverivervalley.org/join/SAMPLECODE\n\nThis invitation is for you, can be used once, and expires on December 28, 2026.\n\nIf you were not expecting it, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: groups@mojaverivervalley.org\r\n"
     },
     "group-invitation-reminder": {
         "subject": "A reminder: you are invited to High Desert Hackers & Devs",
         "text": "A reminder: you are invited to High Desert Hackers & Devs\n\nHello,\n\nSample Administrator invited you to join High Desert Hackers & Devs a few days ago. This is the only reminder. The link below replaces the earlier one.\n\nSee the invitation: https://mojaverivervalley.org/join/SAMPLECODE\n\nThis invitation is for you, can be used once, and expires on December 28, 2026.\n\nIf you were not expecting it, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: groups@mojaverivervalley.org\r\n"
     },
     "group-signup-confirm": {
         "subject": "Confirm your email address",
         "text": "Confirm your email address\n\nHello,\n\nThis address was entered to join High Desert Hackers & Devs on Mojave River Valley.\n\nConfirm and join: https://mojaverivervalley.org/join/confirm/SAMPLE-TOKEN\n\nThe link works for 48 hours.\n\nIf that was not you, ignore this email. No account is created without this step.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: groups@mojaverivervalley.org\r\n"
     },
     "group-account-exists": {
         "subject": "You already have an account",
         "text": "You already have an account\n\nHello,\n\nThis address was entered to join High Desert Hackers & Devs. It already has an account, so log in and then open the invitation.\n\nOpen the invitation: https://mojaverivervalley.org/join/SAMPLECODE\n\nIf that was not you, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: groups@mojaverivervalley.org\r\n"
     },
     "application-received": {
         "subject": "A request to join High Desert Hackers & Devs",
         "text": "Sample Applicant asked to join\n\nSomeone has asked to join High Desert Hackers & Devs.\n\nOpen the group’s join requests on the site to read the request and decide. What they wrote is not in this email.\n\nSee it on the site: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/applications\n\nReplies to this email do not reach the group.\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "application-approved": {
         "subject": "High Desert Hackers & Devs approved your request",
         "text": "Your request was approved\n\nYou asked to join High Desert Hackers & Devs.\n\nYou are now a member of High Desert Hackers & Devs.\n\nSee it on the site: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs\n\nReplies to this email do not reach the group.\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "application-declined": {
         "subject": "Your request to join High Desert Hackers & Devs",
         "text": "Your request was not approved\n\nYou asked to join High Desert Hackers & Devs.\n\nThe group’s leaders did not approve your request.\n\nSee it on the site: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs\n\nReplies to this email do not reach the group.\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "application-declined-message": {
         "subject": "Your request to join High Desert Hackers & Devs",
         "text": "Your request was not approved\n\nYou asked to join High Desert Hackers & Devs.\n\nThe group’s leaders did not approve your request.\n\nMessage from the group’s leaders: Thank you for asking. This group is not taking new members right now.\n\nSee it on the site: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs\n\nReplies to this email do not reach the group.\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "group-welcome": {
         "subject": "Welcome to High Desert Hackers & Devs",
         "text": "Welcome to High Desert Hackers & Devs\n\nYou joined High Desert Hackers & Devs. Its organizers wrote this for new members.\n\nGlad you are here. We meet on the third Wednesday of each month.\n\nSay hello in the Conversations tab.\n\nSee it on the site: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs\n\nReplies to this email do not reach the group.\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-new_event": {
         "subject": "New event: Monthly meetup",
         "text": "New event: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs has added an event.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-confirmed": {
         "subject": "You are going: Monthly meetup",
         "text": "You are going: Monthly meetup\n\nHello,\n\nYou are on the list for this event of High Desert Hackers & Devs.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-offered": {
         "subject": "A place is held for you: Monthly meetup",
         "text": "A place is held for you: Monthly meetup\n\nHello,\n\nA place opened at this event of High Desert Hackers & Devs and is held for you for a limited time. Open the event to take it. The time is shown there. If you do not take it in time, you come off the waitlist.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-offer_lapsed": {
         "subject": "The place was not taken: Monthly meetup",
         "text": "The place was not taken: Monthly meetup\n\nHello,\n\nThe place held for you at this event of High Desert Hackers & Devs was not taken in time, so you are no longer on the waitlist. Open the event and answer Going again if you still want to come. If it is full you join the back of the waitlist.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-moved_up": {
         "subject": "A place opened: Monthly meetup",
         "text": "A place opened: Monthly meetup\n\nHello,\n\nA place opened at this event of High Desert Hackers & Devs. You have moved off the waitlist and are now going.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-changed": {
         "subject": "Changed: Monthly meetup",
         "text": "Changed: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs has changed the time or place of an event you answered. These are the details now.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-waiver_changed": {
         "subject": "The waiver changed: Monthly meetup",
         "text": "The waiver changed: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs has changed the waiver for an event you are going to or waiting for. Open the event to read it and accept it. Until you do, the event shows that you have not.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-cancelled": {
         "subject": "Cancelled: Monthly meetup",
         "text": "Cancelled: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs has cancelled this event.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-postponed": {
         "subject": "Postponed: Monthly meetup",
         "text": "Postponed: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs has put this event off. Your answer is kept, and you will hear when there is a new date.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-rescheduled": {
         "subject": "New date: Monthly meetup",
         "text": "New date: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs has a new date for this event. Open it to change your answer if it does not suit you.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-restored": {
         "subject": "Back on: Monthly meetup",
         "text": "Back on: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs had cancelled this event and has put it back on.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-reminder": {
         "subject": "Reminder: Monthly meetup",
         "text": "Reminder: Monthly meetup\n\nHello,\n\nYou are going to this event of High Desert Hackers & Devs, and it is coming up.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-changed_series": {
         "subject": "Changed: Monthly meetup, this and later dates",
         "text": "Changed: Monthly meetup, this and later dates\n\nHello,\n\nHigh Desert Hackers & Devs has changed the time or place of a repeating event you answered, from this date on. These are the details of the first of them.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-cancelled_series": {
         "subject": "Cancelled: Monthly meetup, this and later dates",
         "text": "Cancelled: Monthly meetup, this and later dates\n\nHello,\n\nHigh Desert Hackers & Devs has cancelled a repeating event you answered, from this date on.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-host_asked": {
         "subject": "Will you host: Monthly meetup",
         "text": "Will you host: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs asks you to host this event. Open it to accept or decline.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-invited": {
         "subject": "You are invited: Monthly meetup",
         "text": "You are invited: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs invites you to this event. Open it to answer.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-asks_to_come": {
         "subject": "Waiting for approval: Monthly meetup",
         "text": "Waiting for approval: Monthly meetup\n\nHello,\n\nSomeone has asked to come to this event of High Desert Hackers & Devs. Open it to approve them or not.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-approved_waiting": {
         "subject": "Approved, on the waitlist: Monthly meetup",
         "text": "Approved, on the waitlist: Monthly meetup\n\nHello,\n\nYour request for this event of High Desert Hackers & Devs was approved. It is full, so you are on the waitlist.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-not_approved": {
         "subject": "Not approved: Monthly meetup",
         "text": "Not approved: Monthly meetup\n\nHello,\n\nYour request to come to this event of High Desert Hackers & Devs was not approved.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-cancelled-outsider": {
         "subject": "Cancelled: Monthly meetup",
         "text": "Cancelled: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs has cancelled this event.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-cancelled-reason": {
         "subject": "Cancelled: Monthly meetup",
         "text": "Cancelled: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs has cancelled this event.\n\nReason given: The hall is closed that week.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nWhere: Hesperia Community Center\n\nSee the event: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-members_only": {
         "subject": "Now for members only: Monthly meetup",
         "text": "Now for members only: Monthly meetup\n\nHello,\n\nHigh Desert Hackers & Devs has made this event one for its members only, so your answer to it has been removed.\n\nMonthly meetup\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "conversation-new_topic": {
         "subject": "New topic: Which editor do you use?",
         "text": "New topic: Which editor do you use?\n\nHello,\n\nSomeone started a conversation in High Desert Hackers & Devs.\n\nWhich editor do you use?\n\nRead it: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/topics/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "conversation-mention": {
         "subject": "For everyone in the group: Which editor do you use?",
         "text": "For everyone in the group: Which editor do you use?\n\nHello,\n\nA leader of High Desert Hackers & Devs wrote to everyone in a conversation.\n\nWhich editor do you use?\n\nRead it: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/topics/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "conversation-reply": {
         "subject": "New reply: Which editor do you use?",
         "text": "New reply: Which editor do you use?\n\nHello,\n\nSomeone replied in a conversation of High Desert Hackers & Devs that you are part of.\n\nWhich editor do you use?\n\nRead it: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/topics/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "announcement": {
         "subject": "High Desert Hackers & Devs: Room change for January",
         "text": "Room change for January\n\nAn announcement from High Desert Hackers & Devs.\n\nThe January meetup moves to the library annex.\nDoors open at 5:30 PM.\n\nSee it on the site: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/conversations\n\nReplies to this email do not reach the group.\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "announcement-event": {
         "subject": "High Desert Hackers & Devs: Bring a laptop",
         "text": "Bring a laptop\n\nA message from High Desert Hackers & Devs about its event “Monthly meetup”.\n\nPlease bring a laptop with a code editor installed.\n\nSee it on the site: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/conversations\n\nReplies to this email do not reach the group.\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "digest": {
         "subject": "Your groups: 3 things new",
         "text": "Your groups: 3 things new\n\nHello,\n\nThis is what is new in your groups since the last summary. What was written stays on the site.\n\nHigh Desert Hackers & Devs\n\n- New event: Monthly meetup: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/events/SAMPLE\n- New reply in: Which editor do you use?: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/topics/SAMPLE\n\nStartup Mojave\n\n- Announcement: Demo night: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/topics/SAMPLE\n\nChoose which emails you get from High Desert Hackers & Devs: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nChoose which emails you get from Startup Mojave: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE\n\nChange when you get a summary, or stop it: https://mojaverivervalley.org/settings/profile\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "question-received": {
         "subject": "A question for High Desert Hackers & Devs",
         "text": "A question for High Desert Hackers & Devs\n\nHello,\n\nSomeone who is not a member has sent High Desert Hackers & Devs a question. Read it and answer it on the site.\n\nSee the question: https://mojaverivervalley.org/groups/high-desert-hackers-and-devs/questions\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: groups@mojaverivervalley.org\r\n"
     },
     "question-answered": {
         "subject": "High Desert Hackers & Devs has answered your question",
         "text": "High Desert Hackers & Devs has answered your question\n\nHello,\n\nThe organizers of High Desert Hackers & Devs wrote:\n\nYes. Power outlets are available.\n\nYou asked: Do I need to bring my own laptop?\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: groups@mojaverivervalley.org\r\n"
     },
     "report-received": {
         "subject": "A new report in Groups",
@@ -347,7 +347,7 @@
     "confirm-details": {
         "subject": "Are the details for Barstow Farmers Market still current?",
         "text": "Are the details for Barstow Farmers Market still current?\n\nHello Sample Person,\n\nYou look after the page for Barstow Farmers Market on Mojave River Valley. Visitors use it to plan a trip, so we ask now and then whether it is still right: hours, address, what is sold, how to reach you.\n\nThe button opens the page for it, where you can look over the details, tap Confirm current if they are right, or change them if they are not.\n\nReview and confirm: https://mojaverivervalley.org/details/open/market/1?signature=sample\n\nThe button signs you in and works for 3 days. You will not be asked about the same page more than once a month.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "held-items-one": {
         "subject": "An item is waiting for review",
@@ -362,42 +362,42 @@
     "invitation-no-role": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSam has invited you to help curate community events as a curator.\n\nSet your password: https://mojaverivervalley.org/invitation/T?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-all-roles": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSam has invited you to Mojave River Valley as an artist, a market manager, an organization manager, an editor, a curator and an administrator.\n\nAs an artist you look after your artist page.\n\nAs a market manager you look after the page of the farmers market assigned to you.\n\nAs an organization manager you keep the events and profile of the organization assigned to you up to date.\n\nAs an editor you can edit pages, pictures and the art section and curate events for the channels assigned to you.\n\nAs a curator you help curate events for the channels assigned to you.\n\nAs a administrator you help curate events for the channels assigned to you.\n\nSet your password: https://mojaverivervalley.org/invitation/T?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-one-collection": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSam has invited you to Mojave River Valley as an artist and an editor.\n\nAs an artist you look after your artist page.\n\nAs an editor you can edit pages, pictures and the art section and curate events for the channels assigned to you.\n\nYou have also been asked to help with Museums. After you sign in you will find it in the menu; you can edit records there and mark them Complete, and an administrator reviews them before visitors see them.\n\nSet your password: https://mojaverivervalley.org/invitation/T?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-three-collections": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSam has invited you to Mojave River Valley. With an account you can see the community groups, answer their public events and ask their organizers a question. You need to be 18 or older.\n\nYou have also been asked to help with Museums, Outdoors and Find Help. After you sign in you will find it in the menu; you can edit records there and mark them Complete, and an administrator reviews them before visitors see them.\n\nSet your password: https://mojaverivervalley.org/invitation/T?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "art-photos-note": {
         "subject": "We have looked at your photos",
         "text": "We have looked at your photos\n\nHello Sample Person,\n\nWe have looked at all the photos you sent. Your artist page lists the ones we kept.\n\nNote: Shorter, please.\n\nOpen my artist page: https://mojaverivervalley.org/my-artist-page\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "art-published-note": {
         "subject": "Your artist page changes are published",
         "text": "Your artist page changes are published\n\nHello Sample Person,\n\nThe changes you sent for your artist page are now on it.\n\nNote: Shorter, please.\n\nOpen my artist page: https://mojaverivervalley.org/my-artist-page\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "art-show-published-note": {
         "subject": "Your show is published",
         "text": "Your show is published\n\nHello Sample Person,\n\nYour show \"Desert Light\" is now on your artist page.\n\nNote: Lovely work.\n\nOpen my artist page: https://mojaverivervalley.org/my-artist-page\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "art-show-declined-plain": {
         "subject": "Your show was not published",
         "text": "Your show was not published\n\nHello Sample Person,\n\nWhat you sent for your show \"Desert Light\" was not published.\n\nOpen my artist page: https://mojaverivervalley.org/my-artist-page\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: listings@mojaverivervalley.org\r\n"
     },
     "submissions-one": {
         "subject": "1 event submission waiting for review",
@@ -427,151 +427,151 @@
     "declined-member": {
         "subject": "Your request to join Walkers",
         "text": "Your request was not approved\n\nYou asked to join Walkers.\n\nThe group’s leaders did not approve your request.\n\nSee it on the site: https://mojaverivervalley.org/groups/walkers\n\nReplies to this email do not reach the group.\n\nChoose which emails you get from Walkers: https://mojaverivervalley.org/groups/walkers/email?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/walkers/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/walkers/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "approved-outsider": {
         "subject": "Walkers approved your request",
         "text": "Your request was approved\n\nYou asked to join Walkers.\n\nYou are now a member of Walkers.\n\nSee it on the site: https://mojaverivervalley.org/groups/walkers\n\nReplies to this email do not reach the group.\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "message-outsider": {
         "subject": "Walkers: Parking",
         "text": "Parking\n\nA message from Walkers about its event “Sunday walk”.\n\nUse the north lot.\n\nIt is free.\n\nSee it on the site: https://mojaverivervalley.org/groups/walkers\n\nReplies to this email do not reach the group.\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "digest-one": {
         "subject": "Your groups: one thing new",
         "text": "Your groups: one thing new\n\nHello,\n\nThis is what is new in your groups since the last summary. What was written stays on the site.\n\nWalkers\n\n- New conversation: Shoes: https://mojaverivervalley.org/groups/walkers\n\nChoose which emails you get from Walkers: https://mojaverivervalley.org/groups/walkers/email?signature=SAMPLE\n\nChange when you get a summary, or stop it: https://mojaverivervalley.org/settings/profile\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/walkers/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/walkers/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "digest-kinds": {
         "subject": "Your groups: 5 things new",
         "text": "Your groups: 5 things new\n\nHello,\n\nThis is what is new in your groups since the last summary. What was written stays on the site.\n\nWalkers\n\n- New event: Title 1: https://mojaverivervalley.org/groups/walkers\n- For everyone, in: Title 3: https://mojaverivervalley.org/groups/walkers\n- Announcement: Title 5: https://mojaverivervalley.org/groups/walkers\n\nBirders\n\n- New conversation: Title 2: https://mojaverivervalley.org/groups/walkers\n- New reply in: Title 4: https://mojaverivervalley.org/groups/walkers\n\nChoose which emails you get from Walkers: https://mojaverivervalley.org/groups/walkers/email?signature=SAMPLE\n\nChoose which emails you get from Birders: https://mojaverivervalley.org/groups/walkers/email?signature=SAMPLE\n\nChange when you get a summary, or stop it: https://mojaverivervalley.org/settings/profile\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/walkers/email?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/groups/walkers/email?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "question-long": {
         "subject": "Walkers has answered your question",
         "text": "Walkers has answered your question\n\nHello,\n\nThe organizers of Walkers wrote:\n\nTwo miles. Bring water.\n\nYou asked: How far is it? How far is it? How far is it? How far is it? How far is it? How far is it? How far is it? How far is it? How far is it? How far is it? How far is it? How far is it? How far is it? How f...\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-new_event-outsider-reason": {
         "subject": "New event: Sunday walk",
         "text": "New event: Sunday walk\n\nHello,\n\nWalkers has added an event.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-confirmed-outsider-reason": {
         "subject": "You are going: Sunday walk",
         "text": "You are going: Sunday walk\n\nHello,\n\nYou are on the list for this event of Walkers.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-offered-outsider-reason": {
         "subject": "A place is held for you: Sunday walk",
         "text": "A place is held for you: Sunday walk\n\nHello,\n\nA place opened at this event of Walkers and is held for you for a limited time. Open the event to take it. The time is shown there. If you do not take it in time, you come off the waitlist.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-offer_lapsed-outsider-reason": {
         "subject": "The place was not taken: Sunday walk",
         "text": "The place was not taken: Sunday walk\n\nHello,\n\nThe place held for you at this event of Walkers was not taken in time, so you are no longer on the waitlist. Open the event and answer Going again if you still want to come. If it is full you join the back of the waitlist.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-moved_up-outsider-reason": {
         "subject": "A place opened: Sunday walk",
         "text": "A place opened: Sunday walk\n\nHello,\n\nA place opened at this event of Walkers. You have moved off the waitlist and are now going.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-changed-outsider-reason": {
         "subject": "Changed: Sunday walk",
         "text": "Changed: Sunday walk\n\nHello,\n\nWalkers has changed the time or place of an event you answered. These are the details now.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-waiver_changed-outsider-reason": {
         "subject": "The waiver changed: Sunday walk",
         "text": "The waiver changed: Sunday walk\n\nHello,\n\nWalkers has changed the waiver for an event you are going to or waiting for. Open the event to read it and accept it. Until you do, the event shows that you have not.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-cancelled-outsider-reason": {
         "subject": "Cancelled: Sunday walk",
         "text": "Cancelled: Sunday walk\n\nHello,\n\nWalkers has cancelled this event.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-postponed-outsider-reason": {
         "subject": "Postponed: Sunday walk",
         "text": "Postponed: Sunday walk\n\nHello,\n\nWalkers has put this event off. Your answer is kept, and you will hear when there is a new date.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-rescheduled-outsider-reason": {
         "subject": "New date: Sunday walk",
         "text": "New date: Sunday walk\n\nHello,\n\nWalkers has a new date for this event. Open it to change your answer if it does not suit you.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-restored-outsider-reason": {
         "subject": "Back on: Sunday walk",
         "text": "Back on: Sunday walk\n\nHello,\n\nWalkers had cancelled this event and has put it back on.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-reminder-outsider-reason": {
         "subject": "Reminder: Sunday walk",
         "text": "Reminder: Sunday walk\n\nHello,\n\nYou are going to this event of Walkers, and it is coming up.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-changed_series-outsider-reason": {
         "subject": "Changed: Sunday walk, this and later dates",
         "text": "Changed: Sunday walk, this and later dates\n\nHello,\n\nWalkers has changed the time or place of a repeating event you answered, from this date on. These are the details of the first of them.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-cancelled_series-outsider-reason": {
         "subject": "Cancelled: Sunday walk, this and later dates",
         "text": "Cancelled: Sunday walk, this and later dates\n\nHello,\n\nWalkers has cancelled a repeating event you answered, from this date on.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-host_asked-outsider-reason": {
         "subject": "Will you host: Sunday walk",
         "text": "Will you host: Sunday walk\n\nHello,\n\nWalkers asks you to host this event. Open it to accept or decline.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-invited-outsider-reason": {
         "subject": "You are invited: Sunday walk",
         "text": "You are invited: Sunday walk\n\nHello,\n\nWalkers invites you to this event. Open it to answer.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-asks_to_come-outsider-reason": {
         "subject": "Waiting for approval: Sunday walk",
         "text": "Waiting for approval: Sunday walk\n\nHello,\n\nSomeone has asked to come to this event of Walkers. Open it to approve them or not.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-approved_waiting-outsider-reason": {
         "subject": "Approved, on the waitlist: Sunday walk",
         "text": "Approved, on the waitlist: Sunday walk\n\nHello,\n\nYour request for this event of Walkers was approved. It is full, so you are on the waitlist.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-not_approved-outsider-reason": {
         "subject": "Not approved: Sunday walk",
         "text": "Not approved: Sunday walk\n\nHello,\n\nYour request to come to this event of Walkers was not approved.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "event-members_only-outsider-reason": {
         "subject": "Now for members only: Sunday walk",
         "text": "Now for members only: Sunday walk\n\nHello,\n\nWalkers has made this event one for its members only, so your answer to it has been removed.\n\nReason given: The gate is closed.\n\nSunday walk\n\nWhen: Wed, Jan 20, 6:00 PM (Pacific time)\n\nSee the event: https://mojaverivervalley.org/groups/walkers\n\nStop email from groups: https://mojaverivervalley.org/email/answers/7?signature=SAMPLE\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\n"
+        "headers": "List-Unsubscribe: <https://mojaverivervalley.org/email/answers/7?signature=SAMPLE>\r\nReply-To: groups@mojaverivervalley.org\r\n"
     },
     "invitation-editor+holiday": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSample Administrator has invited you to Mojave River Valley as an editor. You can edit pages, pictures and the art section, review Holiday Lights signups, and curate events for the channels assigned to you.\n\nSet your password: https://mojaverivervalley.org/invitation/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-several+holiday": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSample Administrator has invited you to Mojave River Valley as an editor and an artist.\n\nAs an editor you can edit pages, pictures and the art section, review Holiday Lights signups, and curate events for the channels assigned to you.\n\nAs an artist you look after your artist page.\n\nSet your password: https://mojaverivervalley.org/invitation/SAMPLE-TOKEN?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-all-roles+holiday": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSam has invited you to Mojave River Valley as an artist, a market manager, an organization manager, an editor, a curator and an administrator.\n\nAs an artist you look after your artist page.\n\nAs a market manager you look after the page of the farmers market assigned to you.\n\nAs an organization manager you keep the events and profile of the organization assigned to you up to date.\n\nAs an editor you can edit pages, pictures and the art section, review Holiday Lights signups, and curate events for the channels assigned to you.\n\nAs a curator you help curate events for the channels assigned to you.\n\nAs a administrator you help curate events for the channels assigned to you.\n\nSet your password: https://mojaverivervalley.org/invitation/T?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     },
     "invitation-one-collection+holiday": {
         "subject": "You are invited to Mojave River Valley",
         "text": "You are invited to Mojave River Valley\n\nHello Sample Person,\n\nSam has invited you to Mojave River Valley as an artist and an editor.\n\nAs an artist you look after your artist page.\n\nAs an editor you can edit pages, pictures and the art section, review Holiday Lights signups, and curate events for the channels assigned to you.\n\nYou have also been asked to help with Museums. After you sign in you will find it in the menu; you can edit records there and mark them Complete, and an administrator reviews them before visitors see them.\n\nSet your password: https://mojaverivervalley.org/invitation/T?email=sample.person%40example.org\n\nThis link can be used once and expires on December 28, 2026.\n\nIf you were not expecting this invitation, you can ignore this email.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
-        "headers": ""
+        "headers": "Reply-To: help@mojaverivervalley.org\r\n"
     }
 }

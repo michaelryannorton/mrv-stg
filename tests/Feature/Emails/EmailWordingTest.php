@@ -9,6 +9,7 @@ use App\Support\Emails\EmailPreview;
 use App\Support\Emails\EmailSamples;
 use App\Support\Emails\EmailValue;
 use App\Support\Emails\EmailWording;
+use App\Support\Emails\ReplyAddress;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -170,5 +171,23 @@ class EmailWordingTest extends TestCase
             $this->assertStringNotContainsString($mark, $html);
         }
         $this->assertStringContainsString('# Not a heading<br>', preg_replace('/<br[^>]*>/', '<br>', $html));
+    }
+
+    public function test_replies_go_to_an_address_that_fits_the_email(): void
+    {
+        // The rest are for people outside the site's staff, so each of those has to have an address.
+        $notices = ['deletion-requested', 'wording-changed', 'submissions-waiting', 'holiday-new', 'holiday-change', 'art-waiting', 'report-received', 'report-received-urgent', 'appeal-received', 'reports-daily', 'held-items'];
+        foreach (array_keys(__('emails.templates')) as $template) {
+            $this->assertSame(in_array($template, $notices, true), ReplyAddress::for($template) === null, $template);
+        }
+        foreach (['sign-in-link' => 'help', 'invitation-editor' => 'help', 'event-cancelled' => 'groups', 'announcement' => 'groups', 'art-reviewed-published' => 'listings', 'confirm-details' => 'listings'] as $id => $name) {
+            $this->assertSame("{$name}@mojaverivervalley.org", EmailPreview::of(EmailSamples::all()[$id])->replyTo, $id);
+        }
+
+        config(['mail.default' => 'array', 'mail.from.address' => 'no-reply@mojaverivervalley.org']);
+        EmailSamples::person()->notifyNow(EmailSamples::all()['sign-in-link']);
+        $sent = app('mailer')->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+        $this->assertSame('help@mojaverivervalley.org', $sent->getReplyTo()[0]->getAddress());
+        $this->assertSame('no-reply@mojaverivervalley.org', $sent->getFrom()[0]->getAddress());
     }
 }

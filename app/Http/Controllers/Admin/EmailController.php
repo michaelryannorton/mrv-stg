@@ -65,6 +65,7 @@ class EmailController extends Controller
                     ['label' => 'Who gets it', 'text' => EmailCatalog::words($email['recipient'])],
                     ['label' => 'Timing', 'text' => EmailCatalog::DELIVERY[$email['delivery']]],
                     ['label' => 'Limits', 'text' => EmailCatalog::words($email['limits'])],
+                    ['label' => 'Replies go to', 'text' => $preview->replyTo ?? 'The sending address, '.config('mail.from.address').'. This is a notice to the people who run the site.'],
                     ['label' => 'What the person can control', 'text' => EmailCatalog::words($email['controls'])],
                 ],
             ],
