@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\EmailWordingVersion;
 use App\Models\User;
+use App\Notifications\EmailWordingChanged;
 use App\Services\Emails\SavedWording;
 use App\Services\Emails\StaleWording;
 use App\Support\Emails\EditableWording;
@@ -12,7 +13,9 @@ use App\Support\Emails\EmailPreview;
 use App\Support\Emails\WordingCheck;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,6 +43,7 @@ class EmailWordingController extends Controller
                     'text' => $states[$entry]['words']['text'] ?? EditableWording::original($entry)['text'],
                     'edited' => isset($states[$entry]['words']),
                     'draft' => $states[$entry]['draft'] ?? false,
+                    'guarded' => EditableWording::isGuarded($entry),
                 ])->values(),
         ]);
     }
@@ -55,6 +59,7 @@ class EmailWordingController extends Controller
         return Inertia::render('admin/emails/edit', [
             'entry' => $entry,
             'title' => $phrase ? EditableWording::phrases()[$entry] : $email['title'],
+            'guarded' => EditableWording::isGuarded($entry),
             'back' => $phrase ? null : ['key' => $email['key'], 'version' => $sample],
             'fields' => EditableWording::fields($entry),
             'values' => EditableWording::values($entry, array_keys($samples)),
@@ -106,7 +111,8 @@ class EmailWordingController extends Controller
             return response()->json(['message' => 'Not published. '.$problems[0]['message'], 'problems' => $problems], 422);
         }
 
-        return $this->change($entry, fn () => $this->saved->publish($entry, $request->user(), $this->token($request)));
+        return $this->confirmed($request, $entry)
+            ?? $this->change($entry, fn () => $this->saved->publish($entry, $request->user(), $this->token($request)), $request->user());
     }
 
     public function discard(Request $request, string $entry): JsonResponse
@@ -120,7 +126,8 @@ class EmailWordingController extends Controller
     {
         $this->samples($entry);
 
-        return $this->change($entry, fn () => $this->saved->useOriginal($entry, $request->user(), $this->token($request)));
+        return $this->confirmed($request, $entry)
+            ?? $this->change($entry, fn () => $this->saved->useOriginal($entry, $request->user(), $this->token($request)), $request->user());
     }
 
     /** Earlier words become the draft. What is sent does not change until that is published. */
@@ -211,15 +218,70 @@ class EmailWordingController extends Controller
         return (string) $request->input('token');
     }
 
-    private function change(string $entry, callable $change): JsonResponse
+    /** For a guarded email, what stops a change that has not come with the administrator's own password. */
+    private function confirmed(Request $request, string $entry): ?JsonResponse
     {
+        if (! EditableWording::isGuarded($entry)) {
+            return null;
+        }
+        $tries = "email-wording-password:{$request->user()->id}";
+        if (RateLimiter::tooManyAttempts($tries, 5)) {
+            return response()->json(['message' => 'There were too many wrong passwords. Wait a few minutes, then try again. What is sent has not changed.'], 429);
+        }
+        $password = $request->input('password');
+        if (! is_string($password) || $password === '') {
+            return response()->json(['message' => 'Type your password to go on. What is sent has not changed.'], 422);
+        }
+        if (! Hash::check($password, (string) $request->user()->password)) {
+            RateLimiter::hit($tries, 300);
+
+            return response()->json(['message' => 'That is not your password. What is sent has not changed.'], 422);
+        }
+        RateLimiter::clear($tries);
+
+        return null;
+    }
+
+    /** Tells the other administrators that a guarded email reads differently now, and says how that went. */
+    private function tell(string $entry, bool $original, User $by): string
+    {
+        $title = str_starts_with($entry, 'phrases.')
+            ? 'Shared phrase: '.EditableWording::phrases()[$entry]
+            : EmailController::holding(array_key_first($this->samples($entry)))['title'];
+        $administrators = User::role('administrator')->whereNotNull('email')->get();
+        $others = $administrators->where('id', '!=', $by->id);
+        $told = 0;
+        foreach ($others->isEmpty() ? [$by] : $others as $administrator) {
+            try {
+                $administrator->notify(new EmailWordingChanged($entry, $title, $original, $by->name, now()));
+                $told++;
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return match (true) {
+            $told === 0 => 'The email about this change could not be sent, so nobody was told.',
+            $others->isEmpty() => 'You are the only administrator, so the email about this change went to you.',
+            $told < $others->count() => 'The email about this change did not go to each of the other administrators.',
+            default => 'The other administrators were told by email.',
+        };
+    }
+
+    /** @param  User|null  $by  who brings words into use, for a change that does so */
+    private function change(string $entry, callable $change, ?User $by = null): JsonResponse
+    {
+        $before = $this->saved->published($entry)?->id;
         try {
             $change();
         } catch (StaleWording $e) {
             return response()->json(['message' => $e->getMessage()], 409);
         }
 
+        $now = $this->saved->published($entry);
+
         return response()->json([
+            'told' => $by && $now?->id !== $before && EditableWording::isGuarded($entry) ? $this->tell($entry, $now->words === null, $by) : null,
             'state' => $this->state($entry),
             'words' => $this->saved->draft($entry)?->words ?? $this->saved->published($entry)?->words
                 ?? WordingCheck::tidy($entry, EditableWording::original($entry)),

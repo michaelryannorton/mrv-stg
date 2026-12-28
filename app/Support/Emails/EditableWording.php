@@ -12,25 +12,36 @@ use Illuminate\Support\Str;
 class EditableWording
 {
     /**
-     * Emails with a code, a sign-in or a one-time link, or about the safety of an account. They are sent with the words
-     * in the code until they get safeguards of their own (step 5 of the plan of 2026-12-27).
+     * Emails with a code, a sign-in or a one-time link, or about the safety of an account. Publishing a change to one
+     * takes the administrator's password, and the other administrators are told by email.
      */
-    public const LOCKED = [
+    public const GUARDED = [
         'sign-in-code', 'sign-in-link', 'password-reset', 'site-invitation', 'confirm-new-address', 'address-in-use',
         'address-change-notice', 'group-invitation', 'group-invitation-reminder', 'group-signup-confirm', 'group-account-exists',
         'confirm-details',
     ];
 
-    /** The start of the key of a phrase that a locked email uses. */
-    private const LOCKED_PHRASES = ['greeting', 'sign_off', 'invitation_'];
+    /** The start of the key of a phrase that a guarded email uses. */
+    private const GUARDED_PHRASES = ['greeting', 'sign_off', 'invitation_'];
 
-    /** Parts an email may not lose: what another person wrote, and the way to stop or change the email. */
-    private const REQUIRED = ['choices', 'summary_link', 'items', 'report_list', 'message', 'reply', 'leaders_message', 'note', 'reason'];
+    /** Sent with the words in the code only: the notice that a guarded email was changed, and a phrase of a hidden section. */
+    public const LOCKED = ['wording-changed', 'phrases.invitation_holiday'];
+
+    /**
+     * Parts an email may not lose: what another person wrote, the way to stop or change the email, and in a guarded one
+     * the code, how long it works, who invites and which address was asked for.
+     */
+    private const REQUIRED = [
+        'choices', 'summary_link', 'items', 'report_list', 'message', 'reply', 'leaders_message', 'note', 'reason',
+        'code', 'minutes', 'hours', 'days', 'expires', 'email', 'invitation', 'collections', 'inviter',
+    ];
 
     /** Values that are an address, and so can be where a link goes. */
     public const ADDRESSES = ['summary_link', 'link'];
 
     private const PHRASES = [
+        'greeting' => 'Greeting of an email that has none of its own',
+        'sign_off' => 'Sign-off of an email that has none of its own',
         'choices' => 'Link to a member’s email choices',
         'choices_outsider' => 'Link that stops group email, for a person who is not a member',
         'note_choices' => 'The same link in announcements, welcomes and join requests',
@@ -62,12 +73,30 @@ class EditableWording
         'held_oldest.new' => 'Held posts: the oldest is under an hour old',
         'held_oldest.hour' => 'Held posts: the oldest is about an hour old',
         'held_oldest.hours' => 'Held posts: the oldest is several hours old',
+        'invitation_role.artist' => 'Invitation to the site: an artist',
+        'invitation_role.editor' => 'Invitation to the site: an editor',
+        'invitation_role.market_manager' => 'Invitation to the site: a market manager',
+        'invitation_role.organization_manager' => 'Invitation to the site: an organization manager',
+        'invitation_role.resident' => 'Invitation to the site: a resident',
+        'invitation_role.other' => 'Invitation to the site: any other role',
+        'invitation_roles' => 'Invitation with several roles: the first sentence',
+        'invitation_each.artist' => 'Invitation with several roles: what an artist does',
+        'invitation_each.editor' => 'Invitation with several roles: what an editor does',
+        'invitation_each.market_manager' => 'Invitation with several roles: what a market manager does',
+        'invitation_each.organization_manager' => 'Invitation with several roles: what an organization manager does',
+        'invitation_each.other' => 'Invitation with several roles: what any other role does',
+        'invitation_collections' => 'Invitation to the site: the collections to work on',
     ];
 
     public static function isLocked(string $entry): bool
     {
-        return in_array($entry, self::LOCKED, true)
-            || (str_starts_with($entry, 'phrases.') && Str::startsWith(Str::after($entry, 'phrases.'), self::LOCKED_PHRASES));
+        return in_array($entry, self::LOCKED, true);
+    }
+
+    public static function isGuarded(string $entry): bool
+    {
+        return in_array($entry, self::GUARDED, true)
+            || (str_starts_with($entry, 'phrases.') && Str::startsWith(Str::after($entry, 'phrases.'), self::GUARDED_PHRASES));
     }
 
     /** The words in the code, or null for an entry that does not exist. @return array<string, string>|null */
@@ -99,13 +128,13 @@ class EditableWording
         $words = self::original($entry) ?? [];
         $field = fn (string $name, string $label, string $kind, int $max, bool $optional = false, string $help = '') => compact('name', 'label', 'kind', 'optional', 'max', 'help');
         if (str_starts_with($entry, 'phrases.')) {
-            return [$field('text', 'Words', 'phrase', 300, false, match (true) {
+            return [$field('text', 'Words', 'phrase', str_starts_with($entry, 'phrases.invitation_') ? 600 : 300, false, match (true) {
                 str_contains($words['text'], '](') => 'The words in [square brackets] are the link. Leave what is in (round brackets) as it is.',
                 str_contains($words['text'], '**') => 'The words between ** and ** are bold.',
                 default => '',
             })];
         }
-        $shared = __('emails.phrases');
+        $shared = ['greeting' => EmailWording::common('greeting'), 'sign_off' => EmailWording::common('sign_off')];
         $signOff = $field('sign_off', 'Sign-off', 'line', 150, true, "Leave it empty for the shared one: “{$shared['sign_off']}”.");
         if (isset($words['intro'])) {
             return [

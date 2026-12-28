@@ -4,6 +4,7 @@ namespace Tests\Feature\Emails;
 
 use App\Models\EmailWordingVersion;
 use App\Models\User;
+use App\Notifications\EmailWordingChanged;
 use App\Notifications\GroupEventMail;
 use App\Notifications\GroupQuestionReceived;
 use App\Services\Emails\SavedWording;
@@ -14,6 +15,7 @@ use App\Support\Emails\WordingCheck;
 use App\Support\Groups\Invitations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
 use Symfony\Component\Mime\Email;
@@ -264,15 +266,96 @@ class EmailEditingTest extends TestCase
 
     public function test_locked_and_hidden_emails_cannot_be_changed_and_a_saved_row_for_one_is_not_used(): void
     {
-        foreach ([...EditableWording::LOCKED, 'phrases.greeting', 'phrases.invitation_each.editor', 'holiday-new', 'nothing', 'phrases.nothing', 'phrases.held'] as $entry) {
+        foreach ([...EditableWording::LOCKED, 'holiday-new', 'nothing', 'phrases.nothing', 'phrases.held'] as $entry) {
             $this->get("/admin/emails/edit/{$entry}")->assertNotFound();
             $this->putJson($this->at('draft', $entry), ['words' => ['subject' => 'x'], 'token' => 'live:0'])->assertNotFound();
         }
         EmailWordingVersion::create(['entry' => 'sign-in-code', 'words' => ['subject' => 'Hi', 'above' => 'No code', 'button' => 'x'], 'original' => 'x', 'published_at' => now()]);
         $this->assertSame('Your sign-in code for Mojave River Valley', EmailPreview::of(EmailSamples::all()['second-step-code'])->subject);
 
-        foreach (['phrases', 'edit/submissions-waiting', 'edit/phrases.submissions.one'] as $page) {
+        foreach (['phrases', 'edit/submissions-waiting', 'edit/phrases.submissions.one', 'edit/site-invitation', 'edit/phrases.invitation_each.editor', 'edit/phrases.invitation_role.editor'] as $page) {
             $this->assertStringNotContainsStringIgnoringCase('holiday', json_encode($this->get("/admin/emails/{$page}")->assertOk()->viewData('page')['props']));
+        }
+    }
+
+    public function test_a_guarded_email_takes_the_password_and_tells_the_other_administrators(): void
+    {
+        Notification::fake();
+        $other = User::factory()->create()->assignRole('administrator');
+        User::factory()->create()->assignRole('editor');
+        $words = ['subject' => 'Your code', 'above' => "Here it is:\n\n**{code}**\n\nIt works for {minutes} minutes.", 'button' => 'Go on'];
+        $subject = fn () => EmailPreview::of(EmailSamples::all()['second-step-code'])->subject;
+        $go = fn (string $action, array $with = []) => $this->postJson($this->at($action, 'sign-in-code'), ['token' => $this->token('sign-in-code'), ...$with]);
+
+        $this->publish($words, 'sign-in-code')->assertStatus(422);
+        $go('publish', ['password' => 'not it'])->assertStatus(422)->assertJsonPath('message', 'That is not your password. What is sent has not changed.');
+        $go('publish', ['password' => ['password']])->assertStatus(422);
+        $this->assertSame('Your sign-in code for Mojave River Valley', $subject());
+        Notification::assertNothingSent();
+
+        $go('publish', ['password' => 'password'])->assertOk()->assertJsonPath('told', 'The other administrators were told by email.');
+        $this->assertSame('Your code', $subject());
+        $this->assertStringContainsString('<p class="code"', EmailPreview::of(EmailSamples::all()['second-step-code'])->html);
+        Notification::assertCount(1);
+        Notification::assertSentTo($other, EmailWordingChanged::class, function (EmailWordingChanged $notice) use ($other) {
+            $mail = EmailPreview::of($notice, $other);
+
+            return str_contains($mail->text, 'Sign-in code') && str_contains($mail->text, 'New words were published.') && str_contains($mail->text, $this->admin->name)
+                && str_contains($mail->text, '/admin/emails/edit/sign-in-code') && ! str_contains($mail->text, 'Your code');
+        });
+
+        $go('original')->assertStatus(422);
+        $this->assertSame('Your code', $subject());
+        $go('original', ['password' => 'password'])->assertOk();
+        $this->assertSame('Your sign-in code for Mojave River Valley', $subject());
+        Notification::assertCount(2);
+        // Nothing was changed, so nobody is told.
+        $go('original', ['password' => 'password'])->assertOk()->assertJsonPath('told', null);
+        Notification::assertCount(2);
+        $this->publish()->assertOk()->assertJsonPath('told', null);
+        Notification::assertCount(2);
+    }
+
+    public function test_the_only_administrator_is_told_and_a_notice_that_fails_does_not_undo_the_change(): void
+    {
+        $publish = function () {
+            $this->save(['text' => 'The team'], 'phrases.sign_off')->assertOk();
+
+            return $this->postJson($this->at('publish', 'phrases.sign_off'), ['token' => $this->token('phrases.sign_off'), 'password' => 'password'])->assertOk();
+        };
+        config(['mail.default' => 'array']);
+        $publish()->assertJsonPath('told', 'You are the only administrator, so the email about this change went to you.');
+        $sent = app('mailer')->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+        $this->assertSame(['ann@example.test'], array_map(fn ($to) => $to->getAddress(), $sent->getTo()));
+        // The new sign-off is in the other emails and not in the notice about it.
+        $this->assertStringContainsString("\n\nThe team\n", $this->question()->text);
+        $this->assertStringNotContainsString('The team', $sent->getTextBody());
+
+        Exceptions::fake();
+        config(['mail.default' => 'broken', 'mail.mailers.broken' => ['transport' => 'nothing-like-this']]);
+        $publish()->assertJsonPath('told', 'The email about this change could not be sent, so nobody was told.');
+    }
+
+    public function test_wrong_passwords_are_limited(): void
+    {
+        $this->save(['text' => 'Hi,'], 'phrases.greeting')->assertOk();
+        $try = fn (string $password) => $this->postJson($this->at('publish', 'phrases.greeting'), ['token' => $this->token('phrases.greeting'), 'password' => $password]);
+        foreach (range(1, 5) as $n) {
+            $try("wrong {$n}")->assertStatus(422);
+        }
+        $try('password')->assertStatus(429);
+        $this->travel(6)->minutes();
+        $try('password')->assertOk();
+    }
+
+    public function test_a_guarded_email_keeps_its_code_and_dates_in_the_text(): void
+    {
+        $this->save(['subject' => 'Your code {code}', 'above' => 'See the subject. {minutes} minutes.', 'button' => 'Go on'], 'sign-in-code')->assertOk();
+        $this->postJson($this->at('publish', 'sign-in-code'), ['token' => $this->token('sign-in-code'), 'password' => 'password'])->assertStatus(422)
+            ->assertJsonPath('problems.0.message', '{code} has to stay. The sign-in code.');
+        $needed = ['sign-in-link' => ['minutes'], 'password-reset' => ['minutes'], 'site-invitation' => ['collections', 'expires', 'invitation'], 'group-invitation' => ['expires', 'inviter'], 'address-change-notice' => ['email'], 'confirm-details' => ['days']];
+        foreach ($needed as $entry => $names) {
+            $this->assertEqualsCanonicalizing($names, EditableWording::required($entry), $entry);
         }
     }
 

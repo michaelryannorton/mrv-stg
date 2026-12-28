@@ -74,6 +74,11 @@
         "text": "A request to delete an account\n\nHello,\n\nA person asked for their account to be deleted. Open it to see who, and remove it there.\n\nOpen the account: https://mojaverivervalley.org/admin/users/12/edit\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
         "headers": ""
     },
+    "wording-changed": {
+        "subject": "The words of a protected email were changed",
+        "text": "The words of a protected email were changed\n\nHello,\n\nAn email that carries a code or a personal link, or that is about the safety of an account, has different words now.\n\nSign-in code\n\nNew words were published.\n\nBy Sample Administrator, Dec 21, 2026, 4:00 AM (Pacific time)\n\nSee the words: https://mojaverivervalley.org/admin/emails/edit/sign-in-code\n\nIf you did not expect this, bring the earlier words back from the History on that screen, and make sure that Sample Administrator sets a new password.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",
+        "headers": ""
+    },
     "art-waiting": {
         "subject": "Waiting for review: Sample Artist's artist page",
         "text": "Waiting for review: Sample Artist's artist page\n\nHello Sample Person,\n\nSample Artist has sent something for their artist page: changes, photos or a show. They do not show until someone approves them.\n\nLook at what is waiting: https://mojaverivervalley.org/manage/arts/changes\n\nYou get no second email while something from this artist is still waiting.\n\nMojave River Valley\n\n--\nhttps://mojaverivervalley.org\n",

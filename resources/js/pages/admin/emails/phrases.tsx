@@ -12,6 +12,7 @@ interface Phrase {
     text: string;
     edited: boolean;
     draft: boolean;
+    guarded: boolean;
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -36,7 +37,8 @@ export default function Phrases({ phrases }: { phrases: Phrase[] }) {
                                 title={
                                     <>
                                         {phrase.label} {phrase.edited && <Badge variant="secondary">Changed</Badge>}{' '}
-                                        {phrase.draft && <Badge variant="outline">Draft</Badge>}
+                                        {phrase.draft && <Badge variant="outline">Draft</Badge>}{' '}
+                                        {phrase.guarded && <Badge variant="outline">Protected</Badge>}
                                     </>
                                 }
                                 description={phrase.text}

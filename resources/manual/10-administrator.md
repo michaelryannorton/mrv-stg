@@ -144,7 +144,8 @@ Open an email and choose **Change the words**. The preview beside or below the b
 - **Checking.** A problem is described in red under its box, and the email cannot be published until it is put right. **Send me a test** sends what is in the boxes to your own address and to nobody else.
 - **Two people at once.** If another administrator has changed the same email since you opened it, your change is refused and nothing is overwritten. Copy your text, open the screen again and put it in.
 - **Shared phrases**, at the top of the list of emails, are short pieces that several emails use, or that depend on a number, such as "one new thing" and "3 things". A change to one shows in each email that uses it.
-- **Emails that cannot be changed.** Emails that carry a code or a personal link, or that are about the safety of an account, say so on their page.
+- **Protected emails.** An email that carries a code or a personal link, or that is about the safety of an account, can be changed too, and so can the phrases in it, such as the shared greeting. Publishing a change, or going back to the original words, asks for your password, and the other administrators get an email that says which email it was and who changed it. If you are the only administrator, that email comes to you. Drafts and tests work as usual. The code, how long a link works, and who sent an invitation have to stay in the text.
+- **The one that cannot be changed** is that email to the administrators, so that it can be relied on.
 - **Download changed words** gives you a file of the published words and the drafts.
 
 ### The emails that come to you {#help-admin-email-yours}
@@ -155,6 +156,7 @@ Open an email and choose **Change the words**. The preview beside or below the b
 - **Held posts:** one when a post is first held, then at most one an hour while any wait, and a reminder after a post has waited a day. It gives a count, the age of the oldest and a link, and never the text of a post.
 - **Appeals:** one when a member appeals a decision.
 - **Account deletion:** one when a person asks for their account to be deleted.
+- **Protected emails:** one when another administrator changes the words of an email that carries a code or a personal link, or that is about the safety of an account.
 
 ## Places, feeds and channels {#help-admin-places}
 

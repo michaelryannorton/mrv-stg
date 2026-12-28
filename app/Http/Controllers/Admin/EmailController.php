@@ -79,6 +79,7 @@ class EmailController extends Controller
             'wording' => [
                 'entry' => $preview->template,
                 'locked' => EditableWording::isLocked($preview->template),
+                'guarded' => EditableWording::isGuarded($preview->template),
                 'edited' => isset($state['words']),
                 'draft' => $state['draft'] ?? false,
                 'phrases' => array_map(fn (string $entry, string $label) => ['entry' => $entry, 'label' => $label], array_keys($phrases), $phrases),

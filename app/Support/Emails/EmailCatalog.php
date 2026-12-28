@@ -27,16 +27,21 @@ class EmailCatalog
 
     /** What each {name} in an email's words stands for. */
     public const VALUES = [
+        'administrator' => 'The name of the administrator who made the change',
         'artist' => 'The artist’s name',
         'category' => 'What the report is about',
         'choices' => 'The link to the person’s email choices. An email from a group always carries it.',
+        'change' => 'What was done: new words, or the original words put back',
+        'changed_at' => 'The day and time of the change',
         'code' => 'The sign-in code',
         'collections' => 'A paragraph naming the collections to work on, when there are any',
         'count_are' => 'How many items wait, as “One item is” or “3 items are”',
         'days' => 'How many days the link works',
         'email' => 'The new email address',
+        'email_title' => 'Which email was changed',
         'event' => 'The event’s title, when the message is about an event',
         'expires' => 'The day the link stops working',
+        'extra' => 'A further duty of an editor, when there is one',
         'group' => 'The group’s name',
         'hours' => 'How many hours the link works',
         'invitation' => 'A paragraph about the invitation, which depends on the roles given',
@@ -243,6 +248,20 @@ class EmailCatalog
                         'limits' => 'Sent once per request. Asking again while a request stands sends nothing. If the mail fails, the Users page marks the request.',
                         'controls' => 'None.',
                         'trigger' => '`Settings\\ProfileController::askForDeletion`.',
+                    ],
+                    [
+                        'key' => 'wording-changed',
+                        'number' => 'E52',
+                        'title' => 'The words of a protected email were changed',
+                        'samples' => [
+                            'wording-changed' => 'The notice',
+                        ],
+                        'occasion' => 'An administrator publishes new words for an email that carries a code or a personal link, or that is about the safety of an account, or puts its original words back. The same goes for a phrase in such an email.',
+                        'recipient' => 'Every other administrator with an email address. When there is no other, the one who made the change.',
+                        'delivery' => 'now',
+                        'limits' => 'One for each change. If it cannot be sent, the change stands and the screen says that nobody was told.',
+                        'controls' => 'None. Its own words cannot be changed.',
+                        'trigger' => '`Admin\\EmailWordingController`, `tell`.',
                     ],
                     [
                         'key' => 'submissions-waiting',

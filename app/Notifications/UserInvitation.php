@@ -52,7 +52,7 @@ class UserInvitation extends Notification
         // The clause about Holiday Lights signups is empty while that section is hidden.
         $values = [
             'inviter' => $this->inviterName,
-            'holiday' => config('services.holiday_lights.enabled') ? EmailWording::phrase('invitation_holiday') : EmailValue::nothing(),
+            'extra' => config('services.holiday_lights.enabled') ? EmailWording::phrase('invitation_holiday') : EmailValue::nothing(),
         ];
         if (count($this->roles) < 2) {
             $role = $this->roles[0] ?? 'curator';

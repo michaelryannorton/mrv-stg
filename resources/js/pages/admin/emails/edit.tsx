@@ -4,6 +4,7 @@ import { PageBody, PageHeader } from '@/components/layout/page';
 import { Panel, Row, RowList } from '@/components/layout/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -53,9 +54,16 @@ interface Preview {
     problems: Problem[];
 }
 
+interface Answer {
+    state: State;
+    words: Words;
+    told?: string | null;
+}
+
 interface EditProps {
     entry: string;
     title: string;
+    guarded: boolean;
     back: { key: string; version: string } | null;
     fields: Field[];
     values: EmailValue[];
@@ -73,6 +81,7 @@ const same = (fields: Field[], a: Words, b: Words) => fields.every(({ name }) =>
 export default function EditEmail({
     entry,
     title,
+    guarded,
     back,
     fields,
     values,
@@ -90,6 +99,8 @@ export default function EditEmail({
     const [preview, setPreview] = useState<Preview | null>(null);
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+    // What is waiting for the password, for an email that is protected.
+    const [asking, setAsking] = useState<'publish' | 'original' | null>(null);
     const unsaved = !same(fields, words, saved);
     const problems = preview?.problems ?? [];
 
@@ -118,7 +129,7 @@ export default function EditEmail({
     };
 
     /** Runs a change on the server, then shows what it says is there now. What was typed in the meantime stays. */
-    async function run(action: () => Promise<{ state: State; words: Words }>, done: string) {
+    async function run(action: () => Promise<Answer>, done: string): Promise<string | null> {
         setBusy(true);
         setMessage(null);
         const sent = words;
@@ -127,25 +138,29 @@ export default function EditEmail({
             setState(answer.state);
             setSaved(answer.words);
             setWords((now) => (same(fields, now, sent) ? answer.words : now));
-            setMessage({ text: done, error: false });
+            setMessage({ text: answer.told ? `${done} ${answer.told}` : done, error: false });
+            return null;
         } catch (error) {
             setMessage({ text: (error as Error).message, error: true });
+            return (error as Error).message;
         } finally {
             setBusy(false);
         }
     }
 
-    type Answer = { state: State; words: Words };
     const save = () => send<Answer>('PUT', url('save'), { words, token: state.token });
 
-    const publish = () =>
+    const publish = (password?: string) =>
         run(async () => {
             const draft = unsaved || !state.draft ? await save() : { state };
             // Kept at once: if publishing is refused, the draft is still there and has a new token.
             setState(draft.state);
             if (unsaved) setSaved(words);
-            return send<Answer>('POST', url('publish'), { token: draft.state.token });
+            return send<Answer>('POST', url('publish'), { token: draft.state.token, password });
         }, 'Published. Emails sent from now on use these words.');
+
+    const putOriginalBack = (password?: string) =>
+        run(() => send<Answer>('POST', url('original'), { token: state.token, password }), 'The original words are in use again.');
 
     const test = async () => {
         setBusy(true);
@@ -176,6 +191,15 @@ export default function EditEmail({
                     facts={state.live ? `Changed words in use since ${by(state.live)}` : 'The original words are in use'}
                     badge={state.draft && <Badge variant="secondary">Draft saved {by(state.draft)}</Badge>}
                 />
+
+                {guarded && (
+                    <Panel tone="attention" title="This one is protected">
+                        <p className="text-sm">
+                            It is part of an email that carries a code or a personal link, or that is about the safety of an account. Publishing asks
+                            for your password, and the other administrators are told by email. Drafts and tests work as usual.
+                        </p>
+                    </Panel>
+                )}
 
                 {state.originalChanged && (
                     <Panel tone="attention" title="The original words have changed">
@@ -218,7 +242,11 @@ export default function EditEmail({
                 </div>
 
                 <div className="bg-background sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-2 border-t px-4 py-3 md:-mx-6 md:px-6">
-                    <Button type="button" disabled={busy || problems.length > 0 || (!unsaved && !state.draft)} onClick={publish}>
+                    <Button
+                        type="button"
+                        disabled={busy || problems.length > 0 || (!unsaved && !state.draft)}
+                        onClick={() => (guarded ? setAsking('publish') : publish())}
+                    >
                         Publish
                     </Button>
                     <Button
@@ -285,13 +313,14 @@ export default function EditEmail({
                             className="mt-4"
                             disabled={busy}
                             onClick={() => {
+                                if (guarded) return setAsking('original');
                                 if (
                                     !window.confirm(
                                         'Use the original words from now on? Your published words stay in the history. A draft is discarded.',
                                     )
                                 )
                                     return;
-                                run(() => send<Answer>('POST', url('original'), { token: state.token }), 'The original words are in use again.');
+                                putOriginalBack();
                             }}
                         >
                             Use the original words
@@ -328,7 +357,84 @@ export default function EditEmail({
                     </Panel>
                 )}
             </PageBody>
+            {asking && (
+                <PasswordDialog
+                    title={asking === 'publish' ? 'Publish these words?' : 'Use the original words?'}
+                    about={
+                        asking === 'publish'
+                            ? 'Emails sent from now on use them.'
+                            : 'Emails sent from now on use them. Your published words stay in the history. A draft is discarded.'
+                    }
+                    action={asking === 'publish' ? 'Publish' : 'Use the original words'}
+                    onConfirm={asking === 'publish' ? publish : putOriginalBack}
+                    onClose={() => setAsking(null)}
+                />
+            )}
         </AppLayout>
+    );
+}
+
+/** Asks for the administrator's password. It stays open, with the reason, until the change is made or dropped. */
+function PasswordDialog({
+    title,
+    about,
+    action,
+    onConfirm,
+    onClose,
+}: {
+    title: string;
+    about: string;
+    action: string;
+    onConfirm: (password: string) => Promise<string | null>;
+    onClose: () => void;
+}) {
+    const [password, setPassword] = useState('');
+    const [problem, setProblem] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+
+    async function submit(event: React.FormEvent) {
+        event.preventDefault();
+        setBusy(true);
+        const refused = await onConfirm(password);
+        if (refused === null) return onClose();
+        setBusy(false);
+        setPassword('');
+        setProblem(refused);
+    }
+
+    return (
+        <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
+            <DialogContent>
+                <DialogTitle>{title}</DialogTitle>
+                <DialogDescription>{about} The other administrators are told by email.</DialogDescription>
+                <form onSubmit={submit} className="grid gap-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="confirm-password">Your password</Label>
+                        <Input
+                            id="confirm-password"
+                            type="password"
+                            autoComplete="current-password"
+                            autoFocus
+                            value={password}
+                            aria-invalid={problem !== null}
+                            aria-describedby="confirm-password-problem"
+                            onChange={(event) => setPassword(event.target.value)}
+                        />
+                        <p id="confirm-password-problem" role="alert" className="text-destructive text-sm">
+                            {problem}
+                        </p>
+                    </div>
+                    <DialogFooter className="gap-2">
+                        <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={busy || password === ''}>
+                            {action}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
 

@@ -95,7 +95,8 @@ class WordingCheck
             }
         }
 
-        $all = implode(' ', array_filter($words, is_string(...)));
+        // In the text itself: a code or a date that stands only in the subject or on the button is easily missed.
+        $all = implode(' ', array_filter(str_starts_with($entry, 'phrases.') ? $words : array_diff_key($words, ['subject' => 0, 'heading' => 0, 'button' => 0]), is_string(...)));
         foreach (array_diff(EditableWording::required($entry), EditableWording::names($all)) as $name) {
             $home = collect($fields)->first(fn (array $field) => str_contains(EditableWording::original($entry)[$field['name']] ?? '', "{{$name}}"));
             $about = str_starts_with($entry, 'phrases.') ? '' : ' '.rtrim(EmailCatalog::VALUES[$name] ?? '', '.').'.';

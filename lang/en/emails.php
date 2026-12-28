@@ -78,7 +78,7 @@ return [
         'invitation_holiday' => ', review Holiday Lights signups,',
         'invitation_role' => [
             'artist' => '{inviter} has invited you to look after your artist page on Mojave River Valley.',
-            'editor' => '{inviter} has invited you to Mojave River Valley as an editor. You can edit pages, pictures and the art section{holiday} and curate events for the channels assigned to you.',
+            'editor' => '{inviter} has invited you to Mojave River Valley as an editor. You can edit pages, pictures and the art section{extra} and curate events for the channels assigned to you.',
             'market_manager' => '{inviter} has invited you to look after a farmers market\'s page on Mojave River Valley. After you set your password you can change what visitors read about your market.',
             'organization_manager' => '{inviter} has invited you to look after an organization\'s listings on Mojave River Valley. After you set your password you can keep its events and its profile up to date, and add events of your own.',
             'resident' => '{inviter} has invited you to Mojave River Valley. With an account you can see the community groups, answer their public events and ask their organizers a question. You need to be 18 or older.',
@@ -89,7 +89,7 @@ return [
             'artist' => 'As an artist you look after your artist page.',
             'market_manager' => 'As a market manager you look after the page of the farmers market assigned to you.',
             'organization_manager' => 'As an organization manager you keep the events and profile of the organization assigned to you up to date.',
-            'editor' => 'As an editor you can edit pages, pictures and the art section{holiday} and curate events for the channels assigned to you.',
+            'editor' => 'As an editor you can edit pages, pictures and the art section{extra} and curate events for the channels assigned to you.',
             'other' => 'As a {role} you help curate events for the channels assigned to you.',
         ],
     ],
@@ -143,6 +143,15 @@ return [
             'subject' => 'A request to delete an account',
             'above' => 'A person asked for their account to be deleted. Open it to see who, and remove it there.',
             'button' => 'Open the account',
+        ],
+        // Not changeable on the Emails screen, and with a greeting and sign-off of its own, so that no change there reaches it.
+        'wording-changed' => [
+            'subject' => 'The words of a protected email were changed',
+            'greeting' => 'Hello,',
+            'above' => "An email that carries a code or a personal link, or that is about the safety of an account, has different words now.\n\n> **{email_title}**\n>\n> {change}\n>\n> By {administrator}, {changed_at} (Pacific time)",
+            'button' => 'See the words',
+            'below' => 'If you did not expect this, bring the earlier words back from the History on that screen, and make sure that {administrator} sets a new password.',
+            'sign_off' => 'Mojave River Valley',
         ],
         'submissions-waiting' => [
             'subject' => '{submissions} waiting for review',

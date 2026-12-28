@@ -59,6 +59,8 @@ class EmailSamples
             'email-change-in-use' => new N\EmailInUse,
             'account-deletion-requested' => new N\AccountDeletionRequested(12),
 
+            'wording-changed' => new N\EmailWordingChanged('sign-in-code', 'Sign-in code', false, 'Sample Administrator', now()),
+
             'art-waiting' => new N\ArtWaitingForReview('Sample Artist'),
             'art-reviewed-published' => new N\ArtReviewed(N\ArtReviewed::PUBLISHED),
             'art-reviewed-declined' => new N\ArtReviewed(N\ArtReviewed::DECLINED),

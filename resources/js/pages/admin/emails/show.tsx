@@ -11,14 +11,14 @@ interface ShowProps {
     versions: { id: string; label: string }[];
     version: string;
     preview: { subject: string; html: string; text: string; unsubscribe: boolean };
-    wording: { entry: string; locked: boolean; edited: boolean; draft: boolean; phrases: { entry: string; label: string }[] };
+    wording: { entry: string; locked: boolean; guarded: boolean; edited: boolean; draft: boolean; phrases: { entry: string; label: string }[] };
     values: { name: string; about: string; sample: string }[];
 }
 
 export default function ShowEmail({ email, versions, version, preview, wording, values }: ShowProps) {
     const wordsNow = wording.locked
-        ? 'The words of this email cannot be changed here. It carries a code or a personal link, or is about the safety of an account.'
-        : `${wording.edited ? 'Changed words are in use.' : 'The original words are in use.'}${wording.draft ? ' There is a draft that is not published.' : ''}`;
+        ? 'The words of this email cannot be changed, so that it can be relied on.'
+        : `${wording.edited ? 'Changed words are in use.' : 'The original words are in use.'}${wording.draft ? ' There is a draft that is not published.' : ''}${wording.guarded ? ' This email is protected: publishing a change takes your password, and the other administrators are told by email.' : ''}`;
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Emails', href: '/admin/emails' },
         { title: email.title, href: `/admin/emails/${email.key}` },

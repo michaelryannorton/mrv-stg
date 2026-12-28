@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
  * emails share or that depend on a count or a choice.
  *
  * An administrator can change the words on the Emails screen. What was published there is used in place of the words in
- * the file (App\Services\Emails\SavedWording), except for the emails listed in EditableWording::LOCKED.
+ * the file (App\Services\Emails\SavedWording), except for what EditableWording::LOCKED lists.
  *
  * A {name} in the words is replaced by a value. Values are put in once, so a value that itself reads "{name}" stays as
  * it is, and a plain string is treated as words from outside (EmailValue::text).
@@ -52,9 +52,9 @@ class EmailWording
         $below = self::paragraphs($words['below'] ?? '', $values);
 
         $mail = self::start($template, $words, $values)
-            ->greeting(self::inline($words['greeting'] ?? self::shared('greeting'), $values))
+            ->greeting(self::inline($words['greeting'] ?? self::common('greeting'), $values))
             ->lines($above)
-            ->salutation(self::inline($words['sign_off'] ?? self::shared('sign_off'), $values));
+            ->salutation(self::inline($words['sign_off'] ?? self::common('sign_off'), $values));
         if ($buttonUrl !== null) {
             $mail->action(self::plain($words['button'], $values), $buttonUrl);
         }
@@ -89,7 +89,7 @@ class EmailWording
             $mail,
             Str::squish($fill($words['heading'])),
             [EmailText::typed($fill($words['intro'])), EmailText::typed($fill($words['body']))],
-            [EmailText::typed($fill($words['below'] ?? '')), $choices, EmailText::typed($fill($words['sign_off'] ?? self::shared('sign_off')))],
+            [EmailText::typed($fill($words['below'] ?? '')), $choices, EmailText::typed($fill($words['sign_off'] ?? self::common('sign_off')))],
         );
     }
 
@@ -133,6 +133,12 @@ class EmailWording
         $saved = self::saved("phrases.{$key}", $values);
 
         return EmailValue::markdown(self::inline($saved['text'] ?? self::shared($key), $values));
+    }
+
+    /** The shared greeting or sign-off, as it is now. */
+    public static function common(string $key): string
+    {
+        return self::saved("phrases.{$key}", [])['text'] ?? self::shared($key);
     }
 
     /** @param  array<string, string>  $raw  values as they are, for a view that escapes them */
