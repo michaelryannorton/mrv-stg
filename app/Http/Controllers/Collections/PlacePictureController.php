@@ -30,7 +30,7 @@ class PlacePictureController extends Controller
     {
         return [
             'id' => $picture->id,
-            'url' => $picture->media?->url(480) ?? '',
+            'url' => $picture->media?->thumbnail() ?? '',
             'kind' => $picture->kind,
             'caption' => $picture->caption,
             'alt' => $picture->alt,

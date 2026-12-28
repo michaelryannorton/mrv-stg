@@ -13,6 +13,7 @@ use App\Support\Collections\CollectionFilters;
 use App\Support\Collections\Collections;
 use App\Support\Collections\Review;
 use App\Support\Collections\Revisions;
+use App\Support\Collections\Visibility;
 use App\Support\Outdoors\OutingAttention;
 use App\Support\Outdoors\OutingForm;
 use Illuminate\Database\Eloquent\Builder;
@@ -116,6 +117,7 @@ class OutingController extends Controller
                 ...$this->reviewRow($outing->loadMissing(['assignee:id,name', 'checker:id,name'])),
                 'unmet' => Collections::get('outdoors')->unmet($outing),
                 'blockers' => Collections::get('outdoors')->blockers($outing),
+                'visibility' => Visibility::sentence($outing),
             ],
             'review' => $this->reviewProps($request),
             'pictures' => $outing->pictures()->with('media')->get()->map(fn (PlacePicture $p) => PlacePictureController::row($p))->all(),

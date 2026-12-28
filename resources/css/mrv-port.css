@@ -698,6 +698,9 @@
         text-underline-offset: 3px;
     }
 
+    .directory-group + .directory-group {
+        margin-top: 32px;
+    }
     .activity-grid {
         grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
         margin-top: 16px;

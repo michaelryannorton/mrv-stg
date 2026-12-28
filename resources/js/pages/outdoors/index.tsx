@@ -149,7 +149,7 @@ export default function OutdoorsIndex({ outings, preview = false }: { outings: O
                     </p>
 
                     {shown.length === 0 ? (
-                        <p>No place matches those choices. Clear a filter to see more.</p>
+                        <p>{outings.length === 0 ? 'No places are listed yet.' : 'No place matches those choices. Clear a filter to see more.'}</p>
                     ) : (
                         <div className="activity-grid grid">
                             {shown.map((outing) => (

@@ -12,6 +12,7 @@ use App\Support\Collections\CollectionFilters;
 use App\Support\Collections\Collections;
 use App\Support\Collections\Review;
 use App\Support\Collections\Revisions;
+use App\Support\Collections\Visibility;
 use App\Support\FindHelp\HelpAttention;
 use App\Support\FindHelp\HelpCategories;
 use App\Support\FindHelp\HelpDirectory;
@@ -145,6 +146,7 @@ class HelpResourceController extends Controller
                 ...$this->reviewRow($resource->loadMissing(['assignee:id,name', 'checker:id,name'])),
                 'unmet' => Collections::get('find-help')->unmet($resource),
                 'blockers' => Collections::get('find-help')->blockers($resource),
+                'visibility' => Visibility::sentence($resource),
             ],
             'review' => $this->reviewProps($request),
             'history' => Revisions::recent($resource, CollectionAccess::canReadNotes($request->user(), 'find-help')),

@@ -284,6 +284,23 @@ class PictureRightsTest extends CollectionTestCase
         $this->assertFalse($picture->fresh()->in_review);
     }
 
+    public function test_the_lists_and_edit_screens_ask_for_a_copy_of_the_picture_that_was_made(): void
+    {
+        $l = $this->museum();
+        $small = $this->museumPicture($l);
+        $small->media->update(['widths' => [300]]);
+        $usual = $this->museumPicture($l);
+        $usual->media->update(['widths' => [480, 960]]);
+        $addresses = ['/storage/media/'.$small->media->key.'/300.webp', '/storage/media/'.$usual->media->key.'/480.webp'];
+        $this->actingAs($this->person('administrator'));
+
+        foreach (['/admin/picture-rights' => 'rows', route('museums.manage.edit', $l->id) => 'pictures'] as $address => $prop) {
+            $this->get($address)->assertInertia(function (Assert $page) use ($prop, $addresses) {
+                $this->assertEqualsCanonicalizing($addresses, array_column($page->toArray()['props'][$prop], 'url'));
+            });
+        }
+    }
+
     public function test_the_edit_screens_send_the_rights_of_each_picture(): void
     {
         $l = $this->museum();

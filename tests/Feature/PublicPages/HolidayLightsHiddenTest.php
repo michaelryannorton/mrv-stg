@@ -8,6 +8,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
+use Tighten\Ziggy\BladeRouteGenerator;
 
 /** From 2026-12-24 the Holiday Lights section is hidden (`services.holiday_lights.enabled` is false) until a new season. */
 class HolidayLightsHiddenTest extends TestCase
@@ -41,6 +42,37 @@ class HolidayLightsHiddenTest extends TestCase
     {
         $this->get('/manage/holiday')->assertNotFound();
         $this->get('/manage/holiday/1')->assertNotFound();
+    }
+
+    public function test_its_addresses_answer_exactly_as_an_unknown_address_does(): void
+    {
+        $admin = User::factory()->create()->assignRole('administrator');
+        $addresses = [['get', '/holiday-lights'], ['get', '/holiday-lights/add'], ['post', '/holiday-lights/add'], ['put', '/holiday-lights'], ['delete', '/holiday-lights/add'],
+            ['get', '/manage/holiday'], ['get', '/manage/holiday/1'], ['get', '/manage/holiday/1/publish'], ['post', '/manage/holiday/1/publish']];
+
+        foreach ([true, false] as $private) {
+            config(['app.invite_only' => $private]);
+            foreach ([null, $admin] as $user) {
+                foreach ($addresses as [$method, $address]) {
+                    $case = strtoupper($method)." $address, ".($private ? 'private' : 'open').', '.($user ? 'signed in' : 'signed out');
+                    $this->assertSame($this->answer($method, '/no-such-page', $user), $this->answer($method, $address, $user), $case);
+                }
+            }
+        }
+    }
+
+    /** @return array{int, list<string>, string} The status, the header names and the page, with the address taken out. */
+    private function answer(string $method, string $address, ?User $user): array
+    {
+        BladeRouteGenerator::$generated = false; // Otherwise only the first page of a process carries the full route list.
+        $this->app['auth']->forgetGuards();
+        $user ? $this->actingAs($user) : null;
+        $response = $this->call(strtoupper($method), $address);
+        $names = array_keys($response->headers->all());
+        sort($names);
+        $body = str_replace([str_replace('/', '\\/', $address), $address], '', (string) $response->getContent());
+
+        return [$response->getStatusCode(), $names, preg_replace('/[A-Za-z0-9]{40}/', '', $body)];
     }
 
     public function test_no_queue_count_and_no_page_prop_mentions_the_section(): void

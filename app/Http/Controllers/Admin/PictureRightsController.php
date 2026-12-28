@@ -252,7 +252,7 @@ class PictureRightsController extends Controller
 
         return [
             'id' => $p->id,
-            'url' => $p->media?->url(240) ?? ($p->url ?? ''),
+            'url' => $p->media?->thumbnail() ?? ($p->url ?? ''),
             'record' => $parent['name'],
             'href' => $parent['href'],
             'creator' => $p instanceof ArtPicture ? $p->credit : $p->creator,

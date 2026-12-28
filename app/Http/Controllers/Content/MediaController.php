@@ -44,7 +44,7 @@ class MediaController extends Controller
         return Media::query()->orderByDesc('id')->get()->map(fn (Media $media) => [
             'id' => $media->id,
             'name' => $media->original_name,
-            'thumbnail' => $media->url(min($media->widths)),
+            'thumbnail' => $media->thumbnail(),
             'url' => $media->url(),
             'srcSet' => $media->srcSet(),
             'width' => $media->width,

@@ -14,6 +14,7 @@ use App\Support\Collections\CollectionFilters;
 use App\Support\Collections\Collections;
 use App\Support\Collections\Review;
 use App\Support\Collections\Revisions;
+use App\Support\Collections\Visibility;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -182,6 +183,7 @@ class ArtworkController extends Controller
                 ...$this->reviewRow($work),
                 'unmet' => Collections::get('public-art')->unmet($work),
                 'blockers' => Collections::get('public-art')->blockers($work),
+                'visibility' => Visibility::sentence($work),
             ] : null,
             'review' => $this->reviewProps($request),
             'history' => $work ? Revisions::recent($work, CollectionAccess::canReadNotes($request->user(), 'public-art')) : [],

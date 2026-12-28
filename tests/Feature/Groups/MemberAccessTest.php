@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Groups;
 
+use App\Http\Middleware\EnsureHolidayLightsOn;
 use App\Models\User;
 use App\Support\Groups\Invitations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -57,7 +58,9 @@ class MemberAccessTest extends TestCase
             $response = $this->call($method, '/'.ltrim($uri, '/'));
             $label = "{$method} {$route->uri()} answered {$response->getStatusCode()}";
 
-            if ($method === 'GET') {
+            if (in_array(EnsureHolidayLightsOn::class, $route->gatherMiddleware(), true)) {
+                $this->assertSame(404, $response->getStatusCode(), $label); // A hidden section answers as an unknown address does.
+            } elseif ($method === 'GET') {
                 $this->assertSame(route('groups.index'), $response->headers->get('Location'), $label);
             } else {
                 $this->assertSame(403, $response->getStatusCode(), $label);

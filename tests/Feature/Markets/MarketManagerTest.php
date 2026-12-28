@@ -391,6 +391,11 @@ class MarketManagerTest extends TestCase
         $this->assertSame(PictureRights::MARKET_MANAGER_WORDING, $picture->rights_given_text);
         $this->assertNotNull($picture->rights_given_at);
         $this->assertTrue(ImageDeclaration::exists('place_picture', $picture->id));
+        // The manager's own screen shows a copy that was made.
+        $this->actingAs($user)->get(route('my-markets.edit', $market))->assertInertia(function (Assert $page) use ($picture) {
+            $url = collect($page->toArray()['props']['manager']['pictures'])->firstWhere('id', $picture->id)['url'];
+            Storage::disk('public')->assertExists(str_replace('/storage/', '', $url));
+        });
         $this->assertSame($before, $market->fresh()->only(['review_state', 'is_hidden']));
     }
 

@@ -59,7 +59,7 @@ export function BulkBar({
 
     return (
         <div
-            className="bg-tools border-border flex flex-col gap-3 rounded-xl border p-3 text-sm"
+            className="bg-tools border-border mb-3 flex flex-col gap-3 rounded-xl border p-3 text-sm"
             role="group"
             aria-label="Actions on several records"
         >

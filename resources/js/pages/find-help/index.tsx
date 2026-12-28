@@ -235,11 +235,13 @@ export default function FindHelpIndex({
                             is open to people who live there.
                         </p>
                     ) : null}
-                    {total === 0 ? <p>Nothing matches those choices. Clear a choice to see more.</p> : null}
+                    {total === 0 ? (
+                        <p>{resources.length === 0 ? 'Nothing is listed yet.' : 'Nothing matches those choices. Clear a choice to see more.'}</p>
+                    ) : null}
 
                     {groups.map((group) =>
                         group.cards.length ? (
-                            <div key={group.key}>
+                            <div key={group.key} className="directory-group">
                                 <h2>{group.title}</h2>
                                 {group.note ? <p className="card-note">{group.note}</p> : null}
                                 <div className="activity-grid grid">

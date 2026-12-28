@@ -11,6 +11,7 @@ use App\Support\Collections\CollectionFilters;
 use App\Support\Collections\Collections;
 use App\Support\Collections\Review;
 use App\Support\Collections\Revisions;
+use App\Support\Collections\Visibility;
 use App\Support\Leaders\LeaderGuideForm;
 use App\Support\Leaders\LeaderGuides;
 use Illuminate\Database\Eloquent\Builder;
@@ -114,6 +115,7 @@ class LeaderGuideController extends Controller
                 ...$this->reviewRow($guide->loadMissing(['assignee:id,name', 'checker:id,name'])),
                 'unmet' => Collections::get('lead-a-group')->unmet($guide),
                 'blockers' => [],
+                'visibility' => Visibility::sentence($guide),
             ],
             'review' => $this->reviewProps($request),
             'history' => Revisions::recent($guide, CollectionAccess::canReadNotes($request->user(), 'lead-a-group')),

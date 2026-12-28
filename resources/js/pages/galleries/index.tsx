@@ -147,13 +147,15 @@ export default function GalleriesIndex({ galleries, preview = false }: { galleri
                         {shown.length === pool.length ? `${pool.length} places and groups.` : `${shown.length} of ${pool.length} match.`}
                     </p>
 
-                    {shown.length === 0 ? <p>Nothing matches those choices. Clear a filter to see more.</p> : null}
+                    {shown.length === 0 ? (
+                        <p>{galleries.length === 0 ? 'Nothing is listed yet.' : 'Nothing matches those choices. Clear a filter to see more.'}</p>
+                    ) : null}
 
                     {GALLERY_KINDS.map((group) => {
                         const items = shown.filter((g) => g.kind === group.value);
 
                         return items.length ? (
-                            <div key={group.value}>
+                            <div key={group.value} className="directory-group">
                                 <h2>{group.label}</h2>
                                 {group.note ? <p className="card-note">{group.note}</p> : null}
                                 <div className="activity-grid grid">

@@ -30,6 +30,12 @@ class Media extends Model
         return self::URL_PREFIX.$this->key.'/'.($width ?? max($this->widths)).'.webp';
     }
 
+    /** The smallest copy that was made, for lists. Which widths exist depends on the picture, so a list never names one. */
+    public function thumbnail(): string
+    {
+        return $this->url(min($this->widths));
+    }
+
     public function srcSet(): string
     {
         return implode(', ', array_map(fn (int $width) => $this->url($width)." {$width}w", $this->widths));

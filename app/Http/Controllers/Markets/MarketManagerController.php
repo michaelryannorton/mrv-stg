@@ -72,7 +72,7 @@ class MarketManagerController extends Controller
                 'pictureUrl' => route('my-markets.pictures.store', $market, absolute: false),
                 'pictureWording' => PictureRights::MARKET_MANAGER_WORDING,
                 'pictures' => $market->pictures()->with('media')->get()->map(fn (PlacePicture $p) => [
-                    'id' => $p->id, 'url' => $p->media?->url(240) ?? '', 'kind' => $p->kind, 'caption' => $p->caption, 'alt' => $p->alt,
+                    'id' => $p->id, 'url' => $p->media?->thumbnail() ?? '', 'kind' => $p->kind, 'caption' => $p->caption, 'alt' => $p->alt,
                     'status' => PlacePictureController::row($p)['rights']['shown'] ? 'On the page' : 'Waiting for an administrator to check it',
                 ])->all(),
                 'checkedOn' => $market->checked_on?->format('M j, Y'),

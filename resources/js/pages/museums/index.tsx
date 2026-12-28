@@ -154,7 +154,7 @@ export default function MuseumsIndex({ museums, preview = false }: { museums: Mu
                     </p>
 
                     {shown.length === 0 ? (
-                        <p>No place matches those choices. Clear a filter to see more.</p>
+                        <p>{museums.length === 0 ? 'No places are listed yet.' : 'No place matches those choices. Clear a filter to see more.'}</p>
                     ) : choices.view === 'map' ? (
                         <MuseumMap museums={shown} />
                     ) : (

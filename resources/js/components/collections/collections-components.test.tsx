@@ -38,6 +38,7 @@ const record: ReviewRecord & { id: number } = {
     version: null,
     unmet: ['Write the visitor wording.'],
     blockers: [],
+    visibility: 'Visitors cannot see it.',
 };
 
 describe('PrivateNotes', () => {

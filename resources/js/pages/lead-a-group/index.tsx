@@ -32,7 +32,7 @@ export default function LeadAGroupIndex({ stages, preview = false }: { stages: G
                     ) : null}
 
                     {stages.map((stage) => (
-                        <div key={stage.id}>
+                        <div key={stage.id} className="directory-group">
                             <h2>{stage.label}</h2>
                             <p className="card-note">{stage.blurb}</p>
                             <div className="activity-grid grid">

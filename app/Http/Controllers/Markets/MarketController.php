@@ -13,6 +13,7 @@ use App\Support\Collections\CollectionFilters;
 use App\Support\Collections\Collections;
 use App\Support\Collections\Review;
 use App\Support\Collections\Revisions;
+use App\Support\Collections\Visibility;
 use App\Support\Details\MarketKind;
 use App\Support\Details\Reminders;
 use App\Support\Markets\MarketAttention;
@@ -119,6 +120,7 @@ class MarketController extends Controller
                 ...$this->reviewRow($market->loadMissing(['assignee:id,name', 'checker:id,name'])),
                 'unmet' => Collections::get('markets')->unmet($market),
                 'blockers' => Collections::get('markets')->blockers($market),
+                'visibility' => Visibility::sentence($market),
             ],
             'review' => $this->reviewProps($request),
             'reminders' => $request->user()->hasRole('administrator') ? $this->reminders($market) : null,

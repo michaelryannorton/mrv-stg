@@ -12,6 +12,7 @@ use App\Support\Collections\CollectionFilters;
 use App\Support\Collections\Collections;
 use App\Support\Collections\Review;
 use App\Support\Collections\Revisions;
+use App\Support\Collections\Visibility;
 use App\Support\Listings\ListingAttention;
 use App\Support\Listings\ListingDirectory;
 use App\Support\Listings\ListingForm;
@@ -114,6 +115,7 @@ class MuseumController extends Controller
                 ...$this->reviewRow($listing->loadMissing(['assignee:id,name', 'checker:id,name'])),
                 'unmet' => Collections::get('museums')->unmet($listing),
                 'blockers' => Collections::get('museums')->blockers($listing),
+                'visibility' => Visibility::sentence($listing),
             ],
             'pictures' => $listing->pictures->map(fn (ListingPicture $p) => PictureController::row($p))->all(),
             'review' => $this->reviewProps($request),

@@ -25,8 +25,7 @@ export function ReviewPanel({ review, record, routeName }: { review: ReviewProps
             <div className="flex flex-col gap-3 text-sm">
                 <p className="flex flex-wrap items-center gap-2">
                     <Badge variant={record.state === 'public' ? 'default' : 'secondary'}>{record.stateLabel}</Badge>
-                    {record.state === 'public' && <span>Visitors can see it.</span>}
-                    {record.state !== 'public' && <span>Visitors cannot see it.</span>}
+                    <span>{record.visibility}</span>
                     {record.assignee ? <span>Assigned to {record.assignee}.</span> : <span>Not assigned.</span>}
                     {record.checkedBy && <span>Last checked by {record.checkedBy}.</span>}
                 </p>

@@ -29,6 +29,8 @@ export interface ReviewRecord extends ReviewRow {
     version: string | null;
     unmet: string[];
     blockers: string[];
+    /** Whether visitors see it, and what a Public record still needs (App\Support\Collections\Visibility). */
+    visibility: string;
 }
 
 export interface HistoryLine {
